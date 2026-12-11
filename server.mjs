@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { renderLegal, renderAdmin, escapeHtml } from './views.mjs';
+import { serviceCatalog } from './service-catalog.mjs';
 
 const services = Object.freeze({
   reg: 'Регистрация ООО и ИП',
@@ -98,8 +99,9 @@ setInterval(() => {
 }, 3600000).unref();
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
-const site = read('./index.html')
-  .replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/')
+const publicHtml = name => read(name).replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/');
+const servicePages = new Map(serviceCatalog.map(({slug}) => ['/' + slug, publicHtml('./' + slug)]));
+const site = publicHtml('./index.html')
   .replaceAll('__CONSENT_VERSION__', version)
   .replace('<form hidden id="leadForm"', '<form id="leadForm"')
   .replace('<!-- MAX_CHAT_LINK -->', () => directMax
@@ -110,10 +112,13 @@ const site = read('./index.html')
     : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
 const staticTypes = new Map([
   ['/interface.js', 'text/javascript; charset=utf-8'],
+  ['/theme.js', 'text/javascript; charset=utf-8'],
+  ['/attribution.js', 'text/javascript; charset=utf-8'],
   ['/chooser.js', 'text/javascript; charset=utf-8'],
   ['/site.js', 'text/javascript; charset=utf-8'],
   ['/main.css', 'text/css; charset=utf-8'],
   ['/pages.css', 'text/css; charset=utf-8'],
+  ['/service-page.css', 'text/css; charset=utf-8'],
   ['/media/logo.webp', 'image/webp'],
   ['/media/icon.png', 'image/png'],
   ['/media/cover.jpg', 'image/jpeg'],
@@ -234,6 +239,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
     }
     if (req.method === 'GET') {
       if (path === '/' || path === '/index.html') return send(res, 200, site);
+      if (servicePages.has(path)) return send(res, 200, servicePages.get(path));
       if (['/privacy', '/privacy.html', '/consent', '/consent.html'].includes(path)) {
         return send(res, 200, renderLegal(path.replace(/\.html$/, ''), legalConfig));
       }

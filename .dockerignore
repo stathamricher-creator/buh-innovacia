@@ -1,6 +1,6 @@
 **
 !Dockerfile
-!index.html
+!*.html
 !server.mjs
 !views.mjs
 !site.js
@@ -10,3 +10,7 @@
 !main.css
 !media/
 !media/**
+!theme.js
+!service-page.css
+!service-catalog.mjs
+!attribution.js
