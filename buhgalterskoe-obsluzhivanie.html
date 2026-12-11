@@ -13,7 +13,7 @@
   <meta property="og:title" content="Бухгалтерское обслуживание — БУХ-ИННОВАЦИЯ">
   <meta property="og:description" content="Бухгалтерский и налоговый учёт для ИП и ООО. Первичные документы, банк, зарплата, сверки и отчётность.">
   <meta property="og:url" content="https://stathamricher-creator.github.io/buh-innovacia/buhgalterskoe-obsluzhivanie.html">
-  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg">
+  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg?v=8f82f184abb0">
   <meta property="og:image:alt" content="БУХ-ИННОВАЦИЯ. Бухгалтерия для бизнеса.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./media/icon.png?v=46e261e31cd8" type="image/png" sizes="96x96">
@@ -27,8 +27,8 @@
       root.classList.toggle('economy', navigator.connection?.saveData === true);
     })();
   </script>
-  <link rel="stylesheet" href="./main.css?v=6f09b7d9c567">
-  <link rel="stylesheet" href="./service-page.css?v=8bc2d509e8cb">
+  <link rel="stylesheet" href="./main.css?v=b3674879d537">
+  <link rel="stylesheet" href="./service-page.css?v=c6ccd07593a4">
   <script src="./theme.js?v=412017eb401f" defer></script>
   <script src="./attribution.js?v=b43a3a6dc4ed" defer></script>
   <noscript><style>#theme{display:none!important}</style></noscript>
@@ -46,7 +46,7 @@
 }
   </script>
 </head>
-<body class="service-page">
+<body class="service-page" data-profile="acc">
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
   <div class="ambient" aria-hidden="true"></div>
   <div class="header-wrap wrap">
@@ -83,8 +83,12 @@
           <a class="btn btn-secondary" href="#service-steps">Что входит в работу</a>
         </div>
       </div>
-      <div class="glass service-map" aria-label="Состав работ">
-        <ol>
+      <div class="glass service-map" role="group" aria-labelledby="serviceMapTitle">
+        <div class="service-map-heading">
+          <span class="service-emblem service-emblem-acc" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="service-map-title" id="serviceMapTitle">Состав работ</p>
+        </div>
+        <ol role="list">
           <li><span class="service-marker" aria-hidden="true"></span><div><strong>Документы и банк</strong><p>Первичные документы, выписки и операции</p></div></li>
           <li><span class="service-marker" aria-hidden="true"></span><div><strong>Зарплата и налоги</strong><p>Расчёты, начисления и выплаты</p></div></li>
           <li><span class="service-marker" aria-hidden="true"></span><div><strong>Отчётность и сверки</strong><p>Подготовка отчётности и работа с запросами</p></div></li>

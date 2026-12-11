@@ -8,7 +8,7 @@
   color: var(--muted);
   font-size: 13px;
 }
-.service-breadcrumbs a { color: var(--blue); text-underline-offset: 3px; }
+.service-breadcrumbs a { color: var(--content-link); text-underline-offset: 3px; }
 .service-hero {
   display: grid;
   align-items: center;
@@ -35,13 +35,15 @@
   --r: 27px;
   border-radius: var(--r);
   padding: clamp(16px, 3.4vw, 36px);
-  background: radial-gradient(ellipse at 94% 7%, var(--glow), transparent 70%), var(--glass-b);
+  background: linear-gradient(132deg, var(--content-panel), var(--service-tint));
+  border-color: var(--content-line);
+  box-shadow: var(--content-shadow);
 }
 .service-map ol {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: 0;
   list-style: none;
 }
 .service-map li {
@@ -49,10 +51,15 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 13px;
-  padding: clamp(12px, 2vw, 21px);
-  border: 1px solid var(--edge);
-  border-radius: 17px;
-  background: var(--glass-a);
+  position: relative;
+  padding: 14px 0;
+}
+.service-map li + li { border-top: 1px solid var(--content-line); }
+.service-map-title {
+  color: var(--service-hue);
+  font-size: 13px;
+  font-weight: 750;
+  margin: 0 0 4px;
 }
 .service-map li strong { color: var(--ink); font-size: clamp(17px, 2vw, 22px); }
 .service-map li p { color: var(--muted); line-height: 1.55; margin: 4px 0 0; font-size: 14px; }
@@ -62,11 +69,16 @@
   height: 14px;
   margin-top: 5px;
   border-radius: 50%;
-  border: 3px solid var(--blue);
+  border: 3px solid var(--service-hue);
   background: var(--surface);
-  box-shadow: 0 0 0 4px var(--glow);
+  box-shadow: 0 0 0 4px var(--service-tint);
 }
 .service-page-card h3 { margin-top: 0; }
+.service-page-card, .service-steps .glass, .service-contact-card {
+  background: var(--content-panel);
+  border-color: var(--content-line);
+  box-shadow: var(--content-shadow);
+}
 .service-steps {
   display: grid;
   gap: 12px;
@@ -92,9 +104,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  background: var(--glass-b);
-  color: var(--blue);
-  border: 1px solid var(--edge);
+  background: var(--service-tint);
+  color: var(--service-hue);
+  border: 1px solid var(--content-line);
   font-weight: 750;
   border-radius: 50%;
 }
@@ -117,9 +129,9 @@
   justify-items: start;
   gap: 9px;
   padding: clamp(12px, 3vw, 24px);
-  border: 1px solid var(--edge);
+  border: 1px solid var(--content-line);
   border-radius: 16px;
-  background: var(--glass-b);
+  background: var(--content-tint);
 }
 .service-contact strong { color: var(--ink); font-size: clamp(18px, 3vw, 26px); white-space: nowrap; }
 .service-page .footer { margin-top: 22px; }
@@ -129,6 +141,7 @@
   .service-hero, .service-contact-card { grid-template-columns: minmax(0, 1fr); }
   .service-hero h1 { font-size: clamp(33px, 7vw, 58px); max-width: 16ch; }
   .service-page-section { scroll-margin-top: calc(78px + env(safe-area-inset-top, 0px)); }
+  .service-map { padding: 15px 19px; }
 }
 
 @media print {
@@ -137,6 +150,8 @@
     --muted: #354357;
     --blue: #204f8a;
     --edge: #c5d0dc;
+    --content-line: #c5d0dc;
+    --content-tint: #f3f6fa;
     background: white;
   }
   .service-page :is(.ambient, .skip-main, .service-breadcrumbs, .header-tools, .nav, .actions, .service-map, .footer-nav, .btn) {
@@ -155,3 +170,12 @@
   .service-contact-card { padding: 14px; }
   .service-contact { margin-top: 12px; }
 }
+
+.service-map-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 5px;
+}
+.service-map-heading .service-map-title { margin: 0; }
+.service-map-heading .service-emblem { flex: 0 0 52px; }

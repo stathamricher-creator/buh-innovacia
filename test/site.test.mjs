@@ -87,7 +87,7 @@ test('server HTML enables consultations and advertises the same-origin preview i
   assert.equal(page.status, 200);
   assert.match(page.data, /<form id="leadForm"/);
   assert.match(page.data, new RegExp(consentVersion.replaceAll('.', '\\.')));
-  assert.match(page.data, /content="http:\/\/localhost:3000\/media\/cover.jpg"/);
+  assert.match(page.data, /content="http:\/\/localhost:3000\/media\/cover.jpg\?v=[0-9a-f]{12}"/);
   const schema = JSON.parse(page.data.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(schema.url, origin + '/');
   assert.equal(schema.hasOfferCatalog.itemListElement.length, 5);
@@ -108,6 +108,8 @@ test('public assets support cache validators and HEAD without exposing server fi
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
     ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
+    ['/media/manrope-v23-cyrillic.woff2','font/woff2'], ['/media/manrope-v23-latin.woff2','font/woff2'],
+    ['/media/manrope-OFL.txt','text/plain'],
   ]) {
     const asset = await request(path);
     assert.equal(asset.status, 200, path);

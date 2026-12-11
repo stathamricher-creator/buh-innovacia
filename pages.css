@@ -1,3 +1,20 @@
+/* Manrope is served locally under the SIL Open Font License. */
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./media/manrope-v23-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Manrope;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./media/manrope-v23-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root {
   color-scheme: light;
   --bg: #f3f7fd;
@@ -96,4 +113,55 @@ button:disabled { opacity: .6; cursor: wait; }
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 650;
+}
+
+/* Document and staff surfaces follow the public site palette. */
+:root {
+  --document-tint: #e9f2ff;
+  --document-mark: #537c34;
+}
+:root[data-theme="dark"] {
+  --document-tint: #1b3555;
+  --document-mark: #b6df80;
+}
+body { background: radial-gradient(ellipse at 86% 6%, var(--document-tint), transparent 67%), var(--bg); }
+.bar {
+  min-height: 62px;
+  padding-block: 9px;
+  border-radius: 20px;
+}
+.bar a { display: inline-flex; min-height: 44px; align-items: center; }
+.bar a:first-child { color: var(--ink); }
+.bar a:first-child::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--document-mark);
+  border-radius: 50%;
+  margin-inline-end: 9px;
+}
+.page h1 { font-size: clamp(1.7rem, 3.9vw, 2.85rem); line-height: 1.12; }
+.page > p:not(.notice, .version), .lead .message { max-width: 68ch; }
+.notice {
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--document-tint);
+}
+button { min-height: 44px; }
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--document-tint); }
+.admin-filter {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--document-tint);
+}
+.lead .actions { margin-top: 11px; }
+.lead-status { background: var(--document-tint); }
+@media (max-width: 380px) {
+  .bar { padding-inline: 12px; }
+  .bar a { font-size: .88rem; }
+}
+@media (forced-colors: active) {
+  .bar a:first-child::before { background: CanvasText; }
 }
