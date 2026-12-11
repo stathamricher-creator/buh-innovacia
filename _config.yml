@@ -6,3 +6,4 @@ exclude:
   - Caddyfile
   - README.md
   - data/
+  - test/

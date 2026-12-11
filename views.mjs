@@ -60,7 +60,15 @@ export function renderLegal(path, { address, email, retentionDays, version, prod
     : page;
 }
 
-export function renderAdmin(leads, services, page, pages, activity) {
+export function renderAdmin({ leads, services, page, pages, activity, filter, count, newCount }) {
+  const selectOptions = (options, selected) => Object.entries(options)
+    .map(([value, name]) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(name)}</option>`).join('');
+  const pageUrl = next => {
+    const params = new URLSearchParams({ page: String(next) });
+    if (filter.status) params.set('status', filter.status);
+    if (filter.service) params.set('service', filter.service);
+    return '?' + escapeHtml(params.toString());
+  };
   const sourceNames = { direct: 'Без метки', yandex: 'Яндекс', vk: 'VK', max: 'MAX', other: 'Другой источник' };
   const totals = activity.map(({ source, event, count }) => `<li>${sourceNames[source]} · ${event === 'lead' ? 'Заявки' : 'Клики по контактам MAX'} · ${count}</li>`).join('');
   const cards = leads.map(lead => {
@@ -68,7 +76,7 @@ export function renderAdmin(leads, services, page, pages, activity) {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
     }).format(lead.received_at);
     return `<article class="lead">
-      <h2>${escapeHtml(services[lead.service])}</h2>
+      <h2>${escapeHtml(services[lead.service] ?? services.other)}</h2>
       <p>${date} МСК · ${lead.status === 'new' ? 'Новая' : 'Обработана'}</p>
       <p><strong>${escapeHtml(lead.name)}</strong> · ${escapeHtml(lead.phone)}</p>
       ${lead.message ? `<p class="message">${escapeHtml(lead.message)}</p>` : ''}
@@ -80,16 +88,22 @@ export function renderAdmin(leads, services, page, pages, activity) {
     </article>`;
   }).join('');
   return layout('Заявки на консультацию', `
+    <form class="admin-filter" action="/admin" method="get" aria-label="Фильтры заявок">
+      <label>Статус<select name="status">${selectOptions({ '': 'Все статусы', new: 'Новые', processed: 'Обработанные' }, filter.status)}</select></label>
+      <label>Услуга<select name="service">${selectOptions({ '': 'Все услуги', ...services }, filter.service)}</select></label>
+      <div class="actions"><button type="submit">Показать</button><a href="/admin">Сбросить</a></div>
+    </form>
+    <p class="version">Новых заявок всего: ${newCount}. Найдено по фильтрам: ${count}.</p>
     <details>
       <summary>Обращения за последние 30 дней</summary>
       ${totals ? `<ul>${totals}</ul>` : '<p>Данных пока нет.</p>'}
     </details>
     <p id="adminStatus" role="status"></p>
-    ${cards || '<p>Заявок пока нет.</p>'}
+    ${cards || '<p>Подходящих заявок пока нет.</p>'}
     ${pages > 1 ? `<nav class="actions" aria-label="Страницы заявок">
-      ${page > 1 ? `<a href="?page=${page - 1}">Назад</a>` : ''}
+      ${page > 1 ? `<a href="${pageUrl(page - 1)}">Назад</a>` : ''}
       <span>${page} из ${pages}</span>
-      ${page < pages ? `<a href="?page=${page + 1}">Вперёд</a>` : ''}
+      ${page < pages ? `<a href="${pageUrl(page + 1)}">Вперёд</a>` : ''}
     </nav>` : ''}
   `, '<script src="/site.js" defer></script>');
 }

@@ -65,8 +65,10 @@ const insert = db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
 `);
 const find = db.prepare('SELECT * FROM leads WHERE id = ?');
-const list = db.prepare('SELECT * FROM leads ORDER BY received_at DESC, id LIMIT 50 OFFSET ?');
-const total = db.prepare('SELECT count(*) AS count FROM leads');
+const leadFilter = "WHERE (? = '' OR status = ?) AND (? = '' OR service = ?)";
+const list = db.prepare(`SELECT * FROM leads ${leadFilter} ORDER BY received_at DESC, id LIMIT 50 OFFSET ?`);
+const total = db.prepare(`SELECT count(*) AS count FROM leads ${leadFilter}`);
+const newLeadCount = db.prepare("SELECT count(*) AS count FROM leads WHERE status = 'new'");
 const mark = db.prepare("UPDATE leads SET status = 'processed' WHERE id = ?");
 const remove = db.prepare('DELETE FROM leads WHERE id = ?');
 const recordActivity = db.prepare(`
@@ -97,6 +99,7 @@ setInterval(() => {
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const site = read('./index.html')
+  .replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/')
   .replaceAll('__CONSENT_VERSION__', version)
   .replace('<form hidden id="leadForm"', '<form id="leadForm"')
   .replace(/<!-- STATIC_CONSULTATION -->[\s\S]*?<!-- \/STATIC_CONSULTATION -->/,
@@ -106,8 +109,21 @@ const site = read('./index.html')
   .replace('<!-- MAX_CONTACT_LINK -->', () => directMax
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
-const frontend = read('./site.js');
-const css = read('./pages.css');
+const staticTypes = new Map([
+  ['/interface.js', 'text/javascript; charset=utf-8'],
+  ['/chooser.js', 'text/javascript; charset=utf-8'],
+  ['/site.js', 'text/javascript; charset=utf-8'],
+  ['/main.css', 'text/css; charset=utf-8'],
+  ['/pages.css', 'text/css; charset=utf-8'],
+  ['/media/logo.webp', 'image/webp'],
+  ['/media/icon.png', 'image/png'],
+  ['/media/cover.jpg', 'image/jpeg'],
+]);
+const staticAssets = new Map([...staticTypes].map(([path, type]) => {
+  const content = readFileSync(new URL('.' + path, import.meta.url));
+  const tag = `W/"${createHash('sha256').update(content).digest('hex')}"`;
+  return [path, { content, type, tag }];
+}));
 const legalConfig = { address, email, retentionDays, version, production };
 
 function send(res, status, content, type = 'text/html; charset=utf-8', headers = {}) {
@@ -204,10 +220,21 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
   try {
     const url = new URL(req.url, origin);
     const path = url.pathname;
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const asset = staticAssets.get(path);
+      if (asset) {
+        const headers = { 'Cache-Control': 'public, max-age=3600', ETag: asset.tag };
+        const matching = req.headers['if-none-match']?.split(',').some(value => {
+          const tag = value.trim().replace(/^W\//, '');
+          return tag === '*' || tag === asset.tag.slice(2);
+        });
+        if (matching) return send(res, 304, undefined, asset.type, headers);
+        headers['Content-Length'] = asset.content.length;
+        return send(res, 200, req.method === 'HEAD' ? undefined : asset.content, asset.type, headers);
+      }
+    }
     if (req.method === 'GET') {
       if (path === '/' || path === '/index.html') return send(res, 200, site);
-      if (path === '/site.js') return send(res, 200, frontend, 'text/javascript; charset=utf-8');
-      if (path === '/pages.css') return send(res, 200, css, 'text/css; charset=utf-8');
       if (['/privacy', '/privacy.html', '/consent', '/consent.html'].includes(path)) {
         return send(res, 200, renderLegal(path.replace(/\.html$/, ''), legalConfig));
       }
@@ -257,9 +284,20 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
         });
       }
       if (path === '/admin' && req.method === 'GET') {
-        const pages = Math.max(1, Math.ceil(total.get().count / 50));
+        const statusParam = url.searchParams.get('status');
+        const serviceParam = url.searchParams.get('service');
+        const status = ['new', 'processed'].includes(statusParam) ? statusParam : '';
+        const service = Object.hasOwn(services, serviceParam) ? serviceParam : '';
+        const filter = [status, status, service, service];
+        const count = total.get(...filter).count;
+        const pages = Math.max(1, Math.ceil(count / 50));
         const page = Math.min(pages, Math.max(1, parseInt(url.searchParams.get('page'), 10) || 1));
-        return send(res, 200, renderAdmin(list.all((page - 1) * 50), services, page, pages, activitySummary.all(dayAgo(29))));
+        return send(res, 200, renderAdmin({
+          leads: list.all(...filter, (page - 1) * 50), services, page, pages, count,
+          activity: activitySummary.all(dayAgo(29)),
+          filter: { status, service },
+          newCount: newLeadCount.get().count,
+        }));
       }
       if (path === '/admin/lead' && req.method === 'POST') {
         requireOrigin(req);
@@ -286,4 +324,5 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
     return json(res, 500, { error: 'Сервис временно недоступен. Попробуйте позже.' });
   }
 });
-server.listen(port, process.env.HOST ?? '127.0.0.1');
+export { server };
+if (import.meta.main) server.listen(port, process.env.HOST ?? '127.0.0.1');
