@@ -72,6 +72,8 @@ test('static HTML has working fragments and repository-relative resources', () =
   assert.match(html, /<form hidden id="leadForm"/);
   assert.match(html, /<noscript><p>Для обращения в MAX найдите нас по номеру/);
   assert.match(html, /<a class="skip-main" href="#top">/);
+  assert.match(html, /id="consultCopyStatus"[^>]+role="status"/);
+  for (const [, anchor] of html.matchAll(/data-copy-service="([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
   assert.doesNotMatch(html, /data:image\/webp|id="ambientGL"|Вымышленный пример/);
   const approach = html.match(/<section[^>]* id="advantages"[\s\S]*?<\/section>/)[0];
   assert.match(approach, /20 лет опыта в бухгалтерии/);
@@ -83,6 +85,14 @@ test('server HTML enables consultations and advertises the same-origin preview i
   assert.match(page.data, /<form id="leadForm"/);
   assert.match(page.data, new RegExp(consentVersion.replaceAll('.', '\\.')));
   assert.match(page.data, /content="http:\/\/localhost:3000\/media\/cover.jpg"/);
+  const schema = JSON.parse(page.data.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema.url, origin + '/');
+  assert.equal(schema.hasOfferCatalog.itemListElement.length, 5);
+  for (const offer of schema.hasOfferCatalog.itemListElement) {
+    const link = new URL(offer.itemOffered.url);
+    assert.equal(link.origin, origin);
+    assert.ok(html.includes('id="' + link.hash.slice(1) + '"'), link.hash);
+  }
   assert.doesNotMatch(page.data, /__CONSENT_VERSION__|id="pagesContact"/);
   const privacy = await request('/privacy.html');
   assert.match(privacy.data, /buhinnovatio@bk\.ru/);
@@ -148,6 +158,10 @@ test('staff can filter, complete and delete a lead after authentication', async 
   assert.equal((await act(hr.id, 'process')).status, 200);
   page = await admin('/admin?status=processed&service=hr');
   assert.match(page.data, /Кадры/);
+  assert.match(page.data, /href="tel:\+79995551234"/);
+  assert.equal(page.headers['X-Robots-Tag'], 'noindex, nofollow');
+  assert.equal((await act(hr.id, 'reopen')).status, 200);
+  assert.equal(db.prepare('SELECT status FROM leads WHERE id = ?').get(hr.id).status, 'new');
   assert.equal((await act(hr.id, 'delete')).status, 200);
   assert.equal(db.prepare('SELECT id FROM leads WHERE id = ?').get(hr.id), undefined);
   const invalid = await admin('/admin?status=<script>&service=<script>');
