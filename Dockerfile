@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
 COPY --chown=node:node server.mjs views.mjs service-catalog.mjs site.js interface.js chooser.js theme.js attribution.js main.css pages.css service-page.css ./
-COPY --chown=node:node *.html ./
+COPY --chown=node:node *.html sitemap.xml ./
 COPY --chown=node:node media ./media
 COPY --chown=node:node scripts/backup-leads.mjs ./scripts/backup-leads.mjs
 RUN install -d -m 0700 -o node -g node /app/data

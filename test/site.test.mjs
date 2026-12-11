@@ -310,3 +310,12 @@ test('SQLite backup restores the saved test lead and never replaces an existing 
   await assert.rejects(backupLeads(dbPath, target), { code: 'EEXIST' });
   await assert.rejects(backupLeads(dbPath, new URL('../public.sqlite', import.meta.url).pathname), /outside the site directory/);
 });
+
+test('sitemap lists public service pages on the deployed origin only', async () => {
+  const map = await request('/sitemap.xml');
+  assert.equal(map.status, 200);
+  assert.match(map.headers['Content-Type'], /^application\/xml/);
+  const links = [...map.data.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url);
+  assert.deepEqual(links, [origin + '/', ...serviceCatalog.map(service=>origin+'/'+service.slug)]);
+  assert.doesNotMatch(map.data, /\/admin|\/api\/|\/privacy|\/consent/);
+});

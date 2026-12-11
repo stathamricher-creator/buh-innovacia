@@ -99,9 +99,10 @@ setInterval(() => {
 }, 3600000).unref();
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
-const publicHtml = name => read(name).replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/');
-const servicePages = new Map(serviceCatalog.map(({slug}) => ['/' + slug, publicHtml('./' + slug)]));
-const site = publicHtml('./index.html')
+const publicDocument = name => read(name).replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/');
+const sitemap = publicDocument('./sitemap.xml');
+const servicePages = new Map(serviceCatalog.map(({slug}) => ['/' + slug, publicDocument('./' + slug)]));
+const site = publicDocument('./index.html')
   .replaceAll('__CONSENT_VERSION__', version)
   .replace('<form hidden id="leadForm"', '<form id="leadForm"')
   .replace('<!-- MAX_CHAT_LINK -->', () => directMax
@@ -239,6 +240,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
     }
     if (req.method === 'GET') {
       if (path === '/' || path === '/index.html') return send(res, 200, site);
+      if (path === '/sitemap.xml') return send(res, 200, sitemap, 'application/xml; charset=utf-8');
       if (servicePages.has(path)) return send(res, 200, servicePages.get(path));
       if (['/privacy', '/privacy.html', '/consent', '/consent.html'].includes(path)) {
         return send(res, 200, renderLegal(path.replace(/\.html$/, ''), legalConfig));
