@@ -22,7 +22,7 @@
 
 В разделе `/admin` показываются агрегированные клики по контактам MAX и принятые заявки за последние 30 дней. Для рекламы задавайте `utm_source=yandex`, `utm_source=vk` или `utm_source=max`. Счётчики не содержат идентификаторов посетителя или заявки, хранятся до 90 дней и не используют стороннюю аналитику.
 
-Прямые ссылки для услуг: `/#registration`, `/#accounting`, `/#restoration`.
+Прямые ссылки для услуг: `/#registration`, `/#accounting`, `/#restoration`. Состав обслуживания: `/#buhgalterskoe-obsluzhivanie`, `/#kadrovoe-obsluzhivanie`, `/#upravlencheskiy-uchet`.
 
 ## Обработка персональных данных
 

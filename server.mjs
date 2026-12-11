@@ -7,7 +7,9 @@ import { renderLegal, renderAdmin, escapeHtml } from './views.mjs';
 
 const services = Object.freeze({
   reg: 'Регистрация ООО и ИП',
-  acc: 'Ведение бухучёта',
+  acc: 'Бухгалтерское обслуживание',
+  hr: 'Кадровое обслуживание',
+  management: 'Управленческий учёт',
   restore: 'Восстановление бухучёта',
   other: 'Другая задача',
 });
