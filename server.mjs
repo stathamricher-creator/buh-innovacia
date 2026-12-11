@@ -96,6 +96,11 @@ setInterval(() => {
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const site = read('./index.html')
   .replaceAll('__CONSENT_VERSION__', version)
+  .replace('<form hidden id="leadForm"', '<form id="leadForm"')
+  .replace(/<!-- STATIC_CONSULTATION -->[\s\S]*?<!-- \/STATIC_CONSULTATION -->/,
+    () => directMax
+      ? `<p><a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a></p>`
+      : '<p>Для обращения в MAX найдите нас по номеру <button class="copy-btn" type="button" data-copy="+79673004422" aria-label="Скопировать номер для MAX +7 967 300-44-22">+7 967 300-44-22 ⧉</button>.</p>')
   .replace('<!-- MAX_CONTACT_LINK -->', () => directMax
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
@@ -201,7 +206,9 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
       if (path === '/' || path === '/index.html') return send(res, 200, site);
       if (path === '/site.js') return send(res, 200, frontend, 'text/javascript; charset=utf-8');
       if (path === '/pages.css') return send(res, 200, css, 'text/css; charset=utf-8');
-      if (path === '/privacy' || path === '/consent') return send(res, 200, renderLegal(path, legalConfig));
+      if (['/privacy', '/privacy.html', '/consent', '/consent.html'].includes(path)) {
+        return send(res, 200, renderLegal(path.replace(/\.html$/, ''), legalConfig));
+      }
       if (path === '/health') return json(res, 200, { ok: true });
     }
     if (path === '/api/leads' && req.method === 'POST') {

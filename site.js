@@ -1,5 +1,5 @@
 const form = document.getElementById('leadForm');
-if (form) {
+if (form && !form.hidden) {
   const ref = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
   const source = ['yandex', 'vk', 'max'].includes(ref) ? ref : ref ? 'other' : 'direct';
   document.addEventListener('click', event => {
