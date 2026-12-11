@@ -1,0 +1,244 @@
+import assert from 'node:assert/strict';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { DatabaseSync } from 'node:sqlite';
+import { Script, runInNewContext } from 'node:vm';
+import { after, test } from 'node:test';
+
+const root = new URL('../', import.meta.url);
+const fixture = mkdtempSync(join(tmpdir(), 'buh-tests-'));
+const dbPath = join(fixture, 'leads.sqlite');
+const origin = 'http://localhost:3000';
+const password = 'local-test-admin-password';
+Object.assign(process.env, {
+  NODE_ENV: 'test',
+  LEADS_DB: dbPath,
+  OPERATOR_ADDRESS: 'г. Краснодар',
+  PRIVACY_EMAIL: 'buhinnovatio@bk.ru',
+  ADMIN_PASSWORD: password,
+  PUBLIC_ORIGIN: origin,
+  RETENTION_DAYS: '90',
+  MAX_CHAT_URL: '',
+});
+const { server } = await import('../server.mjs');
+const handle = server.listeners('request')[0];
+const db = new DatabaseSync(dbPath);
+const auth = 'Basic ' + Buffer.from('admin:' + password).toString('base64');
+const consentVersion = '2026-12-11.1-r90';
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const html = read('index.html');
+after(() => {
+  db.close();
+  rmSync(fixture, { recursive: true, force: true });
+});
+
+async function request(path, options = {}) {
+  const {
+    method = 'GET', body, authorization,
+    requestOrigin = origin, contentType = 'application/json',
+    headers = {}, ip = '127.0.0.1',
+  } = options;
+  const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
+  Object.assign(req, {
+    url: path, method, socket: { remoteAddress: ip },
+    headers: { authorization, origin: requestOrigin, 'content-type': contentType, ...headers },
+  });
+  const result = {};
+  await handle(req, {
+    writeHead(status, responseHeaders) { Object.assign(result, { status, headers: responseHeaders }); },
+    end(data) { result.data = data; },
+  });
+  return result;
+}
+const post = (body, options) => request('/api/leads', { method: 'POST', body, ...options });
+const sample = overrides => ({
+  id: randomUUID(), name: 'Тест', phone: '+7 (999) 555-12-34',
+  service: 'restore', message: '<img src=x>', consent: true, consentVersion,
+  source: 'yandex', ...overrides,
+});
+
+test('static HTML has working fragments and repository-relative resources', () => {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
+  for (const [, path] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
+    assert.ok(existsSync(new URL(path, root)), path);
+  }
+  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(code);
+  for (const source of ['interface.js', 'chooser.js', 'site.js']) new Script(read(source));
+  assert.match(html, /<form hidden id="leadForm"/);
+  assert.match(html, /<noscript><p>Для обращения в MAX найдите нас по номеру/);
+  assert.match(html, /<a class="skip-main" href="#top">/);
+  assert.doesNotMatch(html, /data:image\/webp|id="ambientGL"|Вымышленный пример/);
+  const approach = html.match(/<section[^>]* id="advantages"[\s\S]*?<\/section>/)[0];
+  assert.match(approach, /20 лет опыта в бухгалтерии/);
+});
+
+test('server HTML enables consultations and advertises the same-origin preview image', async () => {
+  const page = await request('/');
+  assert.equal(page.status, 200);
+  assert.match(page.data, /<form id="leadForm"/);
+  assert.match(page.data, new RegExp(consentVersion.replaceAll('.', '\\.')));
+  assert.match(page.data, /content="http:\/\/localhost:3000\/media\/cover.jpg"/);
+  assert.doesNotMatch(page.data, /__CONSENT_VERSION__|id="pagesContact"/);
+  const privacy = await request('/privacy.html');
+  assert.match(privacy.data, /buhinnovatio@bk\.ru/);
+  assert.equal((await request('/consent.html')).status, 200);
+});
+
+test('public assets support cache validators and HEAD without exposing server files', async () => {
+  for (const [path, type] of [
+    ['/main.css', 'text/css'], ['/pages.css', 'text/css'],
+    ['/interface.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
+  ]) {
+    const asset = await request(path);
+    assert.equal(asset.status, 200, path);
+    assert.ok(asset.headers['Content-Type'].startsWith(type), path);
+    assert.ok(asset.headers['Cache-Control'].startsWith('public'), path);
+    assert.equal(asset.headers['Content-Length'], asset.data.length, path);
+    const sha = createHash('sha256').update(asset.data).digest('hex');
+    assert.equal(asset.headers.ETag, `W/"${sha}"`, path);
+    const head = await request(path, { method: 'HEAD' });
+    assert.equal(head.status, 200, path);
+    assert.equal(head.data, undefined, path);
+    const cached = await request(path, { headers: { 'if-none-match': `"old", "${sha}"` } });
+    assert.equal(cached.status, 304, path);
+    assert.equal(cached.data, undefined, path);
+  }
+  for (const path of ['/server.mjs', '/.env', '/data/leads.sqlite', '/test/site.test.mjs']) {
+    assert.equal((await request(path)).status, 404);
+  }
+});
+
+test('consultations validate input, consent and origin and keep one record on retry', async () => {
+  const lead = sample();
+  assert.equal((await post({ ...lead, name: '   ' })).status, 422);
+  assert.equal((await post({ ...lead, phone: '123' })).status, 422);
+  assert.equal((await post({ ...lead, consent: false })).status, 422);
+  assert.equal((await post({ ...lead, consentVersion: 'old' })).status, 422);
+  assert.equal((await post({ ...lead, service: 'unknown' })).status, 422);
+  assert.equal((await post(lead, { requestOrigin: 'https://other.invalid' })).status, 403);
+  const first = await post(lead);
+  assert.equal(first.status, 201);
+  assert.equal(JSON.parse(first.data).id, lead.id);
+  assert.equal((await post(lead)).status, 200);
+  assert.equal((await post({ ...lead, name: 'Новое' })).status, 409);
+  assert.equal(db.prepare('SELECT count(*) AS count FROM leads WHERE id = ?').get(lead.id).count, 1);
+});
+
+test('staff can filter, complete and delete a lead after authentication', async () => {
+  const hr = sample({ service: 'hr', name: 'Кадры' });
+  const finance = sample({ service: 'management', name: 'Финансы' });
+  for (const lead of [hr, finance]) assert.equal((await post(lead)).status, 201);
+  assert.equal((await request('/admin')).status, 401);
+  const admin = path => request(path, { authorization: auth });
+  const act = (id, action, options) => request('/admin/lead', {
+    authorization: auth, method: 'POST', body: { id, action }, ...options,
+  });
+  let page = await admin('/admin?status=new&service=hr');
+  assert.match(page.data, /Кадры|Кадровое обслуживание/);
+  assert.match(page.data, /Найдено по фильтрам: 1/);
+  assert.match(page.data, /&lt;img src=x&gt;/);
+  assert.doesNotMatch(page.data, /<img src=x>|<strong>Финансы<\/strong>/);
+  assert.equal((await act(hr.id, 'process', { requestOrigin: 'https://other.invalid' })).status, 403);
+  assert.equal((await act(hr.id, 'process')).status, 200);
+  page = await admin('/admin?status=processed&service=hr');
+  assert.match(page.data, /Кадры/);
+  assert.equal((await act(hr.id, 'delete')).status, 200);
+  assert.equal(db.prepare('SELECT id FROM leads WHERE id = ?').get(hr.id), undefined);
+  const invalid = await admin('/admin?status=<script>&service=<script>');
+  assert.doesNotMatch(invalid.data, /value="<script>"/);
+});
+
+test('valid consultation codes keep working from all six chooser outcomes', async () => {
+  for (const service of ['restore', 'acc', 'hr', 'management', 'reg', 'other']) {
+    const lead = sample({ service });
+    const res = await post(lead, { ip: '127.0.0.2' });
+    assert.equal(res.status, 201, service);
+    assert.equal(db.prepare('SELECT service FROM leads WHERE id = ?').get(lead.id).service, service);
+  }
+});
+
+test('chooser matches every option to a useful result, checklist and editable MAX draft', () => {
+  const elements = new Map();
+  let selected;
+  function element() {
+    return {
+      hidden: true, dataset: {}, listeners: new Map(), value: '',
+      addEventListener(event, callback) { this.listeners.set(event, callback); },
+      querySelector() { return selected && { value: selected }; },
+      replaceChildren(...children) { this.children = children; },
+    };
+  }
+  const doc = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, element());
+      return elements.get(id);
+    },
+    createElement() { return element(); },
+  };
+  doc.getElementById('leadForm').elements = { service: element() };
+  const expected = {
+    restore: '#restoration',
+    acc: '#buhgalterskoe-obsluzhivanie',
+    hr: '#kadrovoe-obsluzhivanie',
+    management: '#upravlencheskiy-uchet',
+    reg: '#registration',
+    other: '#faq',
+  };
+  runInNewContext(read('chooser.js'), {
+    document: doc, window: { addEventListener() {} }, location: { hash: '' },
+  });
+  assert.equal(doc.getElementById('choose-service').hidden, false);
+  assert.equal(doc.getElementById('recommendationActions').hidden, true);
+  for (const [service, anchor] of Object.entries(expected)) {
+    selected = service;
+    doc.getElementById('chooseOptions').listeners.get('change')();
+    assert.equal(doc.getElementById('recommendationActions').hidden, false);
+    assert.equal(doc.getElementById('recommendationConsult').dataset.service, service);
+    assert.equal(doc.getElementById('recommendationLink').href, anchor);
+    assert.equal(doc.getElementById('recommendationPoints').children.length, 2);
+    doc.getElementById('consultDialog').listeners.get('consultation:open')({ detail: { service } });
+    assert.equal(doc.getElementById('consultMessage').hidden, false);
+    assert.match(doc.getElementById('consultDraft').value, /^Здравствуйте!/);
+  }
+  const draft = doc.getElementById('consultDraft');
+  draft.value = 'Мой черновик';
+  doc.getElementById('consultDialog').listeners.get('consultation:open')({ detail: { service: 'other' } });
+  assert.equal(draft.value, 'Мой черновик');
+});
+
+test('the process illustration updates its steps for each service', () => {
+  const htmlGraphic = html.match(/<div class="chart-labels"[\s\S]*?<\/div>/)[0];
+  assert.equal((htmlGraphic.match(/class="chart-step"/g) ?? []).length, 3);
+  const elements = new Map();
+  function element() {
+    return { textContent: '', dataset: {}, listeners: new Map(),
+      addEventListener(event, callback) { this.listeners.set(event, callback); },
+      setAttribute() {},
+    };
+  }
+  const doc = { getElementById(id) {
+    if (!elements.has(id)) elements.set(id, element());
+    return elements.get(id);
+  } };
+  const buttons = Array.from({length:3}, element);
+  const stageScript = read('interface.js').match(/const illustration = document\.getElementById\('visual'\);[\s\S]*?updateStages\(\);/)[0];
+  runInNewContext(stageScript, {document:doc, steps:buttons, positionMarker() {}, selected:2, shown:2});
+  const visual = doc.getElementById('visual');
+  const expected = {
+    reg: ['Подготовка', 'Оформление', 'Готовность'],
+    acc: ['Первичка', 'Расчёты', 'Отчёты'],
+    restore: ['Проверка', 'Сверка', 'Исправление'],
+  };
+  for (const [service, labels] of Object.entries(expected)) {
+    visual.dataset.service = service;
+    visual.listeners.get('servicechange')();
+    assert.deepEqual(buttons.map(b => b.textContent), labels);
+  }
+  assert.equal(doc.getElementById('m2sub').textContent, 'Исправление данных');
+});

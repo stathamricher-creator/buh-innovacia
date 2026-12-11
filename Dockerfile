@@ -1,6 +1,7 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
-COPY --chown=node:node server.mjs views.mjs site.js pages.css index.html ./
+COPY --chown=node:node server.mjs views.mjs site.js interface.js chooser.js main.css pages.css index.html ./
+COPY --chown=node:node media ./media
 RUN install -d -m 0700 -o node -g node /app/data
 USER node
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 LEADS_DB=/app/data/leads.sqlite
