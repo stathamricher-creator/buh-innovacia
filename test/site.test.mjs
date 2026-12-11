@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { Script, runInNewContext } from 'node:vm';
 import { after, test } from 'node:test';
 import { serviceCatalog } from '../service-catalog.mjs';
+import { stampAssets } from '../scripts/refresh-assets.mjs';
 
 const root = new URL('../', import.meta.url);
 const fixture = mkdtempSync(join(tmpdir(), 'buh-tests-'));
@@ -70,6 +71,7 @@ test('static HTML has working fragments and repository-relative resources', () =
   }
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(code);
   for (const source of ['interface.js', 'theme.js', 'chooser.js', 'attribution.js', 'site.js']) new Script(read(source));
+  assert.equal(stampAssets(html), html);
   assert.match(html, /<form hidden id="leadForm"/);
   assert.match(html, /<noscript><p>Для обращения в MAX найдите нас по номеру/);
   assert.match(html, /<a class="skip-main" href="#top">/);
@@ -268,6 +270,7 @@ test('all five service pages expose consistent contacts, canonical URLs and same
     assert.ok(rendered.data.includes('href="./?consult=' + service.key + '#max"'));
     assert.match(rendered.data, /\+7 967 300-44-22/);
     const local = read(service.slug);
+    assert.equal(stampAssets(local), local);
     for (const [, path] of local.matchAll(/(?:href|src)="\.\/([^"#]+)"/g)) {
       assert.ok(existsSync(new URL(path, root)), path);
     }
@@ -290,4 +293,20 @@ test('known advertising sources reach same-origin contact links without copying 
   callbacks.forEach(callback => callback());
   assert.equal(links[0].href,'https://example.test/?consult=restore&utm_source=yandex#max');
   assert.equal(links[1].href,'https://external.test/#max');
+});
+
+test('SQLite backup restores the saved test lead and never replaces an existing copy', async () => {
+  const { backupLeads } = await import('../scripts/backup-leads.mjs');
+  const lead = sample();
+  assert.equal((await post(lead, { ip: '127.0.0.3' })).status, 201);
+  const target = join(fixture, 'verified-backup.sqlite');
+  assert.equal(await backupLeads(dbPath, target), target);
+  const copy = new DatabaseSync(target, { readOnly: true });
+  try {
+    assert.equal(copy.prepare('SELECT id FROM leads WHERE id = ?').get(lead.id).id, lead.id);
+  } finally {
+    copy.close();
+  }
+  await assert.rejects(backupLeads(dbPath, target), { code: 'EEXIST' });
+  await assert.rejects(backupLeads(dbPath, new URL('../public.sqlite', import.meta.url).pathname), /outside the site directory/);
 });
