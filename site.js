@@ -16,11 +16,15 @@ if (form && !form.hidden) {
   let previousPayload = '';
   let requestId = '';
 
-  function showStatus(text) {
+  function showStatus(text, state = '') {
     status.hidden = !text;
     status.textContent = text;
+    status.dataset.state = state;
   }
 
+  document.getElementById('consultDialog').addEventListener('consultation:open', () => {
+    if (!submit.disabled && status.dataset.state === 'success') showStatus('');
+  });
   form.addEventListener('input', event => {
     event.target.setCustomValidity?.('');
     if (!submit.disabled) showStatus('');
@@ -55,6 +59,7 @@ if (form && !form.hidden) {
       previousPayload = snapshot;
     }
     submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     showStatus('Отправляем заявку…');
     try {
       const response = await fetch(form.action, {
@@ -65,7 +70,7 @@ if (form && !form.hidden) {
       });
       const result = await response.json();
       if (!response.ok || result.id !== requestId) {
-        showStatus(result.error ?? 'Не удалось отправить заявку. Попробуйте ещё раз.');
+        showStatus(result.error ?? 'Не удалось отправить заявку. Попробуйте ещё раз.', 'error');
         return;
       }
       if ([name.value.trim(), phone.value.trim(), service.value, message.value.trim(), consent.checked]
@@ -73,11 +78,12 @@ if (form && !form.hidden) {
         form.reset();
       }
       previousPayload = '';
-      showStatus('Заявка принята. Мы свяжемся с вами по указанному номеру.');
+      showStatus('Заявка принята. Мы свяжемся с вами по указанному номеру.', 'success');
     } catch {
-      showStatus('Не удалось подтвердить отправку. Данные в форме сохранены. Попробуйте ещё раз.');
+      showStatus('Не удалось подтвердить отправку. Данные в форме сохранены. Попробуйте ещё раз.', 'error');
     } finally {
       submit.disabled = false;
+      form.removeAttribute('aria-busy');
     }
   });
 }

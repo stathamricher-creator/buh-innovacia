@@ -75,14 +75,18 @@ export function renderAdmin({ leads, services, page, pages, activity, filter, co
     const date = new Intl.DateTimeFormat('ru-RU', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
     }).format(lead.received_at);
+    const pending = lead.status === 'new';
+    const dial = lead.phone.trim().replace(/[^+\d]/g, '');
+    const phone = escapeHtml(lead.phone);
+    const contact = /^\+?\d{10,15}$/.test(dial) ? `<a href="tel:${dial}">${phone}</a>` : phone;
     return `<article class="lead">
       <h2>${escapeHtml(services[lead.service] ?? services.other)}</h2>
-      <p>${date} МСК · ${lead.status === 'new' ? 'Новая' : 'Обработана'}</p>
-      <p><strong>${escapeHtml(lead.name)}</strong> · ${escapeHtml(lead.phone)}</p>
+      <p>${date} МСК · <span class="lead-status${pending ? ' lead-status-new' : ''}">${pending ? 'Новая' : 'Обработана'}</span></p>
+      <p><strong>${escapeHtml(lead.name)}</strong> · ${contact}</p>
       ${lead.message ? `<p class="message">${escapeHtml(lead.message)}</p>` : ''}
       <p class="version">Заявка ${escapeHtml(lead.id)} · Согласие ${escapeHtml(lead.consent_version)}</p>
       <div class="actions">
-        ${lead.status === 'new' ? `<button data-id="${lead.id}" data-action="process">Отметить обработанной</button>` : ''}
+        <button data-id="${lead.id}" data-action="${pending ? 'process' : 'reopen'}">${pending ? 'Отметить обработанной' : 'Вернуть в новые'}</button>
         <button data-id="${lead.id}" data-action="delete">Удалить</button>
       </div>
     </article>`;

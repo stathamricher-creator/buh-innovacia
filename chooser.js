@@ -88,9 +88,13 @@
   let selected = '';
 
   function updateDraft(key) {
-    if (!Object.hasOwn(recommendations, key) || key === selected) return;
+    if (key === selected || (key !== 'feedback' && !Object.hasOwn(recommendations, key))) return;
+    const wasFeedback = selected === 'feedback';
     selected = key;
-    draft.value = recommendations[key].draft;
+    draft.value = key === 'feedback'
+      ? 'Здравствуйте! Хочу поделиться отзывом о БУХ-ИННОВАЦИИ. Я обращался за … В работе мне запомнилось …'
+      : recommendations[key].draft;
+    if (key === 'feedback' || wasFeedback) prep.open = key === 'feedback';
     status.textContent = '';
   }
   dialog.addEventListener('consultation:open', event => {

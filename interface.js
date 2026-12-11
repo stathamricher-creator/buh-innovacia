@@ -2,6 +2,9 @@
 (()=>{const root=document.documentElement,$=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const theme=$('theme'),themeIcon=$('themeIcon');function dark(){return root.dataset.theme==='dark'}function syncTheme(){theme.setAttribute('aria-pressed',String(dark()));theme.title=dark()?'Включить светлую тему':'Включить тёмную тему';themeIcon.innerHTML=dark()?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>':'<path d="M20.5 15.4A8.8 8.8 0 0 1 8.6 3.5a8.8 8.8 0 1 0 11.9 11.9Z"/>'}syncTheme();theme.addEventListener('click',()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('buh-theme',root.dataset.theme)}catch(e){}syncTheme()});
 const modes={reg:{title:'Запуск бизнеса',tag:'Этапы работы',top:'Документы и регистрация',bottom:'Понятный процесс',m1:'ООО / ИП',m1sub:'Выбор формата бизнеса',m2:'Документы',m2sub:'Подготовка к подаче',detail:'Регистрация ООО и ИП',desc:'Помогаем выбрать организационную форму, подготовить документы и организовать начало работы.',items:['Выбор ОКВЭД','Подбор системы налогообложения','Подготовка регистрационных документов'],points:[111,111,84,83,82,59,60,62,36,26,20,18,14]},acc:{title:'Ведение бухучёта',tag:'Рабочий процесс',top:'Учёт и отчётность',bottom:'Контроль сроков',m1:'Учёт',m1sub:'Документы и операции',m2:'Отчётность',m2sub:'Подготовка и сдача',detail:'Ведение бухгалтерского учёта',desc:'Организуем регулярное ведение учёта, обработку первичных документов и подготовку отчётности.',items:['Первичные документы и банковские операции','Расчёт зарплаты и налогов','Подготовка бухгалтерской и налоговой отчётности'],points:[105,106,65,72,80,40,52,48,29,39,32,12,17]},restore:{title:'Восстановление учёта',tag:'Сверка данных',top:'Анализ и восстановление',bottom:'Порядок в документах',m1:'Анализ',m1sub:'Выявление расхождений',m2:'Сверка',m2sub:'Исправление данных',detail:'Восстановление учёта',desc:'Анализируем состояние учёта за прошлые периоды, выявляем пробелы и помогаем привести документы в порядок.',items:['Проверка бухгалтерской базы','Восстановление недостающих данных','Сверка расчётов и исправление ошибок'],points:[118,116,112,102,92,76,71,55,43,32,23,19,12]}};
 let active='reg',curr=modes.reg.points.slice(),morph=0;function path(p){return`M5 ${p[0]}C39 ${p[1]} 51 ${p[2]} 89 ${p[3]}C123 ${p[4]} 151 ${p[5]} 183 ${p[6]}C229 ${p[7]} 248 ${p[8]} 280 ${p[9]}C300 ${p[10]} 311 ${p[11]} 325 ${p[12]}`}function setPath(p){const d=path(p.map(v=>Math.round(v*10)/10));$('chartLine').setAttribute('d',d);$('chartArea').setAttribute('d',d+'L325 127H5Z');$('chartDot').setAttribute('cy',p[12]);$('chartHalo').setAttribute('cy',p[12])}function animatePath(target){cancelAnimationFrame(morph);if(reduced.matches){curr=target.slice();setPath(curr);return}const start=curr.slice(),t0=performance.now();function run(t){const a=Math.min(1,(t-t0)/640),e=1-Math.pow(1-a,4);curr=start.map((x,i)=>x+(target[i]-x)*e);setPath(curr);if(a<1)morph=requestAnimationFrame(run)}morph=requestAnimationFrame(run)}const serviceBtns=[...document.querySelectorAll('[data-mode]')];function setMode(key){if(!modes[key]||active===key)return;active=key;const m=modes[key];serviceBtns.forEach(b=>{const sel=b.dataset.mode===key;b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel))});const map={dashTitle:'title',dashTag:'tag',floatTop:'top',floatBottom:'bottom',m1:'m1',m1sub:'m1sub',m2:'m2',m2sub:'m2sub',detailTitle:'detail',detailDesc:'desc'};for(const [id,k] of Object.entries(map))$(id).textContent=m[k];$('detailList').replaceChildren(...m.items.map(item=>{const li=document.createElement('li');li.textContent=item;return li}));const panel=$('detailPanel');panel.getAnimations?.().forEach(a=>a.cancel());if(!reduced.matches&&panel.animate)panel.animate([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});animatePath(m.points);
+const share = $('detailShare');
+share.dataset.copyService = serviceAnchors[key];
+share.setAttribute('aria-label', `Скопировать ссылку на услугу «${m.detail}»`);
 const illustration = $('visual');
 illustration.dataset.service = key;
 illustration.dispatchEvent(new Event('servicechange'));
@@ -17,15 +20,21 @@ serviceBtns.forEach(b=>b.addEventListener('click',()=>{
 }));
 window.addEventListener('hashchange',syncService);
 syncService();
-const dialog=$('consultDialog'),close=$('closeDialog');let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.addEventListener('click',()=>{if(!dialog.open){
+const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
+const canSendLead=!leadForm.hidden;
+let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.addEventListener('click',()=>{if(!dialog.open){
   previousFocus=b;
-  const form=$('leadForm');
+  $('consultCopyStatus').textContent='';
+  const feedback=b.hasAttribute('data-feedback');
   const requestedService=b.dataset.service||(b.hasAttribute('data-service-cta')?active:'');
-  if(requestedService)form.elements.service.value=requestedService;
-  const context=$('modalContext');
-  const label=form.elements.service.selectedOptions[0]?.textContent;
-  context.textContent=requestedService&&requestedService!=='other'?label:'Расскажите, какая бухгалтерская задача стоит перед вами.';
-  dialog.dispatchEvent(new CustomEvent('consultation:open',{detail:{service:requestedService||'other'}}));
+  if(requestedService)leadForm.elements.service.value=requestedService;
+  const value=requestedService||(canSendLead?leadForm.elements.service.value:'other');
+  const label=leadForm.elements.service.selectedOptions[0]?.textContent;
+  $('modalTitle').textContent=feedback?'Поделиться отзывом':'Обсудим ваш бизнес';
+  $('modalContext').textContent=feedback?'Расскажите, с какой задачей обращались и что запомнилось в работе.':
+    value!=='other'?label:'Расскажите, какая бухгалтерская задача стоит перед вами.';
+  leadForm.hidden=!canSendLead||feedback;
+  dialog.dispatchEvent(new CustomEvent('consultation:open',{detail:{service:feedback?'feedback':value}}));
   dialog.showModal();
   document.body.style.overflow='hidden';
 }}));close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{document.body.style.overflow='';previousFocus?.focus()});
@@ -58,13 +67,17 @@ document.addEventListener('keydown', event => {
   if (restoreFocus) menu.focus();
 });
 
-let toastTimer;
+const toastTimers = new Map();
 function toast(message) {
-  const status = $('toast');
+  const status = dialog.open ? $('consultCopyStatus') : $('toast');
   status.textContent = message;
   status.classList.add('visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => status.classList.remove('visible'), 2300);
+  clearTimeout(toastTimers.get(status));
+  toastTimers.set(status, setTimeout(() => {
+    status.classList.remove('visible');
+    if (status.id === 'consultCopyStatus') status.textContent = '';
+    toastTimers.delete(status);
+  }, 2700));
 }
 async function copyText(value) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -95,6 +108,17 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
     toast('Скопировано: ' + value);
   } catch {
     toast('Не удалось скопировать: ' + value);
+  }
+}));
+document.querySelectorAll('[data-copy-service]').forEach(button => button.addEventListener('click', async () => {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = button.dataset.copyService;
+  try {
+    await copyText(url.href);
+    toast('Ссылка на услугу скопирована');
+  } catch {
+    toast('Не удалось скопировать ссылку');
   }
 }));
 let x=0,y=0,pointerFrame=0,hoverGlass=null,hoverRect=null,visualRect=null,insideVisual=false;const visual=$('visual');function resetVisual(){insideVisual=false;visualRect=null;for(const [k,v] of [['--rx','0deg'],['--ry','0deg'],['--px','0px'],['--py','0px']])visual.style.setProperty(k,v)}function pointerTick(){pointerFrame=0;if(reduced.matches||!fine.matches)return;if(insideVisual&&visualRect){const r=visualRect,nx=Math.max(-1,Math.min(1,(x-r.left-r.width/2)/(r.width/2))),ny=Math.max(-1,Math.min(1,(y-r.top-r.height/2)/(r.height/2)));visual.style.setProperty('--rx',(-ny*2.7).toFixed(2)+'deg');visual.style.setProperty('--ry',(nx*3.3).toFixed(2)+'deg');visual.style.setProperty('--px',(nx*5).toFixed(1)+'px');visual.style.setProperty('--py',(ny*4).toFixed(1)+'px')}if(hoverGlass&&hoverRect){const r=hoverRect;hoverGlass.style.setProperty('--shine-x',Math.round((x-r.left-r.width*.5)*.24)+'px');hoverGlass.style.setProperty('--shine-y',Math.round((y-r.top-r.height*.5)*.24)+'px')}}visual.addEventListener('pointerenter',()=>{if(fine.matches&&!reduced.matches){insideVisual=true;visualRect=visual.getBoundingClientRect()}});visual.addEventListener('pointerleave',resetVisual);window.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches)return;x=e.clientX;y=e.clientY;const next=e.target instanceof Element?e.target.closest('.glass,.btn'):null;if(next!==hoverGlass){if(hoverGlass){hoverGlass.classList.remove('shine-live');hoverGlass.style.setProperty('--shine-x','0px');hoverGlass.style.setProperty('--shine-y','0px')}hoverGlass=next;hoverRect=next?next.getBoundingClientRect():null;if(next)next.classList.add('shine-live')}if((insideVisual||hoverGlass)&&!pointerFrame)pointerFrame=requestAnimationFrame(pointerTick)},{passive:true});window.addEventListener('scroll',()=>{if(insideVisual)resetVisual();hoverGlass?.classList.remove('shine-live');hoverGlass=null;hoverRect=null},{passive:true});window.addEventListener('resize',()=>{resetVisual();hoverGlass?.classList.remove('shine-live');hoverGlass=null;hoverRect=null},{passive:true});

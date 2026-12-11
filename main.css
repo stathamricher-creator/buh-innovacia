@@ -388,3 +388,75 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
     scroll-margin-top: calc(78px + env(safe-area-inset-top, 0px));
   }
 }
+
+/* Actions and readable contact details */
+.service-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin-top: auto;
+  width: 100%;
+}
+.share-service {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.service-card-actions .btn { margin-top: 0; }
+.modal {
+  background: linear-gradient(147deg, #f8fbff, #edf5fd);
+}
+[data-theme="dark"] .modal {
+  background: linear-gradient(147deg, #1d385c, #102641);
+}
+#consultDialog::backdrop {
+  background-color: #0714288c;
+}
+.consult-contact {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 11px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--glass-b);
+}
+.modal .consult-contact p { margin: 0; }
+.consult-contact .copy-btn {
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.modal-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blue);
+  min-height: 44px;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.modal-channel svg { height: 15px; width: 15px; }
+.modal-channel span { text-decoration: underline; text-underline-offset: 3px; }
+.modal .consult-copy-status { margin: 0; font-size: 12px; }
+.modal .consult-copy-status:empty { display: none; }
+.modal .form-status[data-state="success"],
+.modal .form-status[data-state="error"] {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--glass-b);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.modal .form-status[data-state="success"] { border-color: var(--blue); }
+.feedback-actions { margin-top: 12px; }
+.feedback-actions .btn { min-height: 44px; }
+@media (max-width: 620px) {
+  .header-tools .icon-btn, #closeDialog { width: 44px; height: 44px; }
+  .modal h2 { margin-right: 46px; }
+}

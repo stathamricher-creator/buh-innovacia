@@ -69,7 +69,7 @@ const leadFilter = "WHERE (? = '' OR status = ?) AND (? = '' OR service = ?)";
 const list = db.prepare(`SELECT * FROM leads ${leadFilter} ORDER BY received_at DESC, id LIMIT 50 OFFSET ?`);
 const total = db.prepare(`SELECT count(*) AS count FROM leads ${leadFilter}`);
 const newLeadCount = db.prepare("SELECT count(*) AS count FROM leads WHERE status = 'new'");
-const mark = db.prepare("UPDATE leads SET status = 'processed' WHERE id = ?");
+const updateStatus = db.prepare('UPDATE leads SET status = ? WHERE id = ?');
 const remove = db.prepare('DELETE FROM leads WHERE id = ?');
 const recordActivity = db.prepare(`
   INSERT INTO activity VALUES (?, ?, ?, 1)
@@ -102,10 +102,9 @@ const site = read('./index.html')
   .replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/')
   .replaceAll('__CONSENT_VERSION__', version)
   .replace('<form hidden id="leadForm"', '<form id="leadForm"')
-  .replace(/<!-- STATIC_CONSULTATION -->[\s\S]*?<!-- \/STATIC_CONSULTATION -->/,
-    () => directMax
-      ? `<p><a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a></p>`
-      : '<p>Для обращения в MAX найдите нас по номеру <button class="copy-btn" type="button" data-copy="+79673004422" aria-label="Скопировать номер для MAX +7 967 300-44-22">+7 967 300-44-22 ⧉</button>.</p>')
+  .replace('<!-- MAX_CHAT_LINK -->', () => directMax
+    ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
+    : '')
   .replace('<!-- MAX_CONTACT_LINK -->', () => directMax
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
@@ -281,6 +280,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
         limit(req, 'admin', 10);
         return send(res, 401, 'Требуется вход.', 'text/plain; charset=utf-8', {
           'WWW-Authenticate': 'Basic realm="Staff", charset="UTF-8"',
+          'X-Robots-Tag': 'noindex, nofollow',
         });
       }
       if (path === '/admin' && req.method === 'GET') {
@@ -297,7 +297,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
           activity: activitySummary.all(dayAgo(29)),
           filter: { status, service },
           newCount: newLeadCount.get().count,
-        }));
+        }), undefined, { 'X-Robots-Tag': 'noindex, nofollow' });
       }
       if (path === '/admin/lead' && req.method === 'POST') {
         requireOrigin(req);
@@ -305,14 +305,14 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
           throw new RequestError(415, 'Ожидается JSON.');
         }
         const { id, action } = await readJson(req);
-        if (typeof id !== 'string' || !idPattern.test(id) || !['process', 'delete'].includes(action)) {
+        if (typeof id !== 'string' || !idPattern.test(id) || !['process', 'reopen', 'delete'].includes(action)) {
           throw new RequestError(400, 'Неверное действие.');
         }
         if (action === 'delete') {
           remove.run(id);
           db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
         } else {
-          mark.run(id);
+          updateStatus.run(action === 'process' ? 'processed' : 'new', id);
         }
         return json(res, 200, { ok: true });
       }
