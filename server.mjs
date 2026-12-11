@@ -110,7 +110,7 @@ const site = publicDocument('./index.html')
     : '')
   .replace('<!-- MAX_CONTACT_LINK -->', () => directMax
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
-    : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
+    : '');
 const staticTypes = new Map([
   ['/interface.js', 'text/javascript; charset=utf-8'],
   ['/theme.js', 'text/javascript; charset=utf-8'],
@@ -123,6 +123,9 @@ const staticTypes = new Map([
   ['/media/logo.webp', 'image/webp'],
   ['/media/icon.png', 'image/png'],
   ['/media/cover.jpg', 'image/jpeg'],
+  ['/media/manrope-v23-cyrillic.woff2', 'font/woff2'],
+  ['/media/manrope-v23-latin.woff2', 'font/woff2'],
+  ['/media/manrope-OFL.txt', 'text/plain; charset=utf-8'],
 ]);
 const staticAssets = new Map([...staticTypes].map(([path, type]) => {
   const content = readFileSync(new URL('.' + path, import.meta.url));

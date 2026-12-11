@@ -35,7 +35,7 @@
 {{schema}}
   </script>
 </head>
-<body class="service-page">
+<body class="service-page" data-profile="{{serviceKey}}">
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
   <div class="ambient" aria-hidden="true"></div>
   <div class="header-wrap wrap">
@@ -72,8 +72,12 @@
           <a class="btn btn-secondary" href="#service-steps">Что входит в работу</a>
         </div>
       </div>
-      <div class="glass service-map" aria-label="Состав работ">
-        <ol>
+      <div class="glass service-map" role="group" aria-labelledby="serviceMapTitle">
+        <div class="service-map-heading">
+          <span class="service-emblem service-emblem-{{serviceKey}}" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="service-map-title" id="serviceMapTitle">Состав работ</p>
+        </div>
+        <ol role="list">
 {{visual}}
         </ol>
       </div>
