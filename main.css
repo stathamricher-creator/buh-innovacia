@@ -475,3 +475,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
   :where(.btn, .icon-btn, .copy-btn, .chooser-options label, .hero-services a) { border: 1px solid ButtonText; }
   .hero-services a:focus-visible, .chooser-options label:focus-within { outline-color: Highlight; }
 }
+
+.service-scope-card h3 a { color: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .17em; }
+.service-scope-card h3 a:hover, .service-scope-card h3 a:focus-visible { color: var(--blue); text-decoration-color: currentColor; }
+

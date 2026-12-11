@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f7fd">
+  <title>{{title}} — БУХ-ИННОВАЦИЯ</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{publicUrl}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="{{shortName}} — БУХ-ИННОВАЦИЯ">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{publicUrl}}">
+  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg">
+  <meta property="og:image:alt" content="БУХ-ИННОВАЦИЯ. Бухгалтерия для бизнеса.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./media/icon.png" type="image/png" sizes="96x96">
+  <script>
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem('buh-theme'); } catch {}
+      const root = document.documentElement;
+      root.dataset.theme = saved === 'light' || saved === 'dark'
+        ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.toggle('economy', navigator.connection?.saveData === true);
+    })();
+  </script>
+  <link rel="stylesheet" href="./main.css">
+  <link rel="stylesheet" href="./service-page.css">
+  <script src="./theme.js" defer></script>
+  <script src="./attribution.js" defer></script>
+  <noscript><style>#theme{display:none!important}</style></noscript>
+  <script type="application/ld+json">
+{{schema}}
+  </script>
+</head>
+<body class="service-page">
+  <a class="skip-main" href="#serviceMain">К основному содержимому</a>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="header-wrap wrap">
+    <header class="topbar glass optical">
+      <a class="brand" href="./" aria-label="БУХ-ИННОВАЦИЯ — главная">
+        <span class="mark company-mark"><img src="./media/logo.webp" alt="" width="192" height="192" decoding="async"></span>
+        <span class="brand-name">БУХ-ИННОВАЦИЯ<small>Инновации в бухгалтерском учёте</small></span>
+      </a>
+      <nav class="nav" aria-label="Основное меню">
+        <a href="./#services" data-source-link>Все услуги</a>
+        <a href="#service-steps">Как проходит работа</a>
+        <a href="#service-contact">Контакты</a>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-btn" id="theme" aria-label="Тёмная тема" aria-pressed="false" type="button">
+          <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.8 8.8 0 0 1 8.6 3.5a8.8 8.8 0 1 0 11.9 11.9Z"/></svg>
+        </button>
+      </div>
+    </header>
+  </div>
+  <main class="wrap service-page-main" id="serviceMain" tabindex="-1">
+    <nav class="service-breadcrumbs" aria-label="Вы находитесь здесь">
+      <a href="./">Главная</a><span aria-hidden="true">/</span>
+      <a href="./#services" data-source-link>Услуги</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{shortName}}</span>
+    </nav>
+    <section class="service-hero" aria-labelledby="serviceTitle">
+      <div>
+        <p class="kicker"><span class="kicker-dot"></span>Для ИП и ООО</p>
+        <h1 id="serviceTitle">{{title}}</h1>
+        <p class="lead">{{lead}}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Обсудить услугу</a>
+          <a class="btn btn-secondary" href="#service-steps">Что входит в работу</a>
+        </div>
+      </div>
+      <div class="glass service-map" aria-label="Состав работ">
+        <ol>
+{{visual}}
+        </ol>
+      </div>
+    </section>
+    <section class="service-page-section" id="service-cases" aria-labelledby="serviceCasesTitle">
+      <div class="lower-heading"><h2 id="serviceCasesTitle">Когда стоит обратиться</h2></div>
+      <div class="lower-grid">
+{{cases}}
+      </div>
+    </section>
+    <section class="service-page-section" id="service-steps" aria-labelledby="serviceStepsTitle">
+      <div class="lower-heading"><h2 id="serviceStepsTitle">Как проходит работа</h2></div>
+      <ol class="service-steps">
+{{steps}}
+      </ol>
+    </section>
+    <section class="service-page-section" id="service-contact" aria-labelledby="serviceContactTitle">
+      <div class="glass service-contact-card">
+        <div>
+          <h2 id="serviceContactTitle">Что написать в MAX</h2>
+          <ul>
+{{prepare}}
+          </ul>
+          <p>Для первого сообщения достаточно описания задачи. Документы можно обсудить отдельно.</p>
+        </div>
+        <div class="service-contact">
+          <p>Номер для MAX</p>
+          <strong>+7 967 300-44-22</strong>
+          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Открыть консультацию</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap">
+    <div><strong class="footer-brand">БУХ-ИННОВАЦИЯ</strong><p>Бухгалтерское сопровождение ИП и ООО</p></div>
+    <nav class="footer-nav" aria-label="Навигация в подвале">
+      <a href="./#services" data-source-link>Все услуги</a>
+      <a href="./#requisites">Реквизиты</a>
+      <a href="./privacy.html">Политика конфиденциальности</a>
+    </nav>
+  </footer>
+</body>
+</html>

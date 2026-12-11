@@ -7,3 +7,5 @@ exclude:
   - README.md
   - data/
   - test/
+  - scripts/
+  - service-catalog.mjs

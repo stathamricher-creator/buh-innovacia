@@ -7,6 +7,8 @@ import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
 import { Script, runInNewContext } from 'node:vm';
 import { after, test } from 'node:test';
+import { serviceCatalog } from '../service-catalog.mjs';
+import { stampAssets } from '../scripts/refresh-assets.mjs';
 
 const root = new URL('../', import.meta.url);
 const fixture = mkdtempSync(join(tmpdir(), 'buh-tests-'));
@@ -68,12 +70,13 @@ test('static HTML has working fragments and repository-relative resources', () =
     assert.ok(existsSync(new URL(path, root)), path);
   }
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(code);
-  for (const source of ['interface.js', 'chooser.js', 'site.js']) new Script(read(source));
+  for (const source of ['interface.js', 'theme.js', 'chooser.js', 'attribution.js', 'site.js']) new Script(read(source));
+  assert.equal(stampAssets(html), html);
   assert.match(html, /<form hidden id="leadForm"/);
   assert.match(html, /<noscript><p>Для обращения в MAX найдите нас по номеру/);
   assert.match(html, /<a class="skip-main" href="#top">/);
   assert.match(html, /id="consultCopyStatus"[^>]+role="status"/);
-  for (const [, anchor] of html.matchAll(/data-copy-service="([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
+  for (const [, path] of html.matchAll(/data-copy-service="\.\/([^"]+)"/g)) assert.ok(existsSync(new URL(path, root)), path);
   assert.doesNotMatch(html, /data:image\/webp|id="ambientGL"|Вымышленный пример/);
   const approach = html.match(/<section[^>]* id="advantages"[\s\S]*?<\/section>/)[0];
   assert.match(approach, /20 лет опыта в бухгалтерии/);
@@ -91,7 +94,8 @@ test('server HTML enables consultations and advertises the same-origin preview i
   for (const offer of schema.hasOfferCatalog.itemListElement) {
     const link = new URL(offer.itemOffered.url);
     assert.equal(link.origin, origin);
-    assert.ok(html.includes('id="' + link.hash.slice(1) + '"'), link.hash);
+    if (link.hash) assert.ok(html.includes('id="' + link.hash.slice(1) + '"'), link.hash);
+    else assert.ok(serviceCatalog.some(service => link.pathname === '/' + service.slug), link.pathname);
   }
   assert.doesNotMatch(page.data, /__CONSENT_VERSION__|id="pagesContact"/);
   const privacy = await request('/privacy.html');
@@ -101,8 +105,8 @@ test('server HTML enables consultations and advertises the same-origin preview i
 
 test('public assets support cache validators and HEAD without exposing server files', async () => {
   for (const [path, type] of [
-    ['/main.css', 'text/css'], ['/pages.css', 'text/css'],
-    ['/interface.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
+    ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
     ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
   ]) {
     const asset = await request(path);
@@ -197,11 +201,11 @@ test('chooser matches every option to a useful result, checklist and editable MA
   };
   doc.getElementById('leadForm').elements = { service: element() };
   const expected = {
-    restore: '#restoration',
-    acc: '#buhgalterskoe-obsluzhivanie',
-    hr: '#kadrovoe-obsluzhivanie',
-    management: '#upravlencheskiy-uchet',
-    reg: '#registration',
+    restore: './vosstanovlenie-ucheta.html',
+    acc: './buhgalterskoe-obsluzhivanie.html',
+    hr: './kadrovoe-obsluzhivanie.html',
+    management: './upravlencheskiy-uchet.html',
+    reg: './registraciya-ooo-ip.html',
     other: '#faq',
   };
   runInNewContext(read('chooser.js'), {
@@ -255,4 +259,54 @@ test('the process illustration updates its steps for each service', () => {
     assert.deepEqual(buttons.map(b => b.textContent), labels);
   }
   assert.equal(doc.getElementById('m2sub').textContent, 'Исправление данных');
+});
+
+test('all five service pages expose consistent contacts, canonical URLs and same-origin assets', async () => {
+  for (const service of serviceCatalog) {
+    const rendered = await request('/' + service.slug);
+    assert.equal(rendered.status, 200);
+    assert.ok(rendered.data.includes('<h1 id="serviceTitle">' + service.name + '</h1>'));
+    assert.ok(rendered.data.includes('href="' + origin + '/' + service.slug + '"'));
+    assert.ok(rendered.data.includes('href="./?consult=' + service.key + '#max"'));
+    assert.match(rendered.data, /\+7 967 300-44-22/);
+    const local = read(service.slug);
+    assert.equal(stampAssets(local), local);
+    for (const [, path] of local.matchAll(/(?:href|src)="\.\/([^"#]+)"/g)) {
+      assert.ok(existsSync(new URL(path, root)), path);
+    }
+    const ids = [...local.matchAll(/\sid="([^"]+)"/g)].map(([,id])=>id);
+    for (const [, anchor] of local.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
+    assert.ok(html.includes('.html') && html.includes(service.slug));
+  }
+});
+
+test('known advertising sources reach same-origin contact links without copying other ad data', () => {
+  const location = new URL('https://example.test/restore.html?utm_source=YaNdEx&client=private');
+  const callbacks = [];
+  const links = [
+    { href: 'https://example.test/?consult=restore#max', addEventListener(_, cb) { callbacks.push(cb); } },
+    { href: 'https://external.test/#max', addEventListener(_, cb) { callbacks.push(cb); } },
+  ];
+  runInNewContext(read('attribution.js'), {
+    location, URLSearchParams, URL, document: {querySelectorAll: () => links},
+  });
+  callbacks.forEach(callback => callback());
+  assert.equal(links[0].href,'https://example.test/?consult=restore&utm_source=yandex#max');
+  assert.equal(links[1].href,'https://external.test/#max');
+});
+
+test('SQLite backup restores the saved test lead and never replaces an existing copy', async () => {
+  const { backupLeads } = await import('../scripts/backup-leads.mjs');
+  const lead = sample();
+  assert.equal((await post(lead, { ip: '127.0.0.3' })).status, 201);
+  const target = join(fixture, 'verified-backup.sqlite');
+  assert.equal(await backupLeads(dbPath, target), target);
+  const copy = new DatabaseSync(target, { readOnly: true });
+  try {
+    assert.equal(copy.prepare('SELECT id FROM leads WHERE id = ?').get(lead.id).id, lead.id);
+  } finally {
+    copy.close();
+  }
+  await assert.rejects(backupLeads(dbPath, target), { code: 'EEXIST' });
+  await assert.rejects(backupLeads(dbPath, new URL('../public.sqlite', import.meta.url).pathname), /outside the site directory/);
 });
