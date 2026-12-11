@@ -277,9 +277,15 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
   color: var(--ink);
   padding: 10px 16px;
   border-radius: 12px;
-  transform: translateY(calc(-100% - 14px - env(safe-area-inset-top, 0px)));
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
 }
-.skip-main:focus { transform: none; }
+.skip-main:focus {
+  opacity: 1;
+  clip-path: none;
+  pointer-events: auto;
+}
 :where(a, button, summary, select, textarea):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
