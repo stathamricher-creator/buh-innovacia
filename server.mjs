@@ -1,0 +1,280 @@
+import http from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { renderLegal, renderAdmin, escapeHtml } from './views.mjs';
+
+const services = Object.freeze({
+  reg: 'Регистрация ООО и ИП',
+  acc: 'Ведение бухучёта',
+  restore: 'Восстановление бухучёта',
+  other: 'Другая задача',
+});
+const port = Number(process.env.PORT ?? 3000);
+const origin = new URL(process.env.PUBLIC_ORIGIN ?? `http://localhost:${port}`).origin;
+const production = process.env.NODE_ENV === 'production';
+const address = process.env.OPERATOR_ADDRESS?.trim() ?? '';
+const email = process.env.PRIVACY_EMAIL?.trim() ?? '';
+const password = process.env.ADMIN_PASSWORD ?? '';
+const retentionDays = Number(process.env.RETENTION_DAYS ?? 90);
+const version = `2026-12-11.1-r${retentionDays}`;
+const sources = new Set(['yandex', 'vk', 'max', 'direct', 'other']);
+const directMax = process.env.MAX_CHAT_URL?.trim() ?? '';
+if (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 3650) {
+  throw new Error('RETENTION_DAYS must be between 1 and 3650');
+}
+if (directMax && !/^https:\/\/max\.ru\/[a-zA-Z0-9_/-]+$/.test(directMax)) {
+  throw new Error('MAX_CHAT_URL must be an HTTPS max.ru chat link');
+}
+if (production && (!origin.startsWith('https://') || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 24)) {
+  throw new Error('Production requires HTTPS PUBLIC_ORIGIN, OPERATOR_ADDRESS, PRIVACY_EMAIL and an ADMIN_PASSWORD of at least 24 characters');
+}
+
+process.umask(0o077);
+const dbPath = resolve(process.env.LEADS_DB ?? 'data/leads.sqlite');
+mkdirSync(dirname(dbPath), { recursive: true, mode: 0o700 });
+const db = new DatabaseSync(dbPath);
+db.exec(`
+  PRAGMA busy_timeout = 5000;
+  PRAGMA journal_mode = WAL;
+  PRAGMA secure_delete = ON;
+  CREATE TABLE IF NOT EXISTS leads (
+    id TEXT PRIMARY KEY,
+    received_at INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    service TEXT NOT NULL,
+    message TEXT NOT NULL,
+    consent_version TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'processed'))
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS leads_received ON leads(received_at);
+  CREATE TABLE IF NOT EXISTS activity (
+    day TEXT NOT NULL,
+    source TEXT NOT NULL,
+    event TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    PRIMARY KEY (day, source, event)
+  ) STRICT;
+`);
+const insert = db.prepare(`
+  INSERT INTO leads (id, received_at, name, phone, service, message, consent_version)
+  VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
+`);
+const find = db.prepare('SELECT * FROM leads WHERE id = ?');
+const list = db.prepare('SELECT * FROM leads ORDER BY received_at DESC, id LIMIT 50 OFFSET ?');
+const total = db.prepare('SELECT count(*) AS count FROM leads');
+const mark = db.prepare("UPDATE leads SET status = 'processed' WHERE id = ?");
+const remove = db.prepare('DELETE FROM leads WHERE id = ?');
+const recordActivity = db.prepare(`
+  INSERT INTO activity VALUES (?, ?, ?, 1)
+  ON CONFLICT(day, source, event) DO UPDATE SET count = count + 1
+`);
+const activitySummary = db.prepare(`
+  SELECT source, event, sum(count) AS count FROM activity WHERE day >= ?
+  GROUP BY source, event ORDER BY source, event
+`);
+const purgeActivity = db.prepare('DELETE FROM activity WHERE day < ?');
+const dayAgo = days => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+const sourceOf = input => sources.has(input) ? input : 'other';
+const purge = db.prepare('DELETE FROM leads WHERE received_at <= ?');
+function purgeExpired() {
+  purgeActivity.run(dayAgo(89));
+  const cutoff = Date.now() - retentionDays * 86400000;
+  if (purge.run(cutoff).changes) db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+}
+purgeExpired();
+setInterval(() => {
+  try {
+    purgeExpired();
+  } catch {
+    console.error('Lead retention task failed');
+  }
+}, 3600000).unref();
+
+const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
+const site = read('./index.html')
+  .replaceAll('__CONSENT_VERSION__', version)
+  .replace('<!-- MAX_CONTACT_LINK -->', () => directMax
+    ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
+    : '<p>Чтобы написать в MAX, найдите нас по номеру:</p>');
+const frontend = read('./site.js');
+const css = read('./pages.css');
+const legalConfig = { address, email, retentionDays, version, production };
+
+function send(res, status, content, type = 'text/html; charset=utf-8', headers = {}) {
+  res.writeHead(status, {
+    'Content-Type': type,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Cache-Control': 'no-store',
+    ...headers,
+  });
+  res.end(content);
+}
+function json(res, status, data) {
+  send(res, status, JSON.stringify(data), 'application/json; charset=utf-8');
+}
+
+class RequestError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+async function readJson(req) {
+  let size = 0;
+  const chunks = [];
+  // Finish reading small invalid requests so the client can receive the error response.
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += chunk.length;
+    if (size > 8192) {
+      req.resume();
+      throw new RequestError(413, 'Слишком большой запрос.');
+    }
+    chunks.push(chunk);
+  }
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error();
+    return value;
+  } catch {
+    throw new RequestError(400, 'Не удалось прочитать данные заявки.');
+  }
+}
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function validate(input) {
+  const clean = key => typeof input[key] === 'string' ? input[key].trim() : '';
+  const id = clean('id');
+  const name = clean('name');
+  const phone = clean('phone');
+  const digits = phone.replace(/\D/g, '');
+  const service = clean('service');
+  const message = clean('message');
+  if (!idPattern.test(id)) throw new RequestError(400, 'Обновите страницу и повторите отправку.');
+  if (!name || name.length > 100) throw new RequestError(422, 'Введите имя длиной до 100 символов.');
+  if (phone.length > 30 || !/^\+?[\d\s().-]+$/.test(phone) || digits.length < 10 || digits.length > 15) {
+    throw new RequestError(422, 'Введите телефон из 10–15 цифр.');
+  }
+  if (!Object.hasOwn(services, service) || message.length > 1000) {
+    throw new RequestError(422, 'Проверьте услугу и описание задачи.');
+  }
+  if (input.consent !== true || input.consentVersion !== version) {
+    throw new RequestError(422, 'Подтвердите согласие актуальной версии. При необходимости обновите страницу.');
+  }
+  return { id, name, phone, service, message };
+}
+function requireOrigin(req) {
+  if (req.headers.origin !== origin) throw new RequestError(403, 'Запрос разрешён только с сайта компании.');
+}
+const limits = new Map();
+function limit(req, scope, count) {
+  const now = Date.now();
+  // Caddy replaces X-Forwarded-For. The Node port is private in production.
+  const ip = production ? req.headers['x-forwarded-for'] ?? req.socket.remoteAddress : req.socket.remoteAddress;
+  const key = `${scope}:${ip}`;
+  if (limits.size >= 4096) {
+    for (const [k, value] of limits) if (value.until <= now) limits.delete(k);
+    if (limits.size >= 4096 && !limits.has(key)) throw new RequestError(429, 'Повторите попытку позже.');
+  }
+  let entry = limits.get(key);
+  if (!entry || entry.until <= now) {
+    entry = { count: 0, until: now + 600000 };
+    limits.set(key, entry);
+  }
+  if (++entry.count > count) throw new RequestError(429, 'Слишком много попыток. Попробуйте через несколько минут.');
+}
+const hash = value => createHash('sha256').update(value).digest();
+function isAdmin(req) {
+  const header = req.headers.authorization ?? '';
+  return Boolean(password) && header.startsWith('Basic ')
+    && timingSafeEqual(hash(Buffer.from(header.slice(6), 'base64')), hash(`admin:${password}`));
+}
+
+const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
+  try {
+    const url = new URL(req.url, origin);
+    const path = url.pathname;
+    if (req.method === 'GET') {
+      if (path === '/' || path === '/index.html') return send(res, 200, site);
+      if (path === '/site.js') return send(res, 200, frontend, 'text/javascript; charset=utf-8');
+      if (path === '/pages.css') return send(res, 200, css, 'text/css; charset=utf-8');
+      if (path === '/privacy' || path === '/consent') return send(res, 200, renderLegal(path, legalConfig));
+      if (path === '/health') return json(res, 200, { ok: true });
+    }
+    if (path === '/api/leads' && req.method === 'POST') {
+      requireOrigin(req);
+      limit(req, 'lead', 15);
+      if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+        throw new RequestError(415, 'Ожидается заявка в формате JSON.');
+      }
+      const input = await readJson(req);
+      const lead = validate(input);
+      db.exec('BEGIN IMMEDIATE');
+      let saved;
+      try {
+        saved = insert.run(lead.id, Date.now(), lead.name, lead.phone, lead.service, lead.message, version);
+        if (saved.changes) recordActivity.run(dayAgo(0), sourceOf(input.source), 'lead');
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      if (!saved.changes) {
+        const previous = find.get(lead.id);
+        if (!previous || ['name', 'phone', 'service', 'message'].some(key => previous[key] !== lead[key])) {
+          throw new RequestError(409, 'Данные повторной заявки изменились. Обновите страницу.');
+        }
+      }
+      return json(res, saved.changes ? 201 : 200, { id: lead.id });
+    }
+    if (path === '/api/activity' && req.method === 'POST') {
+      requireOrigin(req);
+      limit(req, 'activity', 30);
+      if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+        throw new RequestError(415, 'Ожидается JSON.');
+      }
+      const { source } = await readJson(req);
+      recordActivity.run(dayAgo(0), sourceOf(source), 'max');
+      return send(res, 204, '');
+    }
+    if (path === '/admin' || path === '/admin/lead') {
+      if (!isAdmin(req)) {
+        limit(req, 'admin', 10);
+        return send(res, 401, 'Требуется вход.', 'text/plain; charset=utf-8', {
+          'WWW-Authenticate': 'Basic realm="Staff", charset="UTF-8"',
+        });
+      }
+      if (path === '/admin' && req.method === 'GET') {
+        const pages = Math.max(1, Math.ceil(total.get().count / 50));
+        const page = Math.min(pages, Math.max(1, parseInt(url.searchParams.get('page'), 10) || 1));
+        return send(res, 200, renderAdmin(list.all((page - 1) * 50), services, page, pages, activitySummary.all(dayAgo(29))));
+      }
+      if (path === '/admin/lead' && req.method === 'POST') {
+        requireOrigin(req);
+        if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+          throw new RequestError(415, 'Ожидается JSON.');
+        }
+        const { id, action } = await readJson(req);
+        if (typeof id !== 'string' || !idPattern.test(id) || !['process', 'delete'].includes(action)) {
+          throw new RequestError(400, 'Неверное действие.');
+        }
+        if (action === 'delete') {
+          remove.run(id);
+          db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+        } else {
+          mark.run(id);
+        }
+        return json(res, 200, { ok: true });
+      }
+    }
+    return send(res, 404, 'Страница не найдена.', 'text/plain; charset=utf-8');
+  } catch (error) {
+    if (error instanceof RequestError) return json(res, error.status, { error: error.message });
+    console.error('Request failed', error.code ?? error.name);
+    return json(res, 500, { error: 'Сервис временно недоступен. Попробуйте позже.' });
+  }
+});
+server.listen(port, process.env.HOST ?? '127.0.0.1');

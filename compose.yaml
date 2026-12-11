@@ -1,0 +1,25 @@
+services:
+  site:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - leads:/app/data
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+    depends_on:
+      - site
+volumes:
+  leads:
+  certificates:
+  proxy_config:
