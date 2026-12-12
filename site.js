@@ -113,3 +113,25 @@ if (adminStatus) {
     });
   });
 }
+
+const copyServiceDraft = document.querySelector('[data-service-draft]');
+if (copyServiceDraft) {
+  const draftField = document.getElementById('serviceDraft');
+  const draftFeedback = document.getElementById('serviceDraftStatus');
+  copyServiceDraft.hidden = false;
+  copyServiceDraft.addEventListener('click', async () => {
+    if (!draftField.value.trim()) {
+      draftFeedback.textContent = 'Добавьте текст сообщения.';
+      draftField.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(draftField.value.trim());
+      draftFeedback.textContent = 'Сообщение скопировано.';
+    } catch {
+      draftField.focus();
+      draftField.select();
+      draftFeedback.textContent = 'Текст выделен. Скопируйте его с клавиатуры или через меню телефона.';
+    }
+  });
+}

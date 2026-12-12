@@ -1,0 +1,12 @@
+{
+  "name": "buh-innovacia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:styles": "node scripts/build-styles.mjs",
+    "check:styles": "node scripts/build-styles.mjs --check"
+  },
+  "devDependencies": {
+    "lightningcss": "1.33.0"
+  }
+}

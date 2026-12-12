@@ -55,10 +55,14 @@
   const link = document.getElementById('recommendationLink');
   const consult = document.getElementById('recommendationConsult');
 
+  const artwork = document.getElementById('recommendationArt');
+  const defaultArtwork = artwork.src;
   function updateRecommendation() {
     const key = options.querySelector('input:checked')?.value;
     if (!Object.hasOwn(recommendations, key)) return;
     const recommendation = recommendations[key];
+    const model = document.getElementById('work-' + key)?.querySelector('.work-visual img');
+    artwork.src = model?.src || defaultArtwork;
     title.textContent = recommendation.title;
     summary.textContent = recommendation.summary;
     link.href = recommendation.anchor;
@@ -69,6 +73,12 @@
       item.textContent = point;
       return item;
     }));
+    if (result?.classList && !document.documentElement.classList.contains('economy')) {
+      result.classList.remove('filling');
+      requestAnimationFrame(() => result.classList.add('filling'));
+    }
+    const copyFeedback = document.getElementById('copyRecommendationStatus');
+    if (copyFeedback) copyFeedback.textContent = '';
     checklist.hidden = false;
     actions.hidden = false;
   }
@@ -76,6 +86,25 @@
   options.addEventListener('change', updateRecommendation);
   window.addEventListener('pageshow', updateRecommendation);
   chooser.hidden = false;
+  options.hidden = false;
+  const result = document.getElementById('chooserResult');
+  if (result) result.hidden = false;
+  const copyRecommendation = document.getElementById('copyRecommendation');
+  copyRecommendation?.addEventListener('click', async () => {
+    const key = options.querySelector('input:checked')?.value;
+    if (!Object.hasOwn(recommendations, key)) return;
+    const feedback = document.getElementById('copyRecommendationStatus');
+    try {
+      await navigator.clipboard.writeText(recommendations[key].draft);
+      feedback.textContent = 'Черновик скопирован.';
+    } catch {
+      consult.click();
+      document.getElementById('consultMessage').open = true;
+      const draftField = document.getElementById('consultDraft');
+      draftField.focus();
+      draftField.select();
+    }
+  });
   document.getElementById('chooseServiceLink').hidden = false;
   updateRecommendation();
   if (location.hash === '#choose-service') chooser.scrollIntoView();
