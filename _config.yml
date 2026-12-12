@@ -13,3 +13,7 @@ exclude:
   - test/
   - scripts/
   - service-catalog.mjs
+  - styles/
+  - node_modules/
+  - package.json
+  - package-lock.json

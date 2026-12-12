@@ -28,7 +28,8 @@ function pick(key, announce = false) {
 }
 function syncService() {
   const id = location.hash.slice(1);
-  const key = id === 'buhgalterskoe-obsluzhivanie' ? 'acc' : Array.from(panels).find(([, panel]) => panel.dataset.anchor === id)?.[0];
+  const anchoredPanel = $(id)?.closest('[data-workflow]');
+  const key = id === 'buhgalterskoe-obsluzhivanie' ? 'acc' : anchoredPanel?.dataset.workflow;
   if (!key) return;
   pick(key);
   if (desktop.matches) requestAnimationFrame(() => guide.scrollIntoView({ block: 'start' }));
@@ -216,7 +217,7 @@ const transparency = matchMedia('(prefers-reduced-transparency: reduce)');
 function supportsRefraction() {
   const brands = navigator.userAgentData?.brands;
   return (brands?.some(entry => entry.brand === 'Chromium') ?? /\bChrome\//.test(navigator.userAgent)) &&
-    CSS.supports('backdrop-filter', 'url(#lg-lens)') && !transparency.matches && !root.classList.contains('economy');
+    desktop.matches && fine.matches && CSS.supports('backdrop-filter', 'url(#lg-lens)') && !transparency.matches && !root.classList.contains('economy');
 }
 let lastSize = 0;
 function makeMap() {
@@ -254,19 +255,24 @@ function makeMap() {
 }
 function startScene() {
   if (!reduceEffects() && !document.hidden) scene.classList.add('scene-playing');
-  makeMap();
+  else makeMap();
 }
 if ('IntersectionObserver' in window) {
   const animationObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     startScene();
     animationObserver.disconnect();
-    if ('ResizeObserver' in window) new ResizeObserver(makeMap).observe(lens);
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (!scene.classList.contains('scene-playing')) makeMap();
+    }).observe(lens);
   });
   animationObserver.observe(scene);
 }
 scene.addEventListener('animationend', event => {
-  if (event.animationName === 'glide-lens') scene.classList.remove('scene-playing');
+  if (event.animationName !== 'glide-lens') return;
+  scene.classList.remove('scene-playing');
+  if ('requestIdleCallback' in window) requestIdleCallback(makeMap, { timeout: 500 });
+  else setTimeout(makeMap, 0);
 });
 const stopScene = () => { if (document.hidden || reduceEffects()) scene.classList.remove('scene-playing'); };
 document.addEventListener('visibilitychange', stopScene);
