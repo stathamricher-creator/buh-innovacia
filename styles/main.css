@@ -351,9 +351,6 @@
   .workflow-switching .work-guide-steps li {animation:mark-in var(--medium) var(--ease) both}
   .workflow-switching .work-guide-steps li:nth-child(2) {animation-delay:40ms}
   .workflow-switching .work-guide-steps li:nth-child(3) {animation-delay:80ms}
-  @supports (transition-timing-function:linear(0,1.06,1)) {
-    .workflow-lens {transition-timing-function:linear(0,.22,.52,.79,1.035,1.047,1.008,1),var(--ease)}
-  }
   @supports (interpolate-size:allow-keywords) {
     .faq-card details,.service-faq details {interpolate-size:allow-keywords}
     :is(.faq-card details,.service-faq details)::details-content {block-size:0;overflow:clip;transition:block-size var(--medium) var(--ease),content-visibility var(--medium) allow-discrete}
@@ -364,4 +361,9 @@
   .review-card {margin:0;padding:24px;border-inline-start:3px solid var(--blue);background:var(--surface)}
   .review-card blockquote {margin:0;font-size:1.125rem}
   .review-card figcaption {color:var(--muted);font-size:.875rem;margin-top:12px}
+}
+@layer adaptation {
+  @supports (transition-timing-function:linear(0,1.06,1)) {
+    .workflow-lens {transition-timing-function:linear(0,.22,.52,.79,1.035,1.047,1.008,1),var(--ease)}
+  }
 }
