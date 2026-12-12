@@ -151,6 +151,8 @@ const staticTypes = new Map([
   ['/media/hr.webp', 'image/webp'],
   ['/media/management.webp', 'image/webp'],
   ['/media/restore.webp', 'image/webp'],
+  ['/media/ledger-italic.woff2', 'font/woff2'],
+  ['/media/ledger-OFL.txt', 'text/plain; charset=utf-8'],
   ['/media/logo.webp', 'image/webp'],
   ['/media/apple-touch-icon.png', 'image/png'],
   ['/media/max-qr.svg', 'image/svg+xml'],

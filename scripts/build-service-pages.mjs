@@ -2,14 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { serviceCatalog } from '../service-catalog.mjs';
 import { escapeHtml } from '../views.mjs';
 import { stampAssets } from './refresh-assets.mjs';
+import { diagram } from './diagrams.mjs';
 
 const root = new URL('../', import.meta.url);
 const template = readFileSync(new URL('./service-page-template.html', import.meta.url), 'utf8');
 const siteUrl = 'https://stathamricher-creator.github.io/buh-innovacia/';
-
-function artFor(key, lazy = false) {
-  return `<div class="work-visual work-visual-${key}" aria-hidden="true"><img src="./media/${key}.webp" width="576" height="404" alt=""${lazy ? ' loading="lazy"' : ''}></div>`;
-}
 
 for (const service of serviceCatalog) {
   const publicUrl = new URL(service.slug, siteUrl).href;
@@ -27,9 +24,9 @@ for (const service of serviceCatalog) {
     description: escapeHtml(service.description),
     publicUrl: escapeHtml(publicUrl),
     lead: escapeHtml(service.lead),
-    draft: escapeHtml(`Здравствуйте! Хочу обсудить услугу «${service.shortName}». Моя задача — …`),
+    draft: escapeHtml(`Здравствуйте! Хочу обсудить услугу «${service.shortName}». Подскажите, что подготовить к первому разговору?`),
     schema,
-    illustration: artFor(service.key),
+    illustration: diagram(service.key),
     neighbors: serviceCatalog.filter(({ key }) => key !== service.key).map(({ slug, shortName }) =>
       `          <li><a href="./${slug}" data-source-link>${escapeHtml(shortName)}</a></li>`).join('\n'),
     question: escapeHtml(service.question[0]),
@@ -37,9 +34,9 @@ for (const service of serviceCatalog) {
     visual: service.visual.map(([title, text]) =>
       `          <li><span class="service-marker" aria-hidden="true"></span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></li>`).join('\n'),
     cases: service.cases.map(([title, text]) =>
-      `        <article class="lower-card glass service-page-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></article>`).join('\n'),
+      `        <article class="lower-card service-page-card"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></article>`).join('\n'),
     steps: service.steps.map(([title, text]) =>
-      `        <li class="glass"><div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></div></li>`).join('\n'),
+      `        <li><div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></div></li>`).join('\n'),
     prepare: service.prepare.map(item => `            <li>${escapeHtml(item)}</li>`).join('\n'),
   };
   const page = template.replace(/\{\{(\w+)\}\}/g, (_, field) => {
@@ -58,50 +55,42 @@ ${indexable.map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}
 `;
 output('sitemap.xml', sitemap);
 
-const workflowOrder = ['reg', 'acc', 'hr', 'management', 'restore'];
+const workflowOrder = ['acc', 'hr', 'management', 'restore', 'reg'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
-const tasks = {
-  reg: 'Открываем ИП или ООО',
-  acc: 'Нужно передать текущий учёт',
-  hr: 'Нужен порядок в кадровых документах',
-  management: 'Непонятно, куда уходят деньги',
-  restore: 'Нужно восстановить учёт за прошлые периоды',
-};
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
 const options = workflows.map(({ key, workflow }) =>
-  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${escapeHtml(tasks[key])}</button>`).join('\n');
+  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${escapeHtml(workflow.label)}</button>`).join('\n');
 const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
   const contents = (scope ?? visual.map(([title]) => title)).map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
-  const first = key === 'reg';
-  return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}"${first ? ' open' : ''}>
+  const legacyAnchor = key === 'reg';
+  return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
     <summary class="work-summary" id="${workflow.anchor}">${escapeHtml(workflow.label)}</summary>
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
-      <p${first ? ' id="detailDesc"' : ''}>${escapeHtml(lead)}</p>
-      ${artFor(key, true)}
-      <details class="work-contents" open${first ? ' id="detailPanel"' : ''}><summary${first ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${first ? ' id="detailList"' : ''}>${contents}</ul></details>
-      <ol class="work-guide-steps">
+      <p${legacyAnchor ? ' id="detailDesc"' : ''}>${escapeHtml(lead)}</p>
+      ${diagram(key)}
+      <details class="work-contents"${legacyAnchor ? ' id="detailPanel"' : ''}><summary${legacyAnchor ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${legacyAnchor ? ' id="detailList"' : ''}>${contents}</ul></details>
+      <details class="work-contents"><summary>Этапы работы</summary><ol class="work-guide-steps">
 ${steps}
-      </ol>
+      </ol></details>
       <div class="work-guide-result"><strong>Что получите</strong><p>${escapeHtml(workflow.result)}</p></div>
       <div class="work-guide-actions">
-        <button class="btn btn-primary" type="button" data-consult data-service="${key}">Обсудить задачу</button>
-        <a class="work-guide-link"${first ? ' id="servicePageLink"' : ''} href="./${slug}" data-source-link>Подробнее <svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-        <button class="text-link share-service"${first ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
+        <button class="btn btn-primary" type="button" data-consult data-service="${key}">Написать в MAX</button>
+        <a class="work-guide-link"${legacyAnchor ? ' id="servicePageLink"' : ''} href="./${slug}" data-source-link>Подробнее <svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <button class="text-link share-service"${legacyAnchor ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>`;
+  </details>`.replace(/^ +$/gm, '');
 }).join('\n');
 const workflowStart = '<!-- WORKFLOWS START -->';
 const workflowEnd = '<!-- WORKFLOWS END -->';
 const index = readFileSync(new URL('index.html', root), 'utf8');
 const workflowBlock = `${workflowStart}
   <div id="workflowControl" class="workflow-tabs" hidden aria-labelledby="workGuideTitle">
-    <div class="workflow-lens lg" aria-hidden="true"></div>
     <span id="workGuideTitle" class="sr-only">Выберите услугу</span>
     <div id="workflowSelect" class="workflow-select">
 ${options}
