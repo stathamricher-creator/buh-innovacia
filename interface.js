@@ -21,7 +21,10 @@ function pick(key, announce = false) {
   const panel = panels.get(key);
   if (!panel) return;
   active = key;
-  for (const [service, detail] of panels) detail.open = service === key;
+  for (const [service, detail] of panels) {
+    detail.open = service === key;
+    detail.classList.toggle('workflow-switching', service === key && announce && !reduceEffects());
+  }
   for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.pickWorkflow === key));
   alignLens();
   if (announce) $('workflowStatus').textContent = panel.querySelector('h3').textContent;
@@ -41,7 +44,7 @@ for (const tab of tabs) tab.addEventListener('click', () => {
   else pick(key, true);
 });
 for (const [key, detail] of panels) detail.addEventListener('toggle', () => {
-  if (detail.open && !desktop.matches && key !== active) pick(key);
+  if (detail.open && !desktop.matches && key !== active) pick(key, true);
 });
 guide.classList.add('workflow-enhanced');
 controls.hidden = false;
