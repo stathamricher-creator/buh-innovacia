@@ -3,6 +3,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/ledger.webp',
+  'media/ledger-sm.webp',
+  'media/folder.webp',
+  'media/seal.webp',
+  'media/seal-sm.webp',
+  'media/pen.webp',
+  'media/pen-sm.webp',
+  'media/reg.webp',
+  'media/acc.webp',
+  'media/hr.webp',
+  'media/management.webp',
+  'media/restore.webp',
   'main.css', 'pages.css', 'service-page.css', 'theme.js', 'attribution.js',
   'interface.js', 'chooser.js', 'site.js', 'media/logo.webp', 'media/icon.png', 'media/max-qr.svg', 'media/apple-touch-icon.png',
 ]);
@@ -12,7 +24,7 @@ function assetHash(path) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|href)="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href)="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
