@@ -1,0 +1,73 @@
+// Coordinates are in the same 420×154 page grid on home and service pages.
+const diagrams = {
+  acc: {
+    title: 'Сверка с банком',
+    desc: 'Два акта сверены с поступлениями. Для третьего акта платёж пока не найден.',
+    content: `
+      <text x="12" y="21">Документ</text><text x="286" y="21">Выписка</text>
+      <path d="M12 32H408" class="rule"/>
+      <path d="M107 53H262M107 92H262" class="ink"/>
+      <path d="M107 131H262" class="ink dash"/>
+      <g class="data">
+        <text x="12" y="60">Акт №1</text><text x="286" y="60">12 000 ₽</text>
+        <text x="12" y="99">Акт №2</text><text x="286" y="99">36 000 ₽</text>
+        <text x="12" y="138">Акт №3</text><text x="286" y="138">Проверить</text>
+      </g>
+      <g class="pen"><path d="m370 54 8 7 17-17m-25 49 8 7 17-17"/></g>`,
+  },
+  management: {
+    title: 'Платёжный календарь',
+    desc: 'Остаток на 10 июня составляет 30 000 ₽. Платёж 45 000 ₽ создаёт разрыв 15 000 ₽. Поступление 35 000 ₽ закрывает его.',
+    content: `
+      <text x="6" y="19">Остаток, тыс. ₽</text>
+      <path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
+      <path d="M65 36L211 107L350 50" class="pen"/>
+      <g class="ink"><circle cx="65" cy="36" r="5"/><circle cx="211" cy="107" r="5"/><circle cx="350" cy="50" r="5"/></g>
+      <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
+        <rect x="227" y="90" width="147" height="28" fill="#d9fa72"/><text x="234" y="110" fill="#191b18">−15 · разрыв</text>
+      </g>
+      <g text-anchor="middle"><text x="65" y="146">10 июня</text><text x="211" y="146">11 июня</text><text x="350" y="146">12 июня</text></g>`,
+  },
+  hr: {
+    title: 'Кадровые события',
+    desc: 'При приёме готовим договор, к отпуску уточняем даты, при переводе оформляем изменения.',
+    content: `
+      <path class="ink" d="M68 74H355"/>
+      <g class="pen"><circle cx="68" cy="74" r="10"/><circle cx="210" cy="74" r="10"/><circle cx="355" cy="74" r="10"/></g>
+      <g text-anchor="middle">
+        <g class="data"><text x="68" y="36">Приём</text><text x="210" y="36">Отпуск</text><text x="355" y="36">Перевод</text></g>
+        <text x="68" y="123">Договор</text><text x="210" y="123">Даты</text><text x="355" y="123">Изменения</text>
+      </g>`,
+  },
+  restore: {
+    title: 'Проверка по периодам',
+    desc: 'В мае не хватает акта, а в июне выписки. Видно, какие документы нужно восстановить.',
+    content: `
+      <path class="rule" d="M12 38H407M12 91H407M12 146H407M134 9V146M224 9V146M316 9V146"/>
+      <g text-anchor="middle"><text x="178" y="26">Апрель</text><text x="269" y="26">Май</text><text x="362" y="26">Июнь</text></g>
+      <g class="data"><text x="12" y="70">Акт</text><text x="12" y="125">Выписка</text></g>
+      <path class="pen" d="m168 62 8 8 16-18m160 10 8 8 16-18m-208 65 8 8 16-18m67 10 8 8 16-18"/>
+      <g fill="#d9fa72"><rect x="236" y="49" width="66" height="30"/><rect x="329" y="105" width="66" height="30"/></g>
+      <g fill="#191b18"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
+  },
+  reg: {
+    title: 'Подготовка к регистрации',
+    desc: 'Выбираем ИП или ООО, затем коды ОКВЭД и налоги. Собираем документы для подачи.',
+    content: `
+      <g class="ink"><rect x="6" y="15" width="77" height="44" rx="4"/><rect x="6" y="95" width="77" height="44" rx="4"/>
+      <path d="M83 37H112V117H83M112 77H143m-8-7 8 7-8 7M268 77H308m-8-7 8 7-8 7"/>
+      <path d="M324 29h58l23 24v72h-81zm58 0v24h23M338 68h50M338 81h32"/></g>
+      <g class="data" text-anchor="middle"><text x="44" y="44">ИП</text><text x="44" y="124">ООО</text>
+      <text x="206" y="71">ОКВЭД</text><text x="206" y="95">и налоги</text></g>
+      <path class="pen" d="m364 106 9 8 20-23"/>`,
+  },
+};
+export function diagram(key) {
+  const { title, desc, content } = diagrams[key];
+  return `<figure class="scheme">
+        <figcaption>${title}<span class="sample">Пример</span></figcaption>
+        <svg viewBox="0 0 420 154" role="img" aria-label="${desc}">${content}
+        </svg>
+        <p>${desc}</p>
+      </figure>`;
+}

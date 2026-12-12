@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f7fd">
+  <meta name="theme-color" content="#f8f7f2">
   <title>{{title}} — БУХ-ИННОВАЦИЯ</title>
   <meta name="description" content="{{description}}">
   <link rel="canonical" href="{{publicUrl}}">
@@ -39,18 +39,17 @@
 </head>
 <body class="service-page" data-profile="{{serviceKey}}">
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
-  <div class="header-wrap wrap">
-    <header class="topbar lg">
-      <a class="brand" href="./">
-        <span class="mark company-mark"><img src="./media/logo.webp" alt="" width="192" height="192" decoding="async"></span>
-        <span class="brand-name">БУХ-ИННОВАЦИЯ <small>Инновации в бухгалтерском учёте</small><span class="sr-only"> — главная</span></span>
-      </a>
+  <div class="header-wrap">
+    <header class="topbar wrap">
+      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 42 42" fill="currentColor">
+  <path d="M3 9 29 1l10 5-27 8zM3 19l9 5 27-8v-6l-27 8-9-5zm0 10 9 5 27-8v-6l-27 8-9-5zm0 9 9 4 27-8v-5l-27 8-9-5z"/>
+</svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
       <nav class="nav" aria-label="Основное меню">
         <a href="./#services" data-source-link>Все услуги</a>
         <a href="#service-steps">Как проходит работа</a>
         <a href="#service-contact">Контакты</a>
       </nav>
-      <div class="header-tools">
+      <div class="header-tools"><a class="header-contact" href="./?consult={{serviceKey}}#max" data-source-link><span><span class="write-to">Написать в </span>MAX</span> <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         <button class="icon-btn" id="theme" aria-label="Тёмная тема" aria-pressed="false" type="button">
           <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.8 8.8 0 0 1 8.6 3.5a8.8 8.8 0 1 0 11.9 11.9Z"/></svg>
         </button>
@@ -65,11 +64,12 @@
     </nav>
     <section class="service-hero" aria-labelledby="serviceTitle">
       <div>
+        <p class="eyebrow"><a href="./#services" data-source-link>← Все услуги</a></p>
         <h1 id="serviceTitle">{{title}}</h1>
         <p class="lead">{{lead}}</p>
         <div class="actions">
-          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Обсудить задачу</a>
-          <a class="btn btn-secondary" href="#service-steps">Что входит в работу</a>
+          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Написать в MAX</a>
+          <a class="btn btn-secondary" href="#service-steps">Этапы работы ↓</a>
         </div>
       </div>
       <div class="service-map" role="group" aria-labelledby="serviceMapTitle">
@@ -99,19 +99,19 @@
       <details class="faq-card"><summary>{{question}}</summary><p>{{answer}}</p></details>
     </section>
     <section class="service-page-section" id="service-contact" aria-labelledby="serviceContactTitle">
-      <div class="glass service-contact-card">
+      <div class="service-contact-card">
         <div>
           <h2 id="serviceContactTitle">Что написать в MAX</h2>
           <ul>
 {{prepare}}
           </ul>
           <p>Для первого сообщения достаточно описания задачи. Документы можно обсудить отдельно.</p>
-          <details class="service-draft"><summary>Черновик первого сообщения</summary><label class="sr-only" for="serviceDraft">Текст сообщения</label><textarea id="serviceDraft" rows="3">{{draft}}</textarea><button type="button" class="btn btn-secondary" data-service-draft hidden>Скопировать сообщение</button><p class="draft-status" role="status" id="serviceDraftStatus"></p></details>
+          <details class="service-draft" open><summary>Черновик первого сообщения</summary><label class="sr-only" for="serviceDraft">Текст сообщения</label><textarea id="serviceDraft" rows="3">{{draft}}</textarea><button type="button" class="btn btn-secondary" data-service-draft hidden>Скопировать сообщение</button><p class="draft-status" role="status" id="serviceDraftStatus"></p></details>
         </div>
         <div class="service-contact">
           <p>Номер для MAX</p>
           <strong>+7 967 300-44-22</strong>
-          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Обсудить задачу</a>
+          <a class="btn btn-primary" href="./?consult={{serviceKey}}#max" data-source-link>Написать в MAX</a>
         </div>
       </div>
     </section>

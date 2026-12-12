@@ -82,17 +82,19 @@ test('static HTML has working fragments and repository-relative resources', () =
   assert.match(html, /У нашего специалиста 20 лет опыта в бухгалтерии/);
 });
 
-test('hero keeps both resolutions versioned and within its first-screen artwork budget', () => {
+test('interactive report keeps source documents, arithmetic and artwork budget in sync', () => {
   const hero = html.match(/<figure class="hero-scene"[\s\S]*?<\/figure>/)[0];
-  for (const suffix of ['', '-sm']) {
-    let bytes = readFileSync(new URL('../media/logo.webp', import.meta.url)).length;
-    for (const model of ['ledger', 'pen', 'seal']) {
-      const file = 'media/' + model + suffix + '.webp';
-      assert.ok(hero.includes('./' + file + '?v='));
-      bytes += readFileSync(new URL(file, root)).length;
-    }
-    assert.ok(bytes <= 100000, bytes + ' bytes of hero art');
-  }
+  for (const sheet of ['bank', 'act', 'slip', 'memo']) assert.ok(hero.includes('class="loose ' + sheet + '"'));
+  assert.match(hero, /id="sortPapers"[^>]+aria-controls="sceneResult"/);
+  assert.match(hero, /class="sample">Пример/);
+  const amounts = [...hero.split('class="summary-print"')[1].matchAll(/>([+−][\d ]+) ₽</g)]
+    .map(match => Number(match[1].replace('−', '-').replaceAll(' ', '')));
+  assert.deepEqual(amounts, [48000, -12500, 35500]);
+  assert.equal(amounts[0] + amounts[1], amounts[2]);
+  assert.match(read('styles/main.css'), /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(hero, /<image|<img|data:image/);
+  const bytes = Buffer.byteLength(hero) + readFileSync(new URL('media/ledger-italic.woff2', root)).length;
+  assert.ok(bytes <= 100000, bytes + ' bytes of hero art');
 });
 
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
@@ -195,6 +197,7 @@ test('public assets support cache validators and HEAD without exposing server fi
     ['/media/restore.webp', 'image/webp'],
     ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
     ['/media/golos-text-cyrillic-wght-normal.woff2','font/woff2'], ['/media/golos-text-latin-wght-normal.woff2','font/woff2'],
+    ['/media/ledger-italic.woff2', 'font/woff2'], ['/media/ledger-OFL.txt', 'text/plain'],
     ['/media/golos-OFL.txt','text/plain'],
   ]) {
     const asset = await request(path);
@@ -294,60 +297,96 @@ test('valid consultation codes keep working from all six chooser outcomes', asyn
   }
 });
 
-test('chooser matches every option to a useful result, checklist and editable MAX draft', () => {
-  const elements = new Map();
-  let selected;
+test('chooser covers all branches and transfers the edited MAX message only on request', () => {
   function element() {
     return {
-      hidden: true, dataset: {}, listeners: new Map(), value: '',
+      hidden: true, dataset: {}, listeners: new Map(), value: '', children: [],
       addEventListener(event, callback) { this.listeners.set(event, callback); },
+      setAttribute() {}, focus() {}, getBoundingClientRect() { return { top: 150 }; },
       querySelector(selector) {
-        if (selector === '.work-visual img') return this.model;
-        return selected && { value: selected };
+        if (selector === '.options') return box;
+        assert.equal(selector, 'input:checked');
+        return this.children.map(label => label.children[0]).find(input => input.checked);
       },
+      append(...children) { this.children.push(...children); },
       replaceChildren(...children) { this.children = children; },
     };
   }
-  const doc = {
-    getElementById(id) {
-      if (!elements.has(id)) elements.set(id, element());
-      return elements.get(id);
-    },
-    createElement() { return element(); },
-  };
-  doc.getElementById('leadForm').elements = { service: element() };
-  const expected = {
-    restore: './vosstanovlenie-ucheta.html',
-    acc: './buhgalterskoe-obsluzhivanie.html',
-    hr: './kadrovoe-obsluzhivanie.html',
-    management: './upravlencheskiy-uchet.html',
-    reg: './registraciya-ooo-ip.html',
-    other: '#faq',
-  };
-  const artwork = doc.getElementById('recommendationArt');
-  artwork.src = 'folder.webp';
-  for (const { key } of serviceCatalog) doc.getElementById('work-' + key).model = { src: key + '.webp' };
-  runInNewContext(read('chooser.js'), {
-    document: doc, window: { addEventListener() {} }, location: { hash: '' },
-  });
-  assert.equal(doc.getElementById('choose-service').hidden, false);
-  assert.equal(doc.getElementById('recommendationActions').hidden, true);
-  for (const [service, anchor] of Object.entries(expected)) {
-    selected = service;
-    doc.getElementById('chooseOptions').listeners.get('change')();
-    assert.equal(doc.getElementById('recommendationActions').hidden, false);
-    assert.equal(doc.getElementById('recommendationConsult').dataset.service, service);
-    assert.equal(doc.getElementById('recommendationLink').href, anchor);
-    assert.equal(artwork.src, (service === 'other' ? 'folder' : service) + '.webp');
-    assert.equal(doc.getElementById('recommendationPoints').children.length, 2);
-    doc.getElementById('consultDialog').listeners.get('consultation:open')({ detail: { service } });
-    assert.equal(doc.getElementById('consultMessage').hidden, false);
-    assert.match(doc.getElementById('consultDraft').value, /^Здравствуйте!/);
+  const elements = new Map();
+  const box = element();
+  function get(id) {
+    if (!elements.has(id)) elements.set(id, element());
+    return elements.get(id);
   }
-  const draft = doc.getElementById('consultDraft');
-  draft.value = 'Мой черновик';
-  doc.getElementById('consultDialog').listeners.get('consultation:open')({ detail: { service: 'other' } });
-  assert.equal(draft.value, 'Мой черновик');
+  const doc = { getElementById: get, createElement: element, querySelectorAll: () => [] };
+  get('leadForm').elements = { service: element() };
+  runInNewContext(read('chooser.js'), { document: doc, innerHeight: 900, location: { hash: '' } });
+  assert.equal(get('quiz').hidden, false);
+  const links = Object.fromEntries(serviceCatalog.map(s => [s.key, './' + s.slug]));
+  links.other = '#faq';
+  const options = () => box.children.map(label => label.children[0]);
+  const answer = value => {
+    const radios = options();
+    assert.ok(radios.some(radio => radio.value === value));
+    for (const radio of radios) radio.checked = radio.value === value;
+    get('questions').listeners.get('submit')({preventDefault() {}});
+  };
+  const goals = ['acc', 'hr', 'management', 'restore', 'reg', 'other'];
+  const branches = {acc:4, hr:4, management:3, restore:3, reg:3, other:6};
+  const messages = new Set();
+  for (const [form, introduction] of [['ooo','Обращаюсь от ООО.'], ['ip','Я ИП.'], ['start','Планирую открыть бизнес.']]) {
+    for (const [task, count] of Object.entries(branches)) {
+      if (form === 'start' && task === 'restore') continue;
+      for (let i = 0; i < count; i++) {
+        assert.equal(get('stepCount').textContent, 'Вопрос 1 из 3');
+        answer(form);
+        assert.equal(get('stepCount').textContent, 'Вопрос 2 из 3');
+        if (form === 'start') assert.ok(!options().some(radio => radio.value === 'restore'));
+        answer(task);
+        assert.equal(get('stepCount').textContent, 'Вопрос 3 из 3');
+        assert.equal(options().length, count);
+        const topic = box.children[i].children[1];
+        answer(String(i));
+        const service = task === 'other' ? goals[i] : task;
+        assert.equal(get('chooserResult').hidden, false);
+        assert.equal(get('recommendationConsult').dataset.service, service);
+        assert.equal(get('recommendationLink').href, links[service]);
+        const msg = get('message');
+        assert.ok(msg.value.includes(introduction) && msg.value.includes(topic));
+        assert.doesNotMatch(msg.value, /…|undefined/);
+        messages.add(msg.value);
+        msg.value = 'Мой черновик';
+        get('editAnswers').listeners.get('click')();
+        answer(String(i));
+        assert.equal(msg.value, 'Мой черновик');
+        const open = get('consultDialog').listeners.get('consultation:open');
+        open({ detail: { service, fromQuiz:true } });
+        assert.equal(get('consultMessage').open, true);
+        assert.equal(get('consultDraft').value, msg.value);
+        open({ detail: { service } });
+        assert.match(get('consultDraft').value, /^Здравствуйте!/);
+        get('consultDraft').value = 'Исправлено';
+        open({ detail: { service } });
+        assert.equal(get('consultDraft').value, 'Исправлено');
+        get('restart').listeners.get('click')();
+        assert.equal(msg.value, '');
+      }
+    }
+  }
+  assert.equal(messages.size, 66);
+});
+
+test('each service has a distinct labelled example with a plain text explanation', () => {
+  const diagrams = new Set();
+  for (const service of serviceCatalog) {
+    const figure = read(service.slug).match(/<figure class="scheme">[\s\S]*?<\/figure>/)[0];
+    assert.match(figure, /class="sample">Пример/);
+    const description = figure.match(/role="img" aria-label="([^"]+)"/)[1];
+    assert.ok(figure.includes('<p>' + description + '</p>'));
+    assert.ok(html.includes(figure));
+    diagrams.add(figure);
+  }
+  assert.equal(diagrams.size, 5);
 });
 
 test('all five workflow panels describe steps and a result and link to their service', () => {

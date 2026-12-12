@@ -6,108 +6,207 @@
       title: 'Восстановление бухучёта',
       summary: 'Подходит, если в учёте за прошлые периоды есть пробелы, часть документов потерялась или расчёты требуют сверки.',
       anchor: './vosstanovlenie-ucheta.html',
-      points: ['За какой период нужно восстановить учёт', 'Какие данные или документы уже есть'],
-      draft: 'Здравствуйте! Хочу обсудить восстановление бухучёта. Период, за который нужна помощь: …',
+      draft: 'Здравствуйте! Хочу обсудить восстановление бухучёта. Подскажите, с чего начать?',
     },
     acc: {
       title: 'Бухгалтерское обслуживание',
       summary: 'Подходит для регулярной работы с первичными документами, платежами, зарплатой и отчётностью.',
       anchor: './buhgalterskoe-obsluzhivanie.html',
-      points: ['ИП или ООО и чем занимается бизнес', 'Что нужно передать на обслуживание'],
-      draft: 'Здравствуйте! Интересует бухгалтерское обслуживание. У меня ИП или ООО, нужна помощь с …',
+      draft: 'Здравствуйте! Интересует бухгалтерское обслуживание. Подскажите, что входит в обслуживание?',
     },
     hr: {
       title: 'Кадровое обслуживание',
       summary: 'Подходит, если нужно оформить сотрудников, подготовить договоры или наладить кадровое делопроизводство.',
       anchor: './kadrovoe-obsluzhivanie.html',
-      points: ['Сколько сотрудников нужно сопровождать', 'Какая кадровая задача сейчас самая срочная'],
-      draft: 'Здравствуйте! Нужна помощь с кадровыми документами. Хочу обсудить …',
+      draft: 'Здравствуйте! Нужна помощь с кадровыми документами. Как можно обсудить детали?',
     },
     management: {
       title: 'Управленческий учёт',
       summary: 'Подходит, если нужно увидеть прибыль по направлениям, спланировать бюджет или избежать кассовых разрывов.',
       anchor: './upravlencheskiy-uchet.html',
-      points: ['Какие показатели важно видеть регулярно', 'Что сейчас используете для учёта и планирования'],
-      draft: 'Здравствуйте! Хочу обсудить управленческий учёт. Сейчас главная задача — …',
+      draft: 'Здравствуйте! Хочу обсудить управленческий учёт. Как подготовиться к первому разговору?',
     },
     reg: {
       title: 'Регистрация ООО и ИП',
       summary: 'Подходит, если вы открываете бизнес и хотите обсудить форму, налогообложение и регистрационные документы.',
       anchor: './registraciya-ooo-ip.html',
-      points: ['Что планируете открыть и чем заниматься', 'Есть ли уже выбранная форма: ИП или ООО'],
-      draft: 'Здравствуйте! Нужна помощь с регистрацией бизнеса. Планирую заниматься …',
+      draft: 'Здравствуйте! Нужна помощь с регистрацией бизнеса. Что нужно подготовить для регистрации?',
     },
     other: {
       title: 'Консультация',
       summary: 'Расскажите, что сейчас мешает в работе. По описанию задачи будет проще определить, какая помощь нужна.',
       anchor: '#faq',
-      points: ['От чьего лица обращаетесь', 'Какой вопрос хочется решить в первую очередь'],
-      draft: 'Здравствуйте! Хочу обсудить, какая помощь с учётом нужна моему бизнесу. Моя задача — …',
+      draft: 'Здравствуйте! Хочу обсудить, какая помощь с учётом нужна моему бизнесу. Подскажите, с чего начать?',
     },
   };
-  const chooser = document.getElementById('choose-service');
-  const options = document.getElementById('chooseOptions');
-  const title = document.getElementById('recommendationTitle');
-  const summary = document.getElementById('recommendationSummary');
-  const actions = document.getElementById('recommendationActions');
-  const checklist = document.getElementById('recommendationPrep');
-  const points = document.getElementById('recommendationPoints');
-  const link = document.getElementById('recommendationLink');
-  const consult = document.getElementById('recommendationConsult');
-
-  const artwork = document.getElementById('recommendationArt');
-  const defaultArtwork = artwork.src;
-  function updateRecommendation() {
-    const key = options.querySelector('input:checked')?.value;
-    if (!Object.hasOwn(recommendations, key)) return;
-    const recommendation = recommendations[key];
-    const model = document.getElementById('work-' + key)?.querySelector('.work-visual img');
-    artwork.src = model?.src || defaultArtwork;
-    title.textContent = recommendation.title;
-    summary.textContent = recommendation.summary;
-    link.href = recommendation.anchor;
-    link.textContent = key === 'other' ? 'Частые вопросы' : 'Подробнее об услуге';
-    consult.dataset.service = key;
-    points.replaceChildren(...recommendation.points.map(point => {
-      const item = document.createElement('li');
-      item.textContent = point;
-      return item;
-    }));
-    if (result?.classList && !document.documentElement.classList.contains('economy')) {
-      result.classList.remove('filling');
-      requestAnimationFrame(() => result.classList.add('filling'));
-    }
-    const copyFeedback = document.getElementById('copyRecommendationStatus');
-    if (copyFeedback) copyFeedback.textContent = '';
-    checklist.hidden = false;
-    actions.hidden = false;
+  const $ = id => document.getElementById(id);
+  const business = [
+    ['ip', 'ИП', 'Я ИП.'],
+    ['ooo', 'ООО', 'Обращаюсь от ООО.'],
+    ['start', 'Бизнес ещё не зарегистрирован', 'Планирую открыть бизнес.'],
+  ];
+  const tasks = [
+    ['acc', 'Передать текущий учёт и отчётность'],
+    ['hr', 'Оформить сотрудников или кадровые документы'],
+    ['management', 'Разобраться с прибылью и платежами'],
+    ['restore', 'Проверить или восстановить прошлые периоды'],
+    ['reg', 'Зарегистрировать ИП или ООО'],
+    ['other', 'Пока не знаю, с чего начать'],
+  ];
+  // Each branch asks for one concrete detail. Nothing from this form leaves the page.
+  const followup = {
+    acc: ['Что хотите передать?', [
+      'Хочу передать ведение учёта и сдачу отчётности.',
+      'Нужна помощь с первичными документами и банком.',
+      'Хочу обсудить расчёт зарплаты и налогов.',
+      'Нужна помощь со сверками и запросами по учёту.',
+    ]],
+    hr: ['Какой кадровый вопрос нужно решить?', [
+      'Нужно оформить приём, перевод или увольнение сотрудника.',
+      'Нужно проверить трудовые договоры и локальные документы.',
+      'Хочу обсудить документы и сроки по иностранным сотрудникам.',
+      'Нужно восстановить кадровое делопроизводство.',
+    ]],
+    management: ['Что важно увидеть в цифрах?', [
+      'Хочу понять прибыль и рентабельность по направлениям.',
+      'Нужен платёжный календарь для контроля кассовых разрывов.',
+      'Хочу наладить бюджетирование и сравнивать план с фактом.',
+    ]],
+    restore: ['Что произошло с учётом?', [
+      'Учёт вёлся с перерывами, нужно проверить прошлые периоды.',
+      'Часть первичных документов потерялась, нужна помощь с восстановлением.',
+      'Не сходятся расчёты, нужно найти причину расхождений.',
+    ]],
+    reg: ['На каком этапе регистрация?', [
+      'Нужна помощь с выбором между ИП и ООО.',
+      'Хочу зарегистрировать ИП и подобрать налоговый режим.',
+      'Нужна помощь с подбором ОКВЭД и регистрацией ООО.',
+    ]],
+    other: ['Какой результат сейчас важнее?', [
+      'Хочу наладить учёт и сдачу отчётности.',
+      'Нужно привести в порядок документы сотрудников.',
+      'Хочу разобраться, куда уходят деньги.',
+      'Нужно понять, что осталось незакрытым за прошлые периоды.',
+      'Хочу подготовить документы для открытия бизнеса.',
+      'Хочу описать ситуацию и вместе определить, какая помощь нужна.',
+    ]],
+  };
+  function recommendationFor([who, task, choice]) {
+    const intro = business.find(([key]) => key === who)[2];
+    const key = task === 'other' ? tasks[choice][0] : task;
+    const topic = followup[task][1][choice];
+    return { key, text: 'Здравствуйте! ' + intro + ' ' + topic + ' Подскажите, что подготовить для консультации?' };
   }
 
-  options.addEventListener('change', updateRecommendation);
-  window.addEventListener('pageshow', updateRecommendation);
-  chooser.hidden = false;
-  options.hidden = false;
-  const result = document.getElementById('chooserResult');
-  if (result) result.hidden = false;
-  const copyRecommendation = document.getElementById('copyRecommendation');
-  copyRecommendation?.addEventListener('click', async () => {
-    const key = options.querySelector('input:checked')?.value;
-    if (!Object.hasOwn(recommendations, key)) return;
-    const feedback = document.getElementById('copyRecommendationStatus');
+  let step = 0;
+  let answers = [];
+  let previousPath = '';
+  const message = $('message');
+  const box = $('chooseOptions').querySelector('.options');
+  const result = $('chooserResult');
+  const consult = $('recommendationConsult');
+  const copyStatus = $('copyRecommendationStatus');
+  const numberOfSteps = 3;
+
+  function question() {
+    if (step === 0) return ['Какая у вас форма бизнеса?', business];
+    if (step === 1) {
+      const options = answers[0] === 'start'
+        ? ['reg', 'acc', 'hr', 'management', 'other'].map(key => tasks.find(([id]) => id === key))
+        : tasks;
+      return ['С чем нужна помощь?', options];
+    }
+    const [title, options] = followup[answers[1]];
+    return [title, options.map((label, index) => [String(index), label])];
+  }
+  function focusStep(node) {
+    node.focus({preventScroll:true});
+    const rect = node.getBoundingClientRect();
+    if (rect.top < 120 || rect.top > innerHeight / 3) $('quiz').scrollIntoView({block:'start'});
+  }
+  function showStep(moveFocus = true) {
+    result.hidden = true;
+    $('questionPage').hidden = false;
+    const [title, options] = question();
+    $('stepCount').textContent = 'Вопрос ' + (step + 1) + ' из ' + numberOfSteps;
+    $('promptTitle').textContent = title;
+    $('promptTitle').setAttribute('aria-describedby', 'stepCount');
+    document.querySelectorAll('.progress i').forEach((el, i) => el.classList.toggle('current', i <= step));
+    box.replaceChildren(...options.map(([value, text]) => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'answer';
+      radio.value = value;
+      radio.required = true;
+      radio.checked = answers[step] === value;
+      label.append(radio, text);
+      return label;
+    }));
+    $('quizBack').hidden = !step;
+    $('quizNext').textContent = step === 2 ? 'Показать результат' : 'Далее';
+    if (moveFocus) focusStep($('promptTitle'));
+  }
+
+  function showResult() {
+    const { key, text } = recommendationFor(answers);
+    const item = recommendations[key];
+    $('questionPage').hidden = true;
+    result.hidden = false;
+    $('recommendationTitle').textContent = item.title;
+    $('recommendationSummary').textContent = item.summary;
+    $('recommendationLink').href = item.anchor;
+    $('recommendationLink').textContent = key === 'other' ? 'Частые вопросы' : 'Подробнее об услуге';
+    consult.dataset.service = key;
+    const path = answers.join('/');
+    if (path !== previousPath) message.value = text;
+    previousPath = path;
+    copyStatus.textContent = '';
+    focusStep($('recommendationTitle'));
+  }
+  $('questions').addEventListener('submit', event => {
+    event.preventDefault();
+    const radio = box.querySelector('input:checked');
+    if (!radio) return;
+    if (answers[step] !== radio.value) answers.splice(step, answers.length, radio.value);
+    if (++step === numberOfSteps) showResult();
+    else showStep();
+  });
+  function goBack() {
+    const current = box.querySelector('input:checked');
+    if (step < numberOfSteps && current && current.value !== answers[step]) {
+      answers.splice(step, answers.length, current.value);
+    }
+    step--;
+    showStep();
+  }
+  $('quizBack').addEventListener('click', goBack);
+  $('editAnswers').addEventListener('click', goBack);
+  $('restart').addEventListener('click', () => {
+    step = 0;
+    answers = [];
+    previousPath = message.value = '';
+    showStep();
+  });
+  showStep(false);
+  $('quiz').hidden = false;
+  message.addEventListener('input', () => {copyStatus.textContent = '';});
+  $('copyRecommendation').addEventListener('click', async () => {
+    if (!message.value.trim()) {
+      copyStatus.textContent = 'Добавьте текст сообщения.';
+      message.focus();
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(recommendations[key].draft);
-      feedback.textContent = 'Черновик скопирован.';
+      await navigator.clipboard.writeText(message.value.trim());
+      copyStatus.textContent = 'Текст скопирован. Найдите нас в MAX по номеру +7 967 300-44-22 и вставьте сообщение.';
     } catch {
-      consult.click();
-      document.getElementById('consultMessage').open = true;
-      const draftField = document.getElementById('consultDraft');
-      draftField.focus();
-      draftField.select();
+      message.focus();
+      message.select();
+      copyStatus.textContent = 'Текст выделен. Скопируйте его с клавиатуры или через меню телефона.';
     }
   });
-  document.getElementById('chooseServiceLink').hidden = false;
-  updateRecommendation();
-  if (location.hash === '#choose-service') chooser.scrollIntoView();
+  if (location.hash === '#choose-service') $('choose-service').scrollIntoView();
 
   const dialog = document.getElementById('consultDialog');
   const prep = document.getElementById('consultMessage');
@@ -118,16 +217,21 @@
 
   function updateDraft(key) {
     if (key === selected || (key !== 'feedback' && !Object.hasOwn(recommendations, key))) return;
-    const wasFeedback = selected === 'feedback';
+    const wasFeedback = selected === 'feedback' || selected === 'quiz';
     selected = key;
     draft.value = key === 'feedback'
-      ? 'Здравствуйте! Хочу поделиться отзывом о БУХ-ИННОВАЦИИ. Я обращался за … В работе мне запомнилось …'
+      ? 'Здравствуйте! Хочу поделиться отзывом о БУХ-ИННОВАЦИИ. Подскажите, куда его можно отправить?'
       : recommendations[key].draft;
     if (key === 'feedback' || wasFeedback) prep.open = key === 'feedback';
     status.textContent = '';
   }
   dialog.addEventListener('consultation:open', event => {
-    updateDraft(event.detail.service);
+    if (event.detail.fromQuiz) {
+      selected = 'quiz';
+      draft.value = message.value;
+      status.textContent = '';
+      prep.open = true;
+    } else updateDraft(event.detail.service);
     prep.hidden = false;
   });
   const serviceSelect = document.getElementById('leadForm').elements.service;
@@ -138,7 +242,13 @@
       : serviceSelect.selectedOptions[0].textContent;
     updateDraft(serviceSelect.value);
   });
-  draft.addEventListener('input', () => { status.textContent = ''; });
+  draft.addEventListener('input', () => {
+    status.textContent = '';
+    if (selected === 'quiz') {
+      message.value = draft.value;
+      copyStatus.textContent = '';
+    }
+  });
   copy.addEventListener('click', async () => {
     const message = draft.value.trim();
     if (!message) {
