@@ -367,3 +367,11 @@
     .workflow-lens {transition-timing-function:linear(0,.22,.52,.79,1.035,1.047,1.008,1),var(--ease)}
   }
 }
+@layer adaptation {
+  @media(max-width:360px) {
+    .topbar {gap:6px;padding-inline:8px}
+    .brand {gap:6px;font-size:.6875rem}
+    .mark {width:34px;height:34px}
+    .header-tools {gap:4px}
+  }
+}
