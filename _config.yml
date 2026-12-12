@@ -5,6 +5,7 @@ exclude:
   - compose.yaml
   - Caddyfile
   - README.md
+  - DESIGN_LOG.md
   - data/
   - backups/
   - '*.sqlite'

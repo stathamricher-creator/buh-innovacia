@@ -13,10 +13,10 @@
   <meta property="og:title" content="Бухгалтерское обслуживание — БУХ-ИННОВАЦИЯ">
   <meta property="og:description" content="Бухгалтерский и налоговый учёт для ИП и ООО. Первичные документы, банк, зарплата, сверки и отчётность.">
   <meta property="og:url" content="https://stathamricher-creator.github.io/buh-innovacia/buhgalterskoe-obsluzhivanie.html">
-  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg?v=8f82f184abb0">
+  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg?v=f8363add5482">
   <meta property="og:image:alt" content="БУХ-ИННОВАЦИЯ. Бухгалтерия для бизнеса.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./media/icon.png?v=46e261e31cd8" type="image/png" sizes="96x96">
+  <link rel="icon" href="./media/icon.png?v=155907a12081" type="image/png" sizes="96x96">
   <script>
     (() => {
       let saved;
@@ -27,10 +27,12 @@
       root.classList.toggle('economy', navigator.connection?.saveData === true);
     })();
   </script>
-  <link rel="stylesheet" href="./main.css?v=7cb177cf51d3">
-  <link rel="stylesheet" href="./service-page.css?v=c6ccd07593a4">
-  <script src="./theme.js?v=412017eb401f" defer></script>
+  <link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./main.css?v=c1376033d778">
+  <link rel="stylesheet" href="./service-page.css?v=7da043aee95b">
+  <script src="./theme.js?v=0998accab8dc" defer></script>
   <script src="./attribution.js?v=b43a3a6dc4ed" defer></script>
+  <script src="./site.js?v=1a865b104d3d" defer></script>
   <noscript><style>#theme{display:none!important}</style></noscript>
   <script type="application/ld+json">
 {
@@ -48,9 +50,8 @@
 </head>
 <body class="service-page" data-profile="acc">
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
-  <div class="ambient" aria-hidden="true"></div>
   <div class="header-wrap wrap">
-    <header class="topbar glass optical">
+    <header class="topbar lg">
       <a class="brand" href="./" aria-label="БУХ-ИННОВАЦИЯ — главная">
         <span class="mark company-mark"><img src="./media/logo.webp?v=69ee213bf472" alt="" width="192" height="192" decoding="async"></span>
         <span class="brand-name">БУХ-ИННОВАЦИЯ<small>Инновации в бухгалтерском учёте</small></span>
@@ -75,17 +76,16 @@
     </nav>
     <section class="service-hero" aria-labelledby="serviceTitle">
       <div>
-        <p class="kicker"><span class="kicker-dot"></span>Для ИП и ООО</p>
         <h1 id="serviceTitle">Бухгалтерское обслуживание</h1>
         <p class="lead">Ведём бухгалтерский и налоговый учёт, готовим отчётность и сопровождаем взаимодействие по вопросам учёта.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="./?consult=acc#max" data-source-link>Обсудить услугу</a>
+          <a class="btn btn-primary" href="./?consult=acc#max" data-source-link>Обсудить задачу</a>
           <a class="btn btn-secondary" href="#service-steps">Что входит в работу</a>
         </div>
       </div>
-      <div class="glass service-map" role="group" aria-labelledby="serviceMapTitle">
+      <div class="service-map" role="group" aria-labelledby="serviceMapTitle">
         <div class="service-map-heading">
-          <span class="service-emblem service-emblem-acc" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="work-visual work-visual-acc" aria-hidden="true"><svg viewBox="0 0 240 94" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="37" y="13" width="76" height="66" rx="4"/><rect x="127" y="13" width="76" height="66" rx="4"/><path d="M48 30h53m-53 16h53m-53 16h53m37-32h53m-53 16h53m-53 16h53"/><path class="art-motion" stroke="var(--green)" d="M103 32h33m-33 14h33m-33 14h33"/></svg></div>
           <p class="service-map-title" id="serviceMapTitle">Состав работ</p>
         </div>
         <ol role="list">
@@ -111,6 +111,10 @@
         <li class="glass"><div><h3>Ведём учёт по согласованному объёму</h3><p>Работаем с операциями, отчётностью, сверками и запросами в согласованных пределах.</p></div></li>
       </ol>
     </section>
+    <section class="service-page-section service-faq" aria-labelledby="serviceFaqTitle">
+      <h2 id="serviceFaqTitle">Частый вопрос</h2>
+      <details class="faq-card"><summary>Можно ли передать только часть учёта?</summary><p>Да. Уточним, какие участки нужны: первичные документы, банк, зарплата, отчётность или сверки.</p></details>
+    </section>
     <section class="service-page-section" id="service-contact" aria-labelledby="serviceContactTitle">
       <div class="glass service-contact-card">
         <div>
@@ -121,14 +125,24 @@
             <li>Какие задачи хотите передать на обслуживание.</li>
           </ul>
           <p>Для первого сообщения достаточно описания задачи. Документы можно обсудить отдельно.</p>
+          <details class="service-draft"><summary>Черновик первого сообщения</summary><label class="sr-only" for="serviceDraft">Текст сообщения</label><textarea id="serviceDraft" rows="3">Здравствуйте! Хочу обсудить услугу «Бухгалтерское обслуживание». Моя задача — …</textarea><button type="button" class="btn btn-secondary" data-service-draft hidden>Скопировать сообщение</button><p class="draft-status" role="status" id="serviceDraftStatus"></p></details>
         </div>
         <div class="service-contact">
           <p>Номер для MAX</p>
           <strong>+7 967 300-44-22</strong>
-          <a class="btn btn-primary" href="./?consult=acc#max" data-source-link>Открыть консультацию</a>
+          <a class="btn btn-primary" href="./?consult=acc#max" data-source-link>Обсудить задачу</a>
         </div>
       </div>
     </section>
+    <nav class="service-page-section service-neighbors" aria-labelledby="serviceNeighborsTitle">
+      <h2 id="serviceNeighborsTitle">Другие услуги</h2>
+      <ul>
+          <li><a href="./vosstanovlenie-ucheta.html" data-source-link>Восстановление бухучёта</a></li>
+          <li><a href="./kadrovoe-obsluzhivanie.html" data-source-link>Кадровое обслуживание</a></li>
+          <li><a href="./upravlencheskiy-uchet.html" data-source-link>Управленческий учёт</a></li>
+          <li><a href="./registraciya-ooo-ip.html" data-source-link>Регистрация ООО и ИП</a></li>
+      </ul>
+    </nav>
   </main>
   <footer class="footer wrap">
     <div><strong class="footer-brand">БУХ-ИННОВАЦИЯ</strong><p>Бухгалтерское сопровождение ИП и ООО</p></div>

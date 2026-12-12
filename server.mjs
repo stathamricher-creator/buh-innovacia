@@ -140,11 +140,13 @@ const staticTypes = new Map([
   ['/pages.css', 'text/css; charset=utf-8'],
   ['/service-page.css', 'text/css; charset=utf-8'],
   ['/media/logo.webp', 'image/webp'],
+  ['/media/apple-touch-icon.png', 'image/png'],
+  ['/media/max-qr.svg', 'image/svg+xml'],
   ['/media/icon.png', 'image/png'],
   ['/media/cover.jpg', 'image/jpeg'],
-  ['/media/manrope-v23-cyrillic.woff2', 'font/woff2'],
-  ['/media/manrope-v23-latin.woff2', 'font/woff2'],
-  ['/media/manrope-OFL.txt', 'text/plain; charset=utf-8'],
+  ['/media/golos-text-cyrillic-wght-normal.woff2', 'font/woff2'],
+  ['/media/golos-text-latin-wght-normal.woff2', 'font/woff2'],
+  ['/media/golos-OFL.txt', 'text/plain; charset=utf-8'],
 ]);
 const staticAssets = new Map([...staticTypes].map(([path, type]) => {
   const content = readFileSync(new URL('.' + path, import.meta.url));

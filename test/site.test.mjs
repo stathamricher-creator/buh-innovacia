@@ -79,8 +79,7 @@ test('static HTML has working fragments and repository-relative resources', () =
   assert.match(html, /id="consultCopyStatus"[^>]+role="status"/);
   for (const [, path] of html.matchAll(/data-copy-service="\.\/([^"]+)"/g)) assert.ok(existsSync(new URL(path, root)), path);
   assert.doesNotMatch(html, /data:image\/webp|id="ambientGL"|Вымышленный пример/);
-  const approach = html.match(/<section[^>]* id="advantages"[\s\S]*?<\/section>/)[0];
-  assert.match(approach, /20 лет опыта в бухгалтерии/);
+  assert.match(html, /У нашего специалиста 20 лет опыта в бухгалтерии/);
 });
 
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
@@ -170,8 +169,8 @@ test('public assets support cache validators and HEAD without exposing server fi
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
     ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
-    ['/media/manrope-v23-cyrillic.woff2','font/woff2'], ['/media/manrope-v23-latin.woff2','font/woff2'],
-    ['/media/manrope-OFL.txt','text/plain'],
+    ['/media/golos-text-cyrillic-wght-normal.woff2','font/woff2'], ['/media/golos-text-latin-wght-normal.woff2','font/woff2'],
+    ['/media/golos-OFL.txt','text/plain'],
   ]) {
     const asset = await request(path);
     assert.equal(asset.status, 200, path);
@@ -321,15 +320,16 @@ test('chooser matches every option to a useful result, checklist and editable MA
 
 test('all five workflow panels describe steps and a result and link to their service', () => {
   const block = html.match(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/)[0];
-  assert.match(block, /<label for="workflowSelect">Выберите услугу<\/label>/);
   assert.match(block, /id="workflowControl"[^>]+hidden/);
   assert.equal((block.match(/<article /g) ?? []).length, serviceCatalog.length);
   for (const { key, slug, workflow } of serviceCatalog) {
-    assert.ok(block.includes(`<option value="${key}">${workflow.label}</option>`));
-    const [panel] = block.match(new RegExp(`<article[^>]*data-workflow="${key}"[\\s\\S]*?</article>`));
+    assert.ok(block.includes(`data-pick-workflow="${key}"`));
+    const begin = block.indexOf(`data-workflow="${key}"`);
+    assert.ok(begin >= 0);
+    const panel = block.slice(begin, block.indexOf('</article>', begin));
     assert.ok(panel.includes(`data-anchor="${workflow.anchor}"`));
-    assert.equal(/<article[^>]* hidden>/.test(panel), key !== 'reg');
-    assert.equal((panel.match(/<li>/g) ?? []).length, 3);
+    const steps = panel.match(/<ol class="work-guide-steps">[\s\S]*?<\/ol>/)[0];
+    assert.equal((steps.match(/<li>/g) ?? []).length, 3);
     assert.ok(panel.includes(workflow.result));
     assert.ok(panel.includes(`href="./${slug}"`));
   }

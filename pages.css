@@ -1,38 +1,38 @@
-/* Manrope is served locally under the SIL Open Font License. */
+/* Golos is served locally under the SIL Open Font License. */
 @font-face {
-  font-family: Manrope;
+  font-family: Golos;
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("./media/manrope-v23-cyrillic.woff2") format("woff2");
+  src: url("./media/golos-text-cyrillic-wght-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-  font-family: Manrope;
+  font-family: Golos;
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("./media/manrope-v23-latin.woff2") format("woff2");
+  src: url("./media/golos-text-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
   color-scheme: light;
-  --bg: #f3f7fd;
+  --bg: #f4f7fb;
   --glass: #ffffffc9;
-  --ink: #10233f;
-  --muted: #45617d;
-  --accent: #185cc2;
-  --line: #c5d6e9;
+  --ink: #0e2242;
+  --muted: #4a5b77;
+  --accent: #1d57a5;
+  --line: #d5e1f0;
   --shadow: 0 16px 54px #254c8220;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #050f20;
-  --glass: #142a43e6;
-  --ink: #e5efff;
-  --muted: #c3d6ee;
-  --accent: #b6d6ff;
-  --line: #3e5776;
+  --bg: #0b1424;
+  --glass: #13213a;
+  --ink: #eaf1fb;
+  --muted: #a9b9d4;
+  --accent: #7fb0f5;
+  --line: #263a60;
   --shadow: 0 16px 54px #0005;
 }
 * { box-sizing: border-box; }
@@ -41,7 +41,7 @@ body {
   min-height: 100vh;
   background: radial-gradient(ellipse at 80% 0, var(--line), transparent 55%), var(--bg);
   color: var(--ink);
-  font: 1rem/1.65 Manrope, system-ui, sans-serif;
+  font: 1rem/1.65 Golos, system-ui, sans-serif;
   padding: clamp(12px, 4vw, 36px);
 }
 .glass {
@@ -165,3 +165,7 @@ button:hover:not(:disabled) { border-color: var(--accent); background: var(--doc
 @media (forced-colors: active) {
   .bar a:first-child::before { background: CanvasText; }
 }
+
+.page h1,.page h2 {text-wrap:balance}
+.page p {text-wrap:pretty}
+body {font-variant-numeric:tabular-nums}
