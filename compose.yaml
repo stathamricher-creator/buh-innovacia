@@ -2,14 +2,34 @@ services:
   site:
     build: .
     restart: unless-stopped
-    env_file: .env
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in .env}
+      LEADS_ENABLED: ${LEADS_ENABLED:-false}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:?Set OPERATOR_ADDRESS in .env}
+      PRIVACY_EMAIL: ${PRIVACY_EMAIL:?Set PRIVACY_EMAIL in .env}
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+      MAX_CHAT_URL: ${MAX_CHAT_URL:-}
     volumes:
       - leads:/app/data
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health').then(response => { if (!response.ok) process.exitCode = 1; }, () => { process.exitCode = 1; })"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 3
   proxy:
     image: caddy:2
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+      NO_PROXY: site,localhost,127.0.0.1
+      no_proxy: site,localhost,127.0.0.1
     ports:
       - "80:80"
       - "443:443"
@@ -18,7 +38,8 @@ services:
       - certificates:/data
       - proxy_config:/config
     depends_on:
-      - site
+      site:
+        condition: service_healthy
 volumes:
   leads:
   certificates:

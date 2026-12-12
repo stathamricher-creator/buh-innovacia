@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFileSync, mkdirSync } from 'node:fs';
+import { isIP } from 'node:net';
 import { resolve, dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { renderLegal, renderAdmin, escapeHtml } from './views.mjs';
@@ -15,8 +16,11 @@ const services = Object.freeze({
   other: 'Другая задача',
 });
 const port = Number(process.env.PORT ?? 3000);
-const origin = new URL(process.env.PUBLIC_ORIGIN ?? `http://localhost:${port}`).origin;
+const publicUrl = new URL(process.env.PUBLIC_ORIGIN ?? `http://localhost:${port}`);
+const origin = publicUrl.origin;
 const production = process.env.NODE_ENV === 'production';
+const setting = process.env.LEADS_ENABLED?.trim();
+const leadsEnabled = setting === undefined ? !production : setting === 'true';
 const address = process.env.OPERATOR_ADDRESS?.trim() ?? '';
 const email = process.env.PRIVACY_EMAIL?.trim() ?? '';
 const password = process.env.ADMIN_PASSWORD ?? '';
@@ -24,14 +28,26 @@ const retentionDays = Number(process.env.RETENTION_DAYS ?? 90);
 const version = `2026-12-11.1-r${retentionDays}`;
 const sources = new Set(['yandex', 'vk', 'max', 'direct', 'other']);
 const directMax = process.env.MAX_CHAT_URL?.trim() ?? '';
+if (setting !== undefined && !['true', 'false'].includes(setting)) {
+  throw new Error('LEADS_ENABLED must be true or false');
+}
+if (!['http:', 'https:'].includes(publicUrl.protocol) || publicUrl.href !== origin + '/') {
+  throw new Error('PUBLIC_ORIGIN must be an HTTP(S) origin without a path, credentials, query or fragment');
+}
 if (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 3650) {
   throw new Error('RETENTION_DAYS must be between 1 and 3650');
 }
 if (directMax && !/^https:\/\/max\.ru\/[a-zA-Z0-9_/-]+$/.test(directMax)) {
   throw new Error('MAX_CHAT_URL must be an HTTPS max.ru chat link');
 }
-if (production && (!origin.startsWith('https://') || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 24)) {
-  throw new Error('Production requires HTTPS PUBLIC_ORIGIN, OPERATOR_ADDRESS, PRIVACY_EMAIL and an ADMIN_PASSWORD of at least 24 characters');
+if (production && (publicUrl.protocol !== 'https:' || !address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+  throw new Error('Production requires HTTPS PUBLIC_ORIGIN, OPERATOR_ADDRESS and PRIVACY_EMAIL');
+}
+if (production && process.env.SITE_DOMAIN && process.env.SITE_DOMAIN.toLowerCase() !== publicUrl.host) {
+  throw new Error('SITE_DOMAIN and PUBLIC_ORIGIN must use the same host');
+}
+if (production && (leadsEnabled || password) && password.length < 24) {
+  throw new Error('Production with lead intake or staff access requires an ADMIN_PASSWORD of at least 24 characters');
 }
 
 process.umask(0o077);
@@ -70,6 +86,7 @@ const leadFilter = "WHERE (? = '' OR status = ?) AND (? = '' OR service = ?)";
 const list = db.prepare(`SELECT * FROM leads ${leadFilter} ORDER BY received_at DESC, id LIMIT 50 OFFSET ?`);
 const total = db.prepare(`SELECT count(*) AS count FROM leads ${leadFilter}`);
 const newLeadCount = db.prepare("SELECT count(*) AS count FROM leads WHERE status = 'new'");
+const checkDatabase = db.prepare('SELECT id FROM leads LIMIT 1');
 const updateStatus = db.prepare('UPDATE leads SET status = ? WHERE id = ?');
 const remove = db.prepare('DELETE FROM leads WHERE id = ?');
 const recordActivity = db.prepare(`
@@ -104,7 +121,9 @@ const sitemap = publicDocument('./sitemap.xml');
 const servicePages = new Map(serviceCatalog.map(({slug}) => ['/' + slug, publicDocument('./' + slug)]));
 const site = publicDocument('./index.html')
   .replaceAll('__CONSENT_VERSION__', version)
-  .replace('<form hidden id="leadForm"', '<form id="leadForm"')
+  .replace('<form hidden id="leadForm"', () => leadsEnabled
+    ? '<form hidden data-enabled id="leadForm"'
+    : '<form hidden id="leadForm"')
   .replace('<!-- MAX_CHAT_LINK -->', () => directMax
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '')
@@ -132,14 +151,32 @@ const staticAssets = new Map([...staticTypes].map(([path, type]) => {
   const tag = `W/"${createHash('sha256').update(content).digest('hex')}"`;
   return [path, { content, type, tag }];
 }));
-const legalConfig = { address, email, retentionDays, version, production };
+const legalConfig = { address, email, retentionDays, version, production, leadsEnabled };
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  ...(production ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
+};
+
+function pagePolicy(content) {
+  // Preserve the theme bootstrap and structured data without authorizing arbitrary inline scripts.
+  const hashes = [...content.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map(([, code]) => code && `'sha256-${createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64')}'`)
+    .filter(Boolean);
+  return [
+    "default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'",
+    "form-action 'self'", "connect-src 'self'", "img-src 'self' data:", "font-src 'self'", "style-src 'self' 'unsafe-inline'",
+    ["script-src 'self'", ...hashes].join(' '),
+  ].join('; ');
+}
 
 function send(res, status, content, type = 'text/html; charset=utf-8', headers = {}) {
   res.writeHead(status, {
     'Content-Type': type,
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    ...securityHeaders,
+    ...(type.startsWith('text/html') ? { 'Content-Security-Policy': pagePolicy(content) } : {}),
     'Cache-Control': 'no-store',
     ...headers,
   });
@@ -203,8 +240,9 @@ function requireOrigin(req) {
 const limits = new Map();
 function limit(req, scope, count) {
   const now = Date.now();
-  // Caddy replaces X-Forwarded-For. The Node port is private in production.
-  const ip = production ? req.headers['x-forwarded-for'] ?? req.socket.remoteAddress : req.socket.remoteAddress;
+  // Caddy overwrites this single address. Only the proxy can reach the Node listener in Compose.
+  const proxyIp = req.headers['x-real-ip'];
+  const ip = production && typeof proxyIp === 'string' && isIP(proxyIp) ? proxyIp : req.socket.remoteAddress;
   const key = `${scope}:${ip}`;
   if (limits.size >= 4096) {
     for (const [k, value] of limits) if (value.until <= now) limits.delete(k);
@@ -224,7 +262,7 @@ function isAdmin(req) {
     && timingSafeEqual(hash(Buffer.from(header.slice(6), 'base64')), hash(`admin:${password}`));
 }
 
-const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
+const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000, connectionsCheckingInterval: 1000 }, async (req, res) => {
   try {
     const url = new URL(req.url, origin);
     const path = url.pathname;
@@ -241,16 +279,21 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
         return send(res, 200, req.method === 'HEAD' ? undefined : asset.content, asset.type, headers);
       }
     }
-    if (req.method === 'GET') {
+    if (req.method === 'GET' || req.method === 'HEAD') {
       if (path === '/' || path === '/index.html') return send(res, 200, site);
       if (path === '/sitemap.xml') return send(res, 200, sitemap, 'application/xml; charset=utf-8');
       if (servicePages.has(path)) return send(res, 200, servicePages.get(path));
       if (['/privacy', '/privacy.html', '/consent', '/consent.html'].includes(path)) {
         return send(res, 200, renderLegal(path.replace(/\.html$/, ''), legalConfig));
       }
-      if (path === '/health') return json(res, 200, { ok: true });
+      if (path === '/robots.txt') return send(res, 200, `User-agent: *\nSitemap: ${origin}/sitemap.xml\n`, 'text/plain; charset=utf-8');
+      if (path === '/health') {
+        checkDatabase.get();
+        return json(res, 200, { ok: true });
+      }
     }
     if (path === '/api/leads' && req.method === 'POST') {
+      if (!leadsEnabled) throw new RequestError(404, 'Форма недоступна. Напишите нам в MAX.');
       requireOrigin(req);
       limit(req, 'lead', 15);
       if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
@@ -277,6 +320,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
       return json(res, saved.changes ? 201 : 200, { id: lead.id });
     }
     if (path === '/api/activity' && req.method === 'POST') {
+      if (!leadsEnabled) throw new RequestError(404, 'Счётчик недоступен.');
       requireOrigin(req);
       limit(req, 'activity', 30);
       if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
@@ -287,6 +331,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
       return send(res, 204, '');
     }
     if (path === '/admin' || path === '/admin/lead') {
+      if (!password) return send(res, 404, 'Страница не найдена.', 'text/plain; charset=utf-8');
       if (!isAdmin(req)) {
         limit(req, 'admin', 10);
         return send(res, 401, 'Требуется вход.', 'text/plain; charset=utf-8', {
@@ -336,4 +381,9 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
   }
 });
 export { server };
-if (import.meta.main) server.listen(port, process.env.HOST ?? '127.0.0.1');
+if (import.meta.main) {
+  server.listen(port, process.env.HOST ?? '127.0.0.1');
+  const stop = () => server.close(() => db.close());
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+}
