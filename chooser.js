@@ -55,10 +55,14 @@
   const link = document.getElementById('recommendationLink');
   const consult = document.getElementById('recommendationConsult');
 
+  const artwork = document.getElementById('recommendationArt');
+  const defaultArtwork = artwork.src;
   function updateRecommendation() {
     const key = options.querySelector('input:checked')?.value;
     if (!Object.hasOwn(recommendations, key)) return;
     const recommendation = recommendations[key];
+    const model = document.getElementById('work-' + key)?.querySelector('.work-visual img');
+    artwork.src = model?.src || defaultArtwork;
     title.textContent = recommendation.title;
     summary.textContent = recommendation.summary;
     link.href = recommendation.anchor;

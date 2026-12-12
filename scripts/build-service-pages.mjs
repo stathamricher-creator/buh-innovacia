@@ -7,15 +7,8 @@ const root = new URL('../', import.meta.url);
 const template = readFileSync(new URL('./service-page-template.html', import.meta.url), 'utf8');
 const siteUrl = 'https://stathamricher-creator.github.io/buh-innovacia/';
 
-const serviceDrawings = {
-  reg: '<rect x="64" y="12" width="96" height="70" rx="4"/><path d="M80 29h65M80 41h65M80 53h38M80 65h29"/><g class="art-motion" stroke="var(--green)"><circle cx="167" cy="61" r="23" fill="var(--surface)"/><path d="m155 61 8 8 15-17"/></g>',
-  acc: '<rect x="37" y="13" width="76" height="66" rx="4"/><rect x="127" y="13" width="76" height="66" rx="4"/><path d="M48 30h53m-53 16h53m-53 16h53m37-32h53m-53 16h53m-53 16h53"/><path class="art-motion" stroke="var(--green)" d="M103 32h33m-33 14h33m-33 14h33"/>',
-  hr: '<rect x="30" y="19" width="90" height="57" rx="6"/><circle cx="55" cy="41" r="9"/><path d="M41 62q14-18 28 0m9-24h29m-29 12h24m-24 12h20m39-35h61m-61 20h61m-61 20h61"/><path class="art-motion" stroke="var(--green)" d="m134 25 4 4 8-8m-12 24 4 4 8-8m-12 24 4 4 8-8"/>',
-  management: '<path d="M24 13v63h190M24 49h190"/><path d="M30 33l35-10 34 31 33 10 34-32 40-12" stroke-width="3"/><path class="art-motion" stroke="var(--amber)" stroke-width="4" d="m99 54 33 10"/><path d="M166 78v-9m18 9V65m18 13V60" stroke="var(--green)"/>',
-  restore: '<rect x="39" y="15" width="162" height="65" rx="4"/><path d="M39 37h162m-162 22h162M66 15v65m27-65v65m27-65v65m27-65v65m27-65v65"/><path class="art-motion" stroke="var(--green)" stroke-width="3" d="m73 27 5 5 8-11m41 27 5 5 8-11m41 27 5 5 8-11"/>',
-};
-function artFor(key) {
-  return `<div class="work-visual work-visual-${key}" aria-hidden="true"><svg viewBox="0 0 240 94" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${serviceDrawings[key]}</svg></div>`;
+function artFor(key, lazy = false) {
+  return `<div class="work-visual work-visual-${key}" aria-hidden="true"><img src="./media/${key}.webp" width="576" height="404" alt=""${lazy ? ' loading="lazy"' : ''}></div>`;
 }
 
 for (const service of serviceCatalog) {
@@ -89,7 +82,7 @@ const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
       <p${first ? ' id="detailDesc"' : ''}>${escapeHtml(lead)}</p>
-      ${artFor(key)}
+      ${artFor(key, true)}
       <details class="work-contents" open${first ? ' id="detailPanel"' : ''}><summary${first ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${first ? ' id="detailList"' : ''}>${contents}</ul></details>
       <ol class="work-guide-steps">
 ${steps}
@@ -97,7 +90,7 @@ ${steps}
       <div class="work-guide-result"><strong>Что получите</strong><p>${escapeHtml(workflow.result)}</p></div>
       <div class="work-guide-actions">
         <button class="btn btn-primary" type="button" data-consult data-service="${key}">Обсудить задачу</button>
-        <a class="work-guide-link"${first ? ' id="servicePageLink"' : ''} href="./${slug}" data-source-link>Подробнее <span aria-hidden="true">↗</span></a>
+        <a class="work-guide-link"${first ? ' id="servicePageLink"' : ''} href="./${slug}" data-source-link>Подробнее <svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         <button class="text-link share-service"${first ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>

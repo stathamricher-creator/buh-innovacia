@@ -67,7 +67,7 @@ test('static HTML has working fragments and repository-relative resources', () =
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length);
   for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
-  for (const [, path] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) {
+  for (const [, path] of html.matchAll(/(?:href|src|srcset)="\.\/([^"]+)"/g)) {
     assert.ok(existsSync(new URL(path, root)), path);
   }
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(code);
@@ -80,6 +80,19 @@ test('static HTML has working fragments and repository-relative resources', () =
   for (const [, path] of html.matchAll(/data-copy-service="\.\/([^"]+)"/g)) assert.ok(existsSync(new URL(path, root)), path);
   assert.doesNotMatch(html, /data:image\/webp|id="ambientGL"|Вымышленный пример/);
   assert.match(html, /У нашего специалиста 20 лет опыта в бухгалтерии/);
+});
+
+test('hero keeps both resolutions versioned and within its first-screen artwork budget', () => {
+  const hero = html.match(/<figure class="hero-scene"[\s\S]*?<\/figure>/)[0];
+  for (const suffix of ['', '-sm']) {
+    let bytes = readFileSync(new URL('../media/logo.webp', import.meta.url)).length;
+    for (const model of ['ledger', 'pen', 'seal']) {
+      const file = 'media/' + model + suffix + '.webp';
+      assert.ok(hero.includes('./' + file + '?v='));
+      bytes += readFileSync(new URL(file, root)).length;
+    }
+    assert.ok(bytes <= 100000, bytes + ' bytes of hero art');
+  }
 });
 
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
@@ -168,6 +181,18 @@ test('public assets support cache validators and HEAD without exposing server fi
   for (const [path, type] of [
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/ledger.webp', 'image/webp'],
+    ['/media/ledger-sm.webp', 'image/webp'],
+    ['/media/folder.webp', 'image/webp'],
+    ['/media/seal.webp', 'image/webp'],
+    ['/media/seal-sm.webp', 'image/webp'],
+    ['/media/pen.webp', 'image/webp'],
+    ['/media/pen-sm.webp', 'image/webp'],
+    ['/media/reg.webp', 'image/webp'],
+    ['/media/acc.webp', 'image/webp'],
+    ['/media/hr.webp', 'image/webp'],
+    ['/media/management.webp', 'image/webp'],
+    ['/media/restore.webp', 'image/webp'],
     ['/media/logo.webp', 'image/webp'], ['/media/icon.png', 'image/png'], ['/media/cover.jpg', 'image/jpeg'],
     ['/media/golos-text-cyrillic-wght-normal.woff2','font/woff2'], ['/media/golos-text-latin-wght-normal.woff2','font/woff2'],
     ['/media/golos-OFL.txt','text/plain'],
@@ -276,7 +301,10 @@ test('chooser matches every option to a useful result, checklist and editable MA
     return {
       hidden: true, dataset: {}, listeners: new Map(), value: '',
       addEventListener(event, callback) { this.listeners.set(event, callback); },
-      querySelector() { return selected && { value: selected }; },
+      querySelector(selector) {
+        if (selector === '.work-visual img') return this.model;
+        return selected && { value: selected };
+      },
       replaceChildren(...children) { this.children = children; },
     };
   }
@@ -296,6 +324,9 @@ test('chooser matches every option to a useful result, checklist and editable MA
     reg: './registraciya-ooo-ip.html',
     other: '#faq',
   };
+  const artwork = doc.getElementById('recommendationArt');
+  artwork.src = 'folder.webp';
+  for (const { key } of serviceCatalog) doc.getElementById('work-' + key).model = { src: key + '.webp' };
   runInNewContext(read('chooser.js'), {
     document: doc, window: { addEventListener() {} }, location: { hash: '' },
   });
@@ -307,6 +338,7 @@ test('chooser matches every option to a useful result, checklist and editable MA
     assert.equal(doc.getElementById('recommendationActions').hidden, false);
     assert.equal(doc.getElementById('recommendationConsult').dataset.service, service);
     assert.equal(doc.getElementById('recommendationLink').href, anchor);
+    assert.equal(artwork.src, (service === 'other' ? 'folder' : service) + '.webp');
     assert.equal(doc.getElementById('recommendationPoints').children.length, 2);
     doc.getElementById('consultDialog').listeners.get('consultation:open')({ detail: { service } });
     assert.equal(doc.getElementById('consultMessage').hidden, false);
@@ -346,7 +378,7 @@ test('all five service pages expose consistent contacts, canonical URLs and same
     assert.match(rendered.data, /\+7 967 300-44-22/);
     const local = read(service.slug);
     assert.equal(stampAssets(local), local);
-    for (const [, path] of local.matchAll(/(?:href|src)="\.\/([^"#]+)"/g)) {
+    for (const [, path] of local.matchAll(/(?:href|src|srcset)="\.\/([^"#]+)"/g)) {
       assert.ok(existsSync(new URL(path, root)), path);
     }
     const ids = [...local.matchAll(/\sid="([^"]+)"/g)].map(([,id])=>id);

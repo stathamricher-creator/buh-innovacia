@@ -256,46 +256,73 @@ function makeMap() {
   }
   root.setAttribute('data-refract', '');
 }
+const replay = scene.querySelector('.replay');
+const art = scene.querySelector('.scene-art');
+let frame = 0;
+function resetView() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  for (const name of ['--mx', '--my', '--pitch', '--yaw']) art.style.removeProperty(name);
+}
 function startScene() {
-  if (!reduceEffects() && !document.hidden) scene.classList.add('scene-playing');
-  else makeMap();
+  if (reduceEffects() || document.hidden) return;
+  resetView();
+  scene.classList.add('scene-playing');
+  replay.setAttribute('aria-disabled', 'true');
 }
-if ('IntersectionObserver' in window) {
-  const animationObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    startScene();
-    animationObserver.disconnect();
-    if ('ResizeObserver' in window) new ResizeObserver(() => {
-      if (!scene.classList.contains('scene-playing')) makeMap();
-    }).observe(lens);
-  });
-  animationObserver.observe(scene);
-}
-scene.addEventListener('animationend', event => {
-  if (event.animationName !== 'glide-lens') return;
+function finishScene() {
   scene.classList.remove('scene-playing');
-  if ('requestIdleCallback' in window) requestIdleCallback(makeMap, { timeout: 500 });
-  else setTimeout(makeMap, 0);
+  replay.removeAttribute('aria-disabled');
+  replay.hidden = reduceEffects();
+  makeMap();
+}
+function syncMotion() {
+  if (document.hidden || reduceEffects()) {
+    resetView();
+    finishScene();
+  } else replay.hidden = false;
+}
+replay.addEventListener('click', () => {
+  if (!scene.classList.contains('scene-playing')) startScene();
 });
-const stopScene = () => { if (document.hidden || reduceEffects()) scene.classList.remove('scene-playing'); };
-document.addEventListener('visibilitychange', stopScene);
-reduced.addEventListener('change', stopScene);
+scene.addEventListener('animationend', event => {
+  if (event.animationName === 'glide-lens') finishScene();
+});
+if ('IntersectionObserver' in window) {
+  let first = true;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      resetView();
+      if (scene.classList.contains('scene-playing')) finishScene();
+    } else if (first) {
+      first = false;
+      if (reduceEffects() || document.hidden) finishScene();
+      else startScene();
+      if ('ResizeObserver' in window) new ResizeObserver(() => {
+        if (!scene.classList.contains('scene-playing')) makeMap();
+      }).observe(lens);
+    }
+  });
+  observer.observe(scene);
+} else finishScene();
+document.addEventListener('visibilitychange', syncMotion);
+reduced.addEventListener('change', syncMotion);
 transparency.addEventListener('change', makeMap);
-navigator.connection?.addEventListener?.('change', () => { stopScene(); makeMap(); });
-let sceneRect;
-scene.addEventListener('pointerenter', () => { if (fine.matches && !reduceEffects()) sceneRect = scene.getBoundingClientRect(); });
-scene.addEventListener('pointermove', event => {
-  if (!sceneRect || !fine.matches || reduceEffects()) return;
-  scene.style.setProperty('--scene-x', `${(event.clientX - sceneRect.left - sceneRect.width / 2) / sceneRect.width * 12}px`);
-  scene.style.setProperty('--mx', `${Math.min(100, Math.max(0, (event.clientX - sceneRect.left) / sceneRect.width * 100))}%`);
-  scene.style.setProperty('--my', `${Math.min(100, Math.max(0, (event.clientY - sceneRect.top) / sceneRect.height * 100))}%`);
-  scene.style.setProperty('--scene-y', `${(event.clientY - sceneRect.top - sceneRect.height / 2) / sceneRect.height * 12}px`);
+navigator.connection?.addEventListener?.('change', syncMotion);
+scene.addEventListener('pointermove', ({ clientX, clientY, pointerType }) => {
+  if (frame || reduceEffects() || scene.classList.contains('scene-playing')) return;
+  if (pointerType === 'mouse' && !fine.matches) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    const rect = scene.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+    art.style.setProperty('--yaw', (x - .5) * 9 + 'deg');
+    art.style.setProperty('--pitch', (.5 - y) * 8 + 'deg');
+    art.style.setProperty('--mx', x * 100 + '%');
+    art.style.setProperty('--my', y * 100 + '%');
+  });
 }, { passive: true });
-scene.addEventListener('pointerleave', () => {
-  sceneRect = undefined;
-  scene.style.removeProperty('--mx');
-  scene.style.removeProperty('--my');
-  scene.style.removeProperty('--scene-x');
-  scene.style.removeProperty('--scene-y');
-});
+scene.addEventListener('pointerleave', resetView);
+scene.addEventListener('pointercancel', resetView);
 })();
