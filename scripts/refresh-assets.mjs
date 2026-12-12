@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const assets = new Set([
   'main.css', 'pages.css', 'service-page.css', 'theme.js', 'attribution.js',
-  'interface.js', 'chooser.js', 'site.js', 'media/logo.webp', 'media/icon.png',
+  'interface.js', 'chooser.js', 'site.js', 'media/logo.webp', 'media/icon.png', 'media/max-qr.svg', 'media/apple-touch-icon.png',
 ]);
 
 function assetHash(path) {

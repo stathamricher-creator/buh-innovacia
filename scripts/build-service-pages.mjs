@@ -7,6 +7,17 @@ const root = new URL('../', import.meta.url);
 const template = readFileSync(new URL('./service-page-template.html', import.meta.url), 'utf8');
 const siteUrl = 'https://stathamricher-creator.github.io/buh-innovacia/';
 
+const serviceDrawings = {
+  reg: '<rect x="64" y="12" width="96" height="70" rx="4"/><path d="M80 29h65M80 41h65M80 53h38M80 65h29"/><g class="art-motion" stroke="var(--green)"><circle cx="167" cy="61" r="23" fill="var(--surface)"/><path d="m155 61 8 8 15-17"/></g>',
+  acc: '<rect x="37" y="13" width="76" height="66" rx="4"/><rect x="127" y="13" width="76" height="66" rx="4"/><path d="M48 30h53m-53 16h53m-53 16h53m37-32h53m-53 16h53m-53 16h53"/><path class="art-motion" stroke="var(--green)" d="M103 32h33m-33 14h33m-33 14h33"/>',
+  hr: '<rect x="30" y="19" width="90" height="57" rx="6"/><circle cx="55" cy="41" r="9"/><path d="M41 62q14-18 28 0m9-24h29m-29 12h24m-24 12h20m39-35h61m-61 20h61m-61 20h61"/><path class="art-motion" stroke="var(--green)" d="m134 25 4 4 8-8m-12 24 4 4 8-8m-12 24 4 4 8-8"/>',
+  management: '<path d="M24 13v63h190M24 49h190"/><path d="M30 33l35-10 34 31 33 10 34-32 40-12" stroke-width="3"/><path class="art-motion" stroke="var(--amber)" stroke-width="4" d="m99 54 33 10"/><path d="M166 78v-9m18 9V65m18 13V60" stroke="var(--green)"/>',
+  restore: '<rect x="39" y="15" width="162" height="65" rx="4"/><path d="M39 37h162m-162 22h162M66 15v65m27-65v65m27-65v65m27-65v65m27-65v65"/><path class="art-motion" stroke="var(--green)" stroke-width="3" d="m73 27 5 5 8-11m41 27 5 5 8-11m41 27 5 5 8-11"/>',
+};
+function artFor(key) {
+  return `<div class="work-visual work-visual-${key}" aria-hidden="true"><svg viewBox="0 0 240 94" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${serviceDrawings[key]}</svg></div>`;
+}
+
 for (const service of serviceCatalog) {
   const publicUrl = new URL(service.slug, siteUrl).href;
   const schema = JSON.stringify({
@@ -23,7 +34,13 @@ for (const service of serviceCatalog) {
     description: escapeHtml(service.description),
     publicUrl: escapeHtml(publicUrl),
     lead: escapeHtml(service.lead),
+    draft: escapeHtml(`Здравствуйте! Хочу обсудить услугу «${service.shortName}». Моя задача — …`),
     schema,
+    illustration: artFor(service.key),
+    neighbors: serviceCatalog.filter(({ key }) => key !== service.key).map(({ slug, shortName }) =>
+      `          <li><a href="./${slug}" data-source-link>${escapeHtml(shortName)}</a></li>`).join('\n'),
+    question: escapeHtml(service.question[0]),
+    answer: escapeHtml(service.question[1]),
     visual: service.visual.map(([title, text]) =>
       `          <li><span class="service-marker" aria-hidden="true"></span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></li>`).join('\n'),
     cases: service.cases.map(([title, text]) =>
@@ -50,33 +67,57 @@ output('sitemap.xml', sitemap);
 
 const workflowOrder = ['reg', 'acc', 'hr', 'management', 'restore'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
+const tasks = {
+  reg: 'Открываем ИП или ООО',
+  acc: 'Нужно передать текущий учёт',
+  hr: 'Нужен порядок в кадровых документах',
+  management: 'Непонятно, куда уходят деньги',
+  restore: 'Нужно восстановить учёт за прошлые периоды',
+};
+const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
 const options = workflows.map(({ key, workflow }) =>
-  `      <option value="${key}">${escapeHtml(workflow.label)}</option>`).join('\n');
-const panels = workflows.map(({ key, slug, lead, workflow }) => {
-  const steps = workflow.steps.map(([title, description], index) =>
-    `      <li><span class="work-guide-step" aria-hidden="true">${index + 1}</span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></div></li>`).join('\n');
-  return `  <article class="work-guide-panel" data-workflow="${key}" data-anchor="${workflow.anchor}" data-description="${escapeHtml(lead)}" aria-labelledby="workflow-${key}"${key === 'reg' ? '' : ' hidden'}>
-    <h3 id="workflow-${key}" class="sr-only">${escapeHtml(workflow.label)}</h3>
-    <ol class="work-guide-steps">
+  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${escapeHtml(tasks[key])}</button>`).join('\n');
+const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
+  const steps = workflow.steps.map(([title, description]) =>
+    `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
+  const contents = (scope ?? visual.map(([title]) => title)).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+  const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
+  const first = key === 'reg';
+  return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}"${first ? ' open' : ''}>
+    <summary class="work-summary" id="${workflow.anchor}">${escapeHtml(workflow.label)}</summary>
+    <article class="work-guide-panel" aria-labelledby="workflow-${key}">
+      <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
+      ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
+      <p${first ? ' id="detailDesc"' : ''}>${escapeHtml(lead)}</p>
+      ${artFor(key)}
+      <details class="work-contents" open${first ? ' id="detailPanel"' : ''}><summary${first ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${first ? ' id="detailList"' : ''}>${contents}</ul></details>
+      <ol class="work-guide-steps">
 ${steps}
-    </ol>
-    <div class="work-guide-result"><strong>Что получите</strong><p>${escapeHtml(workflow.result)}</p></div>
-    <a class="work-guide-link" href="./${slug}" data-source-link>Подробнее об услуге <span aria-hidden="true">→</span></a>
-  </article>`;
+      </ol>
+      <div class="work-guide-result"><strong>Что получите</strong><p>${escapeHtml(workflow.result)}</p></div>
+      <div class="work-guide-actions">
+        <button class="btn btn-primary" type="button" data-consult data-service="${key}">Обсудить задачу</button>
+        <a class="work-guide-link"${first ? ' id="servicePageLink"' : ''} href="./${slug}" data-source-link>Подробнее <span aria-hidden="true">↗</span></a>
+        <button class="text-link share-service"${first ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
+      </div>
+    </article>
+  </details>`;
 }).join('\n');
 const workflowStart = '<!-- WORKFLOWS START -->';
 const workflowEnd = '<!-- WORKFLOWS END -->';
 const index = readFileSync(new URL('index.html', root), 'utf8');
 const workflowBlock = `${workflowStart}
-  <noscript><p><strong>${escapeHtml(workflows[0].workflow.label)}</strong></p></noscript>
-  <div id="workflowControl" class="work-guide-control" hidden>
-    <label for="workflowSelect">Выберите услугу</label>
-    <select id="workflowSelect">
+  <div id="workflowControl" class="workflow-tabs" hidden aria-labelledby="workGuideTitle">
+    <div class="workflow-lens lg" aria-hidden="true"></div>
+    <span id="workGuideTitle" class="sr-only">Выберите услугу</span>
+    <div id="workflowSelect" class="workflow-select">
 ${options}
-    </select>
+    </div>
   </div>
   <p id="workflowStatus" class="sr-only" role="status"></p>
+  <div class="work-entries">
 ${panels}
+  </div>
 ${workflowEnd}`;
 const rendered = index.replace(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/, () => workflowBlock);
 if (!rendered.includes(workflowBlock)) throw new Error('Missing workflow markers in index.html');

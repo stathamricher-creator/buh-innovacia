@@ -1,41 +1,64 @@
 'use strict';
-(()=>{const root=document.documentElement,$=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const reduceEffects=()=>reduced.matches||root.classList.contains('economy');
-const workflowSelect = $('workflowSelect');
-const workflowPanels = new Map([...document.querySelectorAll('[data-workflow]')].map(panel => [panel.dataset.workflow, panel]));
+(() => {
+const root = document.documentElement;
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const desktop = matchMedia('(min-width: 801px)');
+const fine = matchMedia('(pointer: fine) and (hover: hover)');
+const reduceEffects = () => reduced.matches || root.classList.contains('economy');
+const guide = $('workGuide');
+const controls = $('workflowControl');
+const tabs = Array.from(document.querySelectorAll('[data-pick-workflow]'));
+const panels = new Map(Array.from(document.querySelectorAll('[data-workflow]'), el => [el.dataset.workflow, el]));
 let active = 'reg';
-function selectWorkflow(key) {
-  const panel = workflowPanels.get(key);
+function alignLens() {
+  const tab = tabs.find(button => button.dataset.pickWorkflow === active);
+  if (!tab || !desktop.matches) return;
+  controls.style.setProperty('--tab-y', `${tab.offsetTop}px`);
+  controls.style.setProperty('--tab-height', `${tab.offsetHeight}px`);
+}
+function pick(key, announce = false) {
+  const panel = panels.get(key);
   if (!panel) return;
   active = key;
-  workflowSelect.value = key;
-  for (const [service, article] of workflowPanels) article.hidden = service !== key;
-  const title = panel.querySelector('h3').textContent;
-  const url = panel.querySelector('.work-guide-link').getAttribute('href');
-  $('detailTitle').textContent = title;
-  $('detailDesc').textContent = panel.dataset.description;
-  $('detailList').replaceChildren(...Array.from(panel.querySelectorAll('ol strong'), item => {
-    const entry = document.createElement('li');
-    entry.textContent = item.textContent;
-    return entry;
-  }));
-  $('servicePageLink').href = url;
-  $('detailShare').dataset.copyService = url;
-  $('detailShare').setAttribute('aria-label', `Скопировать ссылку на услугу «${title}»`);
+  for (const [service, detail] of panels) {
+    detail.open = service === key;
+    detail.classList.toggle('workflow-switching', service === key && announce && !reduceEffects());
+  }
+  for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.pickWorkflow === key));
+  alignLens();
+  if (announce) $('workflowStatus').textContent = panel.querySelector('h3').textContent;
 }
 function syncService() {
-  const match = [...workflowPanels].find(([, panel]) => '#' + panel.dataset.anchor === location.hash);
-  if (match) selectWorkflow(match[0]);
+  const id = location.hash.slice(1);
+  const anchoredPanel = $(id)?.closest('[data-workflow]');
+  const key = id === 'buhgalterskoe-obsluzhivanie' ? 'acc' : anchoredPanel?.dataset.workflow;
+  if (!key) return;
+  pick(key);
+  if (desktop.matches) requestAnimationFrame(() => guide.scrollIntoView({ block: 'start' }));
+  else requestAnimationFrame(() => panels.get(key).scrollIntoView({ block: 'start' }));
 }
-workflowSelect.addEventListener('change', () => {
-  selectWorkflow(workflowSelect.value);
-  $('workflowStatus').textContent = `Показан порядок работ: ${workflowSelect.selectedOptions[0].textContent}`;
+for (const tab of tabs) tab.addEventListener('click', () => {
+  const key = tab.dataset.pickWorkflow;
+  if (document.startViewTransition && !reduceEffects()) document.startViewTransition(() => pick(key, true));
+  else pick(key, true);
 });
-$('workflowControl').hidden = false;
+for (const [key, detail] of panels) detail.addEventListener('toggle', () => {
+  if (detail.open && !desktop.matches && key !== active) pick(key, true);
+});
+guide.classList.add('workflow-enhanced');
+controls.hidden = false;
+pick(active);
 window.addEventListener('hashchange', syncService);
+desktop.addEventListener('change', () => pick(active));
+if ('ResizeObserver' in window) new ResizeObserver(alignLens).observe(controls);
 syncService();
 const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
 const canSendLead=!leadForm.hidden;
-let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.addEventListener('click',()=>{if(!dialog.open){
+let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.addEventListener('click',event=>{
+  if (typeof dialog.showModal !== 'function') return;
+  if (b instanceof HTMLAnchorElement) event.preventDefault();
+  if(!dialog.open){
   previousFocus=b;
   $('consultCopyStatus').textContent='';
   const feedback=b.hasAttribute('data-feedback');
@@ -67,10 +90,15 @@ const menu = $('menu');
 const menuPop = $('menuPop');
 function toggleMenu(open) {
   menuPop.hidden = !open;
+  document.body.classList.toggle('menu-open', open);
+  $('top').inert = open;
+  $('requisites').inert = open;
+  if (open) menuPop.querySelector('a')?.focus();
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
 }
 menu.addEventListener('click', () => toggleMenu(menuPop.hidden));
+desktop.addEventListener('change', () => { if (desktop.matches && !menuPop.hidden) toggleMenu(false); });
 menuPop.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
@@ -131,6 +159,17 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
   try {
     await copyText(value);
     toast('Скопировано: ' + value);
+    const label = button.querySelector('span');
+    if (label && button.classList.contains('contact-phone')) {
+      label.textContent = 'Скопировано';
+      button.classList.add('copied');
+      clearTimeout(toastTimers.get(button));
+      toastTimers.set(button, setTimeout(() => {
+        label.textContent = 'Скопировать';
+        button.classList.remove('copied');
+        toastTimers.delete(button);
+      }, 2400));
+    }
   } catch {
     toast('Не удалось скопировать: ' + value);
   }
@@ -145,54 +184,118 @@ document.querySelectorAll('[data-copy-service]').forEach(button => button.addEve
     toast('Не удалось скопировать ссылку');
   }
 }));
-let pointerFrame = 0;
-let hoverGlass = null;
-let pointerX = 0;
-let pointerY = 0;
-function resetShine() {
-  if (!hoverGlass) return;
-  hoverGlass.classList.remove('shine-live');
-  hoverGlass.style.removeProperty('--shine-x');
-  hoverGlass.style.removeProperty('--shine-y');
-  hoverGlass = null;
-}
-window.addEventListener('pointermove', event => {
-  if (!fine.matches || reduceEffects()) return;
-  const next = event.target instanceof Element ? event.target.closest('.glass,.btn') : null;
-  if (next !== hoverGlass) {
-    resetShine();
-    hoverGlass = next;
-    if (hoverGlass) hoverGlass.classList.add('shine-live');
-  }
-  pointerX = event.clientX;
-  pointerY = event.clientY;
-  if (!hoverGlass || pointerFrame) return;
-  pointerFrame = requestAnimationFrame(() => {
-    pointerFrame = 0;
-    if (!hoverGlass) return;
-    const rect = hoverGlass.getBoundingClientRect();
-    hoverGlass.style.setProperty('--shine-x', `${Math.round((pointerX - rect.left - rect.width / 2) * .24)}px`);
-    hoverGlass.style.setProperty('--shine-y', `${Math.round((pointerY - rect.top - rect.height / 2) * .24)}px`);
-  });
-}, { passive: true });
-window.addEventListener('scroll', resetShine, { passive: true });
-window.addEventListener('resize', resetShine, { passive: true });
-window.addEventListener('pointerout', event => { if (!event.relatedTarget) resetShine(); });
+const marker = document.createElement('span');
+marker.className = 'header-sentinel';
+marker.setAttribute('aria-hidden', 'true');
+const top = $('top');
+const header = document.querySelector('.header-wrap');
+top.prepend(marker);
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    root.classList.toggle('hero-offscreen', !entry.isIntersecting);
-  }, { rootMargin: '160px' }).observe($('workGuide'));
+  new IntersectionObserver(([entry]) => header.classList.toggle('scrolled', !entry.isIntersecting), { rootMargin: '-95px 0px 0px' }).observe(marker);
+  const nav = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+  const setCurrent = id => nav.forEach(link => {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  const sections = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target === marker ? 'top' : entry.target.id);
+  }, { rootMargin: '-25% 0px -53% 0px' });
+  for (const link of nav) {
+    const target = link.hash === '#top' ? marker : $(link.hash.slice(1));
+    if (target) sections.observe(target);
+  }
+  marker.id = 'topSentinel';
+  setCurrent('top');
+  const contact = new IntersectionObserver(entries => {
+    for (const entry of entries) document.body.classList.toggle(entry.target.id === 'max' ? 'near-contact' : 'near-hero', entry.isIntersecting);
+  });
+  contact.observe($('max'));
+  contact.observe(document.querySelector('.hero-copy'));
+  document.body.classList.add('contact-observed');
 }
-document.addEventListener('visibilitychange', () => {
-  root.classList.toggle('page-hidden', document.hidden);
+const scene = $('scene');
+const lens = scene.querySelector('.lg-lens');
+const map = $('lensMap');
+const transparency = matchMedia('(prefers-reduced-transparency: reduce)');
+function supportsRefraction() {
+  const brands = navigator.userAgentData?.brands;
+  return (brands?.some(entry => entry.brand === 'Chromium') ?? /\bChrome\//.test(navigator.userAgent)) &&
+    desktop.matches && fine.matches && CSS.supports('backdrop-filter', 'url(#lg-lens)') && !transparency.matches && !root.classList.contains('economy');
+}
+let lastSize = 0;
+function makeMap() {
+  if (!supportsRefraction()) {
+    root.removeAttribute('data-refract');
+    return;
+  }
+  const size = Math.round(lens.offsetWidth);
+  if (size < 2) return;
+  if (size !== lastSize) {
+    lastSize = size;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const pixels = context.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const horizontal = 2 * x / (size - 1) - 1;
+        const vertical = 2 * y / (size - 1) - 1;
+        const distance = Math.hypot(horizontal, vertical);
+        const progress = Math.max(0, Math.min(1, (distance - .55) / .45));
+        const displacement = 90 * progress * progress * (3 - 2 * progress);
+        const index = (y * size + x) * 4;
+        pixels.data[index] = 128 + horizontal * displacement;
+        pixels.data[index + 1] = 128 + vertical * displacement;
+        pixels.data[index + 2] = 128;
+        pixels.data[index + 3] = 255;
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+    map.setAttribute('href', canvas.toDataURL());
+  }
+  root.setAttribute('data-refract', '');
+}
+function startScene() {
+  if (!reduceEffects() && !document.hidden) scene.classList.add('scene-playing');
+  else makeMap();
+}
+if ('IntersectionObserver' in window) {
+  const animationObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    startScene();
+    animationObserver.disconnect();
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (!scene.classList.contains('scene-playing')) makeMap();
+    }).observe(lens);
+  });
+  animationObserver.observe(scene);
+}
+scene.addEventListener('animationend', event => {
+  if (event.animationName !== 'glide-lens') return;
+  scene.classList.remove('scene-playing');
+  if ('requestIdleCallback' in window) requestIdleCallback(makeMap, { timeout: 500 });
+  else setTimeout(makeMap, 0);
 });
-})();
-(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const buttons=[...document.querySelectorAll('.btn-primary')];for(const b of buttons){let r=null,frame=0,x=0,y=0;b.addEventListener('pointerenter',()=>{if(fine.matches&&!reduced.matches&&!document.documentElement.classList.contains('economy'))r=b.getBoundingClientRect()});b.addEventListener('pointermove',e=>{if(!r||reduced.matches||!fine.matches||document.documentElement.classList.contains('economy'))return;x=e.clientX;y=e.clientY;if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!r)return;b.style.setProperty('--mag-x',((x-r.left-r.width/2)/r.width*4.5).toFixed(1)+'px');b.style.setProperty('--mag-y',((y-r.top-r.height/2)/r.height*3).toFixed(1)+'px')})},{passive:true});b.addEventListener('pointerleave',()=>{r=null;cancelAnimationFrame(frame);frame=0;b.style.setProperty('--mag-x','0px');b.style.setProperty('--mag-y','0px')})}})();
-(() => {
-const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const fine = matchMedia('(hover: hover) and (pointer: fine)');
-const progress=document.querySelector('.scroll-progress i'),header=document.querySelector('.header-wrap'),nav=[...document.querySelectorAll('.nav a')];let pending=0,total=1,reqTop=0,svcTop=0,reviewTop=0,activeAnchor='',wasScrolled=null;function measureScroll(){total=Math.max(1,document.documentElement.scrollHeight-innerHeight);reqTop=document.getElementById('requisites').getBoundingClientRect().top+scrollY-innerHeight*.65;svcTop=document.getElementById('services').getBoundingClientRect().top+scrollY-innerHeight*.5;reviewTop=document.getElementById('reviews').getBoundingClientRect().top+scrollY-innerHeight*.5;queue()}function updateScroll(){pending=0;const top=window.scrollY;progress.style.transform=`scaleX(${Math.min(1,Math.max(0,top/total))})`;if(!reduced.matches&&fine.matches&&!root.classList.contains('economy'))document.querySelector('.ambient').style.setProperty('--scroll',Math.min(40,top*.06)+'px');const scrolled=top>22;if(wasScrolled!==scrolled){wasScrolled=scrolled;header.classList.toggle('scrolled',scrolled)}const a=top>=reqTop?'#requisites':top>=reviewTop?'#reviews':top>=svcTop?'#services':'#top';if(a!==activeAnchor){activeAnchor=a;nav.forEach(n=>{if(n.getAttribute('href')===a)n.setAttribute('aria-current','location');else n.removeAttribute('aria-current')})}}function queue(){if(!pending)pending=requestAnimationFrame(updateScroll)}window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measureScroll,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measureScroll).observe(document.body);document.fonts?.ready.then(measureScroll);measureScroll();
-const dialog=document.getElementById('consultDialog'),close=document.getElementById('closeDialog');let closing=false;function animatedClose(e){if(!dialog.open)return;if(e)e.preventDefault();if(closing)return;if(reduced.matches){dialog.close();return}closing=true;dialog.classList.add('closing');setTimeout(()=>{if(dialog.open)dialog.close();dialog.classList.remove('closing');closing=false},190)}close.addEventListener('click',e=>{e.stopImmediatePropagation();animatedClose(e)},{capture:true});dialog.addEventListener('cancel',animatedClose);dialog.addEventListener('click',e=>{if(e.target===dialog){e.stopImmediatePropagation();animatedClose(e)}},{capture:true});dialog.addEventListener('close',()=>{dialog.classList.remove('closing');closing=false});
-
+const stopScene = () => { if (document.hidden || reduceEffects()) scene.classList.remove('scene-playing'); };
+document.addEventListener('visibilitychange', stopScene);
+reduced.addEventListener('change', stopScene);
+transparency.addEventListener('change', makeMap);
+navigator.connection?.addEventListener?.('change', () => { stopScene(); makeMap(); });
+let sceneRect;
+scene.addEventListener('pointerenter', () => { if (fine.matches && !reduceEffects()) sceneRect = scene.getBoundingClientRect(); });
+scene.addEventListener('pointermove', event => {
+  if (!sceneRect || !fine.matches || reduceEffects()) return;
+  scene.style.setProperty('--scene-x', `${(event.clientX - sceneRect.left - sceneRect.width / 2) / sceneRect.width * 12}px`);
+  scene.style.setProperty('--mx', `${Math.min(100, Math.max(0, (event.clientX - sceneRect.left) / sceneRect.width * 100))}%`);
+  scene.style.setProperty('--my', `${Math.min(100, Math.max(0, (event.clientY - sceneRect.top) / sceneRect.height * 100))}%`);
+  scene.style.setProperty('--scene-y', `${(event.clientY - sceneRect.top - sceneRect.height / 2) / sceneRect.height * 12}px`);
+}, { passive: true });
+scene.addEventListener('pointerleave', () => {
+  sceneRect = undefined;
+  scene.style.removeProperty('--mx');
+  scene.style.removeProperty('--my');
+  scene.style.removeProperty('--scene-x');
+  scene.style.removeProperty('--scene-y');
+});
 })();
