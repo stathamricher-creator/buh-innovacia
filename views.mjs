@@ -23,11 +23,11 @@ function layout(title, content, script = '') {
 </html>`;
 }
 
-export function renderLegal(path, { address, email, retentionDays, version, production, staticSite = false }) {
+export function renderLegal(path, { address, email, retentionDays, version, production, leadsEnabled, staticSite = false }) {
   const title = path === '/privacy'
     ? 'Политика обработки персональных данных'
     : 'Согласие на обработку персональных данных';
-  const notice = staticSite
+  const notice = staticSite || leadsEnabled === false
     ? '<p class="notice">На этой версии сайта консультации доступны через MAX. Приём заявок через форму и счётчики обращений здесь отключены.</p>'
     : production ? '' : '<p class="notice">Черновик для согласования с оператором.</p>';
   const safeEmail = escapeHtml(email);
@@ -72,6 +72,7 @@ export function renderAdmin({ leads, services, page, pages, activity, filter, co
   const sourceNames = { direct: 'Без метки', yandex: 'Яндекс', vk: 'VK', max: 'MAX', other: 'Другой источник' };
   const totals = activity.map(({ source, event, count }) => `<li>${sourceNames[source]} · ${event === 'lead' ? 'Заявки' : 'Клики по контактам MAX'} · ${count}</li>`).join('');
   const cards = leads.map(lead => {
+    const id = escapeHtml(lead.id);
     const date = new Intl.DateTimeFormat('ru-RU', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
     }).format(lead.received_at);
@@ -84,10 +85,10 @@ export function renderAdmin({ leads, services, page, pages, activity, filter, co
       <p>${date} МСК · <span class="lead-status${pending ? ' lead-status-new' : ''}">${pending ? 'Новая' : 'Обработана'}</span></p>
       <p><strong>${escapeHtml(lead.name)}</strong> · ${contact}</p>
       ${lead.message ? `<p class="message">${escapeHtml(lead.message)}</p>` : ''}
-      <p class="version">Заявка ${escapeHtml(lead.id)} · Согласие ${escapeHtml(lead.consent_version)}</p>
+      <p class="version">Заявка ${id} · Согласие ${escapeHtml(lead.consent_version)}</p>
       <div class="actions">
-        <button data-id="${lead.id}" data-action="${pending ? 'process' : 'reopen'}">${pending ? 'Отметить обработанной' : 'Вернуть в новые'}</button>
-        <button data-id="${lead.id}" data-action="delete">Удалить</button>
+        <button data-id="${id}" data-action="${pending ? 'process' : 'reopen'}">${pending ? 'Отметить обработанной' : 'Вернуть в новые'}</button>
+        <button data-id="${id}" data-action="delete">Удалить</button>
       </div>
     </article>`;
   }).join('');

@@ -21,6 +21,7 @@ Object.assign(process.env, {
   OPERATOR_ADDRESS: 'г. Краснодар',
   PRIVACY_EMAIL: 'buhinnovatio@bk.ru',
   ADMIN_PASSWORD: password,
+  LEADS_ENABLED: 'true',
   PUBLIC_ORIGIN: origin,
   RETENTION_DAYS: '90',
   MAX_CHAT_URL: '',
@@ -41,7 +42,7 @@ async function request(path, options = {}) {
   const {
     method = 'GET', body, authorization,
     requestOrigin = origin, contentType = 'application/json',
-    headers = {}, ip = '127.0.0.1',
+    headers = {}, ip = '127.0.0.1', handler = handle,
   } = options;
   const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
   Object.assign(req, {
@@ -49,7 +50,7 @@ async function request(path, options = {}) {
     headers: { authorization, origin: requestOrigin, 'content-type': contentType, ...headers },
   });
   const result = {};
-  await handle(req, {
+  await handler(req, {
     writeHead(status, responseHeaders) { Object.assign(result, { status, headers: responseHeaders }); },
     end(data) { result.data = data; },
   });
@@ -85,7 +86,8 @@ test('static HTML has working fragments and repository-relative resources', () =
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
   const page = await request('/');
   assert.equal(page.status, 200);
-  assert.match(page.data, /<form id="leadForm"/);
+  assert.match(page.data, /<form hidden data-enabled id="leadForm"/);
+  assert.ok(page.data.indexOf('src="./site.js') < page.data.indexOf('src="./interface.js'));
   assert.match(page.data, new RegExp(consentVersion.replaceAll('.', '\\.')));
   assert.match(page.data, /content="http:\/\/localhost:3000\/media\/cover.jpg\?v=[0-9a-f]{12}"/);
   const schema = JSON.parse(page.data.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -101,6 +103,66 @@ test('server HTML enables consultations and advertises the same-origin preview i
   const privacy = await request('/privacy.html');
   assert.match(privacy.data, /buhinnovatio@bk\.ru/);
   assert.equal((await request('/consent.html')).status, 200);
+  const robots = await request('/robots.txt');
+  assert.match(robots.data, /^User-agent: \*\nSitemap: http:\/\/localhost:3000\/sitemap\.xml\n$/);
+});
+
+test('security policy permits only the authored scripts and prevents framing and external destinations', async () => {
+  for (const [path, options] of [['/', {}], ['/privacy.html', {}], ['/consent.html', {}], ['/admin', { authorization: auth }],
+    ...serviceCatalog.map(({ slug }) => ['/' + slug, {}])]) {
+    const page = await request(path, options);
+    assert.equal(page.status, 200, path);
+    const policy = page.headers['Content-Security-Policy'];
+    const script = policy.split('; ').find(directive => directive.startsWith('script-src '));
+    const allowed = [...page.data.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+      .filter(([, code]) => code).map(([, code]) => `'sha256-${createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64')}'`);
+    assert.equal(script, ["script-src 'self'", ...allowed].join(' '), path);
+    assert.match(policy, /frame-ancestors 'none'/, path);
+    assert.match(policy, /form-action 'self'/, path);
+    assert.match(policy, /connect-src 'self'/, path);
+    assert.equal(page.headers['Permissions-Policy'], 'camera=(), microphone=(), geolocation=()');
+    assert.equal(page.headers['Strict-Transport-Security'], undefined);
+    assert.equal(page.headers['Cache-Control'], 'no-store');
+  }
+});
+
+test('production defaults to MAX-only with HTTPS and refuses intake without staff credentials', async () => {
+  const previous = { ...process.env };
+  const secure = 'https://example.test';
+  try {
+    Object.assign(process.env, {
+      NODE_ENV: 'production', SITE_DOMAIN: 'example.test', PUBLIC_ORIGIN: secure,
+      ADMIN_PASSWORD: '', LEADS_DB: join(fixture, 'prelaunch.sqlite'),
+    });
+    delete process.env.LEADS_ENABLED;
+    const { server: prelaunch } = await import('../server.mjs?prelaunch');
+    const options = { handler: prelaunch.listeners('request')[0], requestOrigin: secure };
+    const page = await request('/', options);
+    assert.equal(page.status, 200);
+    assert.match(page.data, /<form hidden id="leadForm"/);
+    assert.doesNotMatch(page.data, /data-enabled id="leadForm"/);
+    assert.equal(page.headers['Strict-Transport-Security'], 'max-age=31536000');
+    assert.equal((await post(sample(), options)).status, 404);
+    assert.equal((await request('/api/activity', { ...options, method: 'POST', body: { source: 'direct' } })).status, 404);
+    assert.equal((await request('/admin', options)).status, 404);
+    assert.equal((await request('/health', options)).status, 200);
+    assert.match((await request('/privacy', options)).data, /консультации доступны через MAX/);
+    const untouched = new DatabaseSync(process.env.LEADS_DB, { readOnly: true });
+    try {
+      assert.equal(untouched.prepare('SELECT count(*) AS count FROM leads').get().count, 0);
+      assert.equal(untouched.prepare('SELECT count(*) AS count FROM activity').get().count, 0);
+    } finally { untouched.close(); }
+    process.env.LEADS_ENABLED = 'true';
+    await assert.rejects(import('../server.mjs?missing-staff-password'), /ADMIN_PASSWORD/);
+    process.env.ADMIN_PASSWORD = password;
+    process.env.PUBLIC_ORIGIN = secure + '/site';
+    await assert.rejects(import('../server.mjs?origin-with-path'), /PUBLIC_ORIGIN/);
+    process.env.PUBLIC_ORIGIN = 'https://other.example.test';
+    await assert.rejects(import('../server.mjs?mismatched-domain'), /same host/);
+  } finally {
+    delete process.env.SITE_DOMAIN;
+    Object.assign(process.env, previous);
+  }
 });
 
 test('public assets support cache validators and HEAD without exposing server files', async () => {
