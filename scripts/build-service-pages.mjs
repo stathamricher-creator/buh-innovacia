@@ -48,6 +48,40 @@ ${indexable.map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}
 `;
 output('sitemap.xml', sitemap);
 
+const workflowOrder = ['reg', 'acc', 'hr', 'management', 'restore'];
+const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
+const options = workflows.map(({ key, workflow }) =>
+  `      <option value="${key}">${escapeHtml(workflow.label)}</option>`).join('\n');
+const panels = workflows.map(({ key, slug, lead, workflow }) => {
+  const steps = workflow.steps.map(([title, description], index) =>
+    `      <li><span class="work-guide-step" aria-hidden="true">${index + 1}</span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></div></li>`).join('\n');
+  return `  <article class="work-guide-panel" data-workflow="${key}" data-anchor="${workflow.anchor}" data-description="${escapeHtml(lead)}" aria-labelledby="workflow-${key}"${key === 'reg' ? '' : ' hidden'}>
+    <h3 id="workflow-${key}" class="sr-only">${escapeHtml(workflow.label)}</h3>
+    <ol class="work-guide-steps">
+${steps}
+    </ol>
+    <div class="work-guide-result"><strong>Что получите</strong><p>${escapeHtml(workflow.result)}</p></div>
+    <a class="work-guide-link" href="./${slug}" data-source-link>Подробнее об услуге <span aria-hidden="true">→</span></a>
+  </article>`;
+}).join('\n');
+const workflowStart = '<!-- WORKFLOWS START -->';
+const workflowEnd = '<!-- WORKFLOWS END -->';
+const index = readFileSync(new URL('index.html', root), 'utf8');
+const workflowBlock = `${workflowStart}
+  <noscript><p><strong>${escapeHtml(workflows[0].workflow.label)}</strong></p></noscript>
+  <div id="workflowControl" class="work-guide-control" hidden>
+    <label for="workflowSelect">Выберите услугу</label>
+    <select id="workflowSelect">
+${options}
+    </select>
+  </div>
+  <p id="workflowStatus" class="sr-only" role="status"></p>
+${panels}
+${workflowEnd}`;
+const rendered = index.replace(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/, () => workflowBlock);
+if (!rendered.includes(workflowBlock)) throw new Error('Missing workflow markers in index.html');
+output('index.html', stampAssets(rendered));
+
 function output(name, content) {
   const file = new URL(name, root);
   if (process.argv.includes('--check')) {

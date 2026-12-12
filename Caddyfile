@@ -9,7 +9,12 @@
 }
 
 {$SITE_DOMAIN} {
-	encode zstd gzip
+	@public not path /admin /admin/*
+	encode @public zstd gzip
+	@submissions path /api/leads /api/activity /admin/lead
+	request_body @submissions {
+		max_size 8192
+	}
 	reverse_proxy site:3000 {
 		header_up X-Real-IP {remote_host}
 		transport http {
