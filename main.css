@@ -191,13 +191,13 @@
   .process-calendar {border-top:6px solid var(--blue);grid-template-columns:repeat(3,1fr);gap:4px}
   .process-calendar i {height:7px;border-radius:2px}
   .process-steps p {margin-top:8px;color:var(--muted)}
-  .faq-layout .faq-card {border-top:1px solid var(--line);padding:0}
-  .faq-layout .faq-card:last-child {border-bottom:1px solid var(--line)}
+  .faq-layout .faq-card details {border-top:1px solid var(--line);padding:0}
+  .faq-layout .faq-card details:last-child {border-bottom:1px solid var(--line)}
   .faq-card summary {cursor:pointer;list-style:none;padding:14px 42px 14px 0;position:relative;font-weight:620;min-height:48px}
   .faq-card summary::-webkit-details-marker {display:none}
   .faq-card summary::after {content:"+";position:absolute;inset-inline-end:12px;top:12px;color:var(--blue);font-size:1.25rem}
-  .faq-card[open] summary {color:var(--blue)}
-  .faq-card[open] summary::after {content:"−"}
+  :is(details.faq-card[open],.faq-card details[open]) summary {color:var(--blue)}
+  :is(details.faq-card[open],.faq-card details[open]) summary::after {content:"−"}
   .faq-card p {margin:0 0 15px;color:var(--muted)}
   .faq-card a,.faq-card button {min-height:44px;display:inline-flex;align-items:center;margin-bottom:8px}
   .faq-contact {margin-top:16px}
@@ -318,4 +318,16 @@
   .theme-transition::view-transition-new(root) {z-index:2}
   @media(max-width:800px){.home-page:not(.contact-observed) .mobile-contact,.home-page:is(.near-contact,.near-hero) .mobile-contact{visibility:hidden}}
   @media(max-width:440px){.hero .actions{gap:7px}.hero .actions .btn{padding-inline:13px;font-size:.875rem}}
+}
+
+@layer adaptation {
+  .sheet-ledger {background:linear-gradient(112deg,color-mix(in srgb,var(--blue) 6%,var(--surface)),var(--surface) 30%);}
+  .ledger-table > :not(.ledger-labels) :first-child {font-weight:550}
+  .work-visual {min-height:110px}
+  @media(min-width:801px) {
+    .work-guide-panel {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+    .work-guide-panel .work-visual {grid-area:3/2/4/3;width:100%;margin-bottom:0;max-width:none}
+    .work-guide-panel .work-contents {grid-area:3/1/4/2;min-width:0}
+  }
+  @media(max-width:800px){.hero .lead {max-width:31ch}}
 }

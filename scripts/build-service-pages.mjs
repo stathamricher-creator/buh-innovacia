@@ -90,7 +90,7 @@ const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
       <p${first ? ' id="detailDesc"' : ''}>${escapeHtml(lead)}</p>
       ${artFor(key)}
-      <details class="work-contents"${first ? ' id="detailPanel"' : ''}><summary${first ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${first ? ' id="detailList"' : ''}>${contents}</ul></details>
+      <details class="work-contents" open${first ? ' id="detailPanel"' : ''}><summary${first ? ' id="detailTitle"' : ''}>Что входит в услугу</summary><ul${first ? ' id="detailList"' : ''}>${contents}</ul></details>
       <ol class="work-guide-steps">
 ${steps}
       </ol>
