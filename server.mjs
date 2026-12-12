@@ -182,8 +182,8 @@ function send(res, status, content, type = 'text/html; charset=utf-8', headers =
   });
   res.end(content);
 }
-function json(res, status, data) {
-  send(res, status, JSON.stringify(data), 'application/json; charset=utf-8');
+function json(res, status, data, headers) {
+  send(res, status, JSON.stringify(data), 'application/json; charset=utf-8', headers);
 }
 
 class RequestError extends Error {
@@ -192,20 +192,22 @@ class RequestError extends Error {
     this.status = status;
   }
 }
+const bodyLimit = 8192;
+const utf8 = new TextDecoder('utf-8', { fatal: true });
 async function readJson(req) {
+  if (Number(req.headers['content-length']) > bodyLimit) {
+    throw new RequestError(413, 'Слишком большой запрос.');
+  }
   let size = 0;
   const chunks = [];
   // Finish reading small invalid requests so the client can receive the error response.
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 8192) {
-      req.resume();
-      throw new RequestError(413, 'Слишком большой запрос.');
-    }
+    if (size > bodyLimit) throw new RequestError(413, 'Слишком большой запрос.');
     chunks.push(chunk);
   }
   try {
-    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const value = JSON.parse(utf8.decode(Buffer.concat(chunks)));
     if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error();
     return value;
   } catch {
@@ -237,29 +239,31 @@ function validate(input) {
 function requireOrigin(req) {
   if (req.headers.origin !== origin) throw new RequestError(403, 'Запрос разрешён только с сайта компании.');
 }
-const limits = new Map();
+const limits = { lead: new Map(), activity: new Map(), admin: new Map() };
 function limit(req, scope, count) {
   const now = Date.now();
   // Caddy overwrites this single address. Only the proxy can reach the Node listener in Compose.
   const proxyIp = req.headers['x-real-ip'];
   const ip = production && typeof proxyIp === 'string' && isIP(proxyIp) ? proxyIp : req.socket.remoteAddress;
-  const key = `${scope}:${ip}`;
-  if (limits.size >= 4096) {
-    for (const [k, value] of limits) if (value.until <= now) limits.delete(k);
-    if (limits.size >= 4096 && !limits.has(key)) throw new RequestError(429, 'Повторите попытку позже.');
+  const entries = limits[scope];
+  if (entries.size >= 4096) {
+    for (const [key, value] of entries) if (value.until <= now) entries.delete(key);
+    if (entries.size >= 4096 && !entries.has(ip)) throw new RequestError(429, 'Повторите попытку позже.');
   }
-  let entry = limits.get(key);
+  let entry = entries.get(ip);
   if (!entry || entry.until <= now) {
     entry = { count: 0, until: now + 600000 };
-    limits.set(key, entry);
+    entries.set(ip, entry);
   }
   if (++entry.count > count) throw new RequestError(429, 'Слишком много попыток. Попробуйте через несколько минут.');
 }
 const hash = value => createHash('sha256').update(value).digest();
+const staffSecret = hash(`admin:${password}`);
+const staffHeaders = { 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow' };
 function isAdmin(req) {
   const header = req.headers.authorization ?? '';
   return Boolean(password) && header.startsWith('Basic ')
-    && timingSafeEqual(hash(Buffer.from(header.slice(6), 'base64')), hash(`admin:${password}`));
+    && timingSafeEqual(hash(Buffer.from(header.slice(6), 'base64')), staffSecret);
 }
 
 const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000, connectionsCheckingInterval: 1000 }, async (req, res) => {
@@ -331,12 +335,12 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000,
       return send(res, 204, '');
     }
     if (path === '/admin' || path === '/admin/lead') {
-      if (!password) return send(res, 404, 'Страница не найдена.', 'text/plain; charset=utf-8');
+      if (!password) return send(res, 404, 'Страница не найдена.', 'text/plain; charset=utf-8', staffHeaders);
       if (!isAdmin(req)) {
         limit(req, 'admin', 10);
         return send(res, 401, 'Требуется вход.', 'text/plain; charset=utf-8', {
           'WWW-Authenticate': 'Basic realm="Staff", charset="UTF-8"',
-          'X-Robots-Tag': 'noindex, nofollow',
+          ...staffHeaders,
         });
       }
       if (path === '/admin' && req.method === 'GET') {
@@ -353,7 +357,7 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000,
           activity: activitySummary.all(dayAgo(29)),
           filter: { status, service },
           newCount: newLeadCount.get().count,
-        }), undefined, { 'X-Robots-Tag': 'noindex, nofollow' });
+        }), undefined, staffHeaders);
       }
       if (path === '/admin/lead' && req.method === 'POST') {
         requireOrigin(req);
@@ -370,12 +374,14 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000,
         } else {
           updateStatus.run(action === 'process' ? 'processed' : 'new', id);
         }
-        return json(res, 200, { ok: true });
+        return json(res, 200, { ok: true }, staffHeaders);
       }
     }
     return send(res, 404, 'Страница не найдена.', 'text/plain; charset=utf-8');
   } catch (error) {
-    if (error instanceof RequestError) return json(res, error.status, { error: error.message });
+    if (error instanceof RequestError) {
+      return json(res, error.status, { error: error.message }, error.status === 413 ? { Connection: 'close' } : undefined);
+    }
     console.error('Request failed', error.code ?? error.name);
     return json(res, 500, { error: 'Сервис временно недоступен. Попробуйте позже.' });
   }

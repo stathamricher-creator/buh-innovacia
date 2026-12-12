@@ -6,6 +6,9 @@ exclude:
   - Caddyfile
   - README.md
   - data/
+  - backups/
+  - '*.sqlite'
+  - '*.sqlite-*'
   - test/
   - scripts/
   - service-catalog.mjs

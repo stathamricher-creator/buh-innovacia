@@ -40,11 +40,11 @@ after(() => {
 
 async function request(path, options = {}) {
   const {
-    method = 'GET', body, authorization,
+    method = 'GET', body, rawBody, authorization,
     requestOrigin = origin, contentType = 'application/json',
     headers = {}, ip = '127.0.0.1', handler = handle,
   } = options;
-  const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
+  const req = Readable.from(rawBody ? [rawBody] : body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
   Object.assign(req, {
     url: path, method, socket: { remoteAddress: ip },
     headers: { authorization, origin: requestOrigin, 'content-type': contentType, ...headers },
@@ -208,6 +208,31 @@ test('consultations validate input, consent and origin and keep one record on re
   assert.equal(db.prepare('SELECT count(*) AS count FROM leads WHERE id = ?').get(lead.id).count, 1);
 });
 
+test('submission size and UTF-8 limits reject bodies before storing personal data', async () => {
+  const lead = sample();
+  const declared = await post(lead, { headers: { 'content-length': '8193' }, ip: '192.0.2.1' });
+  assert.equal(declared.status, 413);
+  assert.equal(declared.headers.Connection, 'close');
+  const streamed = await post(lead, { rawBody: Buffer.alloc(8193, 32), ip: '192.0.2.1' });
+  assert.equal(streamed.status, 413);
+  const damaged = Buffer.from(JSON.stringify({ ...lead, message: '?' }));
+  damaged[damaged.indexOf('?')] = 0xff;
+  const invalid = await post(lead, { rawBody: damaged, ip: '192.0.2.1' });
+  assert.equal(invalid.status, 400);
+  assert.equal(db.prepare('SELECT count(*) AS count FROM leads WHERE id = ?').get(lead.id).count, 0);
+});
+
+test('staff authentication is rate limited and private responses prohibit caching and referrers', async () => {
+  const ip = '192.0.2.2';
+  for (let attempt = 0; attempt < 10; attempt++) assert.equal((await request('/admin', { ip })).status, 401);
+  assert.equal((await request('/admin', { ip })).status, 429);
+  const staffPage = await request('/admin', { authorization: auth, ip });
+  assert.equal(staffPage.status, 200);
+  assert.equal(staffPage.headers['Cache-Control'], 'no-store');
+  assert.equal(staffPage.headers['Referrer-Policy'], 'no-referrer');
+  assert.equal(staffPage.headers['X-Robots-Tag'], 'noindex, nofollow');
+});
+
 test('staff can filter, complete and delete a lead after authentication', async () => {
   const hr = sample({ service: 'hr', name: 'Кадры' });
   const finance = sample({ service: 'management', name: 'Финансы' });
@@ -294,35 +319,21 @@ test('chooser matches every option to a useful result, checklist and editable MA
   assert.equal(draft.value, 'Мой черновик');
 });
 
-test('the process illustration updates its steps for each service', () => {
-  const htmlGraphic = html.match(/<div class="chart-labels"[\s\S]*?<\/div>/)[0];
-  assert.equal((htmlGraphic.match(/class="chart-step"/g) ?? []).length, 3);
-  const elements = new Map();
-  function element() {
-    return { textContent: '', dataset: {}, listeners: new Map(),
-      addEventListener(event, callback) { this.listeners.set(event, callback); },
-      setAttribute() {},
-    };
+test('all five workflow panels describe steps and a result and link to their service', () => {
+  const block = html.match(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/)[0];
+  assert.match(block, /<label for="workflowSelect">Выберите услугу<\/label>/);
+  assert.match(block, /id="workflowControl"[^>]+hidden/);
+  assert.equal((block.match(/<article /g) ?? []).length, serviceCatalog.length);
+  for (const { key, slug, workflow } of serviceCatalog) {
+    assert.ok(block.includes(`<option value="${key}">${workflow.label}</option>`));
+    const [panel] = block.match(new RegExp(`<article[^>]*data-workflow="${key}"[\\s\\S]*?</article>`));
+    assert.ok(panel.includes(`data-anchor="${workflow.anchor}"`));
+    assert.equal(/<article[^>]* hidden>/.test(panel), key !== 'reg');
+    assert.equal((panel.match(/<li>/g) ?? []).length, 3);
+    assert.ok(panel.includes(workflow.result));
+    assert.ok(panel.includes(`href="./${slug}"`));
   }
-  const doc = { getElementById(id) {
-    if (!elements.has(id)) elements.set(id, element());
-    return elements.get(id);
-  } };
-  const buttons = Array.from({length:3}, element);
-  const stageScript = read('interface.js').match(/const illustration = document\.getElementById\('visual'\);[\s\S]*?updateStages\(\);/)[0];
-  runInNewContext(stageScript, {document:doc, steps:buttons, positionMarker() {}, selected:2, shown:2});
-  const visual = doc.getElementById('visual');
-  const expected = {
-    reg: ['Подготовка', 'Оформление', 'Готовность'],
-    acc: ['Первичка', 'Расчёты', 'Отчёты'],
-    restore: ['Проверка', 'Сверка', 'Исправление'],
-  };
-  for (const [service, labels] of Object.entries(expected)) {
-    visual.dataset.service = service;
-    visual.listeners.get('servicechange')();
-    assert.deepEqual(buttons.map(b => b.textContent), labels);
-  }
-  assert.equal(doc.getElementById('m2sub').textContent, 'Исправление данных');
+  assert.doesNotMatch(html, /chartLine|Схема работы · иллюстрация/);
 });
 
 test('all five service pages expose consistent contacts, canonical URLs and same-origin assets', async () => {

@@ -1,28 +1,37 @@
 'use strict';
 (()=>{const root=document.documentElement,$=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const reduceEffects=()=>reduced.matches||root.classList.contains('economy');
-const modes={reg:{title:'Запуск бизнеса',tag:'Этапы работы',top:'Документы и регистрация',bottom:'Понятный процесс',m1:'ООО / ИП',m1sub:'Выбор формата бизнеса',m2:'Документы',m2sub:'Подготовка к подаче',detail:'Регистрация ООО и ИП',desc:'Помогаем выбрать организационную форму, подготовить документы и организовать начало работы.',items:['Выбор ОКВЭД','Подбор системы налогообложения','Подготовка регистрационных документов'],points:[111,111,84,83,82,59,60,62,36,26,20,18,14]},acc:{title:'Ведение бухучёта',tag:'Рабочий процесс',top:'Учёт и отчётность',bottom:'Контроль сроков',m1:'Учёт',m1sub:'Документы и операции',m2:'Отчётность',m2sub:'Подготовка и сдача',detail:'Ведение бухгалтерского учёта',desc:'Организуем регулярное ведение учёта, обработку первичных документов и подготовку отчётности.',items:['Первичные документы и банковские операции','Расчёт зарплаты и налогов','Подготовка бухгалтерской и налоговой отчётности'],points:[105,106,65,72,80,40,52,48,29,39,32,12,17]},restore:{title:'Восстановление учёта',tag:'Сверка данных',top:'Анализ и восстановление',bottom:'Порядок в документах',m1:'Анализ',m1sub:'Выявление расхождений',m2:'Сверка',m2sub:'Исправление данных',detail:'Восстановление учёта',desc:'Анализируем состояние учёта за прошлые периоды, выявляем пробелы и помогаем привести документы в порядок.',items:['Проверка бухгалтерской базы','Восстановление недостающих данных','Сверка расчётов и исправление ошибок'],points:[118,116,112,102,92,76,71,55,43,32,23,19,12]}};
-let active='reg',curr=modes.reg.points.slice(),morph=0;function path(p){return`M5 ${p[0]}C39 ${p[1]} 51 ${p[2]} 89 ${p[3]}C123 ${p[4]} 151 ${p[5]} 183 ${p[6]}C229 ${p[7]} 248 ${p[8]} 280 ${p[9]}C300 ${p[10]} 311 ${p[11]} 325 ${p[12]}`}function setPath(p){const d=path(p.map(v=>Math.round(v*10)/10));$('chartLine').setAttribute('d',d);$('chartArea').setAttribute('d',d+'L325 127H5Z');$('chartDot').setAttribute('cy',p[12]);$('chartHalo').setAttribute('cy',p[12])}function animatePath(target){cancelAnimationFrame(morph);if(reduceEffects()){curr=target.slice();setPath(curr);return}const start=curr.slice(),t0=performance.now();function run(t){const a=Math.min(1,(t-t0)/640),e=1-Math.pow(1-a,4);curr=start.map((x,i)=>x+(target[i]-x)*e);setPath(curr);if(a<1)morph=requestAnimationFrame(run)}morph=requestAnimationFrame(run)}const serviceBtns=[...document.querySelectorAll('[data-mode]')];function setMode(key){if(!modes[key]||active===key)return;active=key;const m=modes[key];serviceBtns.forEach(b=>{const sel=b.dataset.mode===key;b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel))});const map={dashTitle:'title',dashTag:'tag',floatTop:'top',floatBottom:'bottom',m1:'m1',m1sub:'m1sub',m2:'m2',m2sub:'m2sub',detailTitle:'detail',detailDesc:'desc'};for(const [id,k] of Object.entries(map))$(id).textContent=m[k];$('detailList').replaceChildren(...m.items.map(item=>{const li=document.createElement('li');li.textContent=item;return li}));const panel=$('detailPanel');panel.getAnimations?.().forEach(a=>a.cancel());if(!reduceEffects()&&panel.animate)panel.animate([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});animatePath(m.points);
-const share = $('detailShare');
-const serviceUrl = detailPages[key];
-share.dataset.copyService = serviceUrl;
-$('servicePageLink').href = serviceUrl;
-share.setAttribute('aria-label', `Скопировать ссылку на услугу «${m.detail}»`);
-const illustration = $('visual');
-illustration.dataset.service = key;
-illustration.dispatchEvent(new Event('servicechange'));
+const workflowSelect = $('workflowSelect');
+const workflowPanels = new Map([...document.querySelectorAll('[data-workflow]')].map(panel => [panel.dataset.workflow, panel]));
+let active = 'reg';
+function selectWorkflow(key) {
+  const panel = workflowPanels.get(key);
+  if (!panel) return;
+  active = key;
+  workflowSelect.value = key;
+  for (const [service, article] of workflowPanels) article.hidden = service !== key;
+  const title = panel.querySelector('h3').textContent;
+  const url = panel.querySelector('.work-guide-link').getAttribute('href');
+  $('detailTitle').textContent = title;
+  $('detailDesc').textContent = panel.dataset.description;
+  $('detailList').replaceChildren(...Array.from(panel.querySelectorAll('ol strong'), item => {
+    const entry = document.createElement('li');
+    entry.textContent = item.textContent;
+    return entry;
+  }));
+  $('servicePageLink').href = url;
+  $('detailShare').dataset.copyService = url;
+  $('detailShare').setAttribute('aria-label', `Скопировать ссылку на услугу «${title}»`);
 }
-const serviceAnchors={reg:'registration',acc:'accounting',restore:'restoration'};
-const detailPages={reg:'./registraciya-ooo-ip.html',acc:'./buhgalterskoe-obsluzhivanie.html',restore:'./vosstanovlenie-ucheta.html'};
-const syncService=()=>{
-  const key=Object.keys(serviceAnchors).find(k=>'#'+serviceAnchors[k]===location.hash);
-  if(key)setMode(key);
-};
-serviceBtns.forEach(b=>b.addEventListener('click',()=>{
-  setMode(b.dataset.mode);
-  const hash='#'+serviceAnchors[b.dataset.mode];
-  if(location.hash!==hash)history.pushState(null,'',hash);
-}));
-window.addEventListener('hashchange',syncService);
+function syncService() {
+  const match = [...workflowPanels].find(([, panel]) => '#' + panel.dataset.anchor === location.hash);
+  if (match) selectWorkflow(match[0]);
+}
+workflowSelect.addEventListener('change', () => {
+  selectWorkflow(workflowSelect.value);
+  $('workflowStatus').textContent = `Показан порядок работ: ${workflowSelect.selectedOptions[0].textContent}`;
+});
+$('workflowControl').hidden = false;
+window.addEventListener('hashchange', syncService);
 syncService();
 const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
 const canSendLead=!leadForm.hidden;
@@ -136,64 +145,54 @@ document.querySelectorAll('[data-copy-service]').forEach(button => button.addEve
     toast('Не удалось скопировать ссылку');
   }
 }));
-let x=0,y=0,pointerFrame=0,hoverGlass=null,hoverRect=null,visualRect=null,insideVisual=false;const visual=$('visual');function resetVisual(){insideVisual=false;visualRect=null;for(const [k,v] of [['--rx','0deg'],['--ry','0deg'],['--px','0px'],['--py','0px']])visual.style.setProperty(k,v)}function pointerTick(){pointerFrame=0;if(reduceEffects()||!fine.matches)return;if(insideVisual&&visualRect){const r=visualRect,nx=Math.max(-1,Math.min(1,(x-r.left-r.width/2)/(r.width/2))),ny=Math.max(-1,Math.min(1,(y-r.top-r.height/2)/(r.height/2)));visual.style.setProperty('--rx',(-ny*2.7).toFixed(2)+'deg');visual.style.setProperty('--ry',(nx*3.3).toFixed(2)+'deg');visual.style.setProperty('--px',(nx*5).toFixed(1)+'px');visual.style.setProperty('--py',(ny*4).toFixed(1)+'px')}if(hoverGlass&&hoverRect){const r=hoverRect;hoverGlass.style.setProperty('--shine-x',Math.round((x-r.left-r.width*.5)*.24)+'px');hoverGlass.style.setProperty('--shine-y',Math.round((y-r.top-r.height*.5)*.24)+'px')}}visual.addEventListener('pointerenter',()=>{if(fine.matches&&!reduceEffects()){insideVisual=true;visualRect=visual.getBoundingClientRect()}});visual.addEventListener('pointerleave',resetVisual);window.addEventListener('pointermove',e=>{if(!fine.matches||reduceEffects())return;x=e.clientX;y=e.clientY;const next=e.target instanceof Element?e.target.closest('.glass,.btn'):null;if(next!==hoverGlass){if(hoverGlass){hoverGlass.classList.remove('shine-live');hoverGlass.style.setProperty('--shine-x','0px');hoverGlass.style.setProperty('--shine-y','0px')}hoverGlass=next;hoverRect=next?next.getBoundingClientRect():null;if(next)next.classList.add('shine-live')}if((insideVisual||hoverGlass)&&!pointerFrame)pointerFrame=requestAnimationFrame(pointerTick)},{passive:true});window.addEventListener('scroll',()=>{if(insideVisual)resetVisual();hoverGlass?.classList.remove('shine-live');hoverGlass=null;hoverRect=null},{passive:true});window.addEventListener('resize',()=>{resetVisual();hoverGlass?.classList.remove('shine-live');hoverGlass=null;hoverRect=null},{passive:true});
+let pointerFrame = 0;
+let hoverGlass = null;
+let pointerX = 0;
+let pointerY = 0;
+function resetShine() {
+  if (!hoverGlass) return;
+  hoverGlass.classList.remove('shine-live');
+  hoverGlass.style.removeProperty('--shine-x');
+  hoverGlass.style.removeProperty('--shine-y');
+  hoverGlass = null;
+}
+window.addEventListener('pointermove', event => {
+  if (!fine.matches || reduceEffects()) return;
+  const next = event.target instanceof Element ? event.target.closest('.glass,.btn') : null;
+  if (next !== hoverGlass) {
+    resetShine();
+    hoverGlass = next;
+    if (hoverGlass) hoverGlass.classList.add('shine-live');
+  }
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  if (!hoverGlass || pointerFrame) return;
+  pointerFrame = requestAnimationFrame(() => {
+    pointerFrame = 0;
+    if (!hoverGlass) return;
+    const rect = hoverGlass.getBoundingClientRect();
+    hoverGlass.style.setProperty('--shine-x', `${Math.round((pointerX - rect.left - rect.width / 2) * .24)}px`);
+    hoverGlass.style.setProperty('--shine-y', `${Math.round((pointerY - rect.top - rect.height / 2) * .24)}px`);
+  });
+}, { passive: true });
+window.addEventListener('scroll', resetShine, { passive: true });
+window.addEventListener('resize', resetShine, { passive: true });
+window.addEventListener('pointerout', event => { if (!event.relatedTarget) resetShine(); });
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
-    visual.classList.toggle('scene-offscreen', !entry.isIntersecting);
     root.classList.toggle('hero-offscreen', !entry.isIntersecting);
-  }, { rootMargin: '160px' }).observe(visual);
+  }, { rootMargin: '160px' }).observe($('workGuide'));
 }
 document.addEventListener('visibilitychange', () => {
   root.classList.toggle('page-hidden', document.hidden);
 });
 })();
-(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const buttons=[...document.querySelectorAll('.btn-primary')];for(const b of buttons){let r=null,frame=0,x=0,y=0;b.addEventListener('pointerenter',()=>{if(fine.matches&&!reduced.matches&&!document.documentElement.classList.contains('economy'))r=b.getBoundingClientRect()});b.addEventListener('pointermove',e=>{if(!r||reduced.matches||!fine.matches||document.documentElement.classList.contains('economy'))return;x=e.clientX;y=e.clientY;if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!r)return;b.style.setProperty('--mag-x',((x-r.left-r.width/2)/r.width*4.5).toFixed(1)+'px');b.style.setProperty('--mag-y',((y-r.top-r.height/2)/r.height*3).toFixed(1)+'px')})},{passive:true});b.addEventListener('pointerleave',()=>{r=null;cancelAnimationFrame(frame);frame=0;b.style.setProperty('--mag-x','0px');b.style.setProperty('--mag-y','0px')})}const choices=[...document.querySelectorAll('.service[data-mode]')];let t;choices.forEach((b,i)=>{b.addEventListener('click',()=>{if(reduced.matches)return;document.querySelectorAll('.dashboard .dash-head,.dashboard .dash-bottom').forEach(p=>{p.getAnimations?.().forEach(a=>a.cancel());p.animate?.([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})})});b.addEventListener('keydown',e=>{let j;if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%choices.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+choices.length)%choices.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=choices.length-1;else return;e.preventDefault();choices[j].focus();choices[j].click()})});})();
-(()=>{'use strict';const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)'),line=document.getElementById('chartLine'),marker=document.getElementById('stepMarker'),steps=[...document.querySelectorAll('.chart-step')],guide=document.getElementById('stepGuide'),point=document.getElementById('stepPoint'),halo=document.getElementById('stepHalo');let selected=2,shown=2;
-function positionMarker(i){if(!line||!marker)return;try{const length=line.getTotalLength(),p=line.getPointAtLength(length*[.12,.52,.9][i]);guide.setAttribute('x1',p.x);guide.setAttribute('x2',p.x);for(const node of [point,halo]){node.setAttribute('cx',p.x);node.setAttribute('cy',p.y)}marker.setAttribute('visibility','visible')}catch(e){marker.setAttribute('visibility','hidden')}}
-const illustration = document.getElementById('visual');
-const stages = {
-  reg: [
-    ['Подготовка', 'Форма бизнеса', 'Выбор ИП или ООО', 'Налоги', 'Подбор режима'],
-    ['Оформление', 'ОКВЭД', 'Виды деятельности', 'Пакет документов', 'Подготовка к подаче'],
-    ['Готовность', 'ООО / ИП', 'Выбор формата бизнеса', 'Документы', 'Подготовка к подаче'],
-  ],
-  acc: [
-    ['Первичка', 'Документы', 'Первичные операции', 'Банк', 'Выписки и платежи'],
-    ['Расчёты', 'Зарплата', 'Начисления и выплаты', 'Налоги', 'Расчёт обязательств'],
-    ['Отчёты', 'Учёт', 'Документы и операции', 'Отчётность', 'Подготовка и сдача'],
-  ],
-  restore: [
-    ['Проверка', 'Периоды', 'Оценка состояния учёта', 'Документы', 'Поиск недостающего'],
-    ['Сверка', 'Расчёты', 'Поиск расхождений', 'Проверка', 'Сопоставление данных'],
-    ['Исправление', 'Анализ', 'Выявление расхождений', 'Сверка', 'Исправление данных'],
-  ],
-};
-function stageSet() {
-  return stages[illustration.dataset.service] ?? stages.reg;
-}
-function updateMetrics(i) {
-  const [, first, firstDetail, second, secondDetail] = stageSet()[i];
-  const values = {m1:first, m1sub:firstDetail, m2:second, m2sub:secondDetail};
-  for (const [id,value] of Object.entries(values)) document.getElementById(id).textContent = value;
-}
-function selectStep(i) {
-  selected = i;
-  shown = i;
-  steps.forEach((button,j) => button.setAttribute('aria-pressed', String(j === i)));
-  positionMarker(i);
-  updateMetrics(i);
-}
-function updateStages() {
-  const choices = stageSet();
-  steps.forEach((button,i) => { button.textContent = choices[i][0]; });
-  selectStep(selected);
-}
-illustration.addEventListener('servicechange', updateStages);
-updateStages();
-steps.forEach((b,i)=>{b.addEventListener('click',()=>selectStep(i));b.addEventListener('pointerenter',()=>{if(fine.matches){shown=i;positionMarker(i)}});b.addEventListener('pointerleave',()=>{shown=selected;positionMarker(selected)});b.addEventListener('focus',()=>{shown=i;positionMarker(i)});b.addEventListener('blur',()=>{shown=selected;positionMarker(selected)});b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;steps[n].focus();selectStep(n)})});
-let markerFrame=0,markerTime=0;new MutationObserver(()=>{if(marker.getAttribute('visibility')!=='visible'||markerFrame)return;markerFrame=requestAnimationFrame(t=>{markerFrame=0;if(t-markerTime>=28){markerTime=t;positionMarker(shown)}else{markerFrame=requestAnimationFrame(()=>{markerFrame=0;markerTime=performance.now();positionMarker(shown)})}})}).observe(line,{attributes:true,attributeFilter:['d']});
+(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');const buttons=[...document.querySelectorAll('.btn-primary')];for(const b of buttons){let r=null,frame=0,x=0,y=0;b.addEventListener('pointerenter',()=>{if(fine.matches&&!reduced.matches&&!document.documentElement.classList.contains('economy'))r=b.getBoundingClientRect()});b.addEventListener('pointermove',e=>{if(!r||reduced.matches||!fine.matches||document.documentElement.classList.contains('economy'))return;x=e.clientX;y=e.clientY;if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!r)return;b.style.setProperty('--mag-x',((x-r.left-r.width/2)/r.width*4.5).toFixed(1)+'px');b.style.setProperty('--mag-y',((y-r.top-r.height/2)/r.height*3).toFixed(1)+'px')})},{passive:true});b.addEventListener('pointerleave',()=>{r=null;cancelAnimationFrame(frame);frame=0;b.style.setProperty('--mag-x','0px');b.style.setProperty('--mag-y','0px')})}})();
+(() => {
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
 const progress=document.querySelector('.scroll-progress i'),header=document.querySelector('.header-wrap'),nav=[...document.querySelectorAll('.nav a')];let pending=0,total=1,reqTop=0,svcTop=0,reviewTop=0,activeAnchor='',wasScrolled=null;function measureScroll(){total=Math.max(1,document.documentElement.scrollHeight-innerHeight);reqTop=document.getElementById('requisites').getBoundingClientRect().top+scrollY-innerHeight*.65;svcTop=document.getElementById('services').getBoundingClientRect().top+scrollY-innerHeight*.5;reviewTop=document.getElementById('reviews').getBoundingClientRect().top+scrollY-innerHeight*.5;queue()}function updateScroll(){pending=0;const top=window.scrollY;progress.style.transform=`scaleX(${Math.min(1,Math.max(0,top/total))})`;if(!reduced.matches&&fine.matches&&!root.classList.contains('economy'))document.querySelector('.ambient').style.setProperty('--scroll',Math.min(40,top*.06)+'px');const scrolled=top>22;if(wasScrolled!==scrolled){wasScrolled=scrolled;header.classList.toggle('scrolled',scrolled)}const a=top>=reqTop?'#requisites':top>=reviewTop?'#reviews':top>=svcTop?'#services':'#top';if(a!==activeAnchor){activeAnchor=a;nav.forEach(n=>{if(n.getAttribute('href')===a)n.setAttribute('aria-current','location');else n.removeAttribute('aria-current')})}}function queue(){if(!pending)pending=requestAnimationFrame(updateScroll)}window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measureScroll,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measureScroll).observe(document.body);document.fonts?.ready.then(measureScroll);measureScroll();
-const visual=document.getElementById('visual');window.addEventListener('pointerout',e=>{if(e.relatedTarget===null){for(const [k,v] of [['--rx','0deg'],['--ry','0deg'],['--px','0px'],['--py','0px']])visual.style.setProperty(k,v)}},{passive:true});
 const dialog=document.getElementById('consultDialog'),close=document.getElementById('closeDialog');let closing=false;function animatedClose(e){if(!dialog.open)return;if(e)e.preventDefault();if(closing)return;if(reduced.matches){dialog.close();return}closing=true;dialog.classList.add('closing');setTimeout(()=>{if(dialog.open)dialog.close();dialog.classList.remove('closing');closing=false},190)}close.addEventListener('click',e=>{e.stopImmediatePropagation();animatedClose(e)},{capture:true});dialog.addEventListener('cancel',animatedClose);dialog.addEventListener('click',e=>{if(e.target===dialog){e.stopImmediatePropagation();animatedClose(e)}},{capture:true});dialog.addEventListener('close',()=>{dialog.classList.remove('closing');closing=false});
 
 })();

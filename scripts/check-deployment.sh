@@ -89,11 +89,18 @@ if (process.env.SMOKE_PHASE === 'closed') {
   assert.doesNotMatch(await (await admin()).text(), new RegExp(id));
 } else if (process.env.SMOKE_PHASE === 'open') {
   assert.match(html, /<form hidden data-enabled id="leadForm"/);
+  const oversized = await route('/api/leads', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: ' '.repeat(8193),
+  });
+  assert.equal(oversized.status, 413);
   const accepted = await send();
   assert.equal(accepted.status, 201);
   assert.deepEqual(await accepted.json(), { id });
   assert.equal((await send()).status, 200);
-  assert.match(await (await admin()).text(), new RegExp(id));
+  const staffPage = await route('/admin', { headers: { authorization: auth, 'accept-encoding': 'gzip' } });
+  assert.equal(staffPage.headers.get('cache-control'), 'no-store');
+  assert.equal(staffPage.headers.get('content-encoding'), null);
+  assert.match(await staffPage.text(), new RegExp(id));
 } else {
   assert.match(html, /<form hidden id="leadForm"/);
   assert.match(await (await admin()).text(), new RegExp(id));

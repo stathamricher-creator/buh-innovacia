@@ -1,2 +1,7 @@
 .env
+.env.*
+!.env.example
 data/
+backups/
+*.sqlite
+*.sqlite-*
