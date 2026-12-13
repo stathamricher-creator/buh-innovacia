@@ -135,6 +135,9 @@ const site = publicDocument('./index.html')
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '');
 const staticTypes = new Map([
+  ['/media/report.webp', 'image/webp'],
+  ['/media/report.mp4', 'video/mp4'], ['/media/report.webm', 'video/webm'],
+  ['/media/report-dark.mp4', 'video/mp4'], ['/media/report-dark.webm', 'video/webm'],
   ['/interface.js', 'text/javascript; charset=utf-8'],
   ['/theme.js', 'text/javascript; charset=utf-8'],
   ['/attribution.js', 'text/javascript; charset=utf-8'],
@@ -212,6 +215,7 @@ function pagePolicy(content) {
     .map(([, code]) => "'sha256-" + createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64') + "'");
   return [
     "default-src 'none'", "worker-src 'none'", "script-src-attr 'none'", "style-src-attr 'none'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'",
+    ...(content.includes('<video ') ? ["media-src 'self'"] : []),
     "form-action 'self'", "connect-src 'self'", "img-src 'self' data:", "font-src 'self'", ["style-src 'self'", ...styles].join(' '),
     ["script-src 'self'", ...hashes].join(' '),
   ].join('; ');
@@ -324,6 +328,24 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000,
           return tag === '*' || tag === asset.tag.slice(2);
         });
         if (matching) return send(res, 304, undefined, asset.type, headers);
+        // Safari probes the first two bytes before requesting a video stream.
+        if (asset.type.startsWith('video/')) {
+          headers['Accept-Ranges'] = 'bytes';
+          const range = req.method === 'GET' && !req.headers['if-range'] &&
+            req.headers.range?.match(/^bytes=(\d*)-(\d*)$/i);
+          if (range && (range[1] || range[2])) {
+            const size = asset.content.length;
+            const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+            const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+            if (start > end) {
+              headers['Content-Range'] = 'bytes */' + size;
+              return send(res, 416, undefined, asset.type, headers);
+            }
+            headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+            headers['Content-Length'] = end - start + 1;
+            return send(res, 206, asset.content.subarray(start, end + 1), asset.type, headers);
+          }
+        }
         headers['Content-Length'] = asset.content.length;
         return send(res, 200, req.method === 'HEAD' ? undefined : asset.content, asset.type, headers);
       }

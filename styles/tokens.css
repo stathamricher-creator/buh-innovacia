@@ -1,0 +1,25 @@
+/* Shared by the landing, service and information pages. */
+:root {
+  color-scheme:light;
+  --paper:#f5f9ff;--sheet:#fcfdff;--ink:#091c39;--quiet:#354b68;--blue:#0646bf;
+  --line:#244d882e;--sky:#c3ddff;--lake:#9dcaff;--pearl:#fff;--aqua:#d4f3fa;--horizon:#e0eaff;
+  --sans:Golos,Arial,sans-serif;--caption:.875rem;--heading:clamp(2.42rem,4.2vw,4.1rem);
+  --unit:8px;--gap:calc(2 * var(--unit));--section:clamp(64px,6.6vw,104px);
+  --gutter:clamp(22px,6.6vw,114px);--curve:32px;--control:16px;--pill:999px;
+  --lit:#fff;--low:#729cdb45;--ice:#ffffff91;--glaze:#dcecff;--glow:#317fff28;
+  --pane:linear-gradient(119deg,#ffffffdb,#ffffff75 52%,#edf6ff91 83%,#ffffffb5);
+  --lens:linear-gradient(145deg,#fffffff0,#ffffff70 48%,#deedff85 78%,#ffffffc2);
+  --frost:blur(16px) saturate(155%);
+  --depth:0 4px 10px -6px #153d7538,0 24px 54px -30px #174c9a52;
+  --rim:inset 0 1.5px 1px var(--lit),inset 1px 0 1px var(--ice),inset -1px -1px 2px var(--low),inset 0 -3px 6px var(--ice),0 0 0 1px var(--low),var(--depth);
+  --sapphire:radial-gradient(ellipse at 68% 138%,#2685ee,transparent 58%),linear-gradient(112deg,#1058da,#0536af);
+  --cta-shadow:inset 0 2px 2px #cdeeff96,inset 0 -2px 2px #002d9699,0 3px 7px #124eca24,0 15px 26px -12px #174bd994;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;--paper:#081229;--ink:#f1f7ff;--blue:#a4d3ff;--quiet:#c3d6ef;--sheet:#14284d;
+  --line:#cfe4ff33;--pearl:#081329;--sky:#142f65;--lake:#20499e;--aqua:#114674;--horizon:#192d55;
+  --pane:linear-gradient(115deg,#243e66cf,#0c2041ab 55%,#243f6ab5);
+  --lens:linear-gradient(133deg,#345587bf,#14284e7d 42%,#0e2243a6 73%,#2d4d7da8);
+  --lit:#cbe1ff78;--low:#548aef55;--ice:#739ad41f;--glaze:#193961;--glow:#3869ff42;
+  --depth:0 4px 10px -6px #0006,0 22px 65px -28px #0006;
+}

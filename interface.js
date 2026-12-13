@@ -248,97 +248,77 @@ for (const list of document.querySelectorAll('.checklists details')) {
 }
 
 const scene = $('scene');
-const coin = scene.querySelector('.coin');
+const film = scene.querySelector('video');
 const replay = $('replay');
-const frames = new Image();
-frames.fetchPriority = 'low';
-const tile = 152;
-const canvas = document.createElement('canvas');
-canvas.width = canvas.height = tile;
-coin.querySelector('span').append(canvas);
-const brush = canvas.getContext('2d');
-let drawing, timer, startTurn, sceneEnd, started = false, inView = false;
-function stopScene() {
-  cancelAnimationFrame(drawing);
-  clearTimeout(timer);
-  clearTimeout(startTurn);
-  frames.onload = null;
-  coin.classList.remove('turning');
-  scene.classList.remove('playing');
+const codecs = [
+  ['mp4', 'video/mp4; codecs="avc1.64001f"'],
+  ['webm', 'video/webm; codecs="vp9"'],
+].filter(([, type]) => film.canPlayType(type));
+let inView = false;
+let userPaused = false;
+let format = 0;
+let theme;
+
+function showControl(playing) {
+  replay.hidden = reduceEffects() || !codecs[format];
+  replay.classList.toggle('running', playing);
+  replay.title = playing ? 'Приостановить анимацию' : 'Включить анимацию';
+  replay.setAttribute('aria-label', replay.title);
 }
-function spin() {
-  if (!brush || reduceEffects() || !scene.classList.contains('playing')) return;
-  // On slow connections the atlas can arrive after the initial rise.
-  if (!frames.complete) {
-    frames.onload = spin;
-    return;
+function releaseFilm() {
+  scene.classList.remove('has-frame');
+  if (film.hasAttribute('src')) {
+    film.removeAttribute('src');
+    film.load();
   }
-  if (frames.naturalWidth !== 6*tile) return;
-  const start = performance.now();
-  clearTimeout(timer);
-  timer = setTimeout(stopScene, Math.max(sceneEnd-start, 1060));
-  let last = -1;
-  function paint(now) {
-    const frame = Math.max(0, Math.floor((now-start)/32));
-    if (frame >= 30 || reduceEffects()) {
-      coin.classList.remove('turning');
-      return;
-    }
-    if (last !== frame) {
-      brush.clearRect(0,0,tile,tile);
-      brush.drawImage(frames,frame%6*tile,Math.floor(frame/6)*tile,tile,tile,0,0,tile,tile);
-      coin.classList.add('turning');
-      last = frame;
-    }
-    drawing = requestAnimationFrame(paint);
-  }
-  paint(start);
-}
-function play() {
-  stopScene();
-  if (reduceEffects() || document.hidden) return;
-  started = true;
-  if (!frames.src) frames.src = coin.dataset.turn;
-  void scene.offsetWidth;
-  scene.classList.add('playing');
-  sceneEnd = performance.now() + 2700;
-  startTurn = setTimeout(spin, 610);
-  timer = setTimeout(stopScene, 2700);
 }
 function updateMotion() {
-  replay.hidden = reduceEffects();
-  if (replay.hidden || document.hidden || !inView) {
-    stopScene();
-    clearPose();
-  } else if (!started) play();
+  const nextTheme = root.dataset.theme === 'dark' ? 'dark-' : '';
+  if (theme !== nextTheme || reduceEffects()) releaseFilm();
+  theme = nextTheme;
+  if (reduceEffects() || !codecs[format] || document.hidden || !inView || userPaused) {
+    film.pause();
+    showControl(false);
+    return;
+  }
+  // Withhold both sources until the scene is visible and motion is allowed.
+  if (!film.hasAttribute('src')) film.src = film.getAttribute('data-' + theme + codecs[format][0]);
+  film.muted = true;
+  film.play().catch(error => {
+    // In low-power mode Safari may require a tap. Leave the poster visible.
+    if (error.name === 'NotAllowedError') {
+      userPaused = true;
+      showControl(false);
+    }
+  });
 }
+film.addEventListener('playing', () => {
+  if (film.paused || reduceEffects()) return;
+  scene.classList.add('has-frame');
+  showControl(true);
+});
+film.addEventListener('pause', () => showControl(false));
+film.addEventListener('error', () => {
+  if (!film.error || !film.hasAttribute('src')) return;
+  format++;
+  releaseFilm();
+  updateMotion();
+});
+replay.addEventListener('click', () => {
+  userPaused = !film.paused;
+  updateMotion();
+});
+new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
 reduced.addEventListener('change',updateMotion);
 navigator.connection?.addEventListener?.('change',updateMotion);
-replay.addEventListener('click',play);
 document.addEventListener('visibilitychange',updateMotion);
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+    inView = entry.isIntersecting && entry.intersectionRatio >= .12;
     updateMotion();
   },{threshold:.12}).observe(scene);
 } else {
   inView = true;
   updateMotion();
 }
-let poseFrame;
-function clearPose() {
-  cancelAnimationFrame(poseFrame);
-  scene.style.removeProperty('--pitch');
-  scene.style.removeProperty('--yaw');
-}
-scene.addEventListener('pointermove',event => {
-  if (reduceEffects() || event.pointerType !== 'mouse') return;
-  cancelAnimationFrame(poseFrame);
-  poseFrame = requestAnimationFrame(() => {
-    const rect = scene.getBoundingClientRect();
-    scene.style.setProperty('--pitch',(0.5-(event.clientY-rect.top)/rect.height)*12+'deg');
-    scene.style.setProperty('--yaw',((event.clientX-rect.left)/rect.width-.5)*16+'deg');
-  });
-});
-scene.addEventListener('pointerleave',clearPose);
 })();

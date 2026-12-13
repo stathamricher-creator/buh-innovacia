@@ -94,16 +94,20 @@ test('interactive report keeps source documents, arithmetic and artwork budget i
   assert.equal(amounts[0] + amounts[1], amounts[2]);
   assert.match(read('styles/main.css'), /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(hero, /data:image/);
-  const files = [...hero.matchAll(/src="\.\/(media\/[a-z]+\.webp)\?v=[0-9a-f]{12}"/g)].map(match => match[1]);
-  assert.deepEqual(files, ['media/bars.webp', 'media/trend.webp', 'media/ruble.webp', 'media/check.webp']);
-  const bytes = files.reduce((total, file) => total + readFileSync(new URL(file, root)).length, Buffer.byteLength(hero));
-  assert.ok(bytes <= 128000, bytes + ' bytes of initial 3D artwork');
-  const narrow = [...hero.matchAll(/srcset="\.\/(media\/[a-z]+-small\.webp)\?v=[0-9a-f]{12}"/g)].map(match => match[1]);
-  assert.deepEqual(narrow, files.map(file => file.replace('.webp','-small.webp')));
-  const narrowBytes = narrow.reduce((sum, file) => sum + readFileSync(new URL(file, root)).length, Buffer.byteLength(hero));
-  assert.ok(narrowBytes < 85000, narrowBytes + ' bytes of initial mobile artwork');
-  assert.match(hero, /data-turn="\.\/media\/turn.webp\?v=/);
-  assert.ok(readFileSync(new URL('media/turn.webp', root)).length < 120000);
+  assert.match(hero, /<video [^>]+loop muted playsinline preload="none"/);
+  assert.doesNotMatch(hero, /\ssrc="[^"]+\.(mp4|webm)/);
+  assert.match(html, /media-src 'self'/);
+  assert.match(hero, /<img [^>]*src="\.\/media\/report\.webp\?v=[0-9a-f]{12}"/);
+  const bytes = file => readFileSync(new URL(file, root)).length;
+  const initial = bytes('media/report.webp') + Buffer.byteLength(hero);
+  assert.ok(initial < 85000, initial + ' bytes of initial artwork');
+  const variants = [...hero.matchAll(/data-((?:dark-)?(?:webm|mp4))="\.\/(media\/[^"?]+)\?v=[0-9a-f]{12}"/g)];
+  assert.equal(variants.length, 4);
+  for (const [, attribute, file] of variants) {
+    const [format] = attribute.split('-').slice(-1);
+    assert.equal(file, 'media/report' + (attribute.startsWith('dark-') ? '-dark' : '') + '.' + format);
+    assert.ok(bytes(file) > 0 && initial + bytes(file) < 1500000);
+  }
 });
 
 test('preparation lists stay local and each task has one list', () => {
@@ -204,6 +208,9 @@ test('public assets support cache validators and HEAD without exposing server fi
   for (const [path, type] of [
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/report.webp', 'image/webp'],
+    ['/media/report.mp4', 'video/mp4'], ['/media/report.webm', 'video/webm'],
+    ['/media/report-dark.mp4', 'video/mp4'], ['/media/report-dark.webm', 'video/webm'],
     ['/media/bars-small.webp', 'image/webp'],
     ['/media/trend-small.webp', 'image/webp'],
     ['/media/ruble-small.webp', 'image/webp'],
@@ -257,6 +264,23 @@ test('public assets support cache validators and HEAD without exposing server fi
   }
   for (const path of ['/server.mjs', '/.env', '/data/leads.sqlite', '/test/site.test.mjs']) {
     assert.equal((await request(path)).status, 404);
+  }
+});
+
+test('local report videos support Safari range probes and seeking', async () => {
+  const page = await request('/');
+  assert.match(page.headers['Content-Security-Policy'], /media-src 'self'/);
+  for (const path of ['/media/report.mp4', '/media/report-dark.webm']) {
+    const all = await request(path);
+    const length = all.data.length;
+    for (const [range, start, end] of [['0-1',0,1], ['-7',length-7,length-1], ['512-',512,length-1]]) {
+      const probe = await request(path, { headers:{range:'bytes='+range} });
+      assert.equal(probe.status, 206);
+      assert.equal(probe.headers['Content-Range'], `bytes ${start}-${end}/${length}`);
+      assert.deepEqual(probe.data, all.data.subarray(start, end+1));
+    }
+    const invalid = await request(path, { headers:{range:'bytes='+length+'-'} });
+    assert.equal(invalid.status, 416);
   }
 });
 
