@@ -58,8 +58,9 @@ output('sitemap.xml', sitemap);
 const workflowOrder = ['acc', 'hr', 'management', 'restore', 'reg'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
+const model = key => `<img class="service-icon" loading="lazy" src="./media/${key}.webp" alt="" width="576" height="404">`;
 const options = workflows.map(({ key, workflow }) =>
-  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${escapeHtml(workflow.label)}</button>`).join('\n');
+  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${model(key)}${escapeHtml(workflow.label)}</button>`).join('\n');
 const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
@@ -67,7 +68,7 @@ const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
   const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
   const legacyAnchor = key === 'reg';
   return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
-    <summary class="work-summary" id="${workflow.anchor}">${escapeHtml(workflow.label)}</summary>
+    <summary class="work-summary" id="${workflow.anchor}">${model(key)}${escapeHtml(workflow.label)}</summary>
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}

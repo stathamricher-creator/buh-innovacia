@@ -12,7 +12,7 @@
     const dark = root.dataset.theme === 'dark';
     theme.setAttribute('aria-pressed', String(dark));
     theme.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
-    color.content = dark ? '#161817' : '#f8f7f2';
+    color.content = dark ? '#07152d' : '#eef5ff';
     icon.innerHTML = dark
       ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>'
       : '<path d="M20.5 15.4A8.8 8.8 0 0 1 8.6 3.5a8.8 8.8 0 1 0 11.9 11.9Z"/>';
@@ -33,4 +33,49 @@
     root.classList.toggle('economy', navigator.connection.saveData === true);
   });
   showTheme();
+  // Follow the pointer with the reflection without polling between interactions.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,#sortPapers')) {
+    control.addEventListener('pointermove',event=>{
+      if (event.pointerType!=='mouse'||reduce.matches||root.classList.contains('economy')) return;
+      control.style.setProperty('--light-x',event.clientX-control.getBoundingClientRect().left+'px');
+    });
+    control.addEventListener('pointerleave',()=>control.style.removeProperty('--light-x'));
+  }
+  // Lens normals for the capsule's curved edges. Safari uses the regular blur.
+  const bar = document.querySelector('.topbar');
+  if (bar && /Chrome\//.test(navigator.userAgent) && 'ResizeObserver' in window &&
+      CSS.supports('backdrop-filter','url(#glass-edge)') && !root.classList.contains('economy')) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('width','0');
+    svg.setAttribute('height','0');
+    svg.style.position = 'absolute';
+    svg.innerHTML = '<filter id="glass-edge" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="lens" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="lens" scale="25" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.append(svg);
+    const map = svg.querySelector('feImage');
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    function shape() {
+      const w = canvas.width = Math.round(bar.offsetWidth/2);
+      const h = canvas.height = Math.round(bar.offsetHeight/2);
+      if (!w || !h || !ctx) return;
+      const pixels = ctx.createImageData(w,h);
+      const r = h/2;
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+        const dx = x - Math.max(r,Math.min(w-r,x)), dy = y-r;
+        const d = Math.hypot(dx,dy);
+        const strength = 112*Math.pow(Math.max(0,1-Math.abs(r-d-1)/7),2)/Math.max(d,1);
+        const i = 4*(y*w+x);
+        pixels.data[i] = 128-dx*strength;
+        pixels.data[i+1] = 128-dy*strength;
+        pixels.data[i+3] = 255;
+      }
+      ctx.putImageData(pixels,0,0);
+      map.setAttribute('href',canvas.toDataURL());
+      root.dataset.optics = '';
+    }
+    let timer;
+    new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(shape,120)}).observe(bar);
+  }
 })();

@@ -92,9 +92,13 @@ test('interactive report keeps source documents, arithmetic and artwork budget i
   assert.deepEqual(amounts, [48000, -12500, 35500]);
   assert.equal(amounts[0] + amounts[1], amounts[2]);
   assert.match(read('styles/main.css'), /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(hero, /<image|<img|data:image/);
-  const bytes = Buffer.byteLength(hero) + readFileSync(new URL('media/ledger-italic.woff2', root)).length;
-  assert.ok(bytes <= 100000, bytes + ' bytes of hero art');
+  assert.doesNotMatch(hero, /data:image/);
+  const files = [...hero.matchAll(/src="\.\/(media\/[a-z]+\.webp)\?v=[0-9a-f]{12}"/g)].map(match => match[1]);
+  assert.deepEqual(files, ['media/orbit.webp', 'media/crystal.webp', 'media/pen.webp', 'media/badge.webp']);
+  const bytes = files.reduce((total, file) => total + readFileSync(new URL(file, root)).length, Buffer.byteLength(hero));
+  assert.ok(bytes <= 128000, bytes + ' bytes of initial 3D artwork');
+  assert.match(hero, /data-turn="\.\/media\/turn.webp\?v=/);
+  assert.ok(readFileSync(new URL('media/turn.webp', root)).length < 120000);
 });
 
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
@@ -183,6 +187,10 @@ test('public assets support cache validators and HEAD without exposing server fi
   for (const [path, type] of [
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/crystal.webp', 'image/webp'],
+    ['/media/orbit.webp', 'image/webp'],
+    ['/media/badge.webp', 'image/webp'],
+    ['/media/turn.webp', 'image/webp'],
     ['/media/ledger.webp', 'image/webp'],
     ['/media/ledger-sm.webp', 'image/webp'],
     ['/media/folder.webp', 'image/webp'],
