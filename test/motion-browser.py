@@ -41,6 +41,12 @@ try:
                     page.goto(url, wait_until="load")
                     page.locator("#heroTitle").wait_for()
                     page.evaluate("document.fonts.ready")
+                    hero_copy=page.locator(".hero-copy")
+                    assert hero_copy.get_attribute("data-entrance")=="settled"
+                    if motion=="reduce":
+                        assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).length")==0
+                    assert page.locator("#heroTitle").evaluate("el=>parseFloat(getComputedStyle(el).opacity)>=.87")
+                    page.wait_for_function("document.querySelector('.hero-copy').getAnimations({subtree:true}).every(a=>a.playState!=='running')")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")

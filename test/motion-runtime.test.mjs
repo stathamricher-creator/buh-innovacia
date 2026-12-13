@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../theme.js',import.meta.url),'utf8');
 
-function harness(){
+function harness({heroEnabled=false,reduced=false,hash='',scrollY=0}={}){
  const events=new Map(), queries=new Map(), observers=[], animations=[];
  const listeners=(host={})=>Object.assign(host,{listeners:new Map(),addEventListener(k,f){this.listeners.set(k,f)}});
  const element=(extra={})=>listeners({dataset:{},attrs:{},style:{removeProperty(){},setProperty(){}},classList:{contains:()=>false,add(){},remove(){},toggle(){}},
@@ -17,18 +17,20 @@ function harness(){
  report.querySelectorAll=()=>[row];
  report.querySelector=()=>total;
  const ids={theme:button,themeIcon:icon,report};
+ const headline=element(),lead=element(),actions=element();
+ const hero=element({querySelector:q=>({'h1':headline,'.lead':lead,'.actions':actions}[q]||null)});
  const transitions=[];
  const doc=listeners({documentElement:root,hidden:false,getElementById:id=>ids[id]||null,
-  querySelector:q=>q==='meta[name=theme-color]'?color:null,querySelectorAll:()=>[],
+  querySelector:q=>q==='meta[name=theme-color]'?color:q==='.home-page .hero-copy'&&heroEnabled?hero:null,querySelectorAll:()=>[],
   startViewTransition(apply){const entry={apply,skipTransition(){this.skipped=true},finished:Promise.resolve(),ready:Promise.resolve(),updateCallbackDone:Promise.resolve()};transitions.push(entry);return entry}});
  class Observer{constructor(f){this.f=f;observers.push(this)}observe(){}}
- const media=q=>{const m=listeners({matches:false});queries.set(q,m);return m};
+ const media=q=>{const m=listeners({matches:reduced&&q.includes('reduced-motion')});queries.set(q,m);return m};
  const env=listeners({document:doc,navigator:{userAgent:'test'},matchMedia:media,
   localStorage:{getItem(){return null},setItem(){}},MutationObserver:Observer,
-  IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerHeight:900});
+  IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerHeight:900,location:{hash},scrollY});
  env.window=env;
  vm.runInNewContext(source,env);
- return {root,button,doc,queries,animations,transitions,report,setSorted(v){sorted=v},events};
+ return {root,button,doc,queries,animations,transitions,report,hero,env,setSorted(v){sorted=v},events};
 }
 test('rapid theme changes use latest intent even if an old callback completes late',()=>{
  const h=harness();
@@ -58,4 +60,20 @@ test('hidden document stops active visual effects',()=>{
  h.setSorted(true);h.report.listeners.get('reportchange')();
  h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();
  assert.ok(h.animations.every(a=>a.canceled));
+});
+
+test('hero entrance is one-shot, readable throughout and cancels on hide',()=>{
+ const h=harness({heroEnabled:true});
+ assert.equal(h.hero.dataset.entrance,'settled');
+ assert.equal(h.animations.length,3);
+ for(const a of h.animations){assert.ok(a.frames.every(f=>f.opacity>=.88));assert.ok(a.options.duration<=540)}
+ h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();
+ assert.ok(h.animations.every(a=>a.canceled));
+ h.doc.hidden=false;h.env.listeners.get('pageshow')();
+ assert.equal(h.animations.length,3);
+});
+test('hero entrance skips reduced motion, deep links and restored scroll',()=>{
+ for(const opts of [{reduced:true},{hash:'#cashflow'},{scrollY:220}]){
+  const h=harness({heroEnabled:true,...opts});assert.equal(h.animations.length,0);
+ }
 });

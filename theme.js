@@ -74,6 +74,20 @@
   function lift(el,offset=8,duration=420,delay=0){
     animate(el,[{translate:'0 '+offset+'px',opacity:.72},{translate:'0 0',opacity:1}],{duration,delay,fill:'backwards'});
   }
+  // Chapter 1: a restrained one-shot editorial entrance, not a second hero loop.
+  // Never hide copy, wait on fonts, animate the canvas or intercept scrolling.
+  function enterHero(){
+    const hero=document.querySelector('.home-page .hero-copy');
+    if(!hero||hero.dataset.entrance)return;
+    hero.dataset.entrance='settled';
+    if(!allowed()||forced.matches||location.hash||window.scrollY>80)return;
+    const heading=hero.querySelector('h1');
+    const lead=hero.querySelector('.lead');
+    const actions=hero.querySelector('.actions');
+    animate(heading,[{translate:'0 10px',opacity:.88},{translate:'0 0',opacity:1}],{duration:540,easing:EASE});
+    animate(lead,[{translate:'0 8px',opacity:.9},{translate:'0 0',opacity:1}],{duration:410,delay:100,fill:'backwards'});
+    animate(actions,[{translate:'0 6px',opacity:.94},{translate:'0 0',opacity:1}],{duration:360,delay:170,fill:'backwards'});
+  }
   // Draw only actual solid diagram paths; preserve dashed "unmatched" semantics.
   function trace(el,index){
     if(typeof el.getTotalLength!=='function')return;
@@ -85,6 +99,7 @@
       {duration:420+Math.min(index,4)*38,delay:Math.min(index,5)*48,fill:'backwards'});
   }
   const forced=matchMedia('(forced-colors: active)');
+  enterHero();
   // Transparent Cycles layers. Keep the complete vector illustration until
   // decoding succeeds, including when a browser blocks or skips the download.
   const svgNode=(name,attrs)=>{
