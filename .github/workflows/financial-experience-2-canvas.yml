@@ -50,7 +50,7 @@ jobs:
       - name: Checkout released visual baseline
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 9c6a0585a247678fa4638d08da3350f84da22f93
+          ref: 5e565e144ea5d844042c486b0df70310c6f3497f
           path: .visual-baseline
           persist-credentials: false
       - name: Measure baseline and candidate frame pacing

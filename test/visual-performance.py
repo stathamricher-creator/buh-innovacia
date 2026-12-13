@@ -14,7 +14,31 @@ server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
 results=[]
+interactions=[]
 REPEATS=3
+
+def measure_interaction(page, selector, name, engine, width):
+    target=page.locator(selector)
+    target.scroll_into_view_if_needed()
+    # Do not measure scrolling or first-time asset decoding as a button transition.
+    page.wait_for_timeout(450)
+    result=target.evaluate("""button=>new Promise(resolve=>{
+      const intervals=[]; let first=0,last=0;
+      function frame(now){
+        if(!first){first=last=now;button.click()}
+        else {intervals.push(now-last);last=now}
+        if(now-first<900)requestAnimationFrame(frame);
+        else resolve({intervals,elapsed:now-first})
+      }
+      requestAnimationFrame(frame)
+    })""")
+    frames=sorted(result["intervals"])
+    assert len(frames)>=5,(name,engine,width,"too few sampled frames")
+    interactions.append({"version":LABEL,"engine":engine,"width":width,
+        "interaction":name,"frames":len(frames),"median_ms":round(statistics.median(frames),2),
+        "p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),
+        "over_25_ms":sum(v>25 for v in frames),"sample_duration_ms":round(result["elapsed"],2)})
+
 try:
  with sync_playwright() as p:
   for engine in ("chromium","webkit"):
@@ -39,10 +63,25 @@ try:
      pictures.add(page.locator("#scene").screenshot(path=str(OUT/f"{LABEL}-{engine}-{width}-hero-phase-{i}.png")))
      page.wait_for_timeout(900)
     if LABEL=="candidate":assert len(pictures)>1,("Static hero",engine,width)
+    # Common tasks are comparable between baseline and candidate. The additional
+    # evidence control is measured on the candidate only. Pointer/keyboard
+    # interaction itself is tested separately by motion-browser.py.
+    report=page.locator("#report")
+    measure_interaction(page,"#sortPapers","report-assemble",engine,width)
+    assert report.evaluate("el=>el.classList.contains('sorted')")
+    assert "35 500" in report.locator(".total").inner_text()
+    measure_interaction(page,"#sortPapers","report-reset",engine,width)
+    assert not report.evaluate("el=>el.classList.contains('sorted')")
+    measure_interaction(page,'[data-clarity-pick="early"]',"calendar-scenario",engine,width)
+    assert page.locator("#clarity-early").is_visible()
+    if page.locator('#reportAnatomy [data-report-pick="bank"]').count():
+     measure_interaction(page,'[data-report-pick="bank"]',"report-evidence",engine,width)
+     assert report.get_attribute("data-evidence")=="bank"
     page.close()
    browser.close()
 finally:
  server.shutdown()
  server.server_close()
 (OUT/f"visual-performance-{LABEL}.json").write_text(json.dumps(results,indent=2))
-print(json.dumps(results,indent=2))
+(OUT/f"interaction-performance-{LABEL}.json").write_text(json.dumps(interactions,indent=2))
+print(json.dumps({"hero":results,"interactions":interactions},indent=2))
