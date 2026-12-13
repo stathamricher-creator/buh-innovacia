@@ -91,7 +91,9 @@ test('Cycles packs are local, versioned and fit their transfer budgets',()=>{
  for(const [name,max] of Object.entries({hero:280000,seal:40000,motion:460000,acc:90000,hr:100000,management:90000,restore:90000,reg:90000,tabs:55000})){
   const path='media/prism-'+name+'.webp',buffer=readFileSync(new URL('../'+path,import.meta.url));
   assert.equal(buffer.toString('ascii',8,12),'WEBP');
-  assert.ok((html+js).includes('./'+path+'?v='+createHash('sha256').update(buffer).digest('hex').slice(0,12)));
+  const versioned='./'+path+'?v='+createHash('sha256').update(buffer).digest('hex').slice(0,12);
+  if(['hero','seal','motion'].includes(name))assert.ok(!(html+js).includes(versioned),'archived hero atlas must not load');
+  else assert.ok((html+js).includes(versioned));
   assert.ok(server.includes("'/"+path+"'"));
   assert.ok(buffer.length<max,path);total+=buffer.length;
  }
