@@ -87,3 +87,6 @@ Run the relevant installed skill checks after reviewing upstream and installing 
 - Run a11y audits and keyboard checks; confirm contrast on translucent glass and lime accents.
 - Consider a second pass for new high-quality 3D assets, more polished lighting/materials, and report animation only if reference render improves over existing.
 - Review generated diff, commit regenerated artifacts to this branch, open PR or merge only when owner requests. Do not alter production deployment or real data.
+
+## Stage 2
+See [Optical Ledger](optical-ledger-stage-2.md) for implemented material/animation changes and additional verification gates.

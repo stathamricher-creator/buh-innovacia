@@ -1,121 +1,219 @@
-// Orthographic projection of a rotating stack. Each sheet has its own edge and surface.
+// Kinetic Ledger: orthographic glass documents with cached optical materials.
+// No WebGL dependency; the original poster/video fallback remains in interface.js.
 (() => {
-  const scene = document.getElementById('scene');
-  if (!scene || !window.gsap || !window.ResizeObserver || !window.IntersectionObserver) return;
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx || !window.Path2D || !ctx.roundRect) return;
-  const button = document.getElementById('replay');
-  if (!button) return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const scene=document.getElementById('scene');
+  const button=document.getElementById('replay');
+  if(!scene||!button||!window.gsap||!window.ResizeObserver||!window.IntersectionObserver) return;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  if(!ctx||!window.Path2D||!ctx.roundRect) return;
+
   const root=document.documentElement;
-  const dataSaver=()=>root.classList.contains('economy') || navigator.connection?.saveData === true;
-  const sheet = new Path2D();
-  sheet.roundRect(-243,-187,486,374,29);
-  const state = {spread:.87, turn:0, seal:1};
-  const paint = (x,y,w,h,r,color) => {
-    ctx.fillStyle=color;
-    ctx.beginPath();
-    ctx.roundRect(x,y,w,h,r);
-    ctx.fill();
-  };
-  function glass(colors) {
-    const g=ctx.createLinearGradient(-230,-94,227,93);
-    colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
-    return g;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse=matchMedia('(pointer: coarse)');
+  const dataSaver=()=>root.classList.contains('economy')||navigator.connection?.saveData===true;
+  const WIDTH=800,HEIGHT=760,COUNT=19;
+  const TW=536,TH=424;
+  const initial={spread:.82,turn:-.12,chart:.34,seal:0,light:0};
+  const settled={spread:0,turn:0,chart:1,seal:1,light:0};
+  const state={...initial};
+  let materials;
+  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+  function rect(c,x,y,w,h,r,fill){
+    c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
   }
-  function report() {
-    paint(-204,-145,144,16,8,'#0a285b');
-    paint(-204,-115,95,9,4,'#6886ad');
-    for(let i=0;i<5;i++){
-      const y=5+i*30;
-      paint(-202,y,391,1.8,1,'#6997db75');
-      paint(-202,y-12,54,5,2,'#32609a');
+  function line(c,x1,y1,x2,y2,width,color){
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
+    c.lineWidth=width;c.strokeStyle=color;c.stroke();
+  }
+  function gradient(c,x1,y1,x2,y2,stops){
+    const g=c.createLinearGradient(x1,y1,x2,y2);
+    stops.forEach(([at,color])=>g.addColorStop(at,color));return g;
+  }
+  function texture(w,h,painter,scale){
+    const tex=document.createElement('canvas');
+    tex.width=Math.ceil(w*scale);tex.height=Math.ceil(h*scale);
+    const c=tex.getContext('2d');
+    if(!c) throw new Error('Canvas material unavailable');
+    c.scale(scale,scale);c.translate(w/2,h/2);painter(c);
+    return tex;
+  }
+  function outline(c,x,y,w,h,r,width,color){
+    c.beginPath();c.roundRect(x,y,w,h,r);c.lineWidth=width;c.strokeStyle=color;c.stroke();
+  }
+  function materialFace(c,variant){
+    const paper=variant==='report';
+    const accent=variant==='accent';
+    const faces=paper?
+      [[0,'#ffffff'],[.35,'#f1faff'],[.72,'#d7eaff'],[1,'#f8fdff']]:
+      accent?[[0,'#f1ffc9'],[.25,'#d6ff82'],[.7,'#81ce35'],[1,'#c7ff64']]:
+      variant==='blue2'?[[0,'#0d2b88'],[.26,'#3379da'],[.65,'#103b9f'],[1,'#4e9be8']]:
+      [[0,'#194cc2'],[.3,'#77c5fa'],[.57,'#1d4dba'],[1,'#10296f']];
+    const rim=gradient(c,-248,-188,250,184,[[0,'#ffffff'],[.22,'#b1e6ff'],[.49,'#3474c3'],[.75,'#eefbff'],[1,'#6da4d4']]);
+    // Distinct polished bevel, then face and an inner etched border.
+    rect(c,-247,-191,494,382,32,rim);
+    rect(c,-242,-186,484,372,28,gradient(c,-240,-185,242,186,faces));
+    outline(c,-237,-181,474,362,25,1.3,paper?'#ffffff':'#c6ebff9c');
+    const reflection=gradient(c,-240,-180,170,170,[[0,'#ffffff55'],[.24,'#ffffff12'],[.48,'#ffffff00'],[.72,'#ffffff00'],[.94,'#ffffff24'],[1,'#ffffff55']]);
+    rect(c,-240,-184,480,368,27,reflection);
+    if(paper){
+      rect(c,-204,-145,145,13,6,'#0a285b');
+      rect(c,-204,-120,94,7,3,'#6080a7');
+      rect(c,-204,-96,62,4,2,'#9bb5d3');
+      for(let i=0;i<5;i++){
+        const y=-36+i*38;
+        line(c,-200,y,200,y,1,'#7896ba68');
+        rect(c,-200,y-12,18+(i%3)*7,3,1.5,'#54759b');
+      }
+      line(c,-200,117,200,117,1.4,'#5378a2');
+      for(let i=0;i<6;i++) rect(c,-119+i*52,131,18,3,1.5,'#7894b4');
+      rect(c,-200,155,400,1,0,'#a4bdd2');
+    }else{
+      const ink=accent?'#35682788':'#d6f1ff9c';
+      outline(c,-213,-153,426,306,14,1.2,ink);
+      rect(c,-192,-128,125,8,4,ink);
+      rect(c,-192,-111,74,4,2,ink);
+      for(let n=0;n<8;n++){
+        const y=-75+n*26;
+        line(c,-192,y,192,y,1,ink);
+        rect(c,-192,y-8,42+(n%3)*21,3,1.5,ink);
+        rect(c,141,y-8,45-(n%3)*7,3,1.5,ink);
+      }
     }
-    const ink=glass(['#1231af','#3476ff','#0733d4','#49b2ff']);
-    [54,92,76,128,152,176].forEach((v,i)=>{
-      const h=v*(1-.38*state.spread);
-      paint(-118+i*52,125-h,34,h,6,ink);
-    });
-    ctx.save();
-    ctx.translate(155,-112);
-    const scale=.75+.25*state.seal;
-    ctx.scale(scale,scale);
-    paint(-46,-46,92,92,46,'#072957');
-    ctx.strokeStyle='#c1ff61';
-    ctx.lineWidth=12;
-    ctx.lineCap=ctx.lineJoin='round';
-    ctx.beginPath();ctx.moveTo(-20,1);ctx.lineTo(-6,16);ctx.lineTo(22,-16);ctx.stroke();
-    ctx.restore();
   }
-  function draw(){
-    const ratio=canvas.width/800;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    ctx.clearRect(0,0,800,760);
-    const {spread,turn}=state;
-    for(let i=0;i<=18;i++){
-      const u=i/18;
-      const a=-.58+turn+(1-u)*spread*3.1;
-      const c=Math.cos(a),s=Math.sin(a);
+  function buildMaterials(scale){
+    const edge=(accent=false)=>texture(TW,TH,c=>{
+      const g=gradient(c,-248,0,248,0,accent?
+        [[0,'#427c16'],[.18,'#c8ff6a'],[.54,'#538d24'],[.82,'#e1ff9e'],[1,'#77bc32']]:
+        [[0,'#092768'],[.13,'#2464b9'],[.28,'#a3dcff'],[.49,'#1c478e'],[.74,'#447fcb'],[.9,'#d2f4ff'],[1,'#143776']]);
+      rect(c,-247,-191,494,382,32,g);
+      outline(c,-245,-189,490,378,30,1.1,'#caedff80');
+    },scale);
+    return {
+      faces:['blue1','blue2','accent','report'].map(v=>texture(TW,TH,c=>materialFace(c,v),scale)),
+      edge:edge(),accentEdge:edge(true),
+      seal:texture(104,104,c=>{
+        const g=gradient(c,-47,-45,47,45,[[0,'#366da4'],[.35,'#0e315b'],[1,'#081b3d']]);
+        rect(c,-48,-48,96,96,48,g);
+        outline(c,-45,-45,90,90,45,1.8,'#92cef4');
+        outline(c,-38,-38,76,76,38,1,'#7096bf');
+      },scale),
+      shadow:texture(620,220,c=>{
+        c.save();c.scale(1,.31);
+        const g=c.createRadialGradient(0,0,0,0,0,300);
+        g.addColorStop(0,'#061b5270');g.addColorStop(.46,'#173f8f38');g.addColorStop(1,'#173f8f00');
+        c.fillStyle=g;c.fillRect(-310,-310,620,620);c.restore();
+      },1)
+    };
+  }
+  // Materials are built at initialization and when crossing a resolution tier,
+  // not in the animation loop. The live chart and check are the only vector details.
+  function blit(image,w=TW,h=TH){ctx.drawImage(image,-w/2,-h/2,w,h)}
+  function drawReport(s){
+    const values=[54,92,76,128,152,176];
+    const colors=['#3970c7','#3163bd','#2858b1','#2055b6','#1645a1','#133888'];
+    values.forEach((v,i)=>{
+      const h=Math.max(2,v*s.chart);
+      rect(ctx,-119+i*52,116-h,34,h,5,colors[i]);
+      rect(ctx,-117+i*52,117-h,30,2,1,'#a5e0ffab');
+    });
+    if(s.seal>.002){
       ctx.save();
-      ctx.translate(400+Math.sin((u-.5)*5)*spread*54,380+(9-i)*(9+11*spread));
-      ctx.transform(c,.55*s,-s,.55*c,0,0);
-      const top=i===18;
-      const edge=glass(['#0638c5','#6ef5ff','#eaffff','#1648cd','#08249f','#408dff','#fbffff','#4bd9ff','#032cc2']);
-      ctx.fillStyle=edge;
-      ctx.translate(s*8,c*8);
-      ctx.fill(sheet);
-      ctx.translate(-s*8,-c*8);
-      ctx.fillStyle=top?glass(['#f8ffff','#dbf3ff','#ffffff','#badaff']):
-        i===4? '#b6ff45':glass(['#0054ebee','#082cbdde','#418affc9','#0329a2df','#118dffed']);
-      ctx.fill(sheet);
-      ctx.strokeStyle=top?'white':'#affaff';
-      ctx.lineWidth=top?4:2;
-      ctx.stroke(sheet);
-      if(top) report();
-      else {
-        ctx.strokeStyle='#c4faff73';
-        ctx.lineWidth=1.6;
-        ctx.strokeRect(-214,-155,428,310);
-        for(let n=0;n<11;n++) paint(-192,-123+n*24,n%3?203:352,3,1,'#a8e7ff69');
+      ctx.translate(155,-112);
+      const size=.82+.18*clamp(s.seal,0,1);
+      ctx.scale(size,size);
+      ctx.globalAlpha=clamp(s.seal*2,0,1);
+      blit(materials.seal,104,104);
+      ctx.strokeStyle='#c1ff61';ctx.lineWidth=9;
+      ctx.lineCap=ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(-20,1);
+      const p=clamp(s.seal,0,1);
+      if(p<.38)ctx.lineTo(-20+14*p/.38,1+15*p/.38);
+      else{ctx.lineTo(-6,16);const t=(p-.38)/.62;ctx.lineTo(-6+28*t,16-32*t)}
+      ctx.stroke();ctx.restore();
+    }
+  }
+  let lastFrame='';
+  function draw(override=null,force=false){
+    if(!materials) return;
+    const s=override||state;
+    const dark=root.dataset.theme==='dark';
+    const key=[s.spread,s.turn,s.chart,s.seal,s.light].map(v=>v.toFixed(5)).join(':')+dark;
+    if(!force&&key===lastFrame)return;
+    lastFrame=key;
+    ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
+    ctx.clearRect(0,0,WIDTH,HEIGHT);
+    const spread=clamp(s.spread,0,1);
+    ctx.save();ctx.translate(400,619+18*spread);ctx.scale(1+.12*spread,1);
+    ctx.globalAlpha=dark?.66:.83;blit(materials.shadow,620,220);ctx.restore();
+    for(let i=0;i<COUNT;i++){
+      const u=i/(COUNT-1);
+      const angle=-.58+s.turn+(1-u)*spread*2.85;
+      const c=Math.cos(angle),sin=Math.sin(angle);
+      const top=i===COUNT-1,accent=i===4;
+      const cx=400+Math.sin((u-.5)*5)*spread*50;
+      const cy=369+(9-i)*(7.8+9.4*spread);
+      const tilt=.60-.045*spread;
+      ctx.save();ctx.translate(cx,cy);
+      // The glass edge has real screen-space thickness even as the sheet rotates.
+      ctx.save();ctx.translate(0,7);ctx.transform(c,tilt*sin,-sin,tilt*c,0,0);
+      blit(accent?materials.accentEdge:materials.edge);ctx.restore();
+      ctx.transform(c,tilt*sin,-sin,tilt*c,0,0);
+      blit(materials.faces[top?3:accent?2:i%2]);
+      if(top){
+        drawReport(s);
+        // A single short reflection follows the final alignment, not an idle shimmer.
+        const flash=Math.sin(Math.PI*clamp(s.light,0,1))*.18;
+        if(flash>0){
+          ctx.globalAlpha=flash;
+          outline(ctx,-243,-187,486,374,29,3,'#ffffff');
+        }
       }
       ctx.restore();
     }
   }
+  let tier=0,resizeFrame=0;
   function resize(){
-    const width=Math.max(1,Math.min(1920,Math.ceil(scene.clientWidth*Math.min(devicePixelRatio||1,2.5))));
-    const height=Math.round(width*.95);
-    if(canvas.width===width && canvas.height===height) return;
-    canvas.width=width;
-    canvas.height=height;
-    draw();
+    const cssWidth=scene.clientWidth;
+    if(cssWidth<2)return false;
+    const dpr=Math.min(devicePixelRatio||1,coarse.matches?2.25:2.5);
+    const width=Math.max(1,Math.min(coarse.matches?1600:1920,Math.ceil(cssWidth*dpr)));
+    const height=Math.round(width*HEIGHT/WIDTH);
+    const nextTier=width>=1050?2:1.5;
+    if(!materials||tier!==nextTier){materials=buildMaterials(nextTier);tier=nextTier}
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    draw(reduced.matches||dataSaver()?settled:null,true);
+    return true;
   }
-  canvas.className='folio';
-  canvas.setAttribute('aria-hidden','true');
-  scene.prepend(canvas);
-  scene.classList.add('interactive');
+  // Do not hide the poster until a valid first Canvas frame has been rendered.
+  canvas.className='folio';canvas.setAttribute('aria-hidden','true');
+  try{if(!resize())return}catch{return}
+  scene.prepend(canvas);scene.classList.add('interactive');
   resize();
-  let resizeFrame=0;
-  new ResizeObserver(()=>{
-    if(resizeFrame) return;
-    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()});
-  }).observe(scene);
-  let visible=false,paused=false,drag;
-  const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:draw,defaults:{ease:'power2.inOut'}})
-    .to(state,{spread:1,turn:.24,duration:1.9})
-    .to(state,{spread:0,turn:0,seal:0,duration:2.6})
-    .to(state,{seal:1,duration:.65,ease:'back.out(2)'})
-    .to(state,{spread:.87,turn:0,duration:2.8},'+=1.45');
+  let visible=false,paused=false,drag=null;
+  const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:()=>draw(),defaults:{ease:'power2.inOut'}})
+    .to(state,{spread:1,turn:.09,chart:.34,duration:1.3})
+    .to(state,{spread:0,turn:0,duration:2.15,ease:'power3.inOut'})
+    .to(state,{chart:1,duration:.72,ease:'power3.out'},'-=.22')
+    .to(state,{seal:1,light:1,duration:.64,ease:'power2.out'},'-=.12')
+    .to(state,{light:0,duration:.2,ease:'none'})
+    .to(state,{spread:initial.spread,turn:initial.turn,chart:initial.chart,seal:initial.seal,duration:2.2},'+=1.6');
   function sync(){
     const still=reduced.matches||dataSaver();
-    loop.paused(still||paused||!visible||document.hidden||!!drag?.active);
-    if(still) loop.time(0);
+    const run=!still&&!paused&&visible&&!document.hidden&&!drag?.active;
+    loop.paused(!run);
+    if(still)draw(settled,true);else draw(null,true);
     button.hidden=still;
     button.classList.toggle('running',!paused&&!still);
-    button.setAttribute('aria-pressed',String(!paused&&!still));
     button.title=paused?'Включить анимацию':'Приостановить анимацию';
     button.setAttribute('aria-label',button.title);
   }
+  function scheduleResize(){
+    if(resizeFrame)return;
+    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()});
+  }
+  new ResizeObserver(scheduleResize).observe(scene);
+  coarse.addEventListener('change',scheduleResize);
   button.onclick=()=>{paused=!paused;sync()};
   canvas.onpointerdown=e=>{
     if(button.hidden||!e.isPrimary||e.button!==0)return;
@@ -130,17 +228,17 @@
       if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
       drag.active=true;canvas.setPointerCapture(e.pointerId);sync();
     }
-    loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*8/Math.max(1,canvas.clientWidth)));
+    loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*loop.duration()/Math.max(1,canvas.clientWidth)));
   };
-  function endDrag(){drag=null;sync()}
+  function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;sync()}
   canvas.onlostpointercapture=endDrag;
   canvas.onpointercancel=endDrag;
   canvas.onpointerup=endDrag;
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',sync);
   navigator.connection?.addEventListener?.('change',sync);
-  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
-  window.addEventListener('pageshow',sync);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(scene);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-theme']});
+  window.addEventListener('pageshow',()=>{scheduleResize();sync()});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
   sync();
 })();

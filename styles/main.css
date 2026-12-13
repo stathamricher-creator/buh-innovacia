@@ -1398,3 +1398,18 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media screen {
  .economy .home-page .topbar {background:var(--sheet);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Optical ledger: the image itself supplies the contact shadow. */
+@media screen {
+ .home-page .hero-scene.interactive::before {display:none}
+ .home-page .folio {image-rendering:auto;touch-action:pan-y pinch-zoom}
+ .home-page .interactive #replay {z-index:3;right:5%;bottom:6%;color:var(--ink)}
+ .home-page .interactive #replay:focus-visible {outline-offset:5px}
+ .home-page .interactive #replay svg {stroke-width:1.8}
+}
+@media screen and (max-width:740px) {
+ .home-page .interactive #replay {right:3%;bottom:4%}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+ .home-page .folio {cursor:default}
+}
