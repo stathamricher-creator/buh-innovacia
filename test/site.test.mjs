@@ -84,21 +84,38 @@ test('static HTML has working fragments and repository-relative resources', () =
 
 test('interactive report keeps source documents, arithmetic and artwork budget in sync', () => {
   const hero = html.match(/<figure class="hero-scene"[\s\S]*?<\/figure>/)[0];
-  for (const sheet of ['bank', 'act', 'slip', 'memo']) assert.ok(hero.includes('class="loose ' + sheet + '"'));
-  assert.match(hero, /id="sortPapers"[^>]+aria-controls="sceneResult"/);
-  assert.match(hero, /class="sample">Пример/);
-  const amounts = [...hero.split('class="summary-print"')[1].matchAll(/>([+−][\d ]+) ₽</g)]
+  const report = html.match(/<figure class="report pane"[\s\S]*?<\/figure>/)[0];
+  for (const sheet of ['bank', 'act', 'slip', 'memo']) assert.ok(report.includes('class="loose ' + sheet + '"'));
+  assert.match(report, /id="sortPapers"[^>]+aria-controls="sceneResult"/);
+  assert.match(report, /class="sample">Пример/);
+  const amounts = [...report.split('class="summary-print"')[1].matchAll(/>([+−][\d ]+) ₽</g)]
     .map(match => Number(match[1].replace('−', '-').replaceAll(' ', '')));
   assert.deepEqual(amounts, [48000, -12500, 35500]);
   assert.equal(amounts[0] + amounts[1], amounts[2]);
   assert.match(read('styles/main.css'), /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(hero, /data:image/);
   const files = [...hero.matchAll(/src="\.\/(media\/[a-z]+\.webp)\?v=[0-9a-f]{12}"/g)].map(match => match[1]);
-  assert.deepEqual(files, ['media/orbit.webp', 'media/crystal.webp', 'media/pen.webp', 'media/badge.webp']);
+  assert.deepEqual(files, ['media/bars.webp', 'media/trend.webp', 'media/ruble.webp', 'media/check.webp']);
   const bytes = files.reduce((total, file) => total + readFileSync(new URL(file, root)).length, Buffer.byteLength(hero));
   assert.ok(bytes <= 128000, bytes + ' bytes of initial 3D artwork');
+  const narrow = [...hero.matchAll(/srcset="\.\/(media\/[a-z]+-small\.webp)\?v=[0-9a-f]{12}"/g)].map(match => match[1]);
+  assert.deepEqual(narrow, files.map(file => file.replace('.webp','-small.webp')));
+  const narrowBytes = narrow.reduce((sum, file) => sum + readFileSync(new URL(file, root)).length, Buffer.byteLength(hero));
+  assert.ok(narrowBytes < 85000, narrowBytes + ' bytes of initial mobile artwork');
   assert.match(hero, /data-turn="\.\/media\/turn.webp\?v=/);
   assert.ok(readFileSync(new URL('media/turn.webp', root)).length < 120000);
+});
+
+test('preparation lists stay local and each task has one list', () => {
+  const block = html.match(/<div class="checklists pane">[\s\S]*?<\/section>/)[0];
+  const lists = [...block.matchAll(/<details name="plan"[^>]*>([\s\S]*?)<\/details>/g)];
+  assert.equal(lists.length, serviceCatalog.length);
+  assert.doesNotMatch(block, /<form|type="file"|action=/);
+  for (const [, list] of lists) {
+    assert.equal((list.match(/<label><input type="checkbox">/g) ?? []).length, 3);
+  }
+  assert.match(html, /href="#example"/);
+  assert.match(html, /href="#prepare"/);
 });
 
 test('server HTML enables consultations and advertises the same-origin preview image', async () => {
@@ -187,6 +204,22 @@ test('public assets support cache validators and HEAD without exposing server fi
   for (const [path, type] of [
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/bars-small.webp', 'image/webp'],
+    ['/media/trend-small.webp', 'image/webp'],
+    ['/media/ruble-small.webp', 'image/webp'],
+    ['/media/check-small.webp', 'image/webp'],
+    ['/media/loupe-small.webp', 'image/webp'],
+    ['/media/acc-small.webp', 'image/webp'],
+    ['/media/hr-small.webp', 'image/webp'],
+    ['/media/management-small.webp', 'image/webp'],
+    ['/media/restore-small.webp', 'image/webp'],
+    ['/media/reg-small.webp', 'image/webp'],
+    ['/media/bars.webp', 'image/webp'],
+    ['/media/trend.webp', 'image/webp'],
+    ['/media/ruble.webp', 'image/webp'],
+    ['/media/check.webp', 'image/webp'],
+    ['/media/emblem.webp', 'image/webp'],
+    ['/media/loupe.webp', 'image/webp'],
     ['/media/crystal.webp', 'image/webp'],
     ['/media/orbit.webp', 'image/webp'],
     ['/media/badge.webp', 'image/webp'],
