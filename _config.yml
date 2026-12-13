@@ -13,6 +13,7 @@ exclude:
   - '*.sqlite-*'
   - test/
   - scripts/
+  - blender/
   - service-catalog.mjs
   - styles/
   - node_modules/
