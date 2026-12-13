@@ -930,6 +930,57 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .economy :is(.topbar,.report,.quick,dialog),.economy dialog::backdrop {backdrop-filter:none}
 .economy .topbar,.economy dialog {background:var(--paper)}
 .economy .report {background:#143674}
+/* Kinetic ledger */
+.home-page {
+ --signal:#baff52;--ink:#071a38;
+ --field:radial-gradient(ellipse at 87% 68%,#4690ff 0%,#9accff 21%,transparent 53%),
+ linear-gradient(115deg,#f6fbff 12%,#e0f1ff 47%,#accbfe);
+}
+[data-theme=dark] .home-page {
+ --ink:#f7fbff;
+ --field:radial-gradient(ellipse at 82% 55%,#164eae,transparent 51%),#07152f;
+}
+.home-page .topbar {border-radius:16px;box-shadow:0 1px 0 var(--low);background:color-mix(in srgb,var(--sheet) 64%,transparent)}
+.opening {background:var(--field)}
+.opening::after {inset:87% 0 -1px}
+.tide,.interactive .studio,.interactive .orbit {display:none}
+.hero {grid-template-columns:52% 48%;min-height:0}
+.hero-copy {padding-block:52px 72px}
+.hero .eyebrow {letter-spacing:.11em;font:600 .85rem var(--mono);color:var(--ink);margin-bottom:26px}
+.hero .asterisk {width:13px;height:13px;background:var(--signal);border:2px solid var(--ink);transform:rotate(45deg)}
+.hero h1 {font-size:16.55cqw;letter-spacing:-.077em;font-weight:630;line-height:.96}
+.hero h1 em {font:inherit;letter-spacing:inherit;color:inherit}
+.hero h1 em::after {content:"";display:inline-block;width:.14em;height:.14em;margin-left:.06em;background:var(--blue)}
+.hero .lead {max-width:24em;line-height:1.41;color:var(--ink);margin-top:32px}
+.hero .btn {border-radius:12px}
+.hero .btn-primary {background:#071a38;color:white;box-shadow:0 8px 18px -8px #082e6d80}
+.hero .btn-primary .arrow {color:var(--signal);stroke-width:2.4}
+.hero .btn-secondary {background:none;box-shadow:none;border:1px solid var(--quiet)}
+.hero-scene.interactive {width:118%;margin-left:-7%;aspect-ratio:800/760}
+.interactive::before {content:"";position:absolute;inset:76% 18% 0;z-index:-1;background:radial-gradient(ellipse,#002a99a8,transparent 69%);transform:rotate(-13deg)}
+.folio {display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y pinch-zoom}
+.folio:active {cursor:grabbing}
+.interactive #replay {right:10%;top:auto;bottom:7%;color:var(--ink)}
+.quick.pane {background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.quick.pane::before {display:none}
+.quick .lens-icon {background:none;width:42px}
+.quick .lens-icon svg {width:83%;stroke-width:1.35}
+@media(min-width:901px){
+ .quick a:first-child {padding-left:0}
+}
+@media(max-width:900px){
+ .hero-copy {padding-block:42px}
+ .hero .lead {margin-top:22px}
+}
+@media(max-width:740px){
+ .hero {grid-template-columns:minmax(0,1fr)}
+ .hero-copy {padding:30px 0 0}
+ .hero .eyebrow {margin-bottom:18px;font-size:.74rem}
+ .hero .lead {margin-top:19px}
+ .hero-scene.interactive {width:min(107%,445px);margin:-9px 0 -12px}
+ .interactive #replay {bottom:10%;right:4%}
+ .quick .lens-icon {width:31px}
+}
 @media (forced-colors:active) {
  .hero h1 em {color:CanvasText}
  .pane,summary,.btn,.options label,.icon-btn,.checklists label,.report,.work-entries,.workflow-tabs button {border:1px solid CanvasText}

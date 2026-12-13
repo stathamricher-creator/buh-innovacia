@@ -248,6 +248,7 @@ for (const list of document.querySelectorAll('.checklists details')) {
 }
 
 const scene = $('scene');
+if (scene.classList.contains('interactive')) return;
 const film = scene.querySelector('video');
 const replay = $('replay');
 const codecs = [
