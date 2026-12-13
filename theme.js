@@ -222,11 +222,11 @@
     "tabs": "./media/prism-tabs.webp?v=adcee6246c45"
 };
   const retinaPlates={
-    "acc": "./media/retina-acc.webp?v=000000000000",
-    "hr": "./media/retina-hr.webp?v=000000000000",
-    "management": "./media/retina-management.webp?v=000000000000",
-    "restore": "./media/retina-restore.webp?v=000000000000",
-    "reg": "./media/retina-reg.webp?v=000000000000"
+    "acc": "./media/retina-acc.webp?v=af61fee4fdd4",
+    "hr": "./media/retina-hr.webp?v=d8ac291b1dca",
+    "management": "./media/retina-management.webp?v=115d6b4f52b8",
+    "restore": "./media/retina-restore.webp?v=d4c91858d380",
+    "reg": "./media/retina-reg.webp?v=f210faac3337"
   };
   const counts={acc:2,hr:4,management:6,restore:2,reg:3};
   function playObject(svg,key){
