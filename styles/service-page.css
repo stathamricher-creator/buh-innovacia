@@ -30,7 +30,7 @@
 .service-page-card p,.service-steps p {color:var(--quiet)}
 .service-steps {padding:0;list-style:none;counter-reset:step}
 .service-steps li {display:flex;align-items:center;border-top:1px solid var(--line);gap:clamp(16px,3vw,44px);padding:24px 0}
-.service-steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);color:var(--blue);font-weight:540;box-shadow:var(--rim);background:var(--lens);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
+.service-steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);color:var(--blue);font-weight:540;background:var(--glaze);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
 .service-steps li div {display:grid;grid-template-columns:2fr 3fr;gap:6%;flex:1}
 .service-steps h3 {margin:0}
 .service-faq {display:grid;grid-template-columns:40% 55%;gap:5%}

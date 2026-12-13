@@ -6,6 +6,7 @@ exclude:
   - Caddyfile
   - README.md
   - DESIGN_LOG.md
+  - PLAN.md
   - data/
   - backups/
   - '*.sqlite'
