@@ -258,9 +258,17 @@ let inView = false;
 let userPaused = false;
 let format = 0;
 let theme;
+let watchdog, attempt = 0;
 
+// The same six seconds at 12 fps for browsers that disallow inline playback.
+const canvas = document.createElement('canvas');
+canvas.width = 336;
+canvas.height = 288;
+const ctx = canvas.getContext('2d');
+const sheet = new Image();
+let frame = 0, tick, failed = false;
 function showControl(playing) {
-  replay.hidden = reduceEffects() || !codecs[format];
+  replay.hidden = reduceEffects() || failed;
   replay.classList.toggle('running', playing);
   replay.title = playing ? 'Приостановить анимацию' : 'Включить анимацию';
   replay.setAttribute('aria-label', replay.title);
@@ -272,32 +280,76 @@ function releaseFilm() {
     film.load();
   }
 }
+function drawFrames() {
+  const url = film.getAttribute('data-' + theme + 'frames');
+  if (sheet.getAttribute('src') !== url) {
+    sheet.src = url;
+    return;
+  }
+  if (!sheet.complete || !sheet.naturalWidth || !ctx) return;
+  if (!canvas.isConnected) film.after(canvas);
+  const start = performance.now() - frame * 1000 / 12;
+  function paint() {
+    frame = Math.floor((performance.now() - start) * 12 / 1000) % 72;
+    const {width:w, height:h} = canvas;
+    ctx.drawImage(sheet, frame%8*w, Math.floor(frame/8)*h, w,h, 0,0,w,h);
+    tick = setTimeout(paint, 1000 / 12);
+  }
+  paint();
+  showControl(true);
+}
+sheet.onload = () => updateMotion();
+sheet.onerror = () => {
+  failed = true;
+  canvas.remove();
+  showControl(false);
+};
+function fallback() {
+  format = codecs.length;
+  releaseFilm();
+  updateMotion();
+}
 function updateMotion() {
+  const id = ++attempt;
+  clearTimeout(watchdog);
+  clearTimeout(tick);
   const nextTheme = root.dataset.theme === 'dark' ? 'dark-' : '';
-  if (theme !== nextTheme || reduceEffects()) releaseFilm();
+  if (theme !== nextTheme || reduceEffects()) {
+    canvas.remove();
+    releaseFilm();
+    failed = false;
+  }
   theme = nextTheme;
-  if (reduceEffects() || !codecs[format] || document.hidden || !inView || userPaused) {
+  if (reduceEffects() || failed || document.hidden || !inView || userPaused) {
     film.pause();
     showControl(false);
     return;
   }
-  // Withhold both sources until the scene is visible and motion is allowed.
-  if (!film.hasAttribute('src')) film.src = film.getAttribute('data-' + theme + codecs[format][0]);
+  if (!codecs[format]) return drawFrames();
   film.muted = true;
+  film.playsInline = true;
+  if (!film.hasAttribute('src')) film.src = film.getAttribute('data-' + theme + codecs[format][0]);
+  // Also catch a player which accepts play() but never advances.
+  let last = film.currentTime;
+  function checkProgress() {
+    if (id !== attempt || document.hidden) return;
+    if (film.currentTime === last) return fallback();
+    last = film.currentTime;
+    watchdog = setTimeout(checkProgress, 2800);
+  }
+  watchdog = setTimeout(checkProgress, 5000);
   film.play().catch(error => {
-    // In low-power mode Safari may require a tap. Leave the poster visible.
-    if (error.name === 'NotAllowedError') {
-      userPaused = true;
-      showControl(false);
-    }
+    if (id === attempt && error.name !== 'NotSupportedError') fallback();
   });
 }
 film.addEventListener('playing', () => {
-  if (film.paused || reduceEffects()) return;
+  if (film.paused || reduceEffects() || !codecs[format]) return;
   scene.classList.add('has-frame');
   showControl(true);
 });
-film.addEventListener('pause', () => showControl(false));
+film.addEventListener('pause', () => {
+  if (codecs[format] && film.paused) showControl(false);
+});
 film.addEventListener('error', () => {
   if (!film.error || !film.hasAttribute('src')) return;
   format++;
@@ -305,9 +357,10 @@ film.addEventListener('error', () => {
   updateMotion();
 });
 replay.addEventListener('click', () => {
-  userPaused = !film.paused;
+  userPaused = replay.classList.contains('running');
   updateMotion();
 });
+window.addEventListener('pageshow', updateMotion);
 new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
 reduced.addEventListener('change',updateMotion);
 navigator.connection?.addEventListener?.('change',updateMotion);
