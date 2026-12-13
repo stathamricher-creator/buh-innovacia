@@ -29,4 +29,5 @@ jobs:
         with:
           name: optical-lab-composition-review
           path: .optical-review/
-          if-no-files-found: warn
+          if-no-files-found: error
+          include-hidden-files: true
