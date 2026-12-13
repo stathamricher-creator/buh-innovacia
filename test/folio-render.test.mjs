@@ -97,3 +97,16 @@ test('layer stagger converges exactly and stays within the scene',()=>{
   }
  }
 });
+
+// The resting interval begins only after the final seal turn (.63 + 32*.0037)
+// and landing (.63 + .118); wake before the loop wraps, not after motion begins.
+test('prism rests without scheduling frames across the stationary interval',()=>{
+ const start=source.indexOf('  function prismRestDelay('),end=source.indexOf('  function sheetPose',start);
+ const rest=new Function(source.slice(start,end)+';return prismRestDelay')();
+ const d=8200;
+ assert.equal(rest(0,d),0);
+ assert.equal(rest(d*.749,d),0);
+ assert.equal(rest(d*.75,d),2033);
+ assert.equal(rest(d-100,d),83);
+ assert.equal(rest(d-5,d),0);
+});

@@ -151,6 +151,11 @@
     }
   }
   function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+  // All plate, bar and seal motion has settled by 75% of the cycle.
+  // Leave one animation-frame margin before the next moving phase.
+  function prismRestDelay(clock,duration){
+    return clock>=duration*.75?Math.max(0,duration-clock-17):0;
+  }
   function sheetPose(i,spread,turn){
     const u=i/(COUNT-1),fan=smooth(spread);
     // Upper layers settle first; both end states remain exact.
@@ -293,7 +298,7 @@
     ].map(([rest,open],i)=>({rest,open,el:part(stage,'plate',atlas,i===0?0:i===4?2:1)}));
     const bars=part(layers[4].el,'bars',atlas,3);
     const coin=part(stage,'coin',seal);
-    let running=false,requested=false,strip=null,frame=0,clock=0,epoch=0;
+    let running=false,requested=false,strip=null,frame=0,restTimer=0,clock=0,epoch=0;
     function streamTurn(){
       if(requested||!scene.dataset.spin||navigator.connection?.effectiveType?.endsWith('2g'))return;
       requested=true;
@@ -335,14 +340,28 @@
     }
     // A single visible-time clock keeps hands-on scrubbing and all plates
     // synchronized, including after scrolling away or restoring from bfcache.
+    function currentClock(now=performance.now()){
+      return running?Math.max(0,now-epoch)%duration:clock;
+    }
+    function cancelTick(){
+      cancelAnimationFrame(frame);frame=0;
+      clearTimeout(restTimer);restTimer=0;
+    }
     function tick(now){
+      frame=0;
       if(!running)return;
-      clock=Math.max(0,now-epoch)%duration;
+      clock=currentClock(now);
       paint(clock/duration);
-      frame=requestAnimationFrame(tick);
+      const delay=prismRestDelay(clock,duration);
+      if(delay>0){
+        restTimer=setTimeout(()=>{
+          restTimer=0;
+          if(running)frame=requestAnimationFrame(tick);
+        },delay);
+      }else frame=requestAnimationFrame(tick);
     }
     prism={
-      time:()=>clock,
+      time:()=>currentClock(),
       seek(t){
         clock=((t%duration)+duration)%duration;
         epoch=performance.now()-clock;
@@ -350,9 +369,17 @@
       },
       run(active,still){
         if(active!==running){
-          running=active;
-          if(active){epoch=performance.now()-clock;streamTurn();frame=requestAnimationFrame(tick)}
-          else cancelAnimationFrame(frame);
+          if(!active){
+            clock=currentClock();
+            running=false;
+            cancelTick();
+            paint(clock/duration);
+          }else{
+            running=true;
+            epoch=performance.now()-clock;
+            streamTurn();
+            frame=requestAnimationFrame(tick);
+          }
         }
         if(still)this.seek(0);
       },duration
