@@ -11,7 +11,7 @@ const diagrams = {
       <g class="data">
         <text x="12" y="60">Акт №1</text><text x="286" y="60">12 000 ₽</text>
         <text x="12" y="99">Акт №2</text><text x="286" y="99">36 000 ₽</text>
-        <text x="12" y="138">Акт №3</text><text x="286" y="138">Проверить</text>
+        <text x="12" y="138">Акт №3</text><text x="286" y="138" class="diagram-pending-text">Проверить</text>
       </g>
       <g class="pen"><path d="m386 53 5 5 10-10m-15 44 5 5 10-10"/></g>`,
   },
@@ -24,7 +24,7 @@ const diagrams = {
       <path d="M65 39.5L211 100.25L350 53" class="pen"/>
       <g class="ink"><circle cx="65" cy="39.5" r="5"/><circle cx="211" cy="100.25" r="5"/><circle cx="350" cy="53" r="5"/></g>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
-        <rect class="diagram-pending" x="227" y="90" width="147" height="28" rx="6"/><text x="234" y="110" class="diagram-pending-text">−15 · разрыв</text>
+        <rect class="diagram-pending" x="225" y="111" width="147" height="25" rx="6"/><text x="232" y="129" class="diagram-pending-text">−15 · разрыв</text>
       </g>
       <g text-anchor="middle"><text x="65" y="146">10 июня</text><text x="211" y="146">11 июня</text><text x="350" y="146">12 июня</text></g>`,
   },

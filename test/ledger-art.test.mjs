@@ -12,9 +12,10 @@ test('fifteen service artworks are self-contained and use unique namespaced IDs'
   const svg=mark(key,role),local=ids(svg);
   assert.match(svg,/viewBox="0 0 204 206"/);
   assert.match(svg,/aria-hidden="true" focusable="false"/);
-  assert.ok(local.length>=6);
+  assert.ok(local.length>=3);
   for(const id of local){assert.ok(!all.has(id),id);all.add(id);assert.ok(id.startsWith(role+'-'+key+'-'))}
   for(const ref of refs(svg))assert.ok(local.includes(ref),ref);
+  for(const id of local)assert.ok(refs(svg).includes(id),id);
   assert.doesNotMatch(svg,/<script|<filter|<image|\bhref=/i);
   assert.ok(svg.length<8500);
  }

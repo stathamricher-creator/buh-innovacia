@@ -5,9 +5,13 @@ export function mark(key,role) {
   const id=role+'-'+key;
   const compact=role==='tab'||role==='row';
   const cls=compact?'service-icon':role==='page'?'service-object':'prop '+key;
+  const body=role==='feature'?feature(key,id):opticalObject(key,id,role);
+  // Only keep material definitions referenced by the generated geometry.
+  const defs=opticalDefs(id).replace(/<(linearGradient|radialGradient) id="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g,
+    (definition,tag,name)=>body.includes('url(#'+name+')')?definition:'');
   return `<svg class="${cls}" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
-    <defs>${opticalDefs(id)}</defs>
-    ${role==='feature'?feature(key,id):opticalObject(key,id,role)}
+    <defs>${defs}</defs>
+    ${body}
   </svg>`;
 }
 

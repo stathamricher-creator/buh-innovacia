@@ -40,3 +40,8 @@ The service pages previously reused one document-stack silhouette for every serv
 
 ## Verification and release
 Generate CSS, SRI and service pages through the canonical build scripts before running tests. Confirm generated pages and homepage workflow block match. Compare all 5 tab, 5 chapter and 5 page artworks in real Chromium and WebKit, both themes, and 320/390/768/1440 layouts. Verify no SVG ID collisions, labels or artwork clipping. Inspect small icon legibility, gradient continuity, selected state contrast and the dark service CTA. Run the existing full project test suite and `node --test test/ledger-art.test.mjs`. Inspect the actual screenshots, not just code. No Blender, browser or physical iPhone test in this stage. Existing content, contacts, privacy, server, media and main branch untouched. This branch is source-only until generated assets are rebuilt.
+
+## Source validation and size pass
+- Executed generator logic with in-memory file and URL adapters, bypassing asset stamping. All five pages, sitemap and homepage were produced; eleven artwork, template and generated-page assertions passed. This is not a full Node or browser build.
+- Pruned unused gradient definitions without changing SVG body geometry. Rechecked all 18 variants for references and uniqueness. Homepage artwork markup reduced from 52455 to 45654 characters relative to the first stage-4 commit (not a measured transfer-size reduction).
+- Corrected the pending label's dark-theme foreground and moved the cashflow gap label away from the rising line.
