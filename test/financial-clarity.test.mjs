@@ -99,3 +99,16 @@ test('Cycles packs are local, versioned and fit their transfer budgets',()=>{
  }
  assert.ok(total<1050000);
 });
+
+test('format artworks are distinct optical compositions with local gradients and no filters',()=>{
+ const section=html.match(/<section class="formats-section[^"]*"[^>]*>[\s\S]*?<\/section>/)[0];
+ const artworks=[...section.matchAll(/<svg\b[\s\S]*?<\/svg>/g)].map(x=>x[0]);
+ assert.equal(artworks.length,2);
+ const ids=new Set();
+ for(const svg of artworks){
+  assert.match(svg,/radialGradient/);assert.match(svg,/class="leaf"/);
+  assert.doesNotMatch(svg,/<filter|<script|<image/);
+  for(const [,id] of svg.matchAll(/\bid="([^"]+)"/g)){assert.ok(!ids.has(id),id);ids.add(id)}
+ }
+ assert.match(artworks[0],/fmt-regular-edge/);assert.match(artworks[1],/fmt-specific-lens/);
+});

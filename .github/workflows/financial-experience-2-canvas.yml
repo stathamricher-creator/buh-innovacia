@@ -1,0 +1,84 @@
+name: Build and verify Financial Experience 2 Canvas candidate
+
+on:
+  push:
+    branches: [design/financial-experience-2-canvas]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: financial-experience-2-canvas
+  cancel-in-progress: true
+
+jobs:
+  verify-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Canonical build and integrity
+        run: |
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+      - name: Functional and security tests
+        run: |
+          node test/site.test.mjs
+          node test/security.mjs
+          node --test test/folio-render.test.mjs test/motion-source.test.mjs test/motion-runtime.test.mjs test/ledger-art.test.mjs test/optics.test.mjs test/financial-clarity.test.mjs
+          bash scripts/check-deployment.sh
+      - name: Install browser test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Desktop and mobile Chromium and WebKit
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/motion-browser.py
+      - name: Checkout released visual baseline
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 9c6a0585a247678fa4638d08da3350f84da22f93
+          path: .visual-baseline
+          persist-credentials: false
+      - name: Measure baseline and candidate frame pacing
+        run: |
+          VISUAL_ROOT="$GITHUB_WORKSPACE/.visual-baseline" VISUAL_LABEL=baseline "$RUNNER_TEMP/qa-venv/bin/python" test/visual-performance.py
+          VISUAL_LABEL=candidate "$RUNNER_TEMP/qa-venv/bin/python" test/visual-performance.py
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: financial-experience-2-canvas-review
+          path: .motion-review/
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+      - name: Save verified generated files to candidate branch only
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/design/financial-experience-2-canvas
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          remote="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote origin "$GITHUB_REF" | cut -f1)"
+          if [ "$remote" != "$GITHUB_SHA" ]; then echo "Candidate advanced; newer run owns generated assets."; exit 0; fi
+          git add -- main.css pages.css service-page.css index.html privacy.html consent.html sitemap.xml buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build and verify Financial Experience 2 Canvas candidate'
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/design/financial-experience-2-canvas

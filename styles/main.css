@@ -2000,3 +2000,23 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
  .home-page .workflow-tabs button:hover .service-icon{transform:translateY(-2px) rotate(-4deg)}
 }
+
+/* Optical format chapter: distinct materials, readable copy, no live filters. */
+@media screen and (forced-colors:none){
+ .home-page .formats-heading h2{overflow-wrap:break-word;min-width:0;text-wrap:balance}
+ .home-page .formats-spread article{border-radius:clamp(18px,2.1vw,28px);box-shadow:inset 0 1px var(--format-shine),var(--format-shadow)}
+ .home-page .format-regular{background:radial-gradient(ellipse at 42% 0%,var(--format-surface),transparent 58%),var(--format-deep);border-color:var(--format-rim)}
+ .home-page .format-specific{background:var(--glass-face),var(--sheet);border-color:var(--format-paper-rim)}
+ .home-page .format-art{max-width:480px;overflow:visible;margin-bottom:clamp(16px,2.4vw,28px)}
+ .home-page .format-art svg{overflow:visible}
+ .home-page .formats-spread h3{text-wrap:balance;overflow-wrap:break-word}
+ .home-page .formats-spread li{padding-block:12px}
+ .home-page .formats-spread .btn:focus-visible{outline-offset:4px}
+}
+@media screen and (max-width:480px){
+ .home-page .formats-spread article{padding:clamp(16px,5vw,24px)}
+ .home-page .formats-heading h2{font-size:clamp(2rem,8vw,2.65rem)}
+ .home-page .formats-spread h3{font-size:clamp(1.45rem,6.1vw,1.9rem)}
+ .home-page .formats-spread li{font-size:.96rem;line-height:1.5}
+ .home-page .format-art{margin-bottom:18px}
+}

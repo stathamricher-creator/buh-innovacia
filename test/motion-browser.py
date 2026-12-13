@@ -102,6 +102,9 @@ try:
                     page.locator('[data-studio="board"][data-ready]').wait_for(state="attached",timeout=6000)
                     clean_section(page,".finance-orbit-art",OUT / (name+"-finance-object.png"))
                     page.locator("#formats").scroll_into_view_if_needed()
+                    assert page.locator("#formats .format-art svg").count()==2
+                    assert page.locator("#formats .format-art svg:visible").count()==2
+                    assert page.evaluate("""() => [...document.querySelectorAll('#formats .formats-spread article')].every(e=>e.scrollWidth<=e.clientWidth+2)"""), name
                     clean_section(page,"#formats",OUT / (name+"-formats.png"))
                     delivery=page.locator("#deliverables")
                     delivery.scroll_into_view_if_needed()

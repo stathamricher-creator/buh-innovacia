@@ -70,3 +70,7 @@
  --mini-depth:#244b85;--mini-blue:#5594d9;--mini-paper:#e1f1ff;--mini-lime:#baff52;
  --mini-white:#f5fbff;--mini-ink:#214873;--mini-check:#193b43;--mini-rim:#a4d3f3;
 }
+
+/* Financial Experience 2: static optical surfaces for the service formats. */
+:root{--format-deep:#102b56;--format-surface:#224a81;--format-rim:#82b5e966;--format-paper-rim:#aac7e8;--format-shine:#ffffff88;--format-shadow:0 20px 46px -36px #143f8299}
+:root[data-theme=dark]{--format-deep:#0e244c;--format-surface:#1b3d73;--format-rim:#91bfff55;--format-paper-rim:#5073a0;--format-shine:#b6d8ff38;--format-shadow:0 20px 46px -36px #000b}
