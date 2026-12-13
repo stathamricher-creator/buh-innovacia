@@ -1771,3 +1771,15 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .clarity-section{--clarity-board:Canvas;--clarity-ink:CanvasText;--clarity-muted:CanvasText;--clarity-rule:CanvasText;--clarity-chart:CanvasText;--clarity-loss:CanvasText;--clarity-loss-bg:Canvas}
  .home-page .clarity-options button[aria-pressed=true]{border:2px solid Highlight}
 }
+
+@media screen{
+ .home-page .clarity-gap-zone{fill:var(--clarity-loss-bg);opacity:.85}
+ .home-page .clarity-totals strong,.home-page .clarity-balances dd{white-space:normal;overflow-wrap:normal}
+ .home-page .clarity-board[data-enhanced] .clarity-panel{scroll-margin-top:96px}
+}
+@media screen and (max-width:360px){
+ .home-page .clarity-balances{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-page .clarity-balances dd{font-size:.76rem}
+ .home-page .clarity-events{grid-template-columns:minmax(0,1fr)}
+ .home-page .clarity-totals strong{font-size:1.15rem}
+}

@@ -80,6 +80,25 @@ try:
                         page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
                     assert not errors, (name, errors)
                     page.close()
+            # Additional narrow/tablet and no-JS checks for the new chapters.
+            for width in (320,768):
+                page=browser.new_page(viewport={"width":width,"height":900}, has_touch=True, reduced_motion="reduce")
+                page.goto(url,wait_until="load")
+                board=page.locator("#clarityBoard")
+                board.scroll_into_view_if_needed()
+                assert board.locator("[data-clarity-panel]:visible").count()==1
+                board.locator('[data-clarity-pick="early"]').focus()
+                page.keyboard.press("Enter")
+                assert board.locator("#clarity-early").is_visible()
+                assert page.evaluate("""() => [...document.querySelectorAll('.clarity-board,.clarity-totals,.clarity-balances,.formats-spread article')].filter(e=>e.getClientRects().length).every(e=>e.scrollWidth<=e.clientWidth+2)"""), (engine,width)
+                board.screenshot(path=str(OUT / f"{engine}-{width}-cashflow.png"),animations="disabled")
+                page.close()
+            page=browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
+            page.goto(url,wait_until="load")
+            assert page.locator(".clarity-options").is_hidden()
+            assert page.locator("[data-clarity-panel]:visible").count()==3
+            assert page.locator("#formats a").count()==2
+            page.close()
             browser.close()
 finally:
     server.shutdown()

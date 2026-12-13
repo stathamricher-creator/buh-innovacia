@@ -38,3 +38,9 @@ Objective: expand the site with useful visual demonstrations of accounting and f
 
 ## Handoff
 Branch design/financial-clarity. CI may save canonical generated files to this branch only after successful checks. No automated publication to main. The design skills' upstream guidance was read; local automated skill-specific detectors not executed.
+
+## Pass B — hardening
+- Explicit shaded below-zero chart zone, all example values unchanged.
+- Self-contained SVG gradient definitions in each format illustration, avoiding cross-SVG dependencies.
+- Narrow 320px layout: wrap balances into two rows, stack transaction metadata.
+- Browser tests at 320 and 768, keyboard activation, and no-JS fallback. Added chart-coordinate and local-material assertions.

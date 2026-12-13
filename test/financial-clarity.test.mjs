@@ -24,3 +24,24 @@ test('new chapters use only real existing destinations',()=>{
  assert.match(section,/href="\.\/buhgalterskoe-obsluzhivanie\.html"/);
  assert.match(section,/href="#choose-service"/);
 });
+
+test('chart geometry matches the explicitly stated example balances',()=>{
+ const scenarios={gap:[40,40,-20,80,80],early:[40,140,80,80,80],later:[40,40,40,140,80]};
+ for(const [key,values] of Object.entries(scenarios)){
+  const panel=html.match(new RegExp('<article id="clarity-'+key+'"[\\s\\S]*?</article>'))[0];
+  const points=[...panel.matchAll(/<circle class="clarity-(?:negative|point)" cx="([^"]+)" cy="([^"]+)"/g)];
+  assert.equal(points.length,5);
+  for(let i=0;i<5;i++){
+   assert.ok(Math.abs((159-Number(points[i][2]))/.8-values[i])<.001);
+  }
+  assert.equal(values.at(-1),80);
+ }
+});
+test('new format artwork resolves materials within each SVG',()=>{
+ const section=html.match(/<section class="formats-section[^"]*"[\s\S]*?<\/section>/)[0];
+ for(const [svg] of section.matchAll(/<svg\b[\s\S]*?<\/svg>/g)){
+  const ids=[...svg.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+  const refs=[...svg.matchAll(/url\(#([^)]+)\)/g)].map(x=>x[1]);
+  for(const id of refs)assert.ok(ids.includes(id),id);
+ }
+});
