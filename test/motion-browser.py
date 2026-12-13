@@ -58,6 +58,13 @@ try:
                     if motion=="reduce":
                         assert page.locator("#replay").is_hidden()
                     assert not errors, (name, errors)
+                    for slug in ("buhgalterskoe-obsluzhivanie.html","kadrovoe-obsluzhivanie.html","upravlencheskiy-uchet.html","vosstanovlenie-ucheta.html","registraciya-ooo-ip.html"):
+                        page.goto(url+slug, wait_until="load")
+                        page.locator("#serviceTitle").wait_for()
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (name, slug)
+                        assert page.locator(".service-outcome").count()==1
+                        page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
+                    assert not errors, (name, errors)
                     page.close()
             browser.close()
 finally:

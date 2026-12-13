@@ -6,14 +6,14 @@ const diagrams = {
     content: `
       <text x="12" y="21">Документ</text><text x="286" y="21">Выписка</text>
       <path d="M12 32H408" class="rule"/>
-      <path d="M107 53H262M107 92H262" class="ink"/>
-      <path d="M107 131H262" class="ink dash"/>
+      <rect class="diagram-row" x="6" y="39" width="408" height="32" rx="7"/><rect class="diagram-row" x="6" y="78" width="408" height="32" rx="7"/><path d="M107 53H260M107 92H260" class="ink"/>
+      <path d="M107 131H260" class="ink dash"/><rect class="diagram-pending" x="280" y="115" width="128" height="30" rx="6"/>
       <g class="data">
         <text x="12" y="60">Акт №1</text><text x="286" y="60">12 000 ₽</text>
         <text x="12" y="99">Акт №2</text><text x="286" y="99">36 000 ₽</text>
         <text x="12" y="138">Акт №3</text><text x="286" y="138">Проверить</text>
       </g>
-      <g class="pen"><path d="m370 54 8 7 17-17m-25 49 8 7 17-17"/></g>`,
+      <g class="pen"><path d="m386 53 5 5 10-10m-15 44 5 5 10-10"/></g>`,
   },
   management: {
     title: 'Платёжный календарь',
@@ -21,10 +21,10 @@ const diagrams = {
     content: `
       <text x="6" y="19">Остаток, тыс. ₽</text>
       <path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
-      <path d="M65 36L211 107L350 50" class="pen"/>
-      <g class="ink"><circle cx="65" cy="36" r="5"/><circle cx="211" cy="107" r="5"/><circle cx="350" cy="50" r="5"/></g>
+      <path d="M65 39.5L211 100.25L350 53" class="pen"/>
+      <g class="ink"><circle cx="65" cy="39.5" r="5"/><circle cx="211" cy="100.25" r="5"/><circle cx="350" cy="53" r="5"/></g>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
-        <rect x="227" y="90" width="147" height="28" fill="#bceaff"/><text x="234" y="110" fill="#103477">−15 · разрыв</text>
+        <rect class="diagram-pending" x="227" y="90" width="147" height="28" rx="6"/><text x="234" y="110" class="diagram-pending-text">−15 · разрыв</text>
       </g>
       <g text-anchor="middle"><text x="65" y="146">10 июня</text><text x="211" y="146">11 июня</text><text x="350" y="146">12 июня</text></g>`,
   },
@@ -32,7 +32,7 @@ const diagrams = {
     title: 'Кадровые события',
     desc: 'При приёме готовим договор, к отпуску уточняем даты, при переводе оформляем изменения.',
     content: `
-      <path class="ink" d="M68 74H355"/>
+      <path class="ink" d="M68 74H355"/><g class="diagram-row"><circle cx="68" cy="74" r="20"/><circle cx="210" cy="74" r="20"/><circle cx="355" cy="74" r="20"/></g>
       <g class="pen"><circle cx="68" cy="74" r="10"/><circle cx="210" cy="74" r="10"/><circle cx="355" cy="74" r="10"/></g>
       <g text-anchor="middle">
         <g class="data"><text x="68" y="36">Приём</text><text x="210" y="36">Отпуск</text><text x="355" y="36">Перевод</text></g>
@@ -47,14 +47,14 @@ const diagrams = {
       <g text-anchor="middle"><text x="178" y="26">Апрель</text><text x="269" y="26">Май</text><text x="362" y="26">Июнь</text></g>
       <g class="data"><text x="12" y="70">Акт</text><text x="12" y="125">Выписка</text></g>
       <path class="pen" d="m168 62 8 8 16-18m160 10 8 8 16-18m-208 65 8 8 16-18m67 10 8 8 16-18"/>
-      <g fill="#bceaff"><rect x="236" y="49" width="66" height="30"/><rect x="329" y="105" width="66" height="30"/></g>
-      <g fill="#103477"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
+      <g class="diagram-pending"><rect x="236" y="49" width="66" height="30" rx="6"/><rect x="329" y="105" width="66" height="30" rx="6"/></g>
+      <g class="diagram-pending-text"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
   },
   reg: {
     title: 'Подготовка к регистрации',
     desc: 'Выбираем ИП или ООО, затем коды ОКВЭД и налоги. Собираем документы для подачи.',
     content: `
-      <g class="ink"><rect x="6" y="15" width="77" height="44" rx="4"/><rect x="6" y="95" width="77" height="44" rx="4"/>
+      <rect class="diagram-row" x="144" y="46" width="124" height="62" rx="9"/><g class="ink"><rect x="6" y="15" width="77" height="44" rx="7"/><rect x="6" y="95" width="77" height="44" rx="7"/>
       <path d="M83 37H112V117H83M112 77H143m-8-7 8 7-8 7M268 77H308m-8-7 8 7-8 7"/>
       <path d="M324 29h58l23 24v72h-81zm58 0v24h23M338 68h50M338 81h32"/></g>
       <g class="data" text-anchor="middle"><text x="44" y="44">ИП</text><text x="44" y="124">ООО</text>

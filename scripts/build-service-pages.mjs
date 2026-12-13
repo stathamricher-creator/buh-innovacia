@@ -33,6 +33,7 @@ for (const service of serviceCatalog) {
       `          <li><a href="./${slug}" data-source-link>${escapeHtml(shortName)}</a></li>`).join('\n'),
     question: escapeHtml(service.question[0]),
     answer: escapeHtml(service.question[1]),
+    outcome: escapeHtml(service.workflow.result),
     visual: service.visual.map(([title, text]) =>
       `          <li><span class="service-marker" aria-hidden="true"></span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></li>`).join('\n'),
     cases: service.cases.map(([title, text]) =>

@@ -1524,3 +1524,43 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media screen and (prefers-reduced-motion:no-preference) {
  [data-motion-engine="native"] :is(#chooserResult,.work-contents[open]>:not(summary)) {animation:none}
 }
+
+/* Stage 4: shared optical object system and readable analytical diagrams. */
+@media screen {
+ :root {
+  --diagram-row:#e3effb;--diagram-pending:#e3f0bc;--diagram-pending-ink:#263d13;
+  --diagram-ink:#1d4488;--diagram-text:#16315a;
+ }
+ :root[data-theme=dark] {
+  --diagram-row:#203c63;--diagram-pending:#c5e886;--diagram-pending-ink:#182d0d;
+  --diagram-ink:#9bc9ff;--diagram-text:#e5f1ff;
+ }
+ .scheme svg {color:var(--diagram-ink);fill:var(--diagram-text);font-family:var(--sans);max-width:520px}
+ .scheme .diagram-row {fill:var(--diagram-row)}
+ .scheme .diagram-pending {fill:var(--diagram-pending)}
+ .scheme .diagram-pending-text {fill:var(--diagram-pending-ink)}
+ .scheme .data {font-weight:560}
+ .scheme .pen {stroke:var(--diagram-ink)}
+ .scheme figcaption {min-width:0;flex-wrap:wrap;font-size:clamp(1rem,1.35vw,1.18rem);letter-spacing:-.02em}
+ .scheme .sample {font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.75rem}
+ .scheme p {line-height:1.55;max-width:65ch}
+ .home-page .chapter-cover .service-icon {width:clamp(94px,27%,220px);filter:drop-shadow(0 6px 6px #051b4945)}
+ .home-page .workflow-tabs .service-icon {filter:none}
+ .home-page .work-details[data-workflow=hr] .chapter-print {opacity:.23}
+ .home-page .work-details[data-workflow=restore] .chapter-print {opacity:.23}
+ .home-page .chapter-cover span::before {font-variant-numeric:tabular-nums}
+ .home-page .work-guide-panel .scheme svg {margin-block:clamp(14px,2vw,24px)}
+}
+@media screen and (max-width:900px){
+ .home-page .chapter-cover .service-icon {width:clamp(66px,25%,120px)}
+ .home-page .workflow-tabs .service-icon {width:35px}
+}
+@media screen and (max-width:480px){
+ .home-page .work-details .work-guide-panel .scheme {padding:14px 10px}
+ .scheme svg {font-size:18px}
+ .scheme .data {font-size:18px}
+ .scheme p {font-size:.92rem}
+}
+@media (forced-colors:active){
+ .scheme {--diagram-row:Canvas;--diagram-pending:Canvas;--diagram-pending-ink:CanvasText;--diagram-ink:CanvasText;--diagram-text:CanvasText}
+}

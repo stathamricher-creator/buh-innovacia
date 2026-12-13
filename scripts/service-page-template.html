@@ -64,7 +64,6 @@
     </nav>
     <section class="service-hero" aria-labelledby="serviceTitle">
       <div>
-        <p class="eyebrow"><a href="./#services" data-source-link>← Все услуги</a></p>
         <h1 id="serviceTitle">{{title}}</h1>
         <p class="lead">{{lead}}</p>
         <div class="actions">
@@ -74,9 +73,14 @@
       </div>
       <div class="object-stage" aria-hidden="true">
         {{art}}
-        <i class="drop drop-a"></i><i class="drop drop-b"></i>
       </div>
     </section>
+    <nav class="service-jump" aria-label="Разделы услуги">
+      <a href="#serviceMapTitle">Состав работ</a>
+      <a href="#service-cases">Когда обратиться</a>
+      <a href="#service-steps">Этапы работы</a>
+      <a href="#service-contact">Консультация</a>
+    </nav>
     <section class="service-map" aria-labelledby="serviceMapTitle">
       <div class="service-map-heading">
         <h2 class="service-map-title" id="serviceMapTitle">Состав работ</h2>
@@ -97,6 +101,10 @@
       <ol class="service-steps">
 {{steps}}
       </ol>
+      <div class="service-outcome">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m9 16 5 5 9-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h3>Что получите</h3><p>{{outcome}}</p></div>
+      </div>
     </section>
     <section class="service-page-section service-faq" aria-labelledby="serviceFaqTitle">
       <h2 id="serviceFaqTitle">Частый вопрос</h2>

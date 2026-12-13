@@ -93,3 +93,6 @@ See [Optical Ledger](optical-ledger-stage-2.md) for implemented material/animati
 
 ## Stage 3
 See [Motion system](motion-stage-3.md) for whole-site animation, interaction and QA changes.
+
+## Stage 4
+See [Optical Objects](optical-objects-stage-4.md) for individual service artwork, service page art direction and QA requirements.
