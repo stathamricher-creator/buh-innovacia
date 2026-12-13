@@ -379,7 +379,7 @@ def fit_service():
 shots={
        'emblem':(emblem,6.62,1040,940),'folder':(folder,6.45,920,736),
        'loupe':(loupe,5.67,720,670),
-       **{key:(fn,5,640,640) for key,fn in services.items()},
+       **{key:(fn,5,1024,1024) for key,fn in services.items()},
        'bars':(bars,7.,1456,1360),'trend':(trend,7.5,1600,1344),
        'turn':(ruble,2.24,224,224),'ruble':(ruble,2.24,520,520),'check':(check,2.21,420,420)}
 def render(name):
@@ -401,7 +401,7 @@ def render(name):
     else:
         fn()
         if name in services: fit_service()
-        sc.cycles.samples=8 if draft else (80 if name in ['check','ruble'] else 64)
+        sc.cycles.samples=8 if draft else (128 if name in services or name in ['check','ruble'] else 96)
     camera.data.ortho_scale=scale
     sc.render.resolution_x=w
     sc.render.resolution_y=h

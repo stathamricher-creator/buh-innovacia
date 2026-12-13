@@ -100,13 +100,17 @@ test('interactive report keeps source documents, arithmetic and artwork budget i
   assert.match(hero, /<img [^>]*src="\.\/media\/report\.webp\?v=[0-9a-f]{12}"/);
   const bytes = file => readFileSync(new URL(file, root)).length;
   const initial = bytes('media/report.webp') + Buffer.byteLength(hero);
-  assert.ok(initial < 85000, initial + ' bytes of initial artwork');
+  assert.ok(initial < 160000, initial + ' bytes of initial artwork');
+  // Width alone must not select reduced raster artwork on Retina devices.
+  const smallSources = [...html.matchAll(/<source media="([^"]+)" srcset="\.\/media\/[^"]+-small\.webp[^"]*">/g)];
+  assert.ok(smallSources.length >= 11);
+  for (const [, query] of smallSources) assert.match(query, /max-resolution: 1\.5dppx/);
   const variants = [...hero.matchAll(/data-((?:dark-)?(?:webm|mp4))="\.\/(media\/[^"?]+)\?v=[0-9a-f]{12}"/g)];
   assert.equal(variants.length, 4);
   for (const [, attribute, file] of variants) {
     const [format] = attribute.split('-').slice(-1);
     assert.equal(file, 'media/report' + (attribute.startsWith('dark-') ? '-dark' : '') + '.' + format);
-    assert.ok(bytes(file) > 0 && initial + bytes(file) < 1500000);
+    assert.ok(bytes(file) > 0 && initial + bytes(file) < 2600000);
   }
 });
 

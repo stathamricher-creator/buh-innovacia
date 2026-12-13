@@ -16,7 +16,7 @@ path.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
-sc.render.resolution_x, sc.render.resolution_y = 840, 720
+sc.render.resolution_x, sc.render.resolution_y = 1260, 1080
 sc.render.resolution_percentage = 25 if draft else 100
 sc.render.use_persistent_data = True
 sc.render.image_settings.file_format = 'PNG'
@@ -25,8 +25,9 @@ sc.render.film_transparent = not draft
 sc.render.image_settings.compression = 12
 sc.render.fps = 24
 sc.frame_start, sc.frame_end = 1, 144
-sc.cycles.samples = 2 if draft else 12
-sc.cycles.use_adaptive_sampling = False
+sc.cycles.samples = 4 if draft else 48
+sc.cycles.use_adaptive_sampling = True
+sc.cycles.adaptive_threshold = .08 if draft else .025
 sc.cycles.use_denoising = False
 sc.cycles.max_bounces = sc.cycles.transmission_bounces = 5
 sc.cycles.diffuse_bounces = sc.cycles.glossy_bounces = 0
