@@ -7,7 +7,6 @@ const desktop = matchMedia('(min-width: 901px)');
 // Data saving limits transfers, not low-cost CSS effects. Respect the system
 // motion preference unless a visitor explicitly enables motion on this page.
 let motionOverride = false;
-try { motionOverride = sessionStorage.getItem('buh-motion') === 'on'; } catch {}
 const reduceEffects = () => reduced.matches && !motionOverride;
 function syncMotionPreference() {
   root.dataset.motion = reduceEffects() ? 'off' : 'on';
@@ -386,7 +385,6 @@ function scheduleVisibility() {
 replay.addEventListener('click', () => {
   if (reduceEffects()) {
     motionOverride = true;
-    try { sessionStorage.setItem('buh-motion', 'on'); } catch {}
     syncMotionPreference();
   }
   if (replay.classList.contains('running')) {
