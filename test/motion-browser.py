@@ -11,11 +11,14 @@ from playwright.sync_api import sync_playwright
 def clean_section(page, selector, filename):
     # Sticky navigation can obscure the middle of a tall element screenshot.
     # Keep header in full hero shots; remove only during isolated section capture.
-    style=page.add_style_tag(content=".header-wrap{visibility:hidden!important}")
+    # CSSOM mutation does not add a CSP-blocked stylesheet.
+    header=page.locator(".header-wrap").first
+    old=header.evaluate("el=>[el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')]")
+    header.evaluate("el=>el.style.setProperty('visibility','hidden','important')")
     try:
         page.locator(selector).screenshot(path=str(filename), animations="disabled")
     finally:
-        style.evaluate("el=>el.remove()")
+        header.evaluate("(el,old)=>old[0]?el.style.setProperty('visibility',old[0],old[1]):el.style.removeProperty('visibility')",old)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".motion-review"

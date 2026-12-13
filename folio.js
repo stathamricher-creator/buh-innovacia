@@ -150,50 +150,85 @@
       ctx.stroke();ctx.restore();
     }
   }
-  let lastFrame='';
+  function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+  function sheetPose(i,spread,turn){
+    const u=i/(COUNT-1),fan=smooth(spread);
+    // Upper layers settle first; both end states remain exact.
+    const local=smooth((spread-.14*u)/(1-.14*u));
+    return {
+      x:400+Math.sin((u-.5)*5)*local*46+(u-.5)*12,
+      y:369+(9-i)*(8.3+8.8*local),
+      projection:projectSheet(-.58+turn+(1-u)*local*2.65,.91+.08*fan,.16+.11*fan,8)
+    };
+  }
+  function setSceneTransform(c,width,height){
+    c.setTransform(width/WIDTH,0,0,height/HEIGHT,0,0);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  }
+  function paintGeometry(c,s,dark){
+    const spread=clamp(s.spread,0,1);
+    c.save();c.translate(400,619+18*spread);c.scale(1+.12*spread,1);
+    c.globalAlpha=dark?.66:.83;
+    c.drawImage(materials.shadow,-310,-110,620,220);c.restore();
+    for(let i=0;i<COUNT;i++){
+      const {x,y,projection:p}=sheetPose(i,spread,s.turn);
+      const accent=i===4,top=i===COUNT-1;
+      c.save();c.translate(x,y);
+      c.save();c.translate(p.ex,p.ey);
+      c.transform(p.a,p.b,p.c,p.d,0,0);
+      c.drawImage(accent?materials.accentEdge:materials.edge,-TW/2,-TH/2,TW,TH);c.restore();
+      c.transform(p.a,p.b,p.c,p.d,0,0);
+      c.drawImage(materials.faces[top?3:accent?2:i%2],-TW/2,-TH/2,TW,TH);
+      c.restore();
+    }
+  }
+  // At rest, composite static geometry once; report feedback is a separate layer.
+  let stillLayer=null,stillKey='',lastFrame='';
+  function invalidateGeometry(){
+    if(stillLayer){stillLayer.width=1;stillLayer.height=1}
+    stillLayer=null;stillKey='';
+  }
+  function paintCachedGeometry(s,dark){
+    const stationary=Math.abs(s.spread)<1e-6&&Math.abs(s.turn)<1e-6;
+    if(!stationary||canvas.width*canvas.height*4>5*1024*1024){
+      paintGeometry(ctx,s,dark);return;
+    }
+    const key=canvas.width+':'+canvas.height+':'+dark;
+    if(stillKey!==key||!stillLayer){
+      try{
+        invalidateGeometry();
+        const layer=document.createElement('canvas');
+        layer.width=canvas.width;layer.height=canvas.height;
+        const c=layer.getContext('2d');
+        if(!c)throw Error('cache context unavailable');
+        setSceneTransform(c,layer.width,layer.height);
+        paintGeometry(c,{spread:0,turn:0},dark);
+        stillLayer=layer;stillKey=key;
+      }catch{invalidateGeometry();paintGeometry(ctx,s,dark);return}
+    }
+    ctx.drawImage(stillLayer,0,0,WIDTH,HEIGHT);
+  }
   function draw(override=null,force=false){
-    if(!materials) return;
+    if(!materials)return;
     const s=override||state;
     const dark=root.dataset.theme==='dark';
     const key=[s.spread,s.turn,s.chart,s.seal,s.light].map(v=>v.toFixed(5)).join(':')+dark;
     if(!force&&key===lastFrame)return;
     lastFrame=key;
-    ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
+    setSceneTransform(ctx,canvas.width,canvas.height);
     ctx.clearRect(0,0,WIDTH,HEIGHT);
-    const spread=clamp(s.spread,0,1);
-    const fan=spread*spread*(3-2*spread);
-    ctx.save();ctx.translate(400,619+18*spread);ctx.scale(1+.12*spread,1);
-    ctx.globalAlpha=dark?.66:.83;blit(materials.shadow,620,220);ctx.restore();
-    for(let i=0;i<COUNT;i++){
-      const u=i/(COUNT-1);
-      const angle=-.58+s.turn+(1-u)*fan*2.65;
-      const projection=projectSheet(angle,.91+.08*fan,.16+.11*fan,8);
-      const top=i===COUNT-1,accent=i===4;
-      const cx=400+Math.sin((u-.5)*5)*fan*46+(u-.5)*12;
-      const cy=369+(9-i)*(8.3+8.8*fan);
-      ctx.save();ctx.translate(cx,cy);
-      // The glass edge has real screen-space thickness even as the sheet rotates.
-      ctx.save();ctx.translate(projection.ex,projection.ey);
-      ctx.transform(projection.a,projection.b,projection.c,projection.d,0,0);
-      blit(accent?materials.accentEdge:materials.edge);ctx.restore();
-      ctx.transform(projection.a,projection.b,projection.c,projection.d,0,0);
-      blit(materials.faces[top?3:accent?2:i%2]);
-      if(top){
-        drawReport(s);
-        // A single short reflection follows the final alignment, not an idle shimmer.
-        const flash=Math.sin(Math.PI*clamp(s.light,0,1))*.18;
-        if(flash>0){
-          ctx.save();
-          ctx.beginPath();ctx.roundRect(-242,-186,484,372,28);ctx.clip();
-          ctx.globalAlpha=flash;
-          ctx.translate(-310+620*s.light,0);ctx.rotate(-.16);
-          blit(materials.glint,160,400);ctx.restore();
-          ctx.globalAlpha=flash;
-          outline(ctx,-243,-187,486,374,29,2,'#ffffff');
-        }
-      }
-      ctx.restore();
+    paintCachedGeometry(s,dark);
+    const {x,y,projection:p}=sheetPose(COUNT-1,clamp(s.spread,0,1),s.turn);
+    ctx.save();ctx.translate(x,y);ctx.transform(p.a,p.b,p.c,p.d,0,0);
+    drawReport(s);
+    const flash=Math.sin(Math.PI*clamp(s.light,0,1))*.18;
+    if(flash>0){
+      ctx.save();ctx.beginPath();ctx.roundRect(-242,-186,484,372,28);ctx.clip();
+      ctx.globalAlpha=flash;ctx.translate(-310+620*s.light,0);ctx.rotate(-.16);
+      blit(materials.glint,160,400);ctx.restore();
+      ctx.globalAlpha=flash;outline(ctx,-243,-187,486,374,29,2,'#ffffff');
     }
+    ctx.restore();
   }
   let tier=0,resizeFrame=0;
   function resize(){
@@ -203,8 +238,8 @@
     const width=Math.max(1,Math.min(coarse.matches?1600:1920,Math.ceil(cssWidth*dpr)));
     const height=Math.round(width*HEIGHT/WIDTH);
     const nextTier=width>=1050?2:1.5;
-    if(!materials||tier!==nextTier){materials=buildMaterials(nextTier);tier=nextTier}
-    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    if(!materials||tier!==nextTier){materials=buildMaterials(nextTier);tier=nextTier;invalidateGeometry()}
+    if(canvas.width!==width||canvas.height!==height){invalidateGeometry();canvas.width=width;canvas.height=height}
     draw(reduced.matches||dataSaver()?settled:null,true);
     return true;
   }
@@ -227,7 +262,7 @@
     const still=reduced.matches||dataSaver();
     const run=!still&&!paused&&visible&&!document.hidden&&!drag?.active;
     loop.paused(!run);
-    if(still)draw(settled,true);else draw(null,true);
+    if(still)draw(settled);else if(visible&&!document.hidden)draw();
     button.hidden=still;
     button.classList.toggle('running',!paused&&!still);
     button.title=paused?'Включить анимацию':'Приостановить анимацию';
@@ -243,7 +278,7 @@
   canvas.onpointerdown=e=>{
     if(button.hidden||!e.isPrimary||e.button!==0)return;
     drag={x:e.clientX,y:e.clientY,time:loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
-    if(drag.active){canvas.setPointerCapture(e.pointerId);sync()}
+    if(drag.active){try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync()}
   };
   canvas.onpointermove=e=>{
     if(!drag||drag.pointer!==e.pointerId)return;
@@ -251,7 +286,7 @@
     if(!drag.active){
       if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
       if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
-      drag.active=true;canvas.setPointerCapture(e.pointerId);sync();
+      drag.active=true;try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync();
     }
     loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*loop.duration()/Math.max(1,canvas.clientWidth)));
   };

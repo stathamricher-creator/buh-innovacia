@@ -74,3 +74,11 @@ Reviewed real Chromium screenshots from run 49142193495 (artifact 16688570740, r
 - Capture isolated sections without sticky header obscuring the screenshot (test-only CSS). Real hero still includes navigation.
 - Added baseline vs candidate synthetic performance measurements on the same runner, pinned to released 9c6a0585. Cancel stale branch runs instead of building outdated revisions; non-force push remains.
 - Taste / Impeccable: screenshot-led hierarchy and material restraint; Hallmark: individual art direction; UI/UX Pro Max and Web Design Guidelines: chart and mobile readability; Addy performance: compare against baseline, no claimed gain before results; Webapp Testing: reproducible review captures. Open Design and Agent Browser runtime not executed.
+
+## Pass F — layered choreography and render reuse
+- Diagnose failed run 49143608471: canonical build, functional and security tests succeeded; the isolated screenshot helper attempted a CSP-blocked inline stylesheet. Fix test helper through CSSOM with restoration in finally. Production CSP and SRI are unchanged.
+- Individually stagger sheet trajectories so the upper layers settle first and all converge into the same stack. Report, seal and rim reflection share the top sheet projection.
+- Separate stationary geometry from dynamic report feedback. At settled geometry and on backing buffers no larger than 5 MiB, composite the static stack once. Subsequent chart-only frames use one cached blit rather than 39 static blits. Cache invalidated on resize and texture-tier change; theme key rebuilds when necessary. Large buffers retain direct rendering. Not an FPS or GPU memory claim.
+- Avoid redundant hidden/offscreen redraws and safely handle interrupted pointer capture.
+- Extend mocked rendering tests to check both cache and direct rendering paths, and projected scene bounds. Extend frame sample to 9.2 seconds to include a full loop.
+- Guidance applied: Impeccable animate (finite, meaningful stagger), Taste (one primary focal movement), Addy performance (bounded cache and baseline measurement), Superpowers systematic debugging (CSP failure), Webapp Testing (reproducible browser captures). No physical iPhone, Blender or skill-specific runtime checks.
