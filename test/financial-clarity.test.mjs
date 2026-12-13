@@ -112,3 +112,16 @@ test('format artworks are distinct optical compositions with local gradients and
  }
  assert.match(artworks[0],/fmt-regular-edge/);assert.match(artworks[1],/fmt-specific-lens/);
 });
+
+test('optical icon family has five distinct local, accessible-by-context marks',async()=>{
+ const {resultIcon}=await import('../scripts/result-icons.mjs');
+ const icons=['acc','hr','management','restore','reg'].map(resultIcon);
+ assert.equal(new Set(icons).size,5);
+ for(const svg of icons){
+  assert.match(svg,/viewBox="0 0 36 36"/);
+  assert.match(svg,/aria-hidden="true" focusable="false"/);
+  assert.match(svg,/mini-glint/);
+  assert.doesNotMatch(svg,/<filter|<image|<text|\bid=|\bhref=/);
+ }
+ assert.throws(()=>resultIcon('unknown'));
+});

@@ -337,3 +337,17 @@
 
 @media screen{.service-page .service-neighbors .optical-mini{padding:3px}}
 @media screen and (max-width:480px){.service-page .service-neighbors .optical-mini{padding:2px}}
+
+/* Share the landing's editorial hierarchy and optical service icons. */
+@media screen{
+ .service-page .service-hero h1{font-weight:var(--type-display);letter-spacing:var(--type-display-track);line-height:1.08;overflow-wrap:break-word}
+ .service-page .service-page-section h2{font-weight:var(--type-section);letter-spacing:var(--type-section-track);line-height:1.12}
+ .service-page :is(.service-page-card h3,.service-steps h3){font-weight:var(--type-subtitle);letter-spacing:-.022em;line-height:1.24}
+ .service-page :is(.service-hero .lead,.service-page-card p,.service-steps p,.related-heading p){letter-spacing:0;line-height:var(--type-reading-line)}
+ .service-page .service-neighbors li a{grid-template-columns:48px minmax(0,1fr) 20px;gap:12px;min-height:92px}
+ .service-page .service-neighbors li a .result-icon{width:48px;height:48px;padding:4px}
+}
+@media screen and (max-width:480px){
+ .service-page .service-neighbors li a{grid-template-columns:44px minmax(0,1fr) 18px;gap:10px}
+ .service-page .service-neighbors li a .result-icon{width:44px;height:44px;padding:3px}
+}

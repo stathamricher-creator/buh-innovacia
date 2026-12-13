@@ -109,6 +109,11 @@ try:
                     delivery=page.locator("#deliverables")
                     delivery.scroll_into_view_if_needed()
                     assert delivery.locator(".delivery-list a").count()==5
+                    assert delivery.locator(".optical-mini").count()==5
+                    assert delivery.locator(".optical-mini").first.evaluate("el=>el.getBoundingClientRect().width>=44")
+                    assert delivery.locator(".delivery-list small").first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)>=15")
+                    assert page.locator("#heroTitle").evaluate("el=>getComputedStyle(el).fontFamily.includes('Golos')")
+                    assert page.evaluate("document.fonts.check('16px Golos','Бухгалтерия')")
                     clean_section(page,"#deliverables",OUT / (name+"-deliverables.png"))
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()

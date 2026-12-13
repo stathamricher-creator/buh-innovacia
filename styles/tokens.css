@@ -74,3 +74,7 @@
 /* Financial Experience 2: static optical surfaces for the service formats. */
 :root{--format-deep:#102b56;--format-surface:#224a81;--format-rim:#82b5e966;--format-paper-rim:#aac7e8;--format-shine:#ffffff88;--format-shadow:0 20px 46px -36px #143f8299}
 :root[data-theme=dark]{--format-deep:#0e244c;--format-surface:#1b3d73;--format-rim:#91bfff55;--format-paper-rim:#5073a0;--format-shine:#b6d8ff38;--format-shadow:0 20px 46px -36px #000b}
+
+/* Editorial type scale — the existing local variable Cyrillic font. */
+:root{--type-display:640;--type-section:615;--type-subtitle:600;--type-body:440;--type-label:550;--type-display-track:-.042em;--type-section-track:-.032em;--type-body-track:0em;--type-reading-line:1.6;--mini-glint:#ffffff;--mini-accent-ink:#173a4d;--mini-outline:#416994}
+:root[data-theme=dark]{--mini-outline:#557fad;--mini-glint:#ecf8ff}
