@@ -1,0 +1,49 @@
+/* Editorial financial services — restrained optical glass, existing brand assets. */
+:root{--ed-surface:#fff;--ed-ground:#f3f6fa;--ed-ink:#10243e;--ed-muted:#43566d;--ed-rule:#d5dfeb;--ed-accent:#1249ae;--ed-dark:#102a51;--ed-white:#f7faff;--ed-light-rule:#ffffff30;--ed-shadow:0 12px 36px -24px #172f5855;--ed-radius:22px}
+:root[data-theme=dark]{--ed-surface:#142645;--ed-ground:#0c192e;--ed-ink:#eef5ff;--ed-muted:#c0d0e4;--ed-rule:#344c6b;--ed-accent:#a5cfff;--ed-shadow:0 12px 36px -24px #0009}
+html,body{overflow-x:clip}
+.home-page{--section:clamp(72px,8vw,130px);--heading:clamp(2.2rem,4.1vw,4.15rem);--curve:var(--ed-radius)}
+.home-page :is(h1,h2,h3){min-width:0;overflow-wrap:break-word}
+.home-page :is(h1,h2,h3) em{font-style:normal;color:inherit;background:none;-webkit-text-fill-color:currentColor}
+.home-page .hero h1 em{color:inherit;background:none;-webkit-text-fill-color:currentColor}
+.home-page .hero h1{font-size:clamp(2.9rem,5.5vw,5.9rem);line-height:1.04;font-weight:650;letter-spacing:-.06em;color:var(--ed-ink)}
+.home-page .hero-copy{padding-left:0;min-width:0}
+.home-page .hero .lead{max-width:34ch;color:var(--ed-muted);line-height:1.55}
+.home-page :is(.eyebrow,.sample,.step-index,#stepCount){font-family:var(--sans);text-transform:none;letter-spacing:0}
+.home-page .eyebrow .asterisk{display:none}
+.home-page .hero .eyebrow{color:var(--ed-muted);font-size:.95rem;font-weight:500;margin-bottom:20px}
+.home-page .hero .btn-primary{min-height:56px;padding-inline:24px}
+.home-page .hero .btn-secondary{min-height:56px}
+.home-page .quick{background:var(--ed-surface);border:1px solid var(--ed-rule);box-shadow:var(--ed-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:var(--ed-radius)}
+.home-page .quick:before{display:none}
+.home-page .quick a{min-height:64px}
+.home-page :is(.services-band,.chooser-band,.prep){background:var(--ed-ground)}
+.home-page .services-band .section-space{padding-block:var(--section)}
+.home-page .section-intro{align-items:baseline}
+.home-page :is(.work-entries,.service-map,#quiz,.faq-card,.process-steps li){background:var(--ed-surface);border:1px solid var(--ed-rule);box-shadow:var(--ed-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-page :is(.work-entries,.service-map,#quiz,.faq-card,.process-steps li):before{display:none}
+.home-page .workflow-tabs button{background:var(--ed-surface);border:1px solid var(--ed-rule);box-shadow:none;border-radius:var(--ed-radius);backdrop-filter:none;-webkit-backdrop-filter:none;min-height:120px}
+.home-page .workflow-tabs button[aria-pressed=true]{border-color:var(--ed-accent);box-shadow:inset 0 0 0 1px var(--ed-accent);color:var(--ed-accent)}
+.home-page .workflow-tabs button:hover:before{opacity:0}
+.home-page .scheme{background:var(--ed-ground);border:1px solid var(--ed-rule);box-shadow:none}
+.home-page .stories{padding-block:var(--section)}
+.home-page .situations article{border-color:var(--ed-rule)}
+.home-page .situations h3{font-weight:620}
+.home-page .process,.home-page .prep{padding-block:var(--section)}
+.home-page .process-steps li{border-radius:0;border:0;border-top:1px solid var(--ed-rule);box-shadow:none;background:transparent;padding-inline:0}
+.home-page .process-steps li:hover{box-shadow:none;transform:none}
+.home-page .experience{background:var(--ed-surface);border:1px solid var(--ed-rule);box-shadow:var(--ed-shadow)}
+.home-page .experience:before{display:none}
+.home-page .experience h2{color:var(--ed-accent);font-weight:650}
+.home-page .demo,.home-page .final-section{background:var(--ed-dark)}
+.home-page :is(.demo,.final-section):before,.home-page .demo:after{display:none}
+.home-page .final-card{gap:clamp(20px,4vw,60px)}
+.home-page :is(a,button,summary,input,select,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.home-page :is(.text-link,.work-guide-link){min-height:44px}
+@media(min-width:901px){.home-page .hero{grid-template-columns:minmax(0,47fr) minmax(0,53fr);min-height:clamp(620px,calc(100svh - 110px),820px);gap:0}.home-page .hero-scene{width:100%;margin-left:0}.home-page .hero-copy{padding-block:32px}.home-page .quick{margin-bottom:clamp(24px,4vw,64px)}}
+@media(max-width:900px){.home-page .hero h1{font-size:clamp(2.65rem,6.6vw,4.7rem)}.home-page .hero .lead{font-size:1.05rem}.home-page .hero .btn-primary{padding-inline:12px}.home-page .process-steps li{padding-inline:0}.home-page .topbar{-webkit-backdrop-filter:var(--frost)}}
+@media(max-width:680px){.home-page{--section:68px}.home-page .hero-copy{text-align:left;padding-top:36px;width:100%;margin:0}.home-page .hero h1{font-size:clamp(2.65rem,10vw,4.2rem)}.home-page .hero .lead{margin:18px 0 0;max-width:36ch}.home-page .hero .actions{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}.home-page .hero .actions .btn{font-size:.94rem;min-height:52px;padding:10px 6px}.home-page .hero-scene{width:100%;max-width:440px}.home-page .quick a{min-height:72px}.home-page .quick strong{font-size:.9rem}.home-page .section-intro{margin-bottom:24px}.home-page .process-steps li{padding-block:22px}.home-page .final-card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){.home-page .hero .actions{grid-template-columns:1fr}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page .workflow-tabs button:hover{transform:translateY(-2px)}.home-page .workflow-tabs button:hover img{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.home-page *, .home-page *:before,.home-page *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.home-page :is(.hero h1,.hero h1 em,.experience h2){color:CanvasText}}
