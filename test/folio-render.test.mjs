@@ -54,17 +54,24 @@ test('visibility change suspends playback',()=>{
   const h=harness();h.visible();h.doc.hidden=true;h.listeners.visibilitychange();assert.equal(h.stats.paused,true);
 });
 
-test('camera projection is bounded, nondegenerate and thickness follows the normal',()=>{
- const start=source.indexOf('  function projectSheet('),end=source.indexOf('  function materialFace',start);
- const project=new Function(source.slice(start,end)+';return projectSheet')();
- for(let a=-Math.PI;a<=Math.PI;a+=.08){
-  const p=project(a,.91,.16,8);
-  assert.ok(Object.values(p).every(Number.isFinite));
-  assert.ok(Math.abs(p.a*p.d-p.b*p.c)>.5);
-  assert.ok(Math.abs(p.ex)<3&&p.ey>5&&p.ey<8);
+test('approved fan geometry and fixed glass edge match the prior release',()=>{
+ const start=source.indexOf('  function sheetPose('),end=source.indexOf('  function setSceneTransform',start);
+ const pose=new Function('const COUNT=19;'+source.slice(start,end)+';return sheetPose')();
+ for(let i=0;i<19;i++)for(let spread=0;spread<=1;spread+=.05){
+   const u=i/18,turn=.09,p=pose(i,spread,turn),m=p.projection;
+   const angle=-.58+turn+(1-u)*spread*2.85,tilt=.60-.045*spread;
+   assert.ok(Math.abs(p.x-(400+Math.sin((u-.5)*5)*spread*50))<1e-8);
+   assert.ok(Math.abs(p.y-(369+(9-i)*(7.8+9.4*spread)))<1e-8);
+   assert.ok(Math.abs(m.a-Math.cos(angle))<1e-8);
+   assert.ok(Math.abs(m.b-tilt*Math.sin(angle))<1e-8);
+   assert.ok(Math.abs(m.a*m.d-m.b*m.c-tilt)<1e-8);
+   assert.equal(m.ex,0);assert.equal(m.ey,7);
+   for(const x of [-247,247])for(const y of [-191,191]){
+     const px=p.x+m.a*x+m.c*y,py=p.y+m.b*x+m.d*y;
+     assert.ok(px>=0&&px<=800&&py>=0&&py+7<=760);
+   }
  }
 });
-
 test('small stationary report feedback reuses the geometry buffer',()=>{
  const h=harness({width:390});h.visible();
  Object.assign(h.state,{spread:0,turn:0,chart:.4,seal:0,light:0});h.update();
@@ -81,19 +88,8 @@ test('large backing buffer avoids extra full-frame allocation',()=>{
  const before=h.stats.draws;h.state.chart=.8;h.update();
  assert.equal(h.stats.draws-before,39);
 });
-test('layer stagger converges exactly and stays within the scene',()=>{
- const start=source.indexOf('  function projectSheet('),end=source.indexOf('  function materialFace',start);
- const poseStart=source.indexOf('  function smooth('),poseEnd=source.indexOf('  function setSceneTransform',poseStart);
- const pose=new Function('const COUNT=19;const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));'+source.slice(start,end)+source.slice(poseStart,poseEnd)+';return sheetPose')();
- for(let i=0;i<19;i++){
-  const p=pose(i,0,0);
-  assert.ok(Math.abs(p.y-(369+(9-i)*8.3))<1e-7);
-  for(let t=0;t<=1;t+=.05){
-   const q=pose(i,t,.09),m=q.projection;
-   for(const x of [-247,247])for(const y of [-191,191]){
-    const px=q.x+m.a*x+m.c*y,py=q.y+m.b*x+m.d*y;
-    assert.ok(px>=0&&px<=800&&py>=0&&py<=760);
-   }
-  }
- }
+test('hero does not replace the approved 19-sheet canvas with raster atlas layers',()=>{
+ assert.doesNotMatch(source,/installPrism|has-prism|prism-plate/);
+ assert.match(source,/COUNT=19/);
+ assert.match(source,/duration:1\.3/);
 });

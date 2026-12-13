@@ -17,7 +17,7 @@
   const initial={spread:.82,turn:-.12,chart:.34,seal:0,light:0};
   const settled={spread:0,turn:0,chart:1,seal:1,light:0};
   const state={...initial};
-  let materials,prism;
+  let materials;
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   function rect(c,x,y,w,h,r,fill){
     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
@@ -40,13 +40,6 @@
   }
   function outline(c,x,y,w,h,r,width,color){
     c.beginPath();c.roundRect(x,y,w,h,r);c.lineWidth=width;c.strokeStyle=color;c.stroke();
-  }
-  // Orthographic projection of a rotated sheet and its extruded normal.
-  function projectSheet(angle,pitch,yaw,thickness){
-    const c=Math.cos(angle),s=Math.sin(angle);
-    const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
-    return {a:cy*c+sy*sp*s,b:cp*s,c:-cy*s+sy*sp*c,d:cp*c,
-      ex:-sy*cp*thickness,ey:sp*thickness};
   }
   function materialFace(c,variant){
     const paper=variant==='report';
@@ -151,15 +144,14 @@
     }
   }
   function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+  // Match the approved Kinetic Ledger geometry and 19-sheet fan exactly.
   function sheetPose(i,spread,turn){
-    const u=i/(COUNT-1),fan=smooth(spread);
-    // Upper layers settle first; both end states remain exact.
-    const local=smooth((spread-.14*u)/(1-.14*u));
-    return {
-      x:400+Math.sin((u-.5)*5)*local*46+(u-.5)*12,
-      y:369+(9-i)*(8.3+8.8*local),
-      projection:projectSheet(-.58+turn+(1-u)*local*2.65,.91+.08*fan,.16+.11*fan,8)
-    };
+    const u=i/(COUNT-1);
+    const angle=-.58+turn+(1-u)*spread*2.85;
+    const c=Math.cos(angle),s=Math.sin(angle),tilt=.60-.045*spread;
+    return {x:400+Math.sin((u-.5)*5)*spread*50,
+      y:369+(9-i)*(7.8+9.4*spread),
+      projection:{a:c,b:tilt*s,c:-s,d:tilt*c,ex:0,ey:7}};
   }
   function setSceneTransform(c,width,height){
     c.setTransform(width/WIDTH,0,0,height/HEIGHT,0,0);
@@ -209,7 +201,7 @@
     ctx.drawImage(stillLayer,0,0,WIDTH,HEIGHT);
   }
   function draw(override=null,force=false){
-    if(prism||!materials)return;
+    if(!materials)return;
     const s=override||state;
     const dark=root.dataset.theme==='dark';
     const key=[s.spread,s.turn,s.chart,s.seal,s.light].map(v=>v.toFixed(5)).join(':')+dark;
@@ -232,7 +224,6 @@
   }
   let tier=0,resizeFrame=0;
   function resize(){
-    if(prism)return true;
     const cssWidth=scene.clientWidth;
     if(cssWidth<2)return false;
     const dpr=Math.min(devicePixelRatio||1,coarse.matches?2.25:2.5);
@@ -253,120 +244,16 @@
   try{resize()}catch{/* Retain the first rendered frame. */}
   let visible=false,paused=false,drag=null;
   const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:()=>draw(),defaults:{ease:'power2.inOut'}})
-    .to(state,{spread:1,turn:.09,chart:.34,duration:1.45,ease:'sine.inOut'})
+    .to(state,{spread:1,turn:.09,chart:.34,duration:1.3})
     .to(state,{spread:0,turn:0,duration:2.15,ease:'power3.inOut'})
     .to(state,{chart:1,duration:.72,ease:'power3.out'},'-=.22')
     .to(state,{seal:1,light:1,duration:.64,ease:'power2.out'},'-=.12')
     .to(state,{light:0,duration:.2,ease:'none'})
     .to(state,{spread:initial.spread,turn:initial.turn,chart:initial.chart,seal:initial.seal,duration:2.2},'+=1.6');
-  // Orthographic Cycles plates. Update transforms only, with no geometry reads in the loop.
-  // An unavailable or corrupt plate leaves the interactive canvas intact.
-  async function installPrism(){
-    if(!scene.dataset?.plates||dataSaver()||matchMedia('(forced-colors: active)').matches)return;
-    const load=async src=>{
-      const image=new Image();
-      image.src=src;
-      await image.decode();
-      return image;
-    };
-    const [atlas,seal]=await Promise.all([load(scene.dataset.plates),load(scene.dataset.seal)]);
-    if(atlas.naturalWidth!==atlas.naturalHeight||dataSaver())return;
-    const stage=document.createElement('div');
-    stage.className='prism';
-    stage.setAttribute('aria-hidden','true');
-    const duration=8200;
-    function part(parent,name,image,tile=0){
-      const el=document.createElement('div');
-      el.className='prism-'+name;
-      el.style.backgroundImage='url("'+image.src+'")';
-      // Crop the transparent perimeter from each atlas tile (75% remains).
-      if(image===atlas)el.style.backgroundPosition=(tile%2?90:10)+'% '+(tile>1?90:10)+'%';
-      parent.append(el);
-      return el;
-    }
-    const layers=[
-      [[4.9,7.9,-11],[6.6,9.3,-4]],
-      [[3.1,4.2,-15],[-5.4,6.3,-27]],
-      [[.95,1.7,-9],[6.6,1.3,3]],
-      [[-1.2,-.8,-12],[-7.2,-3.3,-23]],
-      [[-3.8,-6.1,-11],[1.9,-9.6,-19]]
-    ].map(([rest,open],i)=>({rest,open,el:part(stage,'plate',atlas,i===0?0:i===4?2:1)}));
-    const bars=part(layers[4].el,'bars',atlas,3);
-    const coin=part(stage,'coin',seal);
-    let running=false,requested=false,strip=null,frame=0,clock=0,epoch=0;
-    function streamTurn(){
-      if(requested||!scene.dataset.spin||navigator.connection?.effectiveType?.endsWith('2g'))return;
-      requested=true;
-      load(scene.dataset.spin).then(image=>{
-        if(image.naturalWidth!==2*image.naturalHeight||dataSaver()||reduced.matches)return;
-        strip=part(coin,'strip',image);
-        strip.hidden=true;
-      }).catch(()=>{});
-    }
-    function position(el,x,y,r){
-      const next='translate3d('+x.toFixed(3)+'%,'+y.toFixed(3)+'%,0) rotate('+r.toFixed(3)+'deg)';
-      if(el._pose!==next){el.style.transform=next;el._pose=next}
-    }
-    function paint(t){
-      for(let i=0;i<layers.length;i++){
-        const {rest:a,open:b,el}=layers[i];
-        const local=t-i*.021;
-        const p=smooth((local-.045)/.26)-smooth((local-.39)/.21);
-        position(el,(a[0]+(b[0]-a[0])*p)/.75,(a[1]+(b[1]-a[1])*p)/.75,a[2]+(b[2]-a[2])*p);
-      }
-      const lift=-4*(smooth((t-.23)/.21)-smooth((t-.44)/.25));
-      position(bars,lift,lift,0);
-      const out=smooth((t-.12)/.2),land=smooth((t-.63)/.118);
-      position(coin,24*(out-land),-28*(out-land),10*(out-land));
-      const opacity=(1-out+smooth((t-.63)/.052)).toFixed(3);
-      if(coin._alpha!==opacity){coin.style.opacity=opacity;coin._alpha=opacity}
-      if(strip){
-        const index=Math.floor((t-.63)/.0037);
-        const spinning=index>=0&&index<32;
-        if(strip.hidden===spinning){
-          strip.hidden=!spinning;
-          coin.style.backgroundSize=spinning?'0% 0%':'100% 100%';
-        }
-        if(spinning&&strip._index!==index){
-          strip.style.backgroundPosition=(index%8)*100/7+'% '+Math.floor(index/8)*100/3+'%';
-          strip._index=index;
-        }
-      }
-    }
-    // A single visible-time clock keeps hands-on scrubbing and all plates
-    // synchronized, including after scrolling away or restoring from bfcache.
-    function tick(now){
-      if(!running)return;
-      clock=Math.max(0,now-epoch)%duration;
-      paint(clock/duration);
-      frame=requestAnimationFrame(tick);
-    }
-    prism={
-      time:()=>clock,
-      seek(t){
-        clock=((t%duration)+duration)%duration;
-        epoch=performance.now()-clock;
-        paint(clock/duration);
-      },
-      run(active,still){
-        if(active!==running){
-          running=active;
-          if(active){epoch=performance.now()-clock;streamTurn();frame=requestAnimationFrame(tick)}
-          else cancelAnimationFrame(frame);
-        }
-        if(still)this.seek(0);
-      },duration
-    };
-    paint(0);
-    scene.prepend(stage);
-    scene.classList.add('has-prism');
-    sync();
-  }
   function sync(){
     const still=reduced.matches||dataSaver();
     const run=!still&&!paused&&visible&&!document.hidden&&!drag?.active;
-    loop.paused(!run||!!prism);
-    prism?.run(run,still);
+    loop.paused(!run);
     if(still)draw(settled);else if(visible&&!document.hidden)draw();
     button.hidden=still;
     button.classList.toggle('running',!paused&&!still);
@@ -382,7 +269,7 @@
   button.onclick=()=>{paused=!paused;sync()};
   canvas.onpointerdown=e=>{
     if(button.hidden||!e.isPrimary||e.button!==0)return;
-    drag={x:e.clientX,y:e.clientY,time:prism?prism.time():loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
+    drag={x:e.clientX,y:e.clientY,time:loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
     if(drag.active){try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync()}
   };
   canvas.onpointermove=e=>{
@@ -393,7 +280,6 @@
       if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
       drag.active=true;try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync();
     }
-    if(prism){prism.seek(drag.time+dx*prism.duration/Math.max(1,canvas.clientWidth));return}
     loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*loop.duration()/Math.max(1,canvas.clientWidth)));
   };
   function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;sync()}
@@ -407,5 +293,4 @@
   window.addEventListener('pageshow',()=>{scheduleResize();sync()});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
   sync();
-  installPrism().catch(()=>{});
 })();

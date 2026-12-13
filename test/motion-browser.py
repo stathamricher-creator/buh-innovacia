@@ -44,28 +44,33 @@ try:
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")
-                    scene.locator(".prism").wait_for(timeout=10000)
-                    assert scene.locator(".prism-plate").count()==5
-                    assert scene.locator(".prism-coin").is_visible()
+                    canvas=scene.locator(".folio")
+                    canvas.wait_for(timeout=10000)
+                    assert canvas.is_visible()
+                    assert scene.locator(".prism").count()==0
                     if motion=="reduce":
-                        assert scene.locator(".prism-strip").count()==0
+                        assert scene.locator("#replay").is_hidden()
+                        old=canvas.evaluate("el=>el.toDataURL()")
+                        page.wait_for_timeout(140)
+                        assert canvas.evaluate("el=>el.toDataURL()")==old
                     elif color=="light":
                         scene.scroll_into_view_if_needed()
-                        scene.locator(".prism-strip").wait_for(state="attached",timeout=10000)
                         pause=scene.locator("#replay")
                         pause.click()
                         assert pause.get_attribute("aria-label")=="Включить анимацию"
-                        layer=scene.locator(".prism-plate").first
-                        old=layer.evaluate("el=>getComputedStyle(el).transform")
+                        old=canvas.evaluate("el=>el.toDataURL()")
                         page.wait_for_timeout(140)
-                        assert layer.evaluate("el=>getComputedStyle(el).transform")==old
-                        box=scene.bounding_box()
-                        x,y=box["x"]+box["width"]*.4,box["y"]+box["height"]*.5
-                        page.mouse.move(x,y)
-                        page.mouse.down()
-                        page.mouse.move(x+box["width"]*.24,y,steps=4)
-                        page.mouse.up()
-                        assert layer.evaluate("el=>getComputedStyle(el).transform")!=old
+                        assert canvas.evaluate("el=>el.toDataURL()")==old
+                        box=canvas.bounding_box()
+                        x,y=box["x"]+box["width"]*.22,box["y"]+box["height"]*.5
+                        samples={old}
+                        for fraction in (.18,.37,.59):
+                            page.mouse.move(x,y)
+                            page.mouse.down()
+                            page.mouse.move(x+box["width"]*fraction,y,steps=4)
+                            page.mouse.up()
+                            samples.add(canvas.evaluate("el=>el.toDataURL()"))
+                        assert len(samples)>1, (name,"Canvas drag did not change frame")
                         pause.click()
                         page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT / (name+"-hero.png")), animations="disabled")
