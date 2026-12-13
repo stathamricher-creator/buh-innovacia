@@ -45,7 +45,8 @@ jobs:
           "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
           "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
       - name: Desktop and mobile Chromium and WebKit
-        run: "$RUNNER_TEMP/qa-venv/bin/python" test/motion-browser.py
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/motion-browser.py
       - name: Save screenshots for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
