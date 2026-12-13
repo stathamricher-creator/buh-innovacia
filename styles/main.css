@@ -73,7 +73,7 @@ svg,img {display:block;max-width:100%;height:auto}
 .btn-primary:hover {background:color-mix(in srgb,var(--action) 86%,var(--ink))}
 .btn-secondary,.copy-btn {border-color:color-mix(in srgb,var(--ink) 34%,transparent);color:var(--ink)}
 :is(.btn-secondary,.icon-btn,.copy-btn,.share-service):hover {color:var(--blue);border-color:var(--blue)}
-:is(.btn,button):active:not(:disabled) {transform:scale(.976)}
+:is(.btn,button):active:not(:disabled) {filter:brightness(.94)}
 .btn svg,.header-contact svg {transition:transform var(--fast)}
 .btn-primary:hover svg,.header-contact:hover svg {transform:translate(2px,-2px)}
 .hero .btn-secondary:hover svg {transform:translateY(3px)}
@@ -385,21 +385,28 @@ h3 {font-weight:550;letter-spacing:-.035em}
 .hero .btn-secondary::before {display:none}
 .hero .btn-secondary:hover {background:var(--lens);box-shadow:var(--rim)}
 .hero .actions {gap:var(--gap);margin-top:35px}
-.hero-scene {position:relative;isolation:isolate;width:108%;margin-left:-2%;aspect-ratio:1.17;perspective:1200px}
-.studio {position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));transition:transform .7s var(--ease);pointer-events:none}
-.studio>picture,.coin picture,.chooser-panel picture {display:contents}
-.studio>:not(picture),.studio>picture>img {position:absolute}
-.plinth {width:99%;height:22%;bottom:0;left:1%;background:radial-gradient(ellipse closest-side,#1051c951,transparent 97%);transform:rotate(-8deg) translateZ(-40px)}
-.columns {width:91%;left:2%;top:0;filter:drop-shadow(-10px 24px 20px #2357bd26)}
-.trend {width:100%;left:0;top:8%;transform:translateZ(26px);filter:drop-shadow(0 10px 7px #042c9f39)}
-.coin {width:27%;bottom:5%;right:5%;transform:translateZ(52px);filter:drop-shadow(0 17px 11px #03299a52)}
-.coin span,.coin canvas {position:absolute;inset:0;width:100%;height:100%}
-.coin.turning img,.coin:not(.turning) canvas {visibility:hidden}
-.approval {width:18%;left:16%;top:13%;transform:translateZ(39px);filter:drop-shadow(2px 17px 12px #164caf3d)}
+.hero-scene {position:relative;isolation:isolate;width:108%;margin-left:-2%;aspect-ratio:7/6}
+.studio {
+ position:absolute;inset:0;pointer-events:none;
+ -webkit-mask-image:radial-gradient(ellipse closest-side,#000 84%,transparent 100%);
+ mask-image:radial-gradient(ellipse closest-side,#000 84%,transparent 100%);
+ background:radial-gradient(ellipse 42% 19% at 50% 73%,#598ed9,transparent),#dbedff
+}
+[data-theme=dark] .studio {background:radial-gradient(ellipse 42% 19% at 50% 73%,#030f2d,transparent),#163568}
+.studio img,.studio video {position:absolute;width:100%;height:100%;inset:0;transition:opacity .28s var(--ease)}
+.studio video,.has-frame .report-poster {opacity:0}
+@media print {
+ .studio video,#replay {display:none!important}
+ .has-frame .report-poster {opacity:1}
+}
+.has-frame video {opacity:1}
+#replay {position:absolute;top:3%;right:3%;height:44px;width:44px;color:var(--quiet)}
+#replay.running .play,#replay:not(.running) .pause {display:none}
+#replay svg {stroke-width:2.6}
+.chooser-panel picture {display:contents}
 .drop {width:5.7%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px #164fea72,0 8px 18px -3px #0d57b94d;
  background:radial-gradient(circle at 30% 23%,white 3%,transparent 16%),radial-gradient(ellipse at 60% 83%,#dcfeff 2%,transparent 24%),radial-gradient(circle at 51% 42%,#9fb5ff0a 24%,#4185f655 56%,#4587d9bb 64%,#d1eaff 72%)}
-.drop-a {left:4%;top:44%}.drop-b {width:4%;right:5%;top:8%}.drop-c {width:3.4%;left:44%;bottom:3%}
-#replay {position:absolute;right:0;bottom:6%;height:40px;width:40px}
+.drop-b {width:4%}
 .quick {position:relative;border-radius:var(--curve);display:grid;grid-template-columns:repeat(3,1fr);padding-block:29px;}
 .quick a {display:flex;align-items:center;padding:0 clamp(20px,3vw,54px);gap:clamp(14px,1.4vw,24px);text-decoration:none;color:var(--ink)}
 .quick a+a {border-left:1px solid var(--line)}
@@ -407,9 +414,8 @@ h3 {font-weight:550;letter-spacing:-.035em}
 .lens-icon svg {width:52%;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .quick strong {display:block;font-weight:560;font-size:clamp(1.08rem,1.44vw,1.42rem);letter-spacing:-.03em}
 .quick small {display:block;color:var(--quiet);font-size:clamp(.85rem,1.07vw,1rem);margin-top:2px}
-@media(hover:hover) {
- .btn:hover,.icon-btn:hover,.share-service:hover {transform:translateY(-3px)}
- .quick a:hover strong {color:var(--blue)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .btn:hover,.icon-btn:hover,.share-service:hover {transform:translateY(-2px)}
  .quick a:hover .lens-icon {transform:rotate(-7deg) translateY(-4px)}
 }
 @media(max-width:1170px) {
@@ -446,7 +452,7 @@ h3 {font-weight:550;letter-spacing:-.035em}
  .hero .actions {display:grid;grid-template-columns:1.14fr 1fr;gap:10px;margin-top:23px}
  .hero .actions .btn {padding:10px 4px;font-size:clamp(var(--caption),3.7vw,1rem);gap:6px;min-height:50px}
  .hero .actions .btn-secondary .arrow {display:none}
- .hero-scene {width:min(89%,420px);margin:var(--gap) 0;left:50%;transform:translateX(-50%)}
+ .hero-scene {width:min(99%,442px);margin:4px 0;left:50%;transform:translateX(-50%)}
  .opening {background:radial-gradient(ellipse at 78% 57%,var(--sky),transparent 48%),linear-gradient(var(--pearl),var(--paper) 35%,var(--aqua) 73%)}
  .tide {top:18%;width:180%;left:-39%;height:66%}
  .quick {padding:16px 0;gap:0;border-radius:24px}
@@ -463,12 +469,10 @@ h3 {font-weight:550;letter-spacing:-.035em}
  .hero .actions .arrow {display:none}
  .home-page .header-contact {display:none}
 }
-#replay {bottom:2%;left:4%;right:auto;width:44px;height:44px;color:var(--quiet);opacity:.88}
 .hero h1 {font-weight:565}
 @media(min-width:741px) and (max-width:900px){.hero .btn {padding:10px;font-size:.81rem}}
 @media(max-width:740px) {
  .hero-scene {margin-inline:0}
- #replay {bottom:0;left:1%;width:40px;height:40px}
 }
 /* Services and work examples */
 .services-band,.process {border:0}
@@ -493,8 +497,15 @@ a.text-link:hover,.work-guide-link:hover,.scroll-link:hover,.modal-channel:hover
 .service-icon {display:block;width:62px;flex:none;filter:drop-shadow(0 9px 9px #0e4ea440);transition:transform .56s var(--spring)}
 .workflow-tabs .service-icon {width:62%;align-self:center;margin:3px 0 7px}
 .workflow-tabs button[aria-pressed=true] {color:var(--blue);background-color:var(--glow);box-shadow:var(--rim),0 0 0 1.5px var(--blue),0 10px 24px -8px var(--glow)}
-.workflow-tabs button:hover {text-decoration:none;color:var(--blue);transform:translateY(-3px)}
-.workflow-tabs button:is(:hover,[aria-pressed=true]) img,.work-details[open] .service-icon {transform:rotate(-6deg) scale(1.09)}
+.quick a:hover strong,.workflow-tabs button:hover {text-decoration:none;color:var(--blue)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .workflow-tabs button img,.process-steps li,.service-page-card {transition:transform .32s var(--ease),box-shadow .32s var(--ease)}
+ .workflow-tabs button:hover,.process-steps li:hover,.service-page-card:hover {
+  transform:translateY(-4px)
+ }
+ .workflow-tabs button:hover img {transform:rotate(-4deg) scale(1.04)}
+ .process-steps li:hover,.service-page-card:hover {box-shadow:var(--rim),0 12px 25px -18px var(--glow)}
+}
 .work-entries,.service-map {padding:clamp(24px,3.2vw,54px);position:relative}
 .work-details+.work-details {border-top:1px solid var(--line)}
 .work-guide-panel {gap:18px}
@@ -649,8 +660,6 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .text-link.share-service {width:44px}
 .experience p+p {font-size:clamp(1.05rem,1.3vw,1.25rem);letter-spacing:-.02em;line-height:1.55}
 .experience p.eyebrow {color:var(--blue)}
-#replay {left:auto;top:3%;right:3%}
-.hero-scene:has(#replay:not([hidden])) .drop-b {display:none}
 @media(min-width:901px) and (max-width:1160px) {
  .workflow-tabs button {font-size:clamp(.96rem,1.52vw,1.2rem);padding:16px 12px}
  .work-guide-actions {gap:12px}
@@ -822,7 +831,11 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
   mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;
  }
 }
-:where(.btn,.icon-btn,.share-service):active:not(:disabled) {transform:translateY(1px) scale(.978)}
+@media (prefers-reduced-motion:no-preference) {
+ :is(.btn,.icon-btn,.copy-btn,.share-service,.workflow-tabs button):active:not(:disabled) {
+  transform:translateY(1px) scale(.977);transition-duration:95ms
+ }
+}
 :is(.btn-secondary,.icon-btn,.share-service):hover {box-shadow:var(--rim),0 6px 21px var(--glow)}
 .btn-primary:not(#sortPapers):hover {box-shadow:inset 1px 2px 3px #d4f6ff90,inset 0 -2px 2px #0025a8aa,0 0 0 1px #2262faaa,0 12px 26px -6px #1e5fff97}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -834,12 +847,6 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media(prefers-reduced-motion:no-preference){
  html:not(.economy) {scroll-behavior:smooth}
- .playing .columns {animation:rise 1.07s var(--spring) both;transform-origin:53% 90%}
- .playing .trend {animation:sweep 1.33s .09s cubic-bezier(.14,.68,.26,1) both;transform-origin:7% 70%}
- .playing .coin {animation:float-in 1.64s .22s var(--ease) both}
- .playing .approval {animation:stamp 1.17s .65s var(--ease) both}
- .playing .drop {animation:drift 2.4s var(--ease) both}
- .playing .drop-c {animation-delay:.21s}
  .service-object {animation:arrive 1.14s var(--ease) both}
  .workflow-switching .scheme .pen {animation:ink-in .82s .12s both}
  .workflow-switching .work-guide-panel,dialog[open],.menu-pop:not([hidden]),#chooserResult:not([hidden]),.options,details[open]>.faq-answer,.checklists details[open] div,.work-contents[open]>:not(summary) {animation:surface .42s var(--ease)}
@@ -848,10 +855,11 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .sorted .balance {animation:surface .44s .2s both var(--ease)}
  .sorted .balance:nth-of-type(2) {animation-delay:.28s}
  .sorted .balance.total {animation-delay:.37s}
- .arriving {animation:enter .7s var(--ease) both}
+ .arriving {animation:enter .58s var(--ease) both}
+ .work-details[open] .service-icon {transform:translateY(-2px) rotate(-4deg)}
  .prop.arriving {animation:arrive 1.12s var(--ease) both}
  .process-steps.arriving,.workflow-select.arriving {animation:none}
- .arriving:is(.process-steps,.workflow-select)>* {animation:enter .61s var(--ease) backwards}
+ .arriving:is(.process-steps,.workflow-select)>* {animation:enter .52s var(--ease) backwards}
  .arriving:is(.process-steps,.workflow-select)>:nth-child(2) {animation-delay:.055s}
  .arriving:is(.process-steps,.workflow-select)>:nth-child(3) {animation-delay:.11s}
  .arriving:is(.process-steps,.workflow-select)>:nth-child(4) {animation-delay:.165s}
@@ -860,26 +868,9 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  ::view-transition-new(root) {animation:theme-fade .42s ease-out reverse both}
 }
 @keyframes theme-fade {to {opacity:0}}
-@keyframes rise {from {transform:translate3d(0,7%,-70px) rotateY(-12deg) rotateX(-6deg);opacity:.2}}
-@keyframes sweep {
- 0% {transform:translate3d(-4%,4%,26px) rotate(7deg);clip-path:inset(0 100% 0 0)}
- 70% {clip-path:inset(0);transform:translate3d(1%,-1%,26px) rotate(-1deg)}
- 100% {transform:translateZ(26px);clip-path:inset(0)}
-}
-@keyframes float-in {
- 0% {opacity:0;transform:translate3d(14%,-32%,72px) rotate(8deg)}
- 28% {opacity:1} 60% {transform:translate3d(-6%,4%,46px) rotate(-4deg)}
- 100% {transform:translateZ(52px)}
-}
-@keyframes stamp {
- 0% {opacity:0;transform:translate3d(-16%,23%,0) rotate(-18deg) scale(.64)}
- 54% {opacity:1;transform:translate3d(1%,-4%,42px) rotate(4deg) scale(1.04)}
- 100% {transform:translateZ(39px)}
-}
-@keyframes drift {0%{opacity:0;transform:translate3d(-10%,58%,0)}52%{opacity:1;transform:translate3d(10%,-27%,25px)}}
 @keyframes surface {from {opacity:0;transform:translateY(10px) scale(.986)}}
-@keyframes enter {from {opacity:.42;translate:0 23px}}
-@keyframes arrive {from {opacity:.38;translate:0 30px;rotate:-9deg;scale:.91}}
+@keyframes enter {from {opacity:.52;transform:translateY(15px)}}
+@keyframes arrive {from {opacity:.48;translate:0 18px;rotate:-5deg;scale:.97}}
 @keyframes progress {from {transform:scaleX(0)}}
 @keyframes ink-in {from {stroke-dasharray:0 500} to {stroke-dasharray:500 500}}
 @media(prefers-reduced-transparency:reduce) {

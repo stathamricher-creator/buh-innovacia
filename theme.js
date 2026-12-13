@@ -40,7 +40,7 @@
   });
   showTheme();
   // Paint only the control under the pointer, at most once per frame.
-  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button,.lens-icon')) {
+  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button')) {
     let queue;
     control.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse' || !canAnimate()) return;
@@ -69,7 +69,10 @@
         setTimeout(() => el.classList.remove('arriving'), 1200);
       }
     }, {rootMargin:'0px 0px -24px'});
-    document.querySelectorAll('.section-intro,.workflow-select,.prop,.report,.process-steps,.checklists,.faq-card,.service-page-card,.service-steps li,.service-contact-card').forEach(el => enter.observe(el));
+    const mobileServices = matchMedia('(max-width: 900px)').matches;
+    const services = document.querySelector(mobileServices ? '.work-entries' : '.workflow-select');
+    if (services) enter.observe(services);
+    document.querySelectorAll('.section-intro,.prop,.report,.process-steps,.checklists,.faq-card,.service-page-card,.service-steps li,.service-contact-card').forEach(el => enter.observe(el));
   }
   // Lens normals for the capsule's curved edges. Safari uses the regular blur.
   const bar = document.querySelector('.topbar');
