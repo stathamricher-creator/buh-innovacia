@@ -1,3 +1,4 @@
+import { mark } from './marks.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serviceCatalog } from '../service-catalog.mjs';
 import { escapeHtml } from '../views.mjs';
@@ -18,6 +19,7 @@ for (const service of serviceCatalog) {
     provider: { '@type': 'Organization', name: 'БУХ-ИННОВАЦИЯ', url: siteUrl },
   }, null, 2).replaceAll('<', '\\u003c');
   const fields = {
+    art: mark(service.key, 'page'),
     title: escapeHtml(service.name),
     serviceKey: encodeURIComponent(service.key),
     shortName: escapeHtml(service.shortName),
@@ -58,9 +60,8 @@ output('sitemap.xml', sitemap);
 const workflowOrder = ['acc', 'hr', 'management', 'restore', 'reg'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
-const model = key => `<picture class="service-icon"><source media="(max-width: 900px)" srcset="./media/${key}-small.webp"><img loading="lazy" src="./media/${key}.webp" alt="" width="512" height="512"></picture>`;
 const options = workflows.map(({ key, workflow }) =>
-  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${model(key)}${escapeHtml(workflow.label)}</button>`).join('\n');
+  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${mark(key, 'tab')}${escapeHtml(workflow.label)}</button>`).join('\n');
 const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
@@ -68,7 +69,7 @@ const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
   const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
   const legacyAnchor = key === 'reg';
   return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
-    <summary class="work-summary" id="${workflow.anchor}">${model(key)}${escapeHtml(workflow.label)}</summary>
+    <summary class="work-summary" id="${workflow.anchor}">${mark(key, 'row')}${escapeHtml(workflow.label)}</summary>
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
@@ -104,7 +105,8 @@ ${panels}
 ${workflowEnd}`;
 const rendered = index.replace(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/, () => workflowBlock);
 if (!rendered.includes(workflowBlock)) throw new Error('Missing workflow markers in index.html');
-output('index.html', stampAssets(rendered));
+output('index.html', stampAssets(rendered.replace(/<!-- MARK (loupe|folder|emblem) -->[\s\S]*?<!-- END MARK -->/g,
+  (_,key)=>`<!-- MARK ${key} -->${mark(key,'feature')}<!-- END MARK -->`)));
 
 function output(name, content) {
   const file = new URL(name, root);

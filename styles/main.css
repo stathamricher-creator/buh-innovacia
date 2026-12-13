@@ -522,11 +522,10 @@ a.text-link:hover,.work-guide-link:hover,.scroll-link:hover,.modal-channel:hover
 .workflow-tabs button:hover {background-color:var(--ice)}
 .workflow-tabs button[aria-pressed=true] {color:white;background:var(--sapphire);box-shadow:var(--cta-shadow)}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
- .workflow-tabs button img,.service-page-card {transition:transform .32s var(--ease),box-shadow .32s var(--ease)}
+ .service-page-card {transition:transform .32s var(--ease),box-shadow .32s var(--ease)}
  .service-page-card:hover {
   transform:translateY(-4px)
  }
- .workflow-tabs button:hover img {transform:rotate(-4deg) scale(1.04)}
  .service-page-card:hover {box-shadow:var(--rim),0 12px 25px -18px var(--glow)}
 }
 .work-entries,.service-map {padding:clamp(24px,3.2vw,54px);position:relative}
@@ -787,7 +786,18 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .work-guide-actions {gap:10px}
  .work-guide-actions .btn {padding:11px;font-size:.88rem}
  .work-guide-link {font-size:.89rem}
- .work-guide-actions .share-service {margin-left:auto}
+ .work-guide-actions .share-service {margin-left:auto;background:var(--glaze);border-radius:11px;box-shadow:none}
+ .work-guide-actions :is(.link-icon,.external-icon),.contact-channel svg,.modal-channel svg {stroke-width:2}
+ .work-guide-actions .share-service:hover {background:var(--signal);color:var(--midnight)}
+ :is(.faq-card,.service-faq,.checklists,.work-contents,.service-draft) summary::after {
+  width:24px;height:24px;border-radius:6px;transform:none;
+  background:linear-gradient(currentColor 0 0) center/13px 2px no-repeat,
+             linear-gradient(currentColor 0 0) center/2px 13px no-repeat,var(--glaze)
+ }
+ :is(.faq-card,.service-faq,.checklists,.work-contents,.service-draft) details[open]>summary::after,
+ :is(.work-contents,.service-draft)[open]>summary::after {
+  color:var(--midnight);background:linear-gradient(currentColor 0 0) center/13px 2px no-repeat,var(--signal)
+ }
  .scheme {padding:14px 11px;border-radius:16px}
  .scheme svg {margin:16px auto}
  .scheme figcaption {font-size:1rem;gap:8px}
@@ -895,28 +905,14 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media(prefers-reduced-motion:no-preference){
  html:not(.economy) {scroll-behavior:smooth}
- .service-object {animation:arrive 1.14s var(--ease) both}
  .workflow-switching .scheme .pen {animation:ink-in .82s .12s both}
- .workflow-switching .work-guide-panel,dialog[open],.menu-pop:not([hidden]),#chooserResult:not([hidden]),.options,details[open]>.faq-answer,.checklists details[open] div,.work-contents[open]>:not(summary) {animation:surface .42s var(--ease)}
+ .workflow-switching .work-guide-panel,dialog[open],.menu-pop:not([hidden]),#chooserResult:not([hidden]),.work-contents[open]>:not(summary) {animation:surface .42s var(--ease)}
  .progress i.current {animation:progress .4s var(--ease);transform-origin:left}
- .summary-print .balance {transform-origin:left}
- .sorted .balance {animation:surface .44s .2s both var(--ease)}
- .sorted .balance:nth-of-type(2) {animation-delay:.28s}
- .sorted .balance.total {animation-delay:.37s}
- .arriving {animation:enter .58s var(--ease) both}
- .work-details[open] .service-icon {transform:translateY(-2px) rotate(-4deg)}
- .prop.arriving {animation:arrive 1.12s var(--ease) both}
- .process-steps.arriving,.workflow-select.arriving {animation:none}
- .arriving:is(.process-steps,.workflow-select)>* {animation:enter .52s var(--ease) backwards}
- .arriving:is(.process-steps,.workflow-select)>:nth-child(2) {animation-delay:.055s}
- .arriving:is(.process-steps,.workflow-select)>:nth-child(3) {animation-delay:.11s}
- .arriving:is(.process-steps,.workflow-select)>:nth-child(4) {animation-delay:.165s}
- .arriving:is(.process-steps,.workflow-select)>:nth-child(5) {animation-delay:.22s}
  ::view-transition-old(root) {animation:theme-fade .32s ease-in both}
  ::view-transition-new(root) {animation:theme-fade .42s ease-out reverse both}
 }
 @keyframes theme-fade {to {opacity:0}}
-@keyframes surface {from {opacity:0;transform:translateY(10px) scale(.986)}}
+@keyframes surface {from {transform:translateY(10px) scale(.986)}}
 @keyframes enter {from {opacity:.52;transform:translateY(15px)}}
 @keyframes arrive {from {opacity:.48;translate:0 18px;rotate:-5deg;scale:.97}}
 @keyframes progress {from {transform:scaleX(0)}}
@@ -980,6 +976,122 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .hero-scene.interactive {width:min(107%,445px);margin:-9px 0 -12px}
  .interactive #replay {bottom:10%;right:4%}
  .quick .lens-icon {width:31px}
+}
+/* The ledger below the opening: type, paper and ruled columns. */
+@media screen {
+ :root {--signal:#baff52;--midnight:#071a38;--curve:20px;--control:12px}
+ h2,.service-page-section h2 {font-weight:625;line-height:1.025;letter-spacing:-.062em}
+ h3,summary,.work-summary,.workflow-tabs button {font-weight:570;letter-spacing:-.035em}
+ .demo-copy h2 em,.final-card h2 em {font:inherit;letter-spacing:inherit;color:var(--signal)}
+ .home-page :is(.services-band,.faq-section,.chooser-band,.prep) {background:none}
+ main section:not(.hero) .eyebrow,#stepCount,.sample,.list-count {
+  font:600 .8rem/1.35 var(--mono);letter-spacing:.065em;text-transform:uppercase
+ }
+ main section:not(.hero) .eyebrow {color:var(--ink)}
+ main section:not(.hero) .asterisk,.situations .eyebrow::before {
+  width:12px;height:12px;flex:none;border-radius:1px;transform:rotate(45deg);
+  box-shadow:none;background:var(--signal);border:1.5px solid var(--ink)
+ }
+ .sample,.list-count {background:var(--signal);color:var(--midnight);border-radius:5px}
+ .work-entries,.service-map,#quiz,.checklists,.faq-card,.service-page-card {
+  background:var(--sheet);border:1px solid var(--line);box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ .work-entries::before,.service-map::before,#quiz::before,.checklists::before,.faq-card::before,.service-page-card::before {display:none}
+ .workflow-tabs button {border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .workflow-tabs button[aria-pressed=true] {background:var(--midnight);box-shadow:inset 4px 0 var(--signal),0 12px 24px -16px #042a76aa}
+ .workflow-tabs button[aria-pressed=true]::after {color:var(--signal)}
+ .service-icon,.service-object,.prop {height:auto;overflow:visible;filter:drop-shadow(0 10px 8px #003ab12b)}
+ .scheme {
+  border-radius:14px;border:0;box-shadow:none;
+  background:linear-gradient(90deg,var(--low) 1px,transparent 1px) 0 0/42px 100%,linear-gradient(135deg,var(--glaze),var(--paper))
+ }
+ .scheme p,.scheme figcaption {color:var(--ink)}
+ .scheme .sample {font-size:.72rem}
+ .scheme svg,.report,.list-count {font-variant-numeric:tabular-nums}
+ .work-guide-actions .btn,.service-hero .btn-primary,#quizNext,.modal .btn-primary {background:var(--midnight);color:white;box-shadow:0 6px 12px -8px #082e6d80}
+ [data-theme=dark] :is(.work-guide-actions .btn,.service-hero .btn-primary,#quizNext,.modal .btn-primary,.workflow-tabs button[aria-pressed=true]) {background:#1646be}
+ .work-guide-actions .share-service {margin-left:auto;background:var(--glaze);border-radius:11px;box-shadow:none}
+ .work-guide-actions :is(.link-icon,.external-icon),.contact-channel svg,.modal-channel svg {stroke-width:2}
+ .work-guide-actions .share-service:hover {background:var(--signal);color:var(--midnight)}
+ :is(.faq-card,.service-faq,.checklists,.work-contents,.service-draft) summary::after {
+  width:24px;height:24px;border-radius:6px;transform:none;
+  background:linear-gradient(currentColor 0 0) center/13px 2px no-repeat,
+             linear-gradient(currentColor 0 0) center/2px 13px no-repeat,var(--glaze)
+ }
+ :is(.faq-card,.service-faq,.checklists,.work-contents,.service-draft) details[open]>summary::after,
+ :is(.work-contents,.service-draft)[open]>summary::after {
+  color:var(--midnight);background:linear-gradient(currentColor 0 0) center/13px 2px no-repeat,var(--signal)
+ }
+ .situations {grid-template-columns:minmax(0,1fr);gap:0}
+ .situations article {padding:26px 0;gap:0;align-items:start}
+ .situations h3 {line-height:1.13;font-weight:590;letter-spacing:-.043em}
+ .situations h3+p {line-height:1.5}
+ .situations article:last-child {border-bottom:1px solid var(--line)}
+ .demo,.final-section,.service-contact-card {
+  background:radial-gradient(ellipse at 87% 90%,#1247c2,transparent 60%),#061938
+ }
+ :is(.demo,.final-section,.service-contact-card)::before {
+  inset:0;background:repeating-linear-gradient(90deg,#9cbfff35 0 1px,transparent 1px 65px);
+  transform:skewX(-18deg);mask-image:linear-gradient(95deg,transparent 33%,black)
+ }
+ .demo::after {display:none}
+ .report {--ink:#071a38;--quiet:#374d6e;--line:#142f592b;--pane:linear-gradient(135deg,#fff,#dfedff);color:var(--ink);
+  background:var(--pane);border-radius:17px;box-shadow:0 6px #7cb5ff,0 10px #0f45ba,0 14px #4ba0ff,0 35px 48px -16px #00102ca8}
+ .report-top .sample,.total,.step-index {background:var(--signal);color:var(--midnight)}
+ .bank b {color:#0938bb}
+ .report b {font-weight:630}
+ .report-top {font:600 .83rem/1.45 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+ #sortPapers {border-radius:12px;color:white;background:var(--midnight);box-shadow:none}
+ #sortPapers svg {color:var(--signal)}
+ .chooser-band {border-bottom:1px solid var(--line)}
+ .progress i {height:6px;border-radius:1px}
+ .options label,.checklists label {border-radius:10px;font-weight:480}
+ .options label:has(:checked),.checklists label:has(:checked) {background:var(--glaze);border-color:var(--blue)}
+ .process {padding-block:var(--section)}
+ .step-index {font:570 1.48rem/1 var(--mono);letter-spacing:-.07em;border-radius:12px;box-shadow:none}
+ .process-steps h3 {font-weight:600;letter-spacing:-.042em}
+ .process-steps li:not(:last-child)::after {background:var(--line)}
+ .prep {padding-top:0}
+ .experience.pane {
+  --ink:white;--quiet:#e3ecff;--blue:#c5ff76;color:var(--ink);
+  border:0;background:radial-gradient(ellipse at 88% 110%,#3074ff,transparent 65%),#0a2658;
+  box-shadow:none;border-radius:22px
+ }
+ .experience.pane::before {display:none}
+ .experience h2 {color:var(--signal);font-weight:635;letter-spacing:-.084em}
+ .experience p.eyebrow {color:white}
+ .faq-layout .lower-heading {align-self:start}
+ .faq-layout .faq-card {background:none;padding:0;border-top:1px solid var(--line);border-radius:0}
+ .faq-card details:last-child {border-bottom:1px solid var(--line)}
+ .faq-card summary,.checklists summary {letter-spacing:-.032em;font-weight:545}
+ .faq-answer {color:var(--quiet)}
+ .footer {background:var(--paper)}
+ .footer a {font-weight:500}
+ .contact-phone,.contact-qr img,.final-actions .btn {border-radius:12px}
+ .final-actions .btn-primary {background:var(--signal);color:var(--midnight);box-shadow:none}
+ .final-actions .btn-primary svg {color:inherit}
+}
+@media screen and (min-width:901px){
+ .situations article {display:grid;grid-template-columns:21% 33% 1fr;gap:10px 4%;align-items:start}
+ .situations .eyebrow {grid-area:1/1/3/2;margin-top:6px}
+ .situations h3 {grid-area:1/2/3/3;margin:0;font-size:clamp(1.5rem,2.1vw,2.1rem)}
+ .situations h3+p {margin:0}
+ .situations a {grid-column:3}
+ .workflow-enhanced .work-guide-panel h3 {letter-spacing:-.046em}
+ .work-guide-panel .scheme {padding:24px}
+ .prep-layout,.chooser-panel {align-items:center}
+ .folder,.loupe {width:min(58%,265px);margin:24px 0 0 7%}
+}
+@media screen and (max-width:900px){
+ .situations article {padding:21px 0 14px}
+ .service-icon {width:clamp(48px,14vw,64px)}
+ .work-summary {padding-block:15px}
+ .work-entries {border-radius:18px}
+ .work-details[open] .work-summary::after {background-color:var(--signal);box-shadow:0 0 0 3px var(--signal);--blue:var(--midnight)}
+ .section-intro .text-link {margin-top:0}
+ .step-index {font-size:1.15rem;border-radius:9px}
+ .experience.pane h2 {font-size:clamp(3.75rem,15.8vw,7.2rem)}
 }
 @media (forced-colors:active) {
  .hero h1 em {color:CanvasText}

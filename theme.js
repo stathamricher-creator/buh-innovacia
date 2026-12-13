@@ -59,22 +59,57 @@
       control.style.removeProperty('--light-y');
     });
   }
-  // Start below the fold only. Nothing is hidden before the observer runs.
-  if ('IntersectionObserver' in window && canAnimate()) {
-    const enter = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target;
-        enter.unobserve(el);
-        if (!canAnimate() || entry.boundingClientRect.top < 90) continue;
-        el.classList.add('arriving');
-        setTimeout(() => el.classList.remove('arriving'), 1200);
+  // Only decorative layers and user-initiated transitions move. Text starts visible.
+  if (window.gsap && 'IntersectionObserver' in window && !root.classList.contains('economy')) {
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const events = new AbortController();
+      const on = (el, type, fn) => el?.addEventListener(type, fn, {signal:events.signal});
+      const motion = new Set();
+      function animate(items, from) {
+        if (!items.length) return;
+        const tween = gsap.fromTo(items, from, {
+          x:0, y:0, rotation:0, duration:.62, stagger:.048,
+          ease:'power3.out', overwrite:'auto', clearProps:'transform',
+          onComplete:()=>motion.delete(tween)
+        });
+        motion.add(tween);
       }
-    }, {rootMargin:'0px 0px -24px'});
-    const mobileServices = matchMedia('(max-width: 900px)').matches;
-    const services = document.querySelector(mobileServices ? '.work-entries' : '.workflow-select');
-    if (services) enter.observe(services);
-    document.querySelectorAll('.section-intro,.prop,.report,.process-steps,.checklists,.faq-card,.service-page-card,.service-steps li,.service-contact-card').forEach(el => enter.observe(el));
+      function fan(el) {
+        animate(el.querySelectorAll('.leaf'), {
+          y:i=>-6*i, x:i=>4*i, rotation:i=>i*2.7, svgOrigin:'100 100'
+        });
+      }
+      const observer = new IntersectionObserver(entries=>{
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          if (target.matches('svg')) fan(target);
+          else animate(target.querySelectorAll('.step-index'), {y:18,rotation:-18});
+        }
+      },{threshold:.18});
+      document.querySelectorAll('.prop,.service-object,.service-icon,.process-steps').forEach(el=>observer.observe(el));
+      document.querySelectorAll('[data-pick-workflow],.work-summary').forEach(el=>{
+        on(el,'click',()=>fan(el));
+        on(el,'pointerenter',e=>{if(e.pointerType==='mouse')fan(el)});
+      });
+      const quiz = document.querySelector('#chooseOptions .options');
+      const changes = new MutationObserver(()=>animate(quiz.children,{x:16}));
+      if (quiz) changes.observe(quiz,{childList:true});
+      on(document.getElementById('sortPapers'),'click',()=>{
+        const report=document.querySelector('.report');
+        animate(report.querySelectorAll(report.classList.contains('sorted')?'.balance':'.loose'),{x:-18});
+      });
+      document.querySelectorAll('.faq-card details,.checklists details,.service-faq details').forEach(el=>{
+        on(el,'toggle',()=>{if(el.open)animate(el.querySelectorAll(':scope > :not(summary)'),{y:-9})});
+      });
+      return ()=>{
+        events.abort();
+        observer.disconnect();
+        changes.disconnect();
+        motion.forEach(t=>t.progress(1));
+      };
+    });
   }
   // Lens normals for the capsule's curved edges. Safari uses the regular blur.
   const bar = document.querySelector('.topbar');

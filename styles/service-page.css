@@ -103,3 +103,13 @@
  .service-page-section,.service-hero,.service-map {padding-block:18px}
  .service-page-card,.service-map,.service-steps li,.service-contact-card {break-inside:avoid}
 }
+@media screen {
+ .service-hero h1 {font-weight:625;letter-spacing:-.06em;line-height:1}
+ .service-page-section h2 {letter-spacing:-.06em}
+ .service-page-card {border-radius:15px;padding:24px;border-top:4px solid var(--blue)}
+ .service-steps li::before {background:var(--signal);color:var(--midnight);box-shadow:none;font:600 1.22rem var(--mono);border-radius:10px}
+ .service-marker {border-radius:1px;transform:rotate(45deg);background:var(--blue)}
+ .object-stage::before,.object-stage::after,.object-stage .drop {display:none}
+ .service-object {width:min(96%,480px)}
+ .service-page .service-map {border-radius:20px}
+}

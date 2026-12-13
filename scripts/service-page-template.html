@@ -30,6 +30,7 @@
   <link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./main.css">
   <link rel="stylesheet" href="./service-page.css">
+  <script src="./gsap.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./attribution.js" defer></script>
   <script src="./site.js" defer></script>
@@ -72,7 +73,7 @@
         </div>
       </div>
       <div class="object-stage" aria-hidden="true">
-        <img class="service-object" width="512" height="512" src="./media/{{serviceKey}}.webp" alt="" fetchpriority="high">
+        {{art}}
         <i class="drop drop-a"></i><i class="drop drop-b"></i>
       </div>
     </section>
