@@ -116,7 +116,11 @@ setInterval(() => {
 }, 3600000).unref();
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
-const publicDocument = name => read(name).replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/');
+// The server supplies its own CSP after rendering, including same-origin form submission.
+const publicDocument = name => read(name)
+  .replace('<meta name="referrer" content="no-referrer">', '')
+  .replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, '')
+  .replaceAll('https://stathamricher-creator.github.io/buh-innovacia/', () => origin + '/');
 const sitemap = publicDocument('./sitemap.xml');
 const servicePages = new Map(serviceCatalog.map(({slug}) => ['/' + slug, publicDocument('./' + slug)]));
 const site = publicDocument('./index.html')
@@ -191,7 +195,10 @@ const legalConfig = { address, email, retentionDays, version, production, leadsE
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Referrer-Policy': 'same-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-DNS-Prefetch-Control': 'off',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   ...(production ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
 };
@@ -201,9 +208,11 @@ function pagePolicy(content) {
   const hashes = [...content.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(([, code]) => code && `'sha256-${createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64')}'`)
     .filter(Boolean);
+  const styles = [...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map(([, code]) => "'sha256-" + createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64') + "'");
   return [
-    "default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'",
-    "form-action 'self'", "connect-src 'self'", "img-src 'self' data:", "font-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "default-src 'none'", "worker-src 'none'", "script-src-attr 'none'", "style-src-attr 'none'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'",
+    "form-action 'self'", "connect-src 'self'", "img-src 'self' data:", "font-src 'self'", ["style-src 'self'", ...styles].join(' '),
     ["script-src 'self'", ...hashes].join(' '),
   ].join('; ');
 }

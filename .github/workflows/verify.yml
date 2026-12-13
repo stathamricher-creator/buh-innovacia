@@ -24,4 +24,5 @@ jobs:
       - run: node scripts/refresh-assets.mjs --check
       - run: node scripts/build-service-pages.mjs --check
       - run: node test/site.test.mjs
+      - run: node test/security.mjs
       - run: bash scripts/check-deployment.sh

@@ -40,12 +40,34 @@ function assetHash(path) {
   return createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex').slice(0, 12);
 }
 
+// GitHub Pages serves static files without the Node application's response headers.
+function staticSecurity(html) {
+  const clean = html.replace(/<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="[^"]*">/, '');
+  const hashes = tag => [...clean.matchAll(new RegExp('<' + tag + '\\b[^>]*>([\\s\\S]*?)</' + tag + '>', 'gi'))]
+    .filter(([,body]) => body)
+    .map(([,body]) => "'sha256-" + createHash('sha256').update(body.replace(/\r\n?/g, '\n')).digest('base64') + "'");
+  const rules = [
+    "default-src 'none'", "base-uri 'none'", "object-src 'none'", "frame-src 'none'",
+    "form-action 'none'", "connect-src 'none'", "img-src 'self' data:", "font-src 'self'",
+    "worker-src 'none'", "script-src-attr 'none'", "style-src-attr 'none'",
+    ["script-src 'self'", ...hashes('script')].join(' '),
+    ["style-src 'self'", ...hashes('style')].join(' '),
+  ];
+  const meta = '<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="' + rules.join('; ') + '">';
+  return clean.replace('<meta charset="utf-8">', match => match + meta)
+    .replace(/<(?:script\b[^>]*\bsrc|link rel="stylesheet" href)="\.\/([\w.-]+)(?:\?[^"]*)?"[^>]*>/g, (tag, file) => {
+      if (!assets.has(file)) throw new Error('Unlisted asset ' + file);
+      const digest = createHash('sha384').update(readFileSync(new URL(file, root))).digest('base64');
+      return tag.replace(/ crossorigin="anonymous"/g, '').replace(/ integrity="[^"]*"/g, '').slice(0, -1) + ' crossorigin="anonymous" integrity="sha384-' + digest + '">';
+    });
+}
+
 export function stampAssets(html) {
   const versions = html.replace(/((?:src|srcset|href|data-turn)="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
-  return versions.replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
+  return staticSecurity(versions).replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
     (_, prefix, end) => `${prefix}?v=${assetHash('media/cover.jpg')}${end}`);
 }
 
