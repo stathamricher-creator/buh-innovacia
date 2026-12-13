@@ -23,7 +23,7 @@ for pair in bars:1152 trend:1180 ruble:384 check:288 emblem:812 folder:740 loupe
   convert "$src/$name.png" -resize "${pair#*:}x" -quality 92 "media/$name.webp"
 done
 montage "$src"/turn-????.png -background none -tile 6x5 -geometry 152x152+0+0 miff:- |
-  convert - -blur 0x0.8 -quality 65 media/turn.webp
+  convert - -quality 88 media/turn.webp
 # Hero is shown at full resolution on 3x screens.
 for pair in bars:800 trend:864 ruble:240 check:166 loupe:256; do
   name=${pair%:*}

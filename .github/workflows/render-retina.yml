@@ -1,0 +1,167 @@
+name: Render Retina 3D assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/render-retina.yml'
+permissions:
+  contents: read
+concurrency:
+  group: retina-render
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash scripts/install-render-blender.sh
+      - name: Render 12 original full-resolution frames
+        env:
+          RENDER_DIR: ${{ runner.temp }}/report
+          SHARD: ${{ matrix.shard }}
+        run: |
+          export FRAME_FIRST=$((SHARD * 12 + 1))
+          export FRAME_LAST=$((SHARD * 12 + 12))
+          blender -b -t "$(nproc)" -P scripts/render-report.py -- final
+          test "$(find "$RENDER_DIR/final" -name '???.png' | wc -l)" -eq 12
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: report-${{ matrix.shard }}
+          path: ${{ runner.temp }}/report/final/*.png
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  optics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: services-a
+            objects: acc hr management
+          - id: services-b
+            objects: restore reg
+          - id: decorative-a
+            objects: bars trend emblem
+          - id: decorative-b
+            objects: loupe folder ruble check
+          - id: turn
+            objects: turn
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash scripts/install-render-blender.sh
+      - name: Render original 3D objects
+        env:
+          RENDER_DIR: ${{ runner.temp }}/optics
+          OBJECTS: ${{ matrix.objects }}
+        run: blender -b -t "$(nproc)" -P scripts/render-optics.py -- $OBJECTS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optics-${{ matrix.id }}
+          path: ${{ runner.temp }}/optics/*.png
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  package:
+    needs: [report, optics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: report-*
+          path: ${{ runner.temp }}/report/final
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: optics-*
+          path: ${{ runner.temp }}/optics
+          merge-multiple: true
+      - name: Encode and validate assets
+        run: |
+          RENDER_DIR="$RUNNER_TEMP/report" bash scripts/pack-report.sh
+          RENDER_DIR="$RUNNER_TEMP/optics" bash scripts/pack-optics.sh
+          for video in media/report.mp4 media/report-dark.mp4 media/report.webm media/report-dark.webm; do
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$video")" = "1260,1080"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$video")" = "24/1"
+          done
+          test "$(identify -format '%wx%h' media/report.webp)" = "1260x1080"
+          for name in acc hr management restore reg; do
+            test "$(identify -format '%wx%h' "media/$name.webp")" = "512x512"
+          done
+      - name: Update image dimensions and cache fingerprints
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p='index.html'; fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('width=\"840\" height=\"720\"','width=\"1260\" height=\"1080\"'));"
+          node --input-type=module -e "import fs from 'node:fs'; const p='interface.js'; fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('video/mp4; codecs=\"avc1.64001f\"','video/mp4; codecs=\"avc1.640028\"'));"
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+      - run: npm ci --ignore-scripts
+      - run: npm run check:styles
+      - run: node scripts/refresh-assets.mjs --check
+      - run: node scripts/build-service-pages.mjs --check
+      - run: node test/site.test.mjs
+      - run: node test/security.mjs
+      - run: bash scripts/check-deployment.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-retina-site
+          path: |
+            media/
+            *.html
+            interface.js
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-retina-site
+          path: .
+      - name: Publish only if main is still the tested revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "::error::main changed during rendering; verified-retina-site is available as an artifact; do not overwrite newer changes."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/ *.html interface.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish verified Retina Blender renders"
+          git push origin HEAD:main
+          # Pushes with GITHUB_TOKEN do not automatically trigger branch-based Pages.
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+            echo "::warning::Retina files are committed to main; Pages build must be triggered separately."
+          fi

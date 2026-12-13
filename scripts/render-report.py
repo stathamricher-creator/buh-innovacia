@@ -258,7 +258,11 @@ def animate(t):
     for part in seal.children_recursive: part.hide_render=appear<.01
     check.scale=(max(.001,ease(t,2.95,3.365)),)*3
 
-frames=(1,44,68,95) if draft else range(1,145)
+# Inclusive shard boundaries allow independent workers without changing timing.
+first = int(os.environ.get('FRAME_FIRST', '1'))
+last = int(os.environ.get('FRAME_LAST', '144'))
+assert 1 <= first <= last <= 144
+frames=(1,44,68,95) if draft else range(first,last+1)
 for frame in frames:
     sc.frame_set(frame)
     animate((frame-1)/24)

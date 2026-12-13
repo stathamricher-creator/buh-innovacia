@@ -23,7 +23,7 @@ for theme in light dark; do
     target="$base.$type"
     for extra in 0 3 6; do
       if [ "$type" = mp4 ]; then
-        set -- -c:v libx264 -preset medium -crf "$((16+extra))" -movflags +faststart -profile:v high
+        set -- -c:v libx264 -preset medium -crf "$((16+extra))" -movflags +faststart -profile:v high -level:v 4.0
       else
         set -- -c:v libvpx-vp9 -b:v 0 -crf "$((22+extra))" -row-mt 1 -cpu-used 3 -threads 2
       fi
