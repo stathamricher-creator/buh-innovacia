@@ -15,22 +15,173 @@ jobs:
   retina-service:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
         include:
-          - {key: acc, target: calculator}
-          - {key: hr, target: folder}
-          - {key: management, target: growth}
-          - {key: restore, target: shield}
-          - {key: reg, target: stamp}
+          - {key: acc, target: calculator, artifact: 16695361235, digest: "50a7fcd41bcf3929c88e07275a087e4d277affec2dc61a576b5aa5aa017e0ea6"}
+          - {key: hr, target: folder, artifact: 16694584724, digest: "c95ae2690ba2a47d01afa87a90339fc85da7165a8fe7c0922eb27a95c011504a"}
+          - {key: management, target: growth, artifact: 16695481148, digest: "cccb3ea870f036b21f40c4bb47d35dff9df668251561737dd3ceb520292a8ab8"}
+          - {key: restore, target: shield, artifact: 16695560071, digest: "991430a412c371b87728310228552d9a6a2c8b0bc4ca78dc13d6b9c3ade8c8f0"}
+          - {key: reg, target: stamp, artifact: 16695245681, digest: "9cd707a989b3dfdf0d775e6c222863c7dd17ceb7703a7e9d33351b4de0fd1d7c"}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: bash scripts/install-render-blender.sh
+          fetch-depth: 0
+      - name: Reuse authenticated original Cycles render if source is unchanged
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ matrix.key }}
+          ARTIFACT_ID: ${{ matrix.artifact }}
+          EXPECTED_DIGEST: ${{ matrix.digest }}
+          RENDER_HEAD: cbc7be2c18609f8b92f97e92aeea2f771d0c43f0
+          RENDER_RUN: '49158856145'
+        run: |
+          set -euo pipefail
+          # Only the editorial runtime, its tests and this workflow may differ.
+          # Any other change requires a fresh native render.
+          git merge-base --is-ancestor "$RENDER_HEAD" HEAD
+          changed="$(git diff --name-only "$RENDER_HEAD" HEAD)"
+          if printf '%s\n' "$changed" | grep -Ev '^($|theme\.js|test/motion-browser\.py|test/motion-runtime\.test\.mjs|\.github/workflows/financial-experience-2-canvas\.yml)
+          RENDER_DIR: ${{ runner.temp }}/retina
+          SERVICE_RETINA: '1'
+          TARGET: ${{ matrix.target }}
+        run: blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-prism.py -- "$TARGET"
+      - name: Encode native-resolution atlas
+        if: steps.reuse.outputs.reused != 'true'
+        env:
+          KEY: ${{ matrix.key }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pack-venv"
+          "$RUNNER_TEMP/pack-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/pack-venv/bin/python" scripts/pack-retina-service.py "$KEY" "$RUNNER_TEMP/retina"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: retina-service-${{ matrix.key }}
+          path: media/retina-${{ matrix.key }}.webp
+          if-no-files-found: error
+          retention-days: 7
+  verify-candidate:
+    needs: retina-service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: retina-service-*
+          path: media
+          merge-multiple: true
+      - run: npm ci --ignore-scripts
+      - name: Canonical build and integrity
+        run: |
+          node scripts/stamp-retina-service.mjs
+          node scripts/stamp-retina-service.mjs --check
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+      - name: Functional and security tests
+        run: |
+          node test/site.test.mjs
+          node test/security.mjs
+          node --test test/folio-render.test.mjs test/motion-source.test.mjs test/motion-runtime.test.mjs test/ledger-art.test.mjs test/optics.test.mjs test/financial-clarity.test.mjs
+          bash scripts/check-deployment.sh
+      - name: Install browser test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Desktop and mobile Chromium and WebKit
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/motion-browser.py
+      - name: Checkout released visual baseline
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5e565e144ea5d844042c486b0df70310c6f3497f
+          path: .visual-baseline
+          persist-credentials: false
+      - name: Measure baseline and candidate frame pacing
+        run: |
+          VISUAL_ROOT="$GITHUB_WORKSPACE/.visual-baseline" VISUAL_LABEL=baseline "$RUNNER_TEMP/qa-venv/bin/python" test/visual-performance.py
+          VISUAL_LABEL=candidate "$RUNNER_TEMP/qa-venv/bin/python" test/visual-performance.py
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: financial-experience-2-canvas-review
+          path: .motion-review/
+          if-no-files-found: warn
+          retention-days: 7
+          include-hidden-files: true
+      - name: Save verified generated files to candidate branch only
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/design/financial-experience-2-canvas
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          remote="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote origin "$GITHUB_REF" | cut -f1)"
+          if [ "$remote" != "$GITHUB_SHA" ]; then echo "Candidate advanced; newer run owns generated assets."; exit 0; fi
+          git add -- media/retina-*.webp theme.js main.css pages.css service-page.css index.html privacy.html consent.html sitemap.xml buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build and verify Financial Experience 2 Canvas candidate'
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/design/financial-experience-2-canvas
+ | grep -q .; then
+            echo "Render inputs or other sources changed; render afresh."
+            exit 0
+          fi
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
+          if ! jq -e --arg key "$KEY" --arg digest "sha256:$EXPECTED_DIGEST" --arg head "$RENDER_HEAD" --arg run "$RENDER_RUN" '
+            .name == ("retina-service-" + $key) and .digest == $digest and
+            .workflow_run.head_sha == $head and (.workflow_run.id|tostring) == $run and
+            .workflow_run.head_branch == "design/financial-experience-2-canvas" and
+            .workflow_run.repository_id == .workflow_run.head_repository_id
+          ' <<< "$metadata" > /dev/null; then
+            echo "::error::Retina artifact provenance mismatch"; exit 1
+          fi
+          if jq -e '.expired == true' <<< "$metadata" > /dev/null; then
+            echo "Original render artifact expired; render afresh."
+            exit 0
+          fi
+          zip="$RUNNER_TEMP/retina-verified.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$zip"
+          printf '%s  %s\n' "$EXPECTED_DIGEST" "$zip" | sha256sum --check --strict
+          python3 - "$zip" "$KEY" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          archive, key = sys.argv[1:]
+          name = f"retina-{key}.webp"
+          with zipfile.ZipFile(archive) as z:
+              files = [i for i in z.infolist() if not i.is_dir()]
+              assert len(files) == 1 and files[0].filename == name
+              assert 0 < files[0].file_size <= 240000
+              Path("media", name).write_bytes(z.read(files[0]))
+          PY
+          echo "reused=true" >> "$GITHUB_OUTPUT"
+      - name: Install pinned Blender for fresh render
+        if: steps.reuse.outputs.reused != 'true'
+        run: bash scripts/install-render-blender.sh
       - name: Render original 960px Cycles service layers
+        if: steps.reuse.outputs.reused != 'true'
         env:
           RENDER_DIR: ${{ runner.temp }}/retina
           SERVICE_RETINA: '1'
