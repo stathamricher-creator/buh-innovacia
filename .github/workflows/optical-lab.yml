@@ -1,0 +1,27 @@
+name: Optical lab composition review
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'docs/optical-lab/**'
+      - 'test/optical-lab.py'
+      - '.github/workflows/optical-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - run: python3 -m pip install playwright==1.57.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 test/optical-lab.py
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: optical-lab-composition-review
+          path: .optical-review/
+          if-no-files-found: warn
