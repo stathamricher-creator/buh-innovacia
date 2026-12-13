@@ -351,3 +351,8 @@
  .service-page .service-neighbors li a{grid-template-columns:44px minmax(0,1fr) 18px;gap:10px}
  .service-page .service-neighbors li a .result-icon{width:44px;height:44px;padding:3px}
 }
+
+@media screen and (forced-colors:none){
+ .service-page .object-stage{background:var(--living-stage-face),var(--sheet);box-shadow:var(--living-edge),var(--living-contact-wide)}
+ .service-page .service-hero .btn-primary,.service-page .service-hero .btn-secondary{box-shadow:var(--living-edge),var(--living-contact)}
+}

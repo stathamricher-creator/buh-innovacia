@@ -334,31 +334,7 @@
     const art=document.querySelector('.finance-orbit-art');
     if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });
-  // Hover light uses a single queued frame for the actual hovered control.
-  let hoverFrame=0,hoverTarget=null,hoverPoint=null;
-  function clearHover(){
-    if(hoverFrame)cancelAnimationFrame(hoverFrame);
-    hoverFrame=0;
-    hoverTarget?.style.removeProperty('--light-x');
-    hoverTarget?.style.removeProperty('--light-y');
-    hoverTarget=null;
-  }
-  for(const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button')){
-    control.addEventListener('pointermove',event=>{
-      if(!fine.matches||event.pointerType!=='mouse'||!allowed())return;
-      if(hoverTarget!==control){clearHover();hoverTarget=control}
-      hoverPoint={x:event.clientX,y:event.clientY};
-      if(hoverFrame)return;
-      hoverFrame=requestAnimationFrame(()=>{
-        hoverFrame=0;
-        if(!hoverTarget||!allowed())return;
-        const bounds=hoverTarget.getBoundingClientRect();
-        hoverTarget.style.setProperty('--light-x',hoverPoint.x-bounds.left+'px');
-        hoverTarget.style.setProperty('--light-y',hoverPoint.y-bounds.top+'px');
-      });
-    });
-    control.addEventListener('pointerleave',()=>{if(hoverTarget===control)clearHover()});
-  }
+  // Controls now use a static upper-left bevel. No pointermove-driven repaint.
   // A finite path sample table replaces repeated SVG geometry calculations.
   // The process signal follows reading progress, with native scrolling on iOS.
   const path=document.querySelector('#track');
@@ -500,12 +476,11 @@
     document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
-    if(!allowed()){stopMotion();clearHover();resetRoute()}
+    if(!allowed()){stopMotion();resetRoute()}
     else scheduleRoute();
   };
   reduce.addEventListener?.('change',motionPreference);
   forced.addEventListener?.('change',motionPreference);
-  fine.addEventListener?.('change',clearHover);
   document.addEventListener('visibilitychange',motionPreference);
   new MutationObserver(motionPreference).observe(root,{attributes:true,attributeFilter:['class']});
   window.addEventListener('pageshow',motionPreference);

@@ -155,7 +155,9 @@
   }
   function setSceneTransform(c,width,height){
     c.setTransform(width/WIDTH,0,0,height/HEIGHT,0,0);
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    // Keep full backing resolution and cached material detail. Use the browser's
+    // fast interpolation path for 38 transformed blits per moving frame.
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
   }
   function paintGeometry(c,s,dark){
     const spread=clamp(s.spread,0,1);

@@ -2066,3 +2066,34 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .report[data-evidence=act] .act,.home-page .report[data-evidence=bank] .bank,.home-page .report[data-evidence=slip] .slip{outline:2px solid var(--mini-outline);outline-offset:2px}
 }
 @media (forced-colors:active){.home-page .anatomy-options button[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* Living Interface G1–G5: coherent optical surfaces, one static light. */
+@media screen and (forced-colors:none){
+ .home-page :is(.hero .btn-secondary,.interactive #replay,.work-guide-actions .share-service),.service-page .service-hero .btn-secondary{
+  box-shadow:var(--living-edge),var(--living-contact);background:var(--glass-face),var(--glass-control-solid)
+ }
+ .home-page .hero .btn-primary,.service-page .service-hero .btn-primary{box-shadow:var(--living-edge),var(--living-contact)}
+ .home-page .delivery-stage{background:var(--living-dark-stage);box-shadow:var(--living-edge),var(--living-contact-wide)}
+ .home-page .formats-spread article{box-shadow:var(--living-edge),var(--living-contact-wide)}
+ .home-page .demo .report{box-shadow:0 3px var(--studio-edge-light),0 6px var(--studio-blue),var(--living-contact-wide)}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{box-shadow:var(--living-edge),var(--living-contact)}
+ .home-page .anatomy-options button:not([aria-pressed=true]){background:var(--glass-face);box-shadow:inset 0 1px var(--living-key)}
+ .home-page .workflow-tabs button[aria-pressed=true]{border-color:var(--blue)}
+ .home-page .contact-phone.copied{outline:2px solid var(--blue);outline-offset:2px}
+ .home-page .contact-phone.copied span{font-weight:600}
+ :is(.btn,.icon-btn,.share-service)::before{background:linear-gradient(155deg,var(--living-key),transparent 25%);opacity:.45}
+}
+@media screen and (hover:hover) and (pointer:fine) and (forced-colors:none){
+ :is(.btn,.icon-btn,.share-service):hover::before{background:linear-gradient(155deg,var(--living-key),transparent 30%);opacity:.68}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root:not(.economy) :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active:not(:disabled){scale:.985;transition:scale var(--living-press) var(--motion-ease)}
+ :root:not(.economy) :is(.anatomy-options button,.workflow-tabs button){transition:scale var(--living-return) var(--motion-ease),background-color var(--living-step),border-color var(--living-step),color var(--living-step)}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active{scale:none!important}
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ .home-page :is(.hero .btn-secondary,.interactive #replay,.work-guide-actions .share-service),.service-page .service-hero .btn-secondary{background:var(--glass-control-solid)}
+}
+.economy :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active{scale:none!important}
