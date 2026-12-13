@@ -129,3 +129,20 @@
  .service-page .service-hero{grid-template-columns:minmax(0,1fr)}
  .service-page .service-hero h1{font-size:clamp(2.1rem,8vw,3.5rem)}
 }
+
+/* Stage 3: service pages share the same quiet, finite motion vocabulary. */
+@media screen {
+ .service-page .object-stage {min-width:0}
+ .service-page .object-stage::before {box-shadow:inset 0 8px 28px var(--ice),0 20px 34px -24px var(--blue)}
+ .service-page .service-object {filter:drop-shadow(0 16px 12px #1045a435)}
+ .service-page .service-hero .lead {text-wrap:pretty}
+ .service-page .service-steps li {min-width:0}
+ .service-page .service-faq summary {line-height:1.42}
+ .service-page .service-faq details[open] summary {color:var(--blue)}
+ .service-page .service-draft textarea {border-radius:12px}
+ .service-page .service-neighbors a {text-underline-offset:4px}
+}
+@media screen and (max-width:480px){
+ .service-page .service-hero .actions {gap:10px}
+ .service-page .service-object {max-width:100%}
+}

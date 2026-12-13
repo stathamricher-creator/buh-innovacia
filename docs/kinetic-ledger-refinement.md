@@ -90,3 +90,6 @@ Run the relevant installed skill checks after reviewing upstream and installing 
 
 ## Stage 2
 See [Optical Ledger](optical-ledger-stage-2.md) for implemented material/animation changes and additional verification gates.
+
+## Stage 3
+See [Motion system](motion-stage-3.md) for whole-site animation, interaction and QA changes.

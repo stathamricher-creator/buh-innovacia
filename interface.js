@@ -4,12 +4,13 @@ const root = document.documentElement;
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const desktop = matchMedia('(min-width: 901px)');
-const reduceEffects = () => reduced.matches || root.classList.contains('economy');
+const reduceEffects = () => reduced.matches || root.classList.contains('economy') || navigator.connection?.saveData === true;
 const guide = $('workGuide');
 const controls = $('workflowControl');
 const tabs = Array.from(document.querySelectorAll('[data-pick-workflow]'));
 const panels = new Map(Array.from(document.querySelectorAll('[data-workflow]'), el => [el.dataset.workflow, el]));
-let active;
+let active,requested=null,requestTimer=0;
+function clearRequested(){requested=null;clearTimeout(requestTimer)}
 function selectService(key, announce = false) {
   if (!panels.has(key)) return;
   const changed = key !== active;
@@ -20,7 +21,11 @@ function selectService(key, announce = false) {
       tab.setAttribute('aria-pressed', String(match));
       if (match && !desktop.matches) {
         const rail = tab.parentElement;
-        rail.scrollTo({left:tab.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,behavior:reduceEffects()?'instant':'smooth'});
+        const left=tab.offsetLeft-rail.scrollLeft;
+        if(left<8||left+tab.offsetWidth>rail.clientWidth-8){
+          // Passive scroll-spy updates must not start competing smooth scrolls.
+          if(announce||!rail.contains(document.activeElement))rail.scrollTo({left:tab.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,behavior:announce&&!reduceEffects()?'smooth':'instant'});
+        }
       }
     }
   }
@@ -29,6 +34,7 @@ function selectService(key, announce = false) {
 function goToService(key, focus=false) {
   const panel = panels.get(key);
   if (!panel) return;
+  clearRequested();requested=key;requestTimer=setTimeout(()=>{clearRequested();scheduleIndex()},1500);
   selectService(key, true);
   if (focus) panel.focus({preventScroll:true});
   panel.scrollIntoView({block:'start',behavior:reduceEffects()?'instant':'smooth'});
@@ -53,15 +59,19 @@ function updateIndex(){
     if(panel.getBoundingClientRect().top>line) break;
     current=key;
   }
+  if(requested&&current!==requested)return;
+  if(requested)clearRequested();
   selectService(current);
 }
 function scheduleIndex(){
   if(!pending){ pending=true;requestAnimationFrame(updateIndex); }
 }
 window.addEventListener('scroll',scheduleIndex,{passive:true});
+for(const type of ['wheel','touchstart'])window.addEventListener(type,()=>{if(requested){clearRequested();scheduleIndex()}},{passive:true});
+window.addEventListener('keydown',event=>{if(requested&&['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)){clearRequested();scheduleIndex()}});
 window.addEventListener('resize',scheduleIndex);
 window.addEventListener('hashchange',syncService);
-new ResizeObserver(scheduleIndex).observe(guide);
+if('ResizeObserver' in window)new ResizeObserver(scheduleIndex).observe(guide);
 updateIndex();
 syncService();
 const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
@@ -233,7 +243,6 @@ const toggle = $('sortPapers');
 toggle.hidden = false;
 toggle.addEventListener('click', () => {
   const sorted = report.classList.toggle('sorted');
-  report.dispatchEvent(new Event('reportchange'));
   report.querySelector('.papers').setAttribute('aria-hidden', String(sorted));
   report.querySelector('.summary-print').setAttribute('aria-hidden', String(!sorted));
   report.setAttribute('aria-labelledby', sorted ? 'summaryTitle' : 'reportTitle');
@@ -241,6 +250,7 @@ toggle.addEventListener('click', () => {
   $('sceneResult').textContent = sorted
     ? 'За 25 июня поступило 48 000 рублей, потрачено 12 500 рублей. Итого плюс 35 500 рублей. Поступление учтено один раз по выписке.'
     : 'Документы за 25 июня. Акт на 48 000 рублей, поступление по выписке 48 000 рублей и расход по чеку 12 500 рублей.';
+  report.dispatchEvent(new Event('reportchange'));
 });
 
 // Keep the list on this page. No files, storage or form submission.
@@ -353,7 +363,10 @@ function updateMotion() {
   }
   watchdog = setTimeout(checkProgress, 5000);
   film.play().catch(error => {
-    if (id === attempt && error.name !== 'NotSupportedError') fallback();
+    if (id !== attempt) return;
+    // Unsupported codecs should try the next source; autoplay denial uses the sprite.
+    if(error.name==='NotSupportedError'){format++;releaseFilm();updateMotion()}
+    else fallback();
   });
 }
 film.addEventListener('playing', () => {
@@ -375,7 +388,7 @@ replay.addEventListener('click', () => {
   updateMotion();
 });
 window.addEventListener('pageshow', updateMotion);
-new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
+new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme','class']});
 reduced.addEventListener('change',updateMotion);
 navigator.connection?.addEventListener?.('change',updateMotion);
 document.addEventListener('visibilitychange',updateMotion);

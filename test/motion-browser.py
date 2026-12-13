@@ -1,0 +1,66 @@
+"""Optional static-preview regression/visual captures. Run from repository root
+with Python Playwright and installed Chromium/WebKit, after canonical build.
+No external site or customer data is used.
+"""
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from functools import partial
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / ".motion-review"
+OUT.mkdir(exist_ok=True)
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+try:
+    with sync_playwright() as p:
+        for engine in ("chromium", "webkit"):
+            browser = getattr(p, engine).launch()
+            for width, height in ((390, 844), (1440, 900)):
+                for color, motion in (("light", "no-preference"), ("dark", "no-preference"), ("light", "reduce")):
+                    page = browser.new_page(viewport={"width":width,"height":height}, color_scheme=color, reduced_motion=motion, has_touch=width<500)
+                    errors=[]
+                    page.on("pageerror", lambda e: errors.append(str(e)))
+                    page.goto(url, wait_until="load")
+                    page.locator("#heroTitle").wait_for()
+                    page.evaluate("document.fonts.ready")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
+                    name=f"{engine}-{width}-{color}-{motion}"
+                    page.screenshot(path=str(OUT / (name+"-hero.png")), animations="disabled")
+                    report=page.locator("#report")
+                    button=page.locator("#sortPapers")
+                    button.scroll_into_view_if_needed()
+                    for i in range(5): button.click()
+                    assert report.evaluate("el => el.classList.contains('sorted')")
+                    assert report.locator(".summary-print").get_attribute("aria-hidden")=="false"
+                    assert "35 500" in report.locator(".total").inner_text()
+                    page.wait_for_timeout(450)
+                    report.screenshot(path=str(OUT / (name+"-report.png")), animations="disabled")
+                    button.click()
+                    assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    quiz=page.locator("#quiz")
+                    quiz.scroll_into_view_if_needed()
+                    quiz.locator('input[name="answer"]').first.check()
+                    quiz.locator("#quizNext").click()
+                    assert "2" in quiz.locator("#stepCount").inner_text()
+                    quiz.locator("#quizBack").click()
+                    assert "1" in quiz.locator("#stepCount").inner_text()
+                    assert quiz.locator('input[name="answer"]').first.is_checked()
+                    for key in ("acc","hr","management","restore","reg"):
+                        page.locator('[data-pick-workflow="'+key+'"]').click()
+                        page.wait_for_timeout(500 if motion=="no-preference" else 60)
+                        assert page.locator('[data-pick-workflow="'+key+'"]').get_attribute("aria-pressed")=="true"
+                    page.locator("#advantages").scroll_into_view_if_needed()
+                    page.wait_for_timeout(250)
+                    page.locator("#advantages").screenshot(path=str(OUT / (name+"-process.png")), animations="disabled")
+                    if motion=="reduce":
+                        assert page.locator("#replay").is_hidden()
+                    assert not errors, (name, errors)
+                    page.close()
+            browser.close()
+finally:
+    server.shutdown()
+    server.server_close()

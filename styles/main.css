@@ -1413,3 +1413,109 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media screen and (prefers-reduced-motion:reduce) {
  .home-page .folio {cursor:default}
 }
+
+/* Stage 3 — one coherent motion language, preserving the existing blue/lime ledger. */
+@media screen {
+ .home-page {
+  --motion-feedback:150ms;--motion-state:240ms;--motion-arrival:440ms;
+  --motion-ease:cubic-bezier(.16,1,.3,1);
+  --kl-report-paper:#f8fbff;--kl-report-rule:#c4d5e8;--kl-report-ink:#102c58;
+  --kl-report-positive:#123c94;--kl-report-secondary:#486482;
+  --kl-selected:#e8f2ff;--kl-selected-ink:#0d3278;
+  --kl-step-glass:linear-gradient(145deg,#c1dfff28,#496ea612 58%,#b5e3ff0d);
+ }
+ [data-theme=dark] .home-page {--kl-selected:#1c3964;--kl-selected-ink:#e7f2ff}
+ /* Distinct artwork and readable content, not generic animated cards. */
+ .home-page .chapter-cover {isolation:isolate}
+ .home-page .chapter-cover::after {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #071a3828
+ }
+ .home-page .chapter-cover .service-icon {filter:drop-shadow(0 10px 8px #082c664a)}
+ .home-page .chapter-cover span {text-shadow:none}
+ .home-page .work-details .work-guide-panel .scheme {
+  position:relative;overflow:clip;
+  background:linear-gradient(160deg,var(--kl-surface),var(--paper));border:1px solid var(--kl-line);
+ }
+ .home-page .scheme .rule {opacity:.62}
+ .home-page .scheme .ink {stroke-width:2.2}
+ .home-page .scheme .pen {stroke-width:3.2}
+ .home-page .scheme .data {font-variant-numeric:tabular-nums}
+ .home-page .work-guide-result {align-items:baseline;gap:8px 14px;padding-block:12px}
+ .home-page .work-guide-result strong {font-weight:620;letter-spacing:-.02em}
+ .home-page .work-contents summary {padding-block:14px}
+ .home-page .workflow-tabs button {transition:background-color var(--motion-state) ease,border-color var(--motion-state) ease,color var(--motion-state) ease}
+ .home-page .workflow-tabs button[aria-pressed=true] {outline:1px solid var(--kl-accent);outline-offset:-2px}
+ .home-page .workflow-tabs button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+ /* A report is paper, not another dark glass widget. */
+ .home-page .demo .report {--ink:var(--kl-report-ink);--quiet:var(--kl-report-secondary);--line:var(--kl-report-rule);background:var(--kl-report-paper)}
+ .home-page .report-window .loose {background:var(--kl-report-paper);border:1px solid var(--kl-report-rule);box-shadow:none}
+ .home-page .report-window .loose::before,.home-page .report-window .loose::after {display:none}
+ .home-page .report-window .balance {gap:12px;min-width:0}
+ .home-page .report-window .bank b {color:var(--kl-report-positive)}
+ .home-page .report-window .total {border:1px solid #5b841b;color:var(--kl-navy);background:var(--kl-accent);border-radius:12px}
+ .home-page .report-window .total b {display:inline-block;font-variant-numeric:tabular-nums;transform-origin:right center}
+ .home-page .report-window>div {transition:opacity 190ms ease,translate 260ms var(--motion-ease),visibility 0s;transition-delay:0s;transform:none;translate:0 0}
+ .home-page .report:not(.sorted) .summary-print,.home-page .report.sorted .papers {opacity:0;translate:0 5px;transform:none;visibility:hidden;pointer-events:none}
+ .home-page #sortPapers svg {transition:transform var(--motion-state) var(--motion-ease)}
+ /* The quiz provides a calm selection surface with a visible selected state. */
+ .home-page .chooser-panel #quiz {background:var(--kl-surface);border:1px solid var(--kl-line);border-radius:22px}
+ .home-page #stepCount {font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:600}
+ .home-page .progress {gap:7px;margin-bottom:24px}
+ .home-page .progress i {height:5px;border-radius:3px;transform-origin:left}
+ .home-page .options {display:grid;gap:7px;border:0}
+ .home-page .options label {background:var(--sheet);border:1px solid var(--kl-line);border-radius:12px;padding:13px 15px;min-height:54px}
+ .home-page .options label:has(:checked),.home-page .checklists label:has(:checked) {background:var(--kl-selected);color:var(--kl-selected-ink);border-color:var(--blue)}
+ .home-page .options label:has(:focus-visible),.home-page .checklists label:has(:focus-visible) {outline:2px solid var(--blue);outline-offset:3px}
+ .home-page #recommendationLink {text-underline-offset:4px}
+ .home-page #recommendationPoints textarea {border-color:var(--kl-line);border-radius:12px}
+ /* Native process scroll: three legible milestones with one shared signal. */
+ .home-page .process .process-steps li {padding:clamp(16px,2vw,30px);border:1px solid #b0d1ff2b;border-radius:16px;background:var(--kl-step-glass);box-shadow:none}
+ .home-page .process .process-steps li:not(:last-child)::after {display:none}
+ .home-page .process .process-steps .phase {margin-block:18px;filter:drop-shadow(0 9px 10px #000b3230)}
+ .home-page .process .process-steps h3 {line-height:1.16}
+ .home-page .process .step-index {border:1px solid #d5f7a5;box-shadow:none}
+ .home-page .process .lit-stage {border-color:#baff5270}
+ .home-page .conduit .cursor {filter:none}
+ .home-page .checklists {border-radius:18px}
+ .home-page .checklists label {border-radius:11px}
+ .home-page .checklists .list-count {min-width:3.5ch;text-align:center;border-radius:6px;letter-spacing:0}
+ .home-page .checklists .complete .list-count {background:var(--kl-accent);color:var(--kl-navy)}
+ .home-page .faq-card details[open] summary {color:var(--blue)}
+ .home-page .faq-card summary::after {flex:none}
+ .home-page .faq-answer {max-width:65ch}
+ .home-page .final-card .contact-phone,.home-page .final-card .contact-qr {min-width:0}
+ .home-page .contact-phone strong {font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:901px){
+ .home-page .work-details {scroll-margin-top:16px}
+ .home-page .workflow-tabs button[aria-pressed=true] .service-icon {filter:drop-shadow(0 4px 5px #0003)}
+}
+@media screen and (max-width:900px){
+ .home-page .work-details,.home-page .work-details [id] {scroll-margin-top:82px}
+ .home-page .workflow-enhanced .workflow-tabs {background:var(--paper);box-shadow:0 6px 12px -10px var(--kl-navy)}
+ .home-page .process .process-steps li {padding:17px 16px}
+ .home-page .process .process-steps .phase {margin:9px auto 13px}
+ .home-page .conduit {margin-block:10px}
+ .home-page .conduit svg {height:clamp(80px,18vw,135px)}
+}
+@media screen and (max-width:480px){
+ .home-page .process .process-steps {margin-inline:14px;gap:12px}
+ .home-page .process .process-steps li {grid-template-columns:37px minmax(0,1fr);gap:10px}
+ .home-page .process .process-steps .step-index {width:36px;height:36px}
+ .home-page .options label {padding-inline:11px}
+ .home-page .report-window .balance {gap:6px}
+ .home-page .report-window .total b {font-size:clamp(1rem,4.7vw,1.35rem)}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .home-page .chapter-cover .service-icon,.home-page .stories .case-art {transition:filter var(--motion-state) ease}
+ .home-page .work-details:is(:hover,:focus-within) .chapter-cover .service-icon,.home-page .stories article:is(:hover,:focus-within) .case-art {transform:none}
+ .home-page .options label:hover:not(:has(:checked)),.home-page .checklists label:hover:not(:has(:checked)) {border-color:var(--blue)}
+ .home-page .workflow-tabs button:hover {transform:none}
+ .home-page .workflow-tabs button:hover .service-icon {transform:translateY(-2px)}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ .home-page .report-window>div {translate:none!important}
+ .home-page .process .step-index::after {display:none}
+}
+.economy .home-page .report-window>div {translate:none!important}

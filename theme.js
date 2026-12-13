@@ -12,6 +12,7 @@
     const dark = root.dataset.theme === 'dark';
     theme.setAttribute('aria-pressed', String(dark));
     theme.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+    theme.setAttribute('aria-label',theme.title);
     color.content = dark ? '#081229' : '#f4f8ff';
     icon.innerHTML = dark
       ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>'
@@ -19,200 +20,232 @@
   }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const canAnimate = () => !reduce.matches && !root.classList.contains('economy');
+  let desiredTheme=root.dataset.theme,activeTransition=null;
   function toggle() {
     explicit = true;
     // Save before the asynchronous transition, even if navigation interrupts it.
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const next = desiredTheme === 'dark' ? 'light' : 'dark';
+    desiredTheme=next;
     try { localStorage.setItem('buh-theme', next); } catch {}
     function apply() {
-      root.dataset.theme = next;
+      root.dataset.theme = desiredTheme;
       showTheme();
     }
-    if (canAnimate() && document.startViewTransition) document.startViewTransition(apply);
-    else apply();
+    if(activeTransition){activeTransition.skipTransition?.();activeTransition=null;apply();return}
+    if(canAnimate() && document.startViewTransition){
+      try{
+        const transition=document.startViewTransition(apply);
+        activeTransition=transition;
+        transition.finished.catch(()=>{}).finally(()=>{if(activeTransition===transition)activeTransition=null});
+        transition.ready.catch(()=>{});
+        transition.updateCallbackDone.catch(()=>{});
+      }catch{apply()}
+    }else apply();
   }
   theme.addEventListener('click', toggle);
   system.addEventListener?.('change', event => {
     if (explicit) return;
-    root.dataset.theme = event.matches ? 'dark' : 'light';
+    root.dataset.theme = desiredTheme = event.matches ? 'dark' : 'light';
     showTheme();
   });
   navigator.connection?.addEventListener?.('change', () => {
     root.classList.toggle('economy', navigator.connection.saveData === true);
   });
   showTheme();
-  // Paint only the control under the pointer, at most once per frame.
-  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button')) {
-    let queue;
-    control.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || !canAnimate()) return;
-      cancelAnimationFrame(queue);
-      queue = requestAnimationFrame(() => {
-        const rect = control.getBoundingClientRect();
-        control.style.setProperty('--light-x',event.clientX - rect.left + 'px');
-        control.style.setProperty('--light-y',event.clientY - rect.top + 'px');
-      });
-    });
-    control.addEventListener('pointerleave', () => {
-      cancelAnimationFrame(queue);
-      control.style.removeProperty('--light-x');
-      control.style.removeProperty('--light-y');
-    });
+  // Motion has one owner per element. No animation modifies layout or hides
+  // essential text; authored artwork enters once, controls respond to actions.
+  const liveAnimations=new Map();
+  const fine=matchMedia('(hover: hover) and (pointer: fine)');
+  const narrow=matchMedia('(max-width: 900px)');
+  const allowed=()=>canAnimate()&&!document.hidden;
+  const EASE='cubic-bezier(.16,1,.3,1)';
+  function animate(el,frames,options={}){
+    if(!el||!allowed()||typeof el.animate!=='function')return;
+    liveAnimations.get(el)?.cancel();
+    try{
+      const motion=el.animate(frames,{duration:420,easing:EASE,fill:'none',...options});
+      liveAnimations.set(el,motion);
+      const release=()=>{if(liveAnimations.get(el)===motion)liveAnimations.delete(el)};
+      motion.onfinish=release;motion.oncancel=release;
+    }catch{/* Final authored state is already visible. */}
   }
-  // Render the same path for motion and stills. Only the signal moves on scroll.
-  const path = document.querySelector('#track');
-  const signal = document.querySelector('.conduit .cursor');
-  const trackLength = path?.getTotalLength();
-  const stages = document.querySelectorAll('.process-steps li');
-  let currentStage = -1;
-  function positionSignal(progress) {
-    const {x,y} = path.getPointAtLength(trackLength * progress);
-    signal.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
-    const stage = Math.max(0, Math.min(2, Math.floor(x*3/1000)));
-    if (stage !== currentStage) {
-      stages[currentStage]?.classList.remove('lit-stage');
-      stages[stage]?.classList.add('lit-stage');
-      currentStage = stage;
+  function stopMotion(){for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
+  function lift(el,offset=8,duration=420,delay=0){
+    animate(el,[{translate:'0 '+offset+'px',opacity:.72},{translate:'0 0',opacity:1}],{duration,delay,fill:'backwards'});
+  }
+  // Draw only actual solid diagram paths; preserve dashed "unmatched" semantics.
+  function trace(el,index){
+    if(typeof el.getTotalLength!=='function')return;
+    let length;try{length=el.getTotalLength()}catch{return}
+    if(!Number.isFinite(length)||length<=0)return;
+    const dash=length+' '+length;
+    animate(el,[{strokeDasharray:dash,strokeDashoffset:String(length),opacity:.65},
+      {strokeDasharray:dash,strokeDashoffset:'0',opacity:1}],
+      {duration:420+Math.min(index,4)*38,delay:Math.min(index,5)*48,fill:'backwards'});
+  }
+  function reveal(target){
+    if(target.matches('.chapter-cover')){
+      const icon=target.querySelector('.service-icon');
+      animate(icon,[{translate:'0 12px',rotate:'-6deg',scale:'.96',opacity:.85},{translate:'0 0',rotate:'0deg',scale:'1',opacity:1}],{duration:680});
+      animate(target.querySelector('.chapter-print'),[{opacity:.12},{opacity:'.33'}],{duration:520});
+    }else if(target.matches('.scheme')){
+      target.querySelectorAll('path.ink:not(.dash),.pen path').forEach(trace);
+      target.querySelectorAll('.data text').forEach((el,i)=>animate(el,[{opacity:.55},{opacity:1}],{duration:300,delay:Math.min(i,5)*32}));
+    }else if(target.matches('.case-art')){
+      animate(target,[{translate:'0 12px',rotate:'-5deg',scale:'.97'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:640});
+      target.querySelectorAll('.case-face,.accent').forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],{duration:430,delay:i*65}));
+    }else if(target.matches('.phase')){
+      target.querySelectorAll('.part').forEach((el,i)=>animate(el,[{opacity:.5},{opacity:1}],{duration:440,delay:i*90,fill:'backwards'}));
+    }else{
+      // Do not overwrite pre-existing SVG group transform attributes.
+      target.querySelectorAll('.leaf').forEach((el,i)=>animate(el,[{opacity:.48},{opacity:1}],{duration:390,delay:Math.min(i,5)*42,fill:'backwards'}));
+      animate(target,[{translate:'0 10px',scale:'.97'},{translate:'0 0',scale:'1'}],{duration:600});
     }
   }
-  if (path) {
-    const rings = document.querySelector('.coils');
-    const fragment = document.createDocumentFragment();
-    for(let i=0;i<=126;i++){
-      const t = i/126;
-      const {x,y} = path.getPointAtLength(trackLength*t);
-      const ring = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-      ring.setAttribute('rx',18+16*Math.sin(13*t)**2);
-      ring.setAttribute('ry',38+17*Math.cos(21*t));
-      ring.setAttribute('transform', 'translate('+x+' '+y+') rotate('+48*Math.sin(15*t)+')');
-      fragment.append(ring);
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        observer.unobserve(entry.target);
+        if(allowed())reveal(entry.target);
+      }
+    },{threshold:.18});
+    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem').forEach(el=>observer.observe(el));
+  }
+  // Hover light uses a single queued frame for the actual hovered control.
+  let hoverFrame=0,hoverTarget=null,hoverPoint=null;
+  function clearHover(){
+    if(hoverFrame)cancelAnimationFrame(hoverFrame);
+    hoverFrame=0;
+    hoverTarget?.style.removeProperty('--light-x');
+    hoverTarget?.style.removeProperty('--light-y');
+    hoverTarget=null;
+  }
+  for(const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button')){
+    control.addEventListener('pointermove',event=>{
+      if(!fine.matches||event.pointerType!=='mouse'||!allowed())return;
+      if(hoverTarget!==control){clearHover();hoverTarget=control}
+      hoverPoint={x:event.clientX,y:event.clientY};
+      if(hoverFrame)return;
+      hoverFrame=requestAnimationFrame(()=>{
+        hoverFrame=0;
+        if(!hoverTarget||!allowed())return;
+        const bounds=hoverTarget.getBoundingClientRect();
+        hoverTarget.style.setProperty('--light-x',hoverPoint.x-bounds.left+'px');
+        hoverTarget.style.setProperty('--light-y',hoverPoint.y-bounds.top+'px');
+      });
+    });
+    control.addEventListener('pointerleave',()=>{if(hoverTarget===control)clearHover()});
+  }
+  // A finite path sample table replaces repeated SVG geometry calculations.
+  // The process signal follows reading progress, with native scrolling on iOS.
+  const path=document.querySelector('#track');
+  const signal=document.querySelector('.conduit .cursor');
+  const rings=document.querySelector('.coils');
+  const process=document.querySelector('.process');
+  const stages=Array.from(document.querySelectorAll('.process-steps li'));
+  let points=[],routeFrame=0,routeVisible=false,stageIndex=-1,previousPoint=-1;
+  const SAMPLE_COUNT=144;
+  function drawRoute(){
+    routeFrame=0;
+    if(!routeVisible||!points.length||!allowed())return;
+    const r=process.getBoundingClientRect();
+    const vh=innerHeight;
+    const progress=Math.max(0,Math.min(1,(vh*.78-r.top)/(Math.max(r.height,1)+vh*.30)));
+    const sample=Math.round(progress*SAMPLE_COUNT);
+    // Mobile stages are stacked: select the one currently crossing the reading line.
+    let index=Math.min(stages.length-1,Math.floor(progress*stages.length));
+    if(narrow.matches){
+      index=0;
+      const readingLine=vh*.52;
+      stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=readingLine)index=i});
     }
-    rings.append(fragment);
-    positionSignal(.54);
+    if(sample!==previousPoint){
+      const p=points[sample];signal.setAttribute('transform','translate('+p.x+' '+p.y+')');
+      previousPoint=sample;
+    }
+    if(index!==stageIndex){
+      stages[stageIndex]?.classList.remove('lit-stage');
+      stages[index]?.classList.add('lit-stage');stageIndex=index;
+    }
   }
-  if (window.ScrollTrigger && window.gsap && path && !root.classList.contains('economy')) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
-      // Accordion, checklists and quiz results can change the document height.
-      const main = document.querySelector('main');
-      let lastHeight = main.offsetHeight, refresh;
-      const resize = new ResizeObserver(()=>{
-        if (lastHeight === main.offsetHeight) return;
-        lastHeight = main.offsetHeight;
-        clearTimeout(refresh);
-        refresh = setTimeout(()=>ScrollTrigger.refresh(),140);
-      });
-      resize.observe(main);
-      const route = {p:.09};
-      gsap.to(route,{
-        p:.92, ease:'none', onUpdate:()=>positionSignal(route.p),
-        scrollTrigger:{trigger:'.process',start:'top 88%',end:'bottom 29%',scrub:.38}
-      });
-      // Keep native scrolling. Each drawing separates into layers and reassembles.
-      for (const art of document.querySelectorAll('.case-art')) {
-        const timeline = gsap.timeline({
-          defaults:{ease:'sine.inOut',duration:1},
-          scrollTrigger:{trigger:art.parentElement,start:'top 97%',end:'bottom 6%',scrub:.42}
-        });
-        timeline.fromTo(art.querySelector('.case-face'),{x:36,y:-24},{x:0,y:0},0)
-          .fromTo(art.querySelector('.accent'),{x:-25,y:24},{x:0,y:0},0)
-          .fromTo(art,{rotation:-9,y:16},{rotation:0,y:0},0)
-          .to(art,{rotation:6,y:-14},1)
-          .to(art.querySelector('.accent'),{x:16,y:-15},1);
+  function scheduleRoute(){if(!routeFrame&&routeVisible&&allowed())routeFrame=requestAnimationFrame(drawRoute)}
+  function resetRoute(){
+    if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0;
+    if(points.length){const p=points[Math.round(SAMPLE_COUNT*.5)];signal.setAttribute('transform','translate('+p.x+' '+p.y+')')}
+    previousPoint=-1;stages[stageIndex]?.classList.remove('lit-stage');stageIndex=-1;
+  }
+  function buildRoute(){
+    if(!path||!signal||!rings||!process||!stages.length)return;
+    try{
+      const length=path.getTotalLength();
+      if(!Number.isFinite(length)||length<=0)return;
+      points=Array.from({length:SAMPLE_COUNT+1},(_,i)=>path.getPointAtLength(length*i/SAMPLE_COUNT));
+      const count=narrow.matches?54:90;
+      const fragment=document.createDocumentFragment();
+      for(let i=0;i<=count;i++){
+        const t=i/count,p=points[Math.round(t*SAMPLE_COUNT)];
+        const ring=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+        ring.setAttribute('rx',18+16*Math.sin(13*t)**2);
+        ring.setAttribute('ry',38+17*Math.cos(21*t));
+        ring.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+48*Math.sin(15*t)+')');
+        fragment.append(ring);
       }
-      for(const cover of document.querySelectorAll('.chapter-cover')){
-        const timeline=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
-          trigger:cover,start:'top bottom',end:'bottom top',scrub:.32
-        }});
-        timeline.fromTo(cover.querySelector('.chapter-print'),{rotation:12,xPercent:6},{rotation:55,xPercent:-6},0)
-          .fromTo(cover.querySelector('.service-icon'),{rotation:-10,yPercent:12},{rotation:10,yPercent:-10},0);
-      }
-      const report = document.querySelector('.report');
-      const slips = report.querySelectorAll('.papers .loose');
-      gsap.fromTo(slips,{x:i=>i===1?-32:32,rotation:i=>(i-1)*6},
-        {x:0,rotation:0,stagger:.13,ease:'power2.out',duration:.7,
-          scrollTrigger:{trigger:report,start:'top 84%',toggleActions:'play none none reverse'}});
-      const fold=gsap.timeline({paused:true}).to(slips,{
-        scale:.9,y:i=>(1-i)*38,rotation:i=>(i-1)*3,duration:.28,ease:'power2.in'
-      });
-      const switchReport=()=>report.classList.contains('sorted')?fold.play(0):fold.reverse();
-      report.addEventListener('reportchange',switchReport);
-      for(const [index, step] of stages.entries()){
-        gsap.fromTo(step.querySelectorAll('.phase .part'),
-          {x:i=>(i-1)*23, y:i=>16+i*10, rotation:i=>8-i*8, svgOrigin:'150 87'},
-          {x:0,y:0,rotation:0,stagger:.15,duration:.72,ease:'power2.out',
-           scrollTrigger:{trigger:step,start:'top '+(93-index*3)+'%',end:'center 52%',scrub:.4}});
-      }
-      const card=document.querySelector('.experience');
-      gsap.fromTo(card.querySelector('.emblem'),{rotation:-18,scale:.82},
-        {scale:1,rotation:5,scrollTrigger:{trigger:card,start:'top 94%',end:'center 43%',scrub:.4}});
-      return ()=>{
-        resize.disconnect();
-        clearTimeout(refresh);
-        report.removeEventListener('reportchange',switchReport);
-        positionSignal(.54);
-      };
+      rings.replaceChildren(fragment);resetRoute();scheduleRoute();
+    }catch{/* Static authored SVG path remains. */}
+  }
+  if(path&&signal&&rings&&process){
+    buildRoute();
+    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+      routeVisible=entry.isIntersecting;
+      if(routeVisible)scheduleRoute();else if(routeFrame){cancelAnimationFrame(routeFrame);routeFrame=0}
+    }).observe(process);
+    else routeVisible=true;
+    window.addEventListener('scroll',scheduleRoute,{passive:true});
+    window.addEventListener('resize',scheduleRoute,{passive:true});
+    narrow.addEventListener?.('change',buildRoute);
+  }
+  // Report state changes are interruptible; no second timeline owns the rows.
+  const report=document.getElementById('report');
+  report?.addEventListener('reportchange',()=>{
+    const sorted=report.classList.contains('sorted');
+    const incoming=report.querySelectorAll(sorted?'.summary-print .balance':'.papers .loose');
+    incoming.forEach((row,i)=>lift(row,sorted?9:5,sorted?340:280,i*48));
+    if(sorted)animate(report.querySelector('.total b'),[{opacity:.55,scale:'.96'},{opacity:1,scale:'1'}],{duration:360,delay:110});
+  });
+  const quiz=document.getElementById('quiz');
+  const options=quiz?.querySelector('.options');
+  const result=document.getElementById('chooserResult');
+  if(quiz&&options&&'MutationObserver' in window){
+    const observer=new MutationObserver(()=>{
+      if(quiz.hidden||!allowed())return;
+      const direction=quiz.dataset.direction==='back'?-1:1;
+      animate(quiz.querySelector('#promptTitle'),[{translate:(direction*7)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:220});
+      Array.from(options.children).forEach((el,i)=>animate(el,[{translate:(direction*9)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:260,delay:Math.min(i,5)*24,fill:'backwards'}));
+    });
+    observer.observe(options,{childList:true});
+    if(result)new MutationObserver(()=>{
+      if(!result.hidden)lift(result,8,340);
+    }).observe(result,{attributes:true,attributeFilter:['hidden']});
+  }
+  for(const details of document.querySelectorAll('.faq-card details,.checklists details,.service-faq details,.work-contents,.service-draft')){
+    details.addEventListener('toggle',()=>{
+      if(!details.open)return;
+      Array.from(details.children).filter(el=>el.tagName!=='SUMMARY').forEach(el=>lift(el,-4,240));
     });
   }
-  // Only decorative layers and user-initiated transitions move. Text starts visible.
-  if (window.gsap && 'IntersectionObserver' in window && !root.classList.contains('economy')) {
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const events = new AbortController();
-      const on = (el, type, fn) => el?.addEventListener(type, fn, {signal:events.signal});
-      const motion = new Set();
-      function animate(items, from) {
-        if (!items.length) return;
-        const tween = gsap.fromTo(items, from, {
-          x:0, y:0, rotation:0, duration:.62, stagger:.048,
-          ease:'power3.out', overwrite:'auto', clearProps:'transform',
-          onComplete:()=>motion.delete(tween)
-        });
-        motion.add(tween);
-      }
-      function fan(el) {
-        animate(el.querySelectorAll('.leaf'), {
-          y:i=>-6*i, x:i=>4*i, rotation:i=>i*2.7, svgOrigin:'100 100'
-        });
-      }
-      const observer = new IntersectionObserver(entries=>{
-        for (const {target,isIntersecting} of entries) {
-          if (!isIntersecting) continue;
-          observer.unobserve(target);
-          if (target.matches('svg')) fan(target);
-          else if(target.matches('.scheme')){
-            animate(target.querySelectorAll('.data text'),{y:10});
-            animate(target.querySelectorAll('.pen circle'),{y:-15});
-          }
-          else if(target.matches('.service-steps')) animate(target.querySelectorAll('li > div'),{x:22});
-          else animate(target.querySelectorAll('.step-index'), {y:18,rotation:-18});
-        }
-      },{threshold:.18});
-      document.querySelectorAll('.prop,.service-object,.service-icon,.process-steps,.service-steps,.scheme').forEach(el=>observer.observe(el));
-      document.querySelectorAll('[data-pick-workflow],.chapter-cover').forEach(el=>{
-        on(el,'click',()=>fan(el));
-        on(el,'pointerenter',e=>{if(e.pointerType==='mouse')fan(el)});
-      });
-      const quiz = document.querySelector('#chooseOptions .options');
-      const changes = new MutationObserver(()=>animate(quiz.children,{x:16}));
-      if (quiz) changes.observe(quiz,{childList:true});
-      on(document.getElementById('report'),'reportchange',()=>{
-        animate(document.querySelectorAll('.report.sorted .balance'),{x:-18});
-      });
-      document.querySelectorAll('.faq-card details,.checklists details,.service-faq details').forEach(el=>{
-        on(el,'toggle',()=>{if(el.open)animate(el.querySelectorAll(':scope > :not(summary)'),{y:-9})});
-      });
-      return ()=>{
-        events.abort();
-        observer.disconnect();
-        changes.disconnect();
-        motion.forEach(t=>t.progress(1));
-      };
-    });
-  }
+  const motionPreference=()=>{
+    if(!allowed()){stopMotion();clearHover();resetRoute()}
+    else scheduleRoute();
+  };
+  reduce.addEventListener?.('change',motionPreference);
+  fine.addEventListener?.('change',clearHover);
+  document.addEventListener('visibilitychange',motionPreference);
+  new MutationObserver(motionPreference).observe(root,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pageshow',motionPreference);
   // Lens normals for the capsule's curved edges. Safari uses the regular blur.
   const bar = document.querySelector('.topbar');
-  if (bar && /Chrome\//.test(navigator.userAgent) && 'ResizeObserver' in window &&
+  if (bar && fine.matches && /Chrome\//.test(navigator.userAgent) && 'ResizeObserver' in window &&
       CSS.supports('backdrop-filter','url(#glass-edge)') && !root.classList.contains('economy')) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('aria-hidden','true');
@@ -224,10 +257,13 @@
     const map = svg.querySelector('feImage');
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
+    let oldW=0,oldH=0;
     function shape() {
-      const w = canvas.width = Math.round(bar.offsetWidth/2);
-      const h = canvas.height = Math.round(bar.offsetHeight/2);
-      if (!w || !h || !ctx) return;
+      if(!allowed()){delete root.dataset.optics;return}
+      const w=Math.round(bar.offsetWidth/2),h=Math.round(bar.offsetHeight/2);
+      if(!w||!h||!ctx)return;
+      if(w===oldW&&h===oldH){root.dataset.optics='';return}
+      canvas.width=w;canvas.height=h;oldW=w;oldH=h;
       const pixels = ctx.createImageData(w,h);
       const r = h/2;
       for(let y=0;y<h;y++) for(let x=0;x<w;x++){
@@ -245,5 +281,7 @@
     }
     let timer;
     new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(shape,120)}).observe(bar);
+    reduce.addEventListener?.('change',shape);
+    new MutationObserver(shape).observe(root,{attributes:true,attributeFilter:['class']});
   }
 })();

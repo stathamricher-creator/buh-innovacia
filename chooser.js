@@ -99,6 +99,7 @@
   }
 
   let step = 0;
+  let previousStep = 0;
   let answers = [];
   let previousPath = '';
   const message = $('message');
@@ -125,6 +126,8 @@
     if (rect.top < 120 || rect.top > innerHeight / 3) $('quiz').scrollIntoView({block:'start'});
   }
   function showStep(moveFocus = true) {
+    $('quiz').dataset.direction=step<previousStep?'back':'forward';
+    previousStep=step;
     result.hidden = true;
     $('questionPage').hidden = false;
     const [title, options] = question();
@@ -149,6 +152,8 @@
   }
 
   function showResult() {
+    previousStep=numberOfSteps;
+    $('quiz').dataset.direction='forward';
     const { key, text } = recommendationFor(answers);
     const item = recommendations[key];
     $('questionPage').hidden = true;
@@ -173,6 +178,7 @@
     else showStep();
   });
   function goBack() {
+    if(step<=0)return;
     const current = box.querySelector('input:checked');
     if (step < numberOfSteps && current && current.value !== answers[step]) {
       answers.splice(step, answers.length, current.value);

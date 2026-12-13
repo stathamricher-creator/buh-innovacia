@@ -188,8 +188,10 @@
   // Do not hide the poster until a valid first Canvas frame has been rendered.
   canvas.className='folio';canvas.setAttribute('aria-hidden','true');
   try{if(!resize())return}catch{return}
+  // The class changes the scene dimensions. Keep the validated first frame
+  // if rebuilding at the new size is unavailable.
   scene.prepend(canvas);scene.classList.add('interactive');
-  resize();
+  try{resize()}catch{/* Retain the first rendered frame. */}
   let visible=false,paused=false,drag=null;
   const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:()=>draw(),defaults:{ease:'power2.inOut'}})
     .to(state,{spread:1,turn:.09,chart:.34,duration:1.3})
@@ -210,7 +212,7 @@
   }
   function scheduleResize(){
     if(resizeFrame)return;
-    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()});
+    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;try{resize()}catch{/* Keep the current frame. */}});
   }
   new ResizeObserver(scheduleResize).observe(scene);
   coarse.addEventListener('change',scheduleResize);
