@@ -60,7 +60,7 @@ jobs:
           satin=mat('Satin glass 1.46',(.82,.91,.97),.25,transmission=.82,ior=1.46)
           paper=mat('Ivory document',(.88,.86,.81),.69)
           metal=mat('Brushed aluminium',(.61,.67,.75),.29,.94)
-          p=metal.node_tree.nodes['Principled BSDF']; p.inputs['Anisotropic IOR Level'].default_value=.55
+          p=metal.node_tree.nodes['Principled BSDF']; p.inputs['Anisotropic'].default_value=.55
           ink=mat('Midnight ink',(.012,.035,.075),.46)
           blue=mat('Sapphire enamel',(.014,.075,.28),.24,.15)
           backdrop=mat('Studio backdrop',(.62,.67,.73),.66)
