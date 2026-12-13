@@ -113,3 +113,19 @@
  .service-object {width:min(96%,480px)}
  .service-page .service-map {border-radius:20px}
 }
+
+/* Carry the existing ledger identity across the five service destinations. */
+@media screen {
+ .service-page :is(h1,h2,h3){min-width:0;overflow-wrap:break-word;text-wrap:balance;letter-spacing:-.04em}
+ .service-page .service-hero{grid-template-columns:minmax(0,55fr) minmax(0,42fr)}
+ .service-page .service-hero h1{font-size:clamp(2.2rem,10.5cqw,5.25rem);line-height:1.06}
+ .service-page .service-hero .lead{line-height:1.55;max-width:42ch}
+ .service-page .service-hero .btn{min-height:52px}
+ .service-page .service-page-card{box-shadow:none}
+ .service-page :is(summary,.service-neighbors a,.service-breadcrumbs a){min-height:44px}
+ .service-page :is(a,button,summary,input,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+}
+@media screen and (max-width:900px){
+ .service-page .service-hero{grid-template-columns:minmax(0,1fr)}
+ .service-page .service-hero h1{font-size:clamp(2.1rem,8vw,3.5rem)}
+}

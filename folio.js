@@ -1,11 +1,15 @@
 // Orthographic projection of a rotating stack. Each sheet has its own edge and surface.
 (() => {
   const scene = document.getElementById('scene');
-  if (!scene || !window.gsap) return;
+  if (!scene || !window.gsap || !window.ResizeObserver || !window.IntersectionObserver) return;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx || !window.Path2D || !ctx.roundRect) return;
   const button = document.getElementById('replay');
+  if (!button) return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const root=document.documentElement;
+  const dataSaver=()=>root.classList.contains('economy') || navigator.connection?.saveData === true;
   const sheet = new Path2D();
   sheet.roundRect(-243,-187,486,374,29);
   const state = {spread:.87, turn:0, seal:1};
@@ -79,45 +83,64 @@
     }
   }
   function resize(){
-    canvas.width=Math.min(1520,Math.ceil(scene.clientWidth*Math.min(devicePixelRatio,2)));
-    canvas.height=canvas.width*.95;
+    const width=Math.max(1,Math.min(1920,Math.ceil(scene.clientWidth*Math.min(devicePixelRatio||1,2.5))));
+    const height=Math.round(width*.95);
+    if(canvas.width===width && canvas.height===height) return;
+    canvas.width=width;
+    canvas.height=height;
     draw();
   }
-  resize();
   canvas.className='folio';
   canvas.setAttribute('aria-hidden','true');
   scene.prepend(canvas);
   scene.classList.add('interactive');
-  new ResizeObserver(resize).observe(scene);
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=true,paused=false,drag;
+  resize();
+  let resizeFrame=0;
+  new ResizeObserver(()=>{
+    if(resizeFrame) return;
+    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()});
+  }).observe(scene);
+  let visible=false,paused=false,drag;
   const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:draw,defaults:{ease:'power2.inOut'}})
     .to(state,{spread:1,turn:.24,duration:1.9})
     .to(state,{spread:0,turn:0,seal:0,duration:2.6})
     .to(state,{seal:1,duration:.65,ease:'back.out(2)'})
     .to(state,{spread:.87,turn:0,duration:2.8},'+=1.45');
   function sync(){
-    const still=reduced.matches||document.documentElement.classList.contains('economy');
-    loop.paused(still||paused||!visible||document.hidden||!!drag);
+    const still=reduced.matches||dataSaver();
+    loop.paused(still||paused||!visible||document.hidden||!!drag?.active);
     if(still) loop.time(0);
     button.hidden=still;
-    button.classList.toggle('running',!paused);
+    button.classList.toggle('running',!paused&&!still);
+    button.setAttribute('aria-pressed',String(!paused&&!still));
     button.title=paused?'Включить анимацию':'Приостановить анимацию';
     button.setAttribute('aria-label',button.title);
   }
   button.onclick=()=>{paused=!paused;sync()};
   canvas.onpointerdown=e=>{
-    if(button.hidden||!e.isPrimary)return;
-    drag={x:e.clientX,time:loop.time()};
-    canvas.setPointerCapture(e.pointerId);
-    sync();
+    if(button.hidden||!e.isPrimary||e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,time:loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
+    if(drag.active){canvas.setPointerCapture(e.pointerId);sync()}
   };
   canvas.onpointermove=e=>{
-    if(drag) loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+(e.clientX-drag.x)*8/canvas.clientWidth));
+    if(!drag||drag.pointer!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.active){
+      if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
+      drag.active=true;canvas.setPointerCapture(e.pointerId);sync();
+    }
+    loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*8/Math.max(1,canvas.clientWidth)));
   };
-  canvas.onlostpointercapture=()=>{drag=null;sync()};
+  function endDrag(){drag=null;sync()}
+  canvas.onlostpointercapture=endDrag;
+  canvas.onpointercancel=endDrag;
+  canvas.onpointerup=endDrag;
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',sync);
+  navigator.connection?.addEventListener?.('change',sync);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pageshow',sync);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(scene);
   sync();
 })();
