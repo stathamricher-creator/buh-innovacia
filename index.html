@@ -76,7 +76,7 @@
     ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   root.classList.toggle('economy', navigator.connection?.saveData === true);
 })();
-</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=7753a6bd52d2" crossorigin="anonymous" integrity="sha384-A4i+FzJ6xlRx37aoaDR8gGyAy6jE8zVWRD1oY6vRM0/Qa7gpnmHoyoXlyQbgIsEG"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
+</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=73024675e1f1" crossorigin="anonymous" integrity="sha384-n15oUMIy7kqe09XhngiTCi/J0Yzj2xIxQJfkwNLJeI6PlVX116lRsgkA/fbdJney"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
   <header class="topbar wrap">
     <a class="brand" href="#top"><img class="sign" src="./media/logo.webp?v=69ee213bf472" alt="" width="39" height="39"><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
     <nav class="nav" aria-label="Основное меню"><a href="#services">Услуги</a><a href="#advantages">Как работаем</a><a href="#about">О компании</a><a href="#faq">Вопросы</a><a href="#max">Контакты</a></nav>
@@ -95,20 +95,24 @@
 <div class="opening">
   <svg class="tide" aria-hidden="true" viewBox="0 0 1600 850" preserveAspectRatio="none">
     <defs>
-      <linearGradient id="tideColor" x1="0" x2="1" y1=".5" y2=".6">
-        <stop stop-color="#7bd0ff" stop-opacity=".18"/><stop offset=".18" stop-color="#fff" stop-opacity=".38"/><stop offset=".48" stop-color="#5184ff" stop-opacity=".19"/><stop offset=".84" stop-color="#f8ffff" stop-opacity=".84"/><stop offset="1" stop-color="#7393ff" stop-opacity=".24"/>
+      <linearGradient id="tideColor">
+        <stop stop-color="#3587ed"/><stop offset=".23" stop-color="#648ffb" stop-opacity=".16"/>
+        <stop offset=".58" stop-color="#3b81e9"/><stop offset="1" stop-color="#fff"/>
       </linearGradient>
-      <linearGradient id="liquid" x1=".42" y1=".51" x2=".49" y2=".62">
-        <stop stop-color="#a8d7ff" stop-opacity=".02"/><stop offset=".38" stop-color="#65abff" stop-opacity=".17"/><stop offset=".78" stop-color="#d0edff" stop-opacity=".6"/><stop offset=".99" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/>
-      </linearGradient>
-      <path id="line" d="M-50 600 C410 930 772 490 1080 529 S1518 421 1690 141"/>
+      <path id="thread" d="M-200 510C395 1135 885 235 1230 465S1575 182 1820 70"/>
+      <g id="weave" fill="none" stroke="url(#tideColor)" stroke-width="1.25">
+        <use href="#thread"/>
+        <use href="#thread" transform="rotate(1 1090 520)"/>
+        <use href="#thread" transform="rotate(2 1090 520)"/>
+        <use href="#thread" transform="rotate(3 1090 520)"/>
+      </g>
     </defs>
-    <path d="M-40 511 C500 1064 888 262 1210 405 Q1470 515 1690 0 L1690 274 C1240 907 740 540 506 703 Q173 834 -40 622Z" fill="url(#liquid)"/>
-    <path d="M-50 600 C410 930 772 490 1080 529 S1518 421 1690 141 Q1550 585 1180 590 C820 564 348 924 -50 622Z" fill="url(#tideColor)"/>
-    <g fill="none" stroke="#fff">
-      <use href="#line" opacity=".8" stroke-width="2"/><use href="#line" y="12" opacity=".52"/><use href="#line" y="23" opacity=".42"/>
-      <path d="M-20 720 C465 1030 637 565 1033 551 S1394 268 1630 334" opacity=".78"/>
-      <path d="M-70 563 C360 991 931 435 1220 490 S1590 260 1690 100" opacity=".55"/>
+    <g opacity=".56">
+      <use href="#weave" transform="rotate(-8 1090 520)"/>
+      <use href="#weave" transform="rotate(-4 1090 520)"/>
+      <use href="#weave"/>
+      <use href="#weave" transform="rotate(4 1090 520)"/>
+      <use href="#weave" transform="rotate(8 1090 520)"/>
     </g>
   </svg>
   <section class="hero wrap" aria-labelledby="heroTitle">
@@ -129,6 +133,16 @@
           data-mp4="./media/report.mp4?v=4ee71ff4854f" data-webm="./media/report.webm?v=8fb3e74b7584"
           data-dark-mp4="./media/report-dark.mp4?v=81d9200a5b42" data-dark-webm="./media/report-dark.webm?v=f8f3d562c096"></video>
       </div>
+      <svg class="orbit" aria-hidden="true" viewBox="0 0 840 720" fill="none">
+        <g transform="rotate(-26 420 360)">
+          <ellipse cx="420" cy="360" rx="429" ry="265" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="2 8"/>
+          <ellipse cx="420" cy="360" rx="399" ry="242" stroke="white" stroke-opacity=".85" stroke-width="2"/>
+          <path d="M21 360a399 242 0 0 1 199-210M819 360a399 242 0 0 1-199 210" stroke="currentColor" stroke-opacity=".48" stroke-width="2"/>
+          <g fill="currentColor" stroke="white" stroke-width="3">
+            <circle cx="21" cy="360" r="7"/><circle cx="819" cy="360" r="7"/>
+          </g>
+        </g>
+      </svg>
       <button type="button" id="replay" class="icon-btn" hidden aria-label="Включить анимацию" title="Включить анимацию">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4 20 12 7 20Z"/><path class="pause" d="M8 5v14M16 5v14"/></svg>
       </button>

@@ -3,13 +3,15 @@
 .service-breadcrumbs a,.service-neighbors a {display:inline-flex;align-items:center;min-height:44px}
 .service-hero {display:grid;grid-template-columns:55% minmax(0,1fr);align-items:center;gap:3%;padding-block:clamp(36px,4vw,70px) clamp(58px,6vw,106px)}
 .service-hero>div:first-child {container-type:inline-size}
-.service-hero h1 {font-size:min(11.04cqw,5.25rem);letter-spacing:-.043em;line-height:1.04;font-weight:555}
+.service-hero h1 {font-size:min(11.04cqw,5.25rem);letter-spacing:-.052em;line-height:1.04;font-weight:595}
 .service-hero .eyebrow {display:none}
 .service-hero .lead {max-width:40ch;margin-top:24px}
 .object-stage {position:relative;isolation:isolate}
 .object-stage::before {content:"";position:absolute;inset:23% 2%;z-index:-1;
  transform:rotate(-26deg);border-radius:50%;border:1px solid var(--ice);
  box-shadow:inset 0 16px 70px var(--ice),0 28px 50px #0555ce1c}
+.object-stage::after {content:"";position:absolute;inset:15% 0;z-index:-1;
+ transform:rotate(-26deg);border-radius:50%;border:1px dashed var(--low)}
 .object-stage .drop {position:absolute}
 .object-stage .drop-a {left:15%;top:16%}
 .object-stage .drop-b {top:87%;right:22%}
@@ -30,7 +32,7 @@
 .service-page-card p,.service-steps p {color:var(--quiet)}
 .service-steps {padding:0;list-style:none;counter-reset:step}
 .service-steps li {display:flex;align-items:center;border-top:1px solid var(--line);gap:clamp(16px,3vw,44px);padding:24px 0}
-.service-steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);color:var(--blue);font-weight:540;background:var(--glaze);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
+.service-steps li::before {counter-increment:step;content:counter(step,decimal-leading-zero);color:white;font-weight:560;background:var(--sapphire);box-shadow:var(--cta-shadow);border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
 .service-steps li div {display:grid;grid-template-columns:2fr 3fr;gap:6%;flex:1}
 .service-steps h3 {margin:0}
 .service-faq {display:grid;grid-template-columns:40% 55%;gap:5%}
