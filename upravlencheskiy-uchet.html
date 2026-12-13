@@ -29,10 +29,10 @@
     })();
   </script>
   <link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./main.css?v=005e5a46f612" crossorigin="anonymous" integrity="sha384-84UAc8Zbg5Hii7aF9dKGWqrEgBkDopa6r6tOXFjVtg6hZuIZ8YDuaqF2qP07YYEs">
-  <link rel="stylesheet" href="./service-page.css?v=d0a3db6db496" crossorigin="anonymous" integrity="sha384-fnBjAK7DLcb+Q6t3CAMZm4u+3LVLfXaQ2J4PQ6rh53kH/lEWdd9m7pF6iBygvg/N">
+  <link rel="stylesheet" href="./main.css?v=fd192c35c1e1" crossorigin="anonymous" integrity="sha384-GDeoISCMgOdkF7563OA8fd1cMYiT9wpfipztQjIEHUbCkvUgvs7L4CBvtBUisOeF">
+  <link rel="stylesheet" href="./service-page.css?v=c00ef0516d1d" crossorigin="anonymous" integrity="sha384-V06b2DIElO1897jLDPDV7/2U+iS9S2WQC9W3516MHIOUsniWgXVj0K12KrR2NOV7">
   <script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script>
-  <script src="./theme.js?v=59f520f422c4" defer crossorigin="anonymous" integrity="sha384-wsR8UTCVHVFdmrUt5E6wzRiuSZKK8tf0zwlBdDb1mwmlHHaappE/V2LyfmQnrkiF"></script>
+  <script src="./theme.js?v=91c14daa2a02" defer crossorigin="anonymous" integrity="sha384-MOBPz9LUvRe1LKGea9HgxjVWU8DSYSyQHMRLKbaFmr+7GTbph1QpUDz+johfhNH4"></script>
   <script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script>
   <script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script>
   <noscript><style>#theme{display:none!important}</style></noscript>
@@ -108,9 +108,9 @@
         <figcaption>Платёжный календарь<span class="sample">Пример</span></figcaption>
         <svg viewBox="0 0 420 154" role="img" aria-label="Остаток на 10 июня составляет 30 000 ₽. Платёж 45 000 ₽ создаёт разрыв 15 000 ₽. Поступление 35 000 ₽ закрывает его.">
       <text x="6" y="19">Остаток, тыс. ₽</text>
-      <path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
+      <rect class="diagram-gap-zone" x="10" y="80" width="400" height="57" rx="4"/><path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
       <path d="M65 39.5L211 100.25L350 53" class="pen"/>
-      <g class="ink"><circle cx="65" cy="39.5" r="5"/><circle cx="211" cy="100.25" r="5"/><circle cx="350" cy="53" r="5"/></g>
+      <g class="diagram-ok"><circle cx="65" cy="39.5" r="6"/><circle cx="350" cy="53" r="6"/></g><circle class="diagram-deficit" cx="211" cy="100.25" r="6"/>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
         <rect class="diagram-pending" x="225" y="111" width="147" height="25" rx="6"/><text x="232" y="129" class="diagram-pending-text">−15 · разрыв</text>
       </g>
@@ -163,13 +163,14 @@
       </div>
     </section>
     <nav class="service-page-section service-neighbors" aria-labelledby="serviceNeighborsTitle">
-      <h2 id="serviceNeighborsTitle">Другие услуги</h2>
+      <div class="related-heading"><h2 id="serviceNeighborsTitle">Другие услуги</h2><p>Если задача затрагивает несколько участков учёта, посмотрите, какой результат предусмотрен по смежным направлениям.</p></div>
       <ul>
-          <li><a href="./vosstanovlenie-ucheta.html" data-source-link>Восстановление бухучёта</a></li>
-          <li><a href="./buhgalterskoe-obsluzhivanie.html" data-source-link>Бухгалтерское обслуживание</a></li>
-          <li><a href="./kadrovoe-obsluzhivanie.html" data-source-link>Кадровое обслуживание</a></li>
-          <li><a href="./registraciya-ooo-ip.html" data-source-link>Регистрация ООО и ИП</a></li>
+          <li><a href="./vosstanovlenie-ucheta.html" data-source-link><svg class="result-icon optical-mini" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false"><rect x="6" y="4" width="22" height="27" rx="4" class="mini-depth"/><rect x="4" y="2" width="22" height="27" rx="4" class="mini-paper"/><path d="M9 8h12M9 12h10M9 16h6" class="mini-ink"/><circle cx="25" cy="23" r="10" class="mini-depth"/><circle cx="25" cy="21" r="10" class="mini-blue"/><circle cx="25" cy="21" r="7" class="mini-paper"/><path d="M20 20a5 5 0 1 1 1 5M18 17l2 3 3-2M25 17v4l3 2" class="mini-ink"/></svg><span><strong>Восстановление бухучёта</strong><small>Восстановленные участки учёта и перечень вопросов, которые ещё требуют действий.</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a></li>
+          <li><a href="./buhgalterskoe-obsluzhivanie.html" data-source-link><svg class="result-icon optical-mini" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false"><rect x="8" y="5" width="21" height="27" rx="4" class="mini-depth"/><rect x="5" y="3" width="21" height="27" rx="4" class="mini-blue"/><rect x="8" y="5" width="18" height="24" rx="3" class="mini-paper"/><path d="M12 11h10M12 15h10M12 19h8" class="mini-ink"/><circle cx="27" cy="25" r="7" class="mini-depth"/><circle cx="27" cy="23.5" r="6.6" class="mini-lime"/><path d="M23.5 23l2.5 2.5 5-6" class="mini-check"/></svg><span><strong>Бухгалтерское обслуживание</strong><small>Текущий учёт, отчётность и сверки в согласованном объёме.</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a></li>
+          <li><a href="./kadrovoe-obsluzhivanie.html" data-source-link><svg class="result-icon optical-mini" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false"><rect x="4" y="8" width="30" height="22" rx="5" class="mini-depth"/><rect x="3" y="5" width="30" height="22" rx="5" class="mini-paper"/><rect x="6" y="9" width="12" height="15" rx="3" class="mini-blue"/><circle cx="12" cy="13" r="3" class="mini-white"/><path d="M8 21Q8 16 12 16Q16 16 16 21Z" class="mini-white"/><path d="M21 12h8M21 16h6M21 20h8" class="mini-ink"/><rect x="12" y="2" width="12" height="5" rx="2" class="mini-lime"/></svg><span><strong>Кадровое обслуживание</strong><small>Оформленные кадровые события и понимание, какие сроки нужно соблюдать.</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a></li>
+          <li><a href="./registraciya-ooo-ip.html" data-source-link><svg class="result-icon optical-mini" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false"><rect x="8" y="6" width="22" height="27" rx="4" class="mini-depth"/><rect x="4" y="3" width="22" height="27" rx="4" class="mini-paper"/><path d="M9 9h12M9 13h12M9 17h8" class="mini-ink"/><circle cx="27" cy="25" r="8" class="mini-depth"/><circle cx="27" cy="23" r="8" class="mini-lime"/><path d="M23 23h8M27 19v8" class="mini-check"/></svg><span><strong>Регистрация ООО и ИП</strong><small>Пакет документов для подачи и понятный порядок следующих действий.</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a></li>
       </ul>
+      <a class="related-overview text-link" href="./#deliverables" data-source-link>Все результаты услуг <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
     </nav>
   </main>
   <footer class="footer wrap">

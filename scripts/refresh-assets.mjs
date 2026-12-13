@@ -3,6 +3,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/prism-acc.webp',
+  'media/prism-hero.webp',
+  'media/prism-hr.webp',
+  'media/prism-management.webp',
+  'media/prism-motion.webp',
+  'media/prism-reg.webp',
+  'media/prism-restore.webp',
+  'media/prism-seal.webp',
+  'media/prism-tabs.webp',
+  'media/studio-board.webp',
+  'media/studio-dates.webp',
+  'media/studio-turn.webp',
   'media/bars-small.webp',
   'media/trend-small.webp',
   'media/ruble-small.webp',
@@ -66,7 +78,7 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });

@@ -1,0 +1,35 @@
+name: Studio 3D look development (artifact only)
+on:
+  push:
+    branches: [design/financial-clarity]
+    paths:
+      - 'scripts/render-studio-preview.py'
+      - '.github/workflows/studio-lookdev.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [calendar, dashboard]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash scripts/install-render-blender.sh
+      - name: Render 12 Cycles frames
+        env:
+          RENDER_DIR: ${{ runner.temp }}/studio-preview
+          SCENE: ${{ matrix.scene }}
+        run: |
+          blender -b -t "$(nproc)" -P scripts/render-studio-preview.py -- "$SCENE"
+          test "$(find "$RENDER_DIR" -name '*.png' | wc -l)" -eq 12
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: studio-${{ matrix.scene }}-frames
+          path: ${{ runner.temp }}/studio-preview/*.png
+          if-no-files-found: error
+          retention-days: 7

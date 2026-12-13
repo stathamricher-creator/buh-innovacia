@@ -8,6 +8,21 @@ from threading import Thread
 from functools import partial
 from playwright.sync_api import sync_playwright
 
+def clean_section(page, selector, filename):
+    # Sticky navigation can obscure the middle of a tall element screenshot.
+    # Keep header in full hero shots; remove only during isolated section capture.
+    # CSSOM mutation does not add a CSP-blocked stylesheet.
+    header=page.locator(".header-wrap").first
+    tabs=page.locator("#workflowControl")
+    if selector.startswith("[data-workflow"): tabs.evaluate("el=>el.style.visibility='hidden'")
+    old=header.evaluate("el=>[el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')]")
+    header.evaluate("el=>el.style.setProperty('visibility','hidden','important')")
+    try:
+        page.locator(selector).screenshot(path=str(filename), animations="disabled")
+    finally:
+        if selector.startswith("[data-workflow"): tabs.evaluate("el=>el.style.removeProperty('visibility')")
+        header.evaluate("(el,old)=>old[0]?el.style.setProperty('visibility',old[0],old[1]):el.style.removeProperty('visibility')",old)
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".motion-review"
 OUT.mkdir(exist_ok=True)
@@ -28,6 +43,31 @@ try:
                     page.evaluate("document.fonts.ready")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
+                    scene=page.locator("#scene")
+                    scene.locator(".prism").wait_for(timeout=10000)
+                    assert scene.locator(".prism-plate").count()==5
+                    assert scene.locator(".prism-coin").is_visible()
+                    if motion=="reduce":
+                        assert scene.locator(".prism-strip").count()==0
+                    elif color=="light":
+                        scene.scroll_into_view_if_needed()
+                        scene.locator(".prism-strip").wait_for(state="attached",timeout=10000)
+                        pause=scene.locator("#replay")
+                        pause.click()
+                        assert pause.get_attribute("aria-label")=="Включить анимацию"
+                        layer=scene.locator(".prism-plate").first
+                        old=layer.evaluate("el=>getComputedStyle(el).transform")
+                        page.wait_for_timeout(140)
+                        assert layer.evaluate("el=>getComputedStyle(el).transform")==old
+                        box=scene.bounding_box()
+                        x,y=box["x"]+box["width"]*.4,box["y"]+box["height"]*.5
+                        page.mouse.move(x,y)
+                        page.mouse.down()
+                        page.mouse.move(x+box["width"]*.24,y,steps=4)
+                        page.mouse.up()
+                        assert layer.evaluate("el=>getComputedStyle(el).transform")!=old
+                        pause.click()
+                        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT / (name+"-hero.png")), animations="disabled")
                     report=page.locator("#report")
                     button=page.locator("#sortPapers")
@@ -40,6 +80,28 @@ try:
                     report.screenshot(path=str(OUT / (name+"-report.png")), animations="disabled")
                     button.click()
                     assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    board=page.locator("#clarityBoard")
+                    board.scroll_into_view_if_needed()
+                    for key,minimum in (("gap","−20 000 ₽"),("early","40 000 ₽"),("later","40 000 ₽"),("gap","−20 000 ₽")):
+                        pick=board.locator('[data-clarity-pick="'+key+'"]')
+                        pick.click()
+                        panel=board.locator('[data-clarity-panel="'+key+'"]')
+                        assert panel.is_visible(), (name,key)
+                        assert pick.get_attribute("aria-pressed")=="true"
+                        assert minimum in panel.locator(".clarity-totals").inner_text()
+                        assert "80 000 ₽" in panel.locator(".clarity-totals").inner_text()
+                        assert board.locator("[data-clarity-panel]:visible").count()==1
+                    clean_section(page,"#clarityBoard",OUT / (name+"-cashflow.png"))
+                    assert page.locator(".finance-orbit-art").count()==1
+                    page.locator(".finance-orbit-art").scroll_into_view_if_needed()
+                    page.locator('[data-studio="board"][data-ready]').wait_for(state="attached",timeout=6000)
+                    clean_section(page,".finance-orbit-art",OUT / (name+"-finance-object.png"))
+                    page.locator("#formats").scroll_into_view_if_needed()
+                    clean_section(page,"#formats",OUT / (name+"-formats.png"))
+                    delivery=page.locator("#deliverables")
+                    delivery.scroll_into_view_if_needed()
+                    assert delivery.locator(".delivery-list a").count()==5
+                    clean_section(page,"#deliverables",OUT / (name+"-deliverables.png"))
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()
                     quiz.locator('input[name="answer"]').first.check()
@@ -52,20 +114,55 @@ try:
                         page.locator('[data-pick-workflow="'+key+'"]').click()
                         page.wait_for_function("key => [...document.querySelectorAll('[data-pick-workflow]')].find(el => el.dataset.pickWorkflow === key).getAttribute('aria-pressed') === 'true'", arg=key)
                         page.wait_for_timeout(600 if motion=="no-preference" else 60)
+                        art=page.locator('[data-workflow="'+key+'"] .chapter-cover')
+                        art.scroll_into_view_if_needed()
+                        art.locator('[data-product="'+key+'"]').wait_for(state="attached",timeout=6000)
+                        if color=="light" and motion=="no-preference":
+                            clean_section(page,'[data-workflow="'+key+'"] .chapter-cover',OUT / (name+"-product-"+key+".png"))
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
-                    page.locator("#advantages").screenshot(path=str(OUT / (name+"-process.png")), animations="disabled")
+                    clean_section(page,"#advantages",OUT / (name+"-process.png"))
+                    page.locator(".studio-calendar").scroll_into_view_if_needed()
+                    page.locator('[data-studio="dates"][data-ready]').wait_for(state="attached",timeout=6000)
+                    if motion=="reduce":
+                        assert not page.locator(".turn-strip").count()
+                    elif not page.evaluate("document.documentElement.classList.contains('economy')"):
+                        page.locator(".studio-calendar .turn-strip").wait_for(state="attached",timeout=6000)
+                    clean_section(page,".studio-calendar",OUT / (name+"-calendar-object.png"))
                     if motion=="reduce":
                         assert page.locator("#replay").is_hidden()
                     assert not errors, (name, errors)
                     for slug in ("buhgalterskoe-obsluzhivanie.html","kadrovoe-obsluzhivanie.html","upravlencheskiy-uchet.html","vosstanovlenie-ucheta.html","registraciya-ooo-ip.html"):
                         page.goto(url+slug, wait_until="load")
                         page.locator("#serviceTitle").wait_for()
+                        page.locator(".service-object[data-product]").wait_for(state="attached",timeout=6000)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (name, slug)
                         assert page.locator(".service-outcome").count()==1
+                        assert page.locator(".service-neighbors li a").count()==4
+                        assert page.locator(".related-overview").get_attribute("href")=="./#deliverables"
                         page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
                     assert not errors, (name, errors)
                     page.close()
+            # Additional narrow/tablet and no-JS checks for the new chapters.
+            for width in (320,768):
+                page=browser.new_page(viewport={"width":width,"height":900}, has_touch=True, reduced_motion="reduce")
+                page.goto(url,wait_until="load")
+                board=page.locator("#clarityBoard")
+                board.scroll_into_view_if_needed()
+                assert board.locator("[data-clarity-panel]:visible").count()==1
+                board.locator('[data-clarity-pick="early"]').focus()
+                page.keyboard.press("Enter")
+                assert board.locator("#clarity-early").is_visible()
+                assert page.evaluate("""() => [...document.querySelectorAll('.clarity-board,.clarity-totals,.clarity-balances,.formats-spread article,.delivery-list,.delivery-list a')].filter(e=>e.getClientRects().length).every(e=>e.scrollWidth<=e.clientWidth+2)"""), (engine,width)
+                board.screenshot(path=str(OUT / f"{engine}-{width}-cashflow.png"),animations="disabled")
+                page.close()
+            page=browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
+            page.goto(url,wait_until="load")
+            assert page.locator(".clarity-options").is_hidden()
+            assert page.locator("[data-clarity-panel]:visible").count()==3
+            assert page.locator("#formats a").count()==2
+            assert page.locator("#deliverables .delivery-list a:visible").count()==5
+            page.close()
             browser.close()
 finally:
     server.shutdown()
