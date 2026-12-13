@@ -4,60 +4,65 @@ const root = document.documentElement;
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const desktop = matchMedia('(min-width: 901px)');
-// Data saving limits transfers, not low-cost CSS effects. Respect the system
-// motion preference unless a visitor explicitly enables motion on this page.
-let motionOverride = false;
-const reduceEffects = () => reduced.matches && !motionOverride;
-function syncMotionPreference() {
-  root.dataset.motion = reduceEffects() ? 'off' : 'on';
-}
-syncMotionPreference();
+const reduceEffects = () => reduced.matches || root.classList.contains('economy');
 const guide = $('workGuide');
 const controls = $('workflowControl');
 const tabs = Array.from(document.querySelectorAll('[data-pick-workflow]'));
 const panels = new Map(Array.from(document.querySelectorAll('[data-workflow]'), el => [el.dataset.workflow, el]));
-let active = 'acc';
-function pick(key, announce = false) {
+let active;
+function selectService(key, announce = false) {
+  if (!panels.has(key)) return;
+  const changed = key !== active;
+  active = key;
+  if (changed) {
+    for (const tab of tabs) {
+      const match = tab.dataset.pickWorkflow === key;
+      tab.setAttribute('aria-pressed', String(match));
+      if (match && !desktop.matches) {
+        const rail = tab.parentElement;
+        rail.scrollTo({left:tab.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,behavior:reduceEffects()?'instant':'smooth'});
+      }
+    }
+  }
+  if (announce) $('workflowStatus').textContent = panels.get(key).querySelector('h3').textContent;
+}
+function goToService(key, focus=false) {
   const panel = panels.get(key);
   if (!panel) return;
-  active = key;
-  for (const [service, detail] of panels) {
-    detail.open = service === key;
-    detail.classList.toggle('workflow-switching', service === key && announce && !reduceEffects());
-  }
-  for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.pickWorkflow === key));
-  if (announce) $('workflowStatus').textContent = panel.querySelector('h3').textContent;
+  selectService(key, true);
+  if (focus) panel.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start',behavior:reduceEffects()?'instant':'smooth'});
 }
-function syncService() {
-  const id = location.hash.slice(1);
-  const anchoredPanel = $(id)?.closest('[data-workflow]');
-  const key = id === 'buhgalterskoe-obsluzhivanie' ? 'acc' : anchoredPanel?.dataset.workflow;
+function syncService(){
+  const target=$(location.hash.slice(1));
+  const key=target?.id==='buhgalterskoe-obsluzhivanie'?'acc':target?.closest('[data-workflow]')?.dataset.workflow;
   if (!key) return;
-  pick(key);
-  const inner = $(id)?.closest('.work-contents');
-  if (inner) inner.open = true;
-  if (desktop.matches) requestAnimationFrame(() => guide.scrollIntoView({ block: 'start' }));
-  else requestAnimationFrame(() => panels.get(key).scrollIntoView({ block: 'start' }));
+  const inner=target.closest('.work-contents');
+  if (inner) inner.open=true;
+  requestAnimationFrame(()=>goToService(key));
 }
-for (const tab of tabs) tab.addEventListener('click', () => {
-  const key = tab.dataset.pickWorkflow;
-  pick(key, true);
-});
-for (const [key, detail] of panels) detail.addEventListener('toggle', () => {
-  if (!detail.open || desktop.matches || key === active) return;
-  pick(key, true);
-  // Collapsing a previous service can move the newly opened heading above the viewport.
-  requestAnimationFrame(() => {
-    if (desktop.matches || !detail.open || key !== active) return;
-    const rect = detail.getBoundingClientRect();
-    if (rect.top < 78 || rect.top > innerHeight / 3) detail.scrollIntoView({block:'start'});
-  });
-});
+for (const tab of tabs) tab.addEventListener('click',e=>goToService(tab.dataset.pickWorkflow,e.detail===0));
 guide.classList.add('workflow-enhanced');
-controls.hidden = false;
-if (desktop.matches) pick(active);
-window.addEventListener('hashchange', syncService);
-desktop.addEventListener('change', () => pick(active));
+controls.hidden=false;
+let pending=false;
+function updateIndex(){
+  pending=false;
+  const line=Math.min(innerHeight*.44,desktop.matches?340:295);
+  let current='acc';
+  for(const [key,panel] of panels) {
+    if(panel.getBoundingClientRect().top>line) break;
+    current=key;
+  }
+  selectService(current);
+}
+function scheduleIndex(){
+  if(!pending){ pending=true;requestAnimationFrame(updateIndex); }
+}
+window.addEventListener('scroll',scheduleIndex,{passive:true});
+window.addEventListener('resize',scheduleIndex);
+window.addEventListener('hashchange',syncService);
+new ResizeObserver(scheduleIndex).observe(guide);
+updateIndex();
 syncService();
 const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
 const canSendLead=!leadForm.hidden;
@@ -228,6 +233,7 @@ const toggle = $('sortPapers');
 toggle.hidden = false;
 toggle.addEventListener('click', () => {
   const sorted = report.classList.toggle('sorted');
+  report.dispatchEvent(new Event('reportchange'));
   report.querySelector('.papers').setAttribute('aria-hidden', String(sorted));
   report.querySelector('.summary-print').setAttribute('aria-hidden', String(!sorted));
   report.setAttribute('aria-labelledby', sorted ? 'summaryTitle' : 'reportTitle');
@@ -255,177 +261,131 @@ for (const list of document.querySelectorAll('.checklists details')) {
 }
 
 const scene = $('scene');
+if (scene.classList.contains('interactive')) return;
 const film = scene.querySelector('video');
 const replay = $('replay');
 const codecs = [
-  ['mp4', 'video/mp4; codecs="avc1.640028"'],
+  ['mp4', 'video/mp4; codecs="avc1.64001f"'],
   ['webm', 'video/webm; codecs="vp9"'],
 ].filter(([, type]) => film.canPlayType(type));
-if (!codecs.length) codecs.push(['mp4', 'video/mp4'], ['webm', 'video/webm']);
-let inView = false, userPaused = false, format = 0, theme;
-let watchdog, attempt = 0, blocked = false, exhausted = false;
-let scrollQueued = false;
-const eligible = () => !reduceEffects() && !document.hidden && inView && !userPaused;
-film.muted = film.defaultMuted = film.playsInline = true;
-film.setAttribute('muted', '');
-film.setAttribute('playsinline', '');
-film.setAttribute('webkit-playsinline', '');
+let inView = false;
+let userPaused = false;
+let format = 0;
+let theme;
+let watchdog, attempt = 0;
+
+// The same six seconds at 12 fps for browsers that disallow inline playback.
+const canvas = document.createElement('canvas');
+canvas.width = 336;
+canvas.height = 288;
+const ctx = canvas.getContext('2d');
+const sheet = new Image();
+let frame = 0, tick, failed = false;
 function showControl(playing) {
-  replay.hidden = false;
+  replay.hidden = reduceEffects() || failed;
   replay.classList.toggle('running', playing);
-  replay.title = playing ? 'Приостановить анимацию'
-    : reduceEffects() ? 'Включить анимации сайта'
-    : blocked || exhausted ? 'Запустить видео высокого качества' : 'Включить анимацию';
+  replay.title = playing ? 'Приостановить анимацию' : 'Включить анимацию';
   replay.setAttribute('aria-label', replay.title);
-}
-function showPoster(animate) {
-  scene.classList.remove('has-frame');
-  scene.classList.toggle('motion-poster', animate && eligible());
-  showControl(false);
 }
 function releaseFilm() {
   scene.classList.remove('has-frame');
-  film.autoplay = false;
-  film.pause();
   if (film.hasAttribute('src')) {
     film.removeAttribute('src');
     film.load();
   }
 }
-function nextFormat(id) {
-  if (id !== attempt) return;
-  ++attempt;
-  clearTimeout(watchdog);
-  format++;
-  releaseFilm();
-  if (format >= codecs.length) exhausted = true;
-  updateMotion();
-}
-function revealFilm() {
-  if (!eligible() || film.paused || film.readyState < 2 || blocked || exhausted) return;
-  scene.classList.remove('motion-poster');
-  scene.classList.add('has-frame');
+function drawFrames() {
+  const url = film.getAttribute('data-' + theme + 'frames');
+  if (sheet.getAttribute('src') !== url) {
+    sheet.src = url;
+    return;
+  }
+  if (!sheet.complete || !sheet.naturalWidth || !ctx) return;
+  if (!canvas.isConnected) film.after(canvas);
+  const start = performance.now() - frame * 1000 / 12;
+  function paint() {
+    frame = Math.floor((performance.now() - start) * 12 / 1000) % 72;
+    const {width:w, height:h} = canvas;
+    ctx.drawImage(sheet, frame%8*w, Math.floor(frame/8)*h, w,h, 0,0,w,h);
+    tick = setTimeout(paint, 1000 / 12);
+  }
+  paint();
   showControl(true);
+}
+sheet.onload = () => updateMotion();
+sheet.onerror = () => {
+  failed = true;
+  canvas.remove();
+  showControl(false);
+};
+function fallback() {
+  format = codecs.length;
+  releaseFilm();
+  updateMotion();
 }
 function updateMotion() {
   const id = ++attempt;
   clearTimeout(watchdog);
+  clearTimeout(tick);
   const nextTheme = root.dataset.theme === 'dark' ? 'dark-' : '';
-  if (theme !== nextTheme) {
-    theme = nextTheme;
-    format = 0;
-    blocked = exhausted = false;
+  if (theme !== nextTheme || reduceEffects()) {
+    canvas.remove();
     releaseFilm();
+    failed = false;
   }
-  if (!eligible()) {
-    film.autoplay = false;
+  theme = nextTheme;
+  if (reduceEffects() || failed || document.hidden || !inView || userPaused) {
     film.pause();
-    if (reduceEffects()) releaseFilm();
-    scene.classList.remove('motion-poster');
     showControl(false);
     return;
   }
-  if (blocked || exhausted) {
-    showPoster(true);
-    return;
-  }
-  // Start CSS motion immediately, including when native video is buffering.
-  if (film.paused || film.readyState < 2) showPoster(true);
-  else revealFilm();
-  film.autoplay = true;
-  film.muted = film.defaultMuted = true;
-  if (!film.hasAttribute('src')) {
-    film.src = film.getAttribute('data-' + theme + codecs[format][0]);
-  }
+  if (!codecs[format]) return drawFrames();
+  film.muted = true;
+  film.playsInline = true;
+  if (!film.hasAttribute('src')) film.src = film.getAttribute('data-' + theme + codecs[format][0]);
+  // Also catch a player which accepts play() but never advances.
   let last = film.currentTime;
   function checkProgress() {
-    if (id !== attempt || !eligible()) return;
-    if (Math.abs(film.currentTime - last) < .001) return nextFormat(id);
+    if (id !== attempt || document.hidden) return;
+    if (film.currentTime === last) return fallback();
     last = film.currentTime;
-    watchdog = setTimeout(checkProgress, 6500);
+    watchdog = setTimeout(checkProgress, 2800);
   }
-  watchdog = setTimeout(checkProgress, 12000);
-  const play = film.play();
-  play?.then(() => { if (id === attempt) revealFilm(); }).catch(error => {
-    if (id !== attempt || !eligible()) return;
-    if (error.name === 'NotAllowedError') {
-      blocked = true;
-      clearTimeout(watchdog);
-      film.autoplay = false;
-      film.pause();
-      showPoster(true);
-    } else if (error.name !== 'AbortError') {
-      nextFormat(id);
-    }
+  watchdog = setTimeout(checkProgress, 5000);
+  film.play().catch(error => {
+    if (id === attempt && error.name !== 'NotSupportedError') fallback();
   });
 }
-film.addEventListener('playing', revealFilm);
-film.addEventListener('timeupdate', revealFilm);
+film.addEventListener('playing', () => {
+  if (film.paused || reduceEffects() || !codecs[format]) return;
+  scene.classList.add('has-frame');
+  showControl(true);
+});
 film.addEventListener('pause', () => {
-  if (film.paused && eligible()) showPoster(true);
+  if (codecs[format] && film.paused) showControl(false);
 });
 film.addEventListener('error', () => {
-  if (!film.error || !film.hasAttribute('src') || blocked || exhausted) return;
-  nextFormat(attempt);
-});
-function readVisibility() {
-  const rect = scene.getBoundingClientRect();
-  const height = window.visualViewport?.height || innerHeight;
-  const visible = rect.bottom > 0 && rect.top < height;
-  if (inView !== visible) {
-    inView = visible;
-    updateMotion();
-  }
-}
-function scheduleVisibility() {
-  if (scrollQueued) return;
-  scrollQueued = true;
-  requestAnimationFrame(() => { scrollQueued = false; readVisibility(); });
-}
-replay.addEventListener('click', () => {
-  if (reduceEffects()) {
-    motionOverride = true;
-    syncMotionPreference();
-  }
-  if (replay.classList.contains('running')) {
-    userPaused = true;
-  } else {
-    userPaused = false;
-    if (blocked || exhausted) {
-      blocked = exhausted = false;
-      format = 0;
-      releaseFilm();
-    }
-  }
-  // Invoke play() directly within a genuine touch gesture.
-  inView = true;
+  if (!film.error || !film.hasAttribute('src')) return;
+  format++;
+  releaseFilm();
   updateMotion();
 });
-window.addEventListener('pageshow', () => { readVisibility(); updateMotion(); });
+replay.addEventListener('click', () => {
+  userPaused = replay.classList.contains('running');
+  updateMotion();
+});
+window.addEventListener('pageshow', updateMotion);
 new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
-const preferenceChanged = () => { syncMotionPreference(); updateMotion(); };
-if (reduced.addEventListener) reduced.addEventListener('change', preferenceChanged);
-else reduced.addListener?.(preferenceChanged);
+reduced.addEventListener('change',updateMotion);
+navigator.connection?.addEventListener?.('change',updateMotion);
 document.addEventListener('visibilitychange',updateMotion);
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(scheduleVisibility,{threshold:[0,.12]}).observe(scene);
-}
-window.addEventListener('scroll', scheduleVisibility, {passive:true});
-window.addEventListener('resize', scheduleVisibility, {passive:true});
-window.visualViewport?.addEventListener('resize', scheduleVisibility, {passive:true});
-readVisibility();
-showControl(false);
-// Touch-friendly entrance effects, independent of hover and of data saving.
-// Never hide content before observation and preserve the reduced-motion option.
-if ('IntersectionObserver' in window) {
-  const entrances = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting || reduceEffects()) continue;
-      entrances.unobserve(entry.target);
-      entry.target.classList.add('mobile-arrival');
-      setTimeout(() => entry.target.classList.remove('mobile-arrival'), 800);
-    }
-  }, {threshold:.08});
-  document.querySelectorAll('.work-entries > details,.quick,.section-intro,.prop,.report,.process-steps,.checklists,.faq-card').forEach(el => entrances.observe(el));
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting && entry.intersectionRatio >= .12;
+    updateMotion();
+  },{threshold:.12}).observe(scene);
+} else {
+  inView = true;
+  updateMotion();
 }
 })();

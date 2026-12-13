@@ -1,3 +1,4 @@
+import { mark } from './marks.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serviceCatalog } from '../service-catalog.mjs';
 import { escapeHtml } from '../views.mjs';
@@ -18,6 +19,7 @@ for (const service of serviceCatalog) {
     provider: { '@type': 'Organization', name: 'БУХ-ИННОВАЦИЯ', url: siteUrl },
   }, null, 2).replaceAll('<', '\\u003c');
   const fields = {
+    art: mark(service.key, 'page'),
     title: escapeHtml(service.name),
     serviceKey: encodeURIComponent(service.key),
     shortName: escapeHtml(service.shortName),
@@ -58,17 +60,20 @@ output('sitemap.xml', sitemap);
 const workflowOrder = ['acc', 'hr', 'management', 'restore', 'reg'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
-const model = key => `<picture class="service-icon"><source media="(max-width: 900px) and (max-resolution: 1.5dppx)" srcset="./media/${key}-small.webp"><img loading="lazy" src="./media/${key}.webp" alt="" width="512" height="512"></picture>`;
 const options = workflows.map(({ key, workflow }) =>
-  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${model(key)}${escapeHtml(workflow.label)}</button>`).join('\n');
-const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
+  `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${mark(key, 'tab')}${escapeHtml(workflow.label)}</button>`).join('\n');
+const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }, index) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
   const contents = (scope ?? visual.map(([title]) => title)).map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
   const legacyAnchor = key === 'reg';
-  return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
-    <summary class="work-summary" id="${workflow.anchor}">${model(key)}${escapeHtml(workflow.label)}</summary>
+  return `  ${aliases}<div class="work-details" tabindex="-1" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
+    <div class="chapter-cover" aria-hidden="true" id="${workflow.anchor}">
+      <div class="chapter-print"></div>
+      ${mark(key, 'row')}
+      <span data-number="${String(index+1).padStart(2,'0')}">${escapeHtml(workflow.label)}</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
@@ -85,7 +90,7 @@ ${steps}
         <button class="text-link share-service"${legacyAnchor ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>`.replace(/^ +$/gm, '');
+  </div>`.replace(/^ +$/gm, '');
 }).join('\n');
 const workflowStart = '<!-- WORKFLOWS START -->';
 const workflowEnd = '<!-- WORKFLOWS END -->';
@@ -104,7 +109,8 @@ ${panels}
 ${workflowEnd}`;
 const rendered = index.replace(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/, () => workflowBlock);
 if (!rendered.includes(workflowBlock)) throw new Error('Missing workflow markers in index.html');
-output('index.html', stampAssets(rendered));
+output('index.html', stampAssets(rendered.replace(/<!-- MARK (loupe|folder|emblem) -->[\s\S]*?<!-- END MARK -->/g,
+  (_,key)=>`<!-- MARK ${key} -->${mark(key,'feature')}<!-- END MARK -->`)));
 
 function output(name, content) {
   const file = new URL(name, root);

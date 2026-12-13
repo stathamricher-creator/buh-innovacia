@@ -30,6 +30,7 @@
   <link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./main.css">
   <link rel="stylesheet" href="./service-page.css">
+  <script src="./gsap.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./attribution.js" defer></script>
   <script src="./site.js" defer></script>
@@ -42,14 +43,7 @@
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
   <div class="header-wrap">
     <header class="topbar wrap">
-      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 44 44" fill="none">
-        <defs>
-          <linearGradient id="brandBlue" x1="0" y1="0" x2=".94" y2=".72"><stop stop-color="#66ceff"/><stop offset=".44" stop-color="#317cff"/><stop offset="1" stop-color="#073edb"/></linearGradient>
-          <linearGradient id="brandRim" x1=".23" y1="0" x2=".76" y2="1"><stop stop-color="#82bcff"/><stop offset=".45" stop-color="#0053ed"/><stop offset="1" stop-color="#112ab9"/></linearGradient>
-        </defs>
-        <g fill="url(#brandRim)"><path d="M4 25 22 33l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 33Q4 32 4 31Z"/><path d="M4 15 22 23l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 23Q4 22 4 21Z"/></g>
-        <path d="M5 10 20 3q2-1 4 0l15 7q3 1 0 3l-15 7q-2 1-4 0L5 13q-3-2 0-3Z" fill="url(#brandBlue)"/>
-      </svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
+      <a class="brand" href="./"><img class="sign" src="./media/logo.webp" alt="" width="39" height="39"><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
       <nav class="nav" aria-label="Основное меню">
         <a href="./#services" data-source-link>Все услуги</a>
         <a href="#service-steps">Как проходит работа</a>
@@ -79,7 +73,7 @@
         </div>
       </div>
       <div class="object-stage" aria-hidden="true">
-        <img class="service-object" width="512" height="512" src="./media/{{serviceKey}}.webp" alt="" fetchpriority="high">
+        {{art}}
         <i class="drop drop-a"></i><i class="drop drop-b"></i>
       </div>
     </section>
