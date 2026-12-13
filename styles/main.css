@@ -102,13 +102,13 @@ svg,img {display:block;max-width:100%;height:auto}
 .workflow-layout {display:grid;align-items:start;gap:7%}
 .workflow-tabs {display:none}
 .workflow-select {counter-reset:services}
-.workflow-tabs button,.work-summary {width:100%;display:flex;align-items:center;gap:18px;min-height:78px;text-align:left;padding-block:18px;font-size:clamp(1.13rem,1.58vw,1.45rem);font-weight:500;letter-spacing:-.034em;line-height:1.22;border-top:1px solid var(--line)}
+.workflow-tabs button {width:100%;display:flex;align-items:center;gap:18px;min-height:78px;text-align:left;padding-block:18px;font-size:clamp(1.13rem,1.58vw,1.45rem);font-weight:500;letter-spacing:-.034em;line-height:1.22;border-top:1px solid var(--line)}
 .workflow-tabs button:last-child,.work-details:last-child {border-bottom:1px solid var(--line)}
-.workflow-tabs button::before,.work-summary::before {counter-increment:services;content:counter(services,decimal-leading-zero);font:400 .86rem var(--mono);color:var(--quiet)}
+.workflow-tabs button::before {counter-increment:services;content:counter(services,decimal-leading-zero);font:400 .86rem var(--mono);color:var(--quiet)}
 .workflow-tabs button::after {content:"";margin-left:auto;width:20px;height:20px;flex:none;background:currentColor;clip-path:polygon(5% 46%,81% 46%,53% 18%,60% 11%,99% 50%,60% 89%,53% 82%,81% 54%,5% 54%);opacity:0}
 .workflow-tabs button:hover {text-decoration:underline;text-underline-offset:.2em}
 .workflow-tabs button[aria-pressed=true]::after {opacity:1}
-.workflow-tabs button[aria-pressed=true],.work-details[open]>.work-summary {color:var(--blue)}
+.workflow-tabs button[aria-pressed=true] {color:var(--blue)}
 .workflow-tabs button[aria-pressed=true] {border-top-color:var(--blue)}
 .work-entries {counter-reset:services;min-width:0}
 .work-guide-panel {display:grid;gap:18px;min-width:0}
@@ -139,11 +139,8 @@ summary:hover,details[open]>summary {color:var(--blue)}
 @media(min-width:901px){
   .workflow-enhanced {grid-template-columns:clamp(268px,26vw,368px) minmax(0,1fr);gap:clamp(18px,2.25vw,40px)}
   .workflow-enhanced .workflow-tabs {display:block;position:sticky;top:106px}
-  .workflow-enhanced .work-summary,.workflow-enhanced .work-details:not([open]) {display:none}
   .workflow-enhanced .work-details {border:0}
 }
-@media(min-width:901px){.workflow-switching .scheme {animation:slide-in .34s var(--ease)}}
-@keyframes slide-in {from {transform:translateY(8px);opacity:.45}to {transform:none;opacity:1}}
 /* Guided contact */
 .chooser-panel,.faq-layout {display:grid;grid-template-columns:43% 50%;gap:7%;align-items:start}
 .chooser-panel h2 {margin:20px 0}
@@ -273,7 +270,6 @@ dialog::backdrop {background:#0e140ecc}
   .hero .lead {padding:0;max-width:41ch}
   .hero-scene {width:min(100%,520px);justify-self:center}
   .hero .eyebrow {margin-bottom:16px}
-  .work-summary {justify-content:start;min-height:68px}
   .work-guide-panel {padding:4px 0 26px}
   .work-guide-panel h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .workflow-layout {display:block}
@@ -301,7 +297,6 @@ dialog::backdrop {background:#0e140ecc}
   .hero-scene {width:100%}
   .section-intro {display:block;margin-bottom:20px}
   .section-intro .text-link {width:max-content;margin-top:6px}
-  .work-summary {font-size:1.11rem;gap:10px}
   .scheme {padding:14px 10px}
   .scheme figcaption {font-size:.96rem}
   .scheme svg {font-size:19px}
@@ -506,13 +501,13 @@ a.text-link:hover,.work-guide-link:hover,.scroll-link:hover,.modal-channel:hover
 .workflow-layout {display:block}
 .workflow-tabs {margin:0}
 .workflow-select {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.workflow-tabs button,.work-summary {position:relative;padding:0;gap:14px;font-weight:535;font-size:clamp(1.05rem,1.43vw,1.4rem);letter-spacing:-.03em;line-height:1.26;border:0}
+.workflow-tabs button {position:relative;padding:0;gap:14px;font-weight:535;font-size:clamp(1.05rem,1.43vw,1.4rem);letter-spacing:-.03em;line-height:1.26;border:0}
 .workflow-tabs button {
  padding:13px 15px;min-height:clamp(88px,7vw,105px);font-size:clamp(1rem,1.32vw,1.2rem);
  background:none;box-shadow:none;border-radius:20px;text-wrap:balance;
  transition:background-color .3s,transform .32s var(--ease),box-shadow .3s
 }
-.workflow-tabs button::before,.work-summary::before {display:none}
+.workflow-tabs button::before {display:none}
 .workflow-tabs button:last-child,.work-details:last-child,.faq-card details:first-child {border:0}
 .workflow-tabs button::after {opacity:.55;width:16px;height:16px;transition:transform .32s var(--ease)}
 .workflow-tabs button[aria-pressed=true]::after {transform:translateX(2px)}
@@ -548,7 +543,7 @@ a.text-link:hover,.work-guide-link:hover,.scroll-link:hover,.modal-channel:hover
  .work-guide-panel>:not(.scheme) {grid-column:1}
  .work-guide-panel .scheme {grid-area:1/2/7/3;align-self:center}
  .workflow-layout.workflow-enhanced {display:grid}
- .workflow-enhanced .work-entries {align-self:stretch;display:grid;align-content:center;padding:clamp(24px,2.6vw,42px)}
+ .workflow-enhanced .work-entries {align-self:start}
  .workflow-enhanced .work-entries>span:empty {position:absolute;top:0}
  .workflow-enhanced .work-guide-panel {grid-template-columns:minmax(0,1fr)}
  .workflow-enhanced .scheme {grid-area:auto;display:grid;grid-template-columns:1.55fr 1fr;gap:12px 5%;align-items:center;padding:20px 24px}
@@ -731,9 +726,6 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  #menu[aria-expanded=true] path:last-child {transform:translate(12px,12px) rotate(-45deg) translate(-12px,-16px)}
  .work-entries {padding:3px 20px}
  .work-guide-panel {padding:4px 4px 24px;gap:16px}
- .work-summary::after {width:23px;height:23px;border-radius:50%;background-color:var(--glaze);box-shadow:0 0 0 3px var(--glaze);margin-right:3px}
- .work-details[open]>.work-summary::after {transform:rotate(45deg) scale(.8)}
- .work-summary {padding-block:11px;gap:14px;min-height:76px;font-size:1.16rem}
  .work-guide-actions {gap:14px;padding-top:6px}
  .work-contents+.work-contents {margin-top:-16px}
  .work-guide-result {margin-top:2px}
@@ -780,7 +772,6 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  #replay {top:0;right:1%}
  .section-intro {margin-bottom:18px}
  .work-entries {padding:3px 15px}
- .work-summary {font-size:clamp(1rem,4.35vw,1.24rem);gap:10px}
  .service-icon {width:clamp(46px,13vw,60px)}
  .work-guide-panel {padding-inline:1px}
  .work-guide-actions {gap:10px}
@@ -860,10 +851,8 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .contact-phone strong {font-size:1.11rem}
  .contact-phone span {font-size:var(--caption)}
  .contact-phone {padding:11px 9px}
- .work-summary {font-size:.96rem;gap:8px}
  .service-icon {width:40px}
  .work-entries {padding-inline:12px}
- .work-summary::after {width:20px;height:20px}
  .report {padding-inline:14px}
  .report-top {font-size:.86rem}
  .checklists,.faq-layout .faq-card {padding-inline:13px}
@@ -905,8 +894,7 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media(prefers-reduced-motion:no-preference){
  html:not(.economy) {scroll-behavior:smooth}
- .workflow-switching .scheme .pen {animation:ink-in .82s .12s both}
- .workflow-switching .work-guide-panel,dialog[open],.menu-pop:not([hidden]),#chooserResult:not([hidden]),.work-contents[open]>:not(summary) {animation:surface .42s var(--ease)}
+ dialog[open],.menu-pop:not([hidden]),#chooserResult:not([hidden]),.work-contents[open]>:not(summary) {animation:surface .42s var(--ease)}
  .progress i.current {animation:progress .4s var(--ease);transform-origin:left}
  ::view-transition-old(root) {animation:theme-fade .32s ease-in both}
  ::view-transition-new(root) {animation:theme-fade .42s ease-out reverse both}
@@ -916,7 +904,6 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @keyframes enter {from {opacity:.52;transform:translateY(15px)}}
 @keyframes arrive {from {opacity:.48;translate:0 18px;rotate:-5deg;scale:.97}}
 @keyframes progress {from {transform:scaleX(0)}}
-@keyframes ink-in {from {stroke-dasharray:0 500} to {stroke-dasharray:500 500}}
 @media(prefers-reduced-transparency:reduce) {
  :root {--pane:var(--sheet);--lens:var(--sheet);--glaze:var(--wash);--ice:transparent}
  body * {-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -981,7 +968,7 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media screen {
  :root {--signal:#baff52;--midnight:#071a38;--curve:20px;--control:12px}
  h2,.service-page-section h2 {font-weight:625;line-height:1.025;letter-spacing:-.062em}
- h3,summary,.work-summary,.workflow-tabs button {font-weight:570;letter-spacing:-.035em}
+ h3,summary,.workflow-tabs button {font-weight:570;letter-spacing:-.035em}
  .demo-copy h2 em,.final-card h2 em {font:inherit;letter-spacing:inherit;color:var(--signal)}
  .home-page :is(.services-band,.faq-section,.chooser-band,.prep) {background:none}
  main section:not(.hero) .eyebrow,#stepCount,.sample,.list-count {
@@ -1077,9 +1064,7 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media screen and (max-width:900px){
  .service-icon {width:clamp(48px,14vw,64px)}
- .work-summary {padding-block:15px}
  .work-entries {border-radius:18px}
- .work-details[open] .work-summary::after {background-color:var(--signal);box-shadow:0 0 0 3px var(--signal);--blue:var(--midnight)}
  .section-intro .text-link {margin-top:0}
  .step-index {font-size:1.15rem;border-radius:9px}
  .experience.pane h2 {font-size:clamp(3.75rem,15.8vw,7.2rem)}
@@ -1189,6 +1174,110 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media print {
  .conduit,.case-art {display:none}
+}
+/* Each service is a destination. The index follows the reader. */
+.workflow-layout .work-entries {
+ display:grid;gap:clamp(24px,3vw,44px);background:none;border:0;box-shadow:none;padding:0;
+ position:relative;backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.work-entries>span:empty {position:absolute;top:0}
+.work-entries .work-details {
+ --cover:linear-gradient(112deg,#061944,#114fe8 75%,#459bff);--cover-text:white;--print:#81e7ff;
+ border:1px solid var(--line);border-radius:24px;min-width:0;background:var(--sheet);
+ box-shadow:0 12px 32px -25px #0f38805e
+}
+.work-details[data-workflow=hr] {--cover:linear-gradient(115deg,#dbf1ff,#93c9ff);--cover-text:#081e45;--print:#2864cf}
+.work-details[data-workflow=management] {--cover:linear-gradient(115deg,#081a35,#124361);--print:#ceff8d}
+.work-details[data-workflow=restore] {--cover:linear-gradient(115deg,#ccff81,#a4ed46);--cover-text:#102848;--print:#458539}
+.work-details[data-workflow=reg] {--cover:linear-gradient(110deg,#113cac,#1268e3);--print:#aaf3ff}
+.chapter-cover {
+ display:flex;align-items:center;justify-content:space-between;isolation:isolate;position:relative;
+ border-radius:23px 23px 0 0;background:var(--cover);color:var(--cover-text);overflow:clip;
+ padding:clamp(20px,2.1vw,36px) 5%;gap:2%;container-type:inline-size
+}
+.chapter-cover span {font-weight:620;font-size:5.35cqw;letter-spacing:-.05em;line-height:1.04;max-width:71%;text-wrap:balance}
+.chapter-cover span::before {
+ display:block;content:attr(data-number) "  /  05";white-space:pre;
+ font:600 .85rem/1.3 var(--mono);letter-spacing:.07em;margin-bottom:16px
+}
+.chapter-cover .service-icon {order:1;width:26%;flex:none;filter:drop-shadow(0 14px 10px #002e8670)}
+.chapter-print {
+ position:absolute;z-index:-1;pointer-events:none;right:-12%;top:-90%;width:60%;height:280%;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 10px,var(--print) 11px,transparent 12px 14px);
+ transform:rotate(32deg);opacity:.62;mask-image:linear-gradient(85deg,transparent 2%,black 55%)
+}
+[data-workflow=hr] .chapter-print,[data-workflow=reg] .chapter-print {
+ background:repeating-linear-gradient(90deg,transparent 0 12px,var(--print) 13px,transparent 14px 16px)
+}
+.work-details .work-guide-panel {padding:clamp(22px,2.45vw,38px) 5%}
+.work-details .work-guide-panel h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.work-details .work-guide-panel>p {font-size:clamp(1.02rem,1.28vw,1.22rem);letter-spacing:-.024em;color:var(--ink)}
+.work-details .work-guide-panel .scheme {background:var(--paper);border:1px solid var(--line)}
+.work-details .work-guide-result {padding-top:4px}
+.work-details .work-guide-result strong {color:var(--blue)}
+.work-details:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+@media(min-width:901px){
+ .workflow-tabs {max-height:calc(100dvh - 124px);overflow-y:auto;scrollbar-width:thin;padding:5px}
+ .workflow-tabs button {font-size:clamp(1rem,1.27vw,1.28rem);min-height:clamp(80px,11vh,118px)}
+ .workflow-tabs .service-icon {width:clamp(46px,4.2vw,72px)}
+ .workflow-tabs button[aria-pressed=true]::after {color:var(--signal)}
+}
+@media(max-width:900px){
+ .workflow-enhanced .workflow-tabs {
+  display:block;position:sticky;top:78px;z-index:5;background:var(--paper);
+  margin:0 calc(-1 * var(--gutter)) 12px;padding:8px 0;border-bottom:1px solid var(--line)
+ }
+ .workflow-select {
+  position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
+  padding:4px var(--gutter)
+ }
+ .workflow-select::-webkit-scrollbar {display:none}
+ .workflow-tabs .workflow-select button {
+  min-height:48px;flex:none;width:max-content;white-space:nowrap;gap:8px;padding:5px 13px 5px 8px;
+  font-size:.915rem;border:1px solid var(--line);border-radius:12px;box-shadow:none
+ }
+ .workflow-select button::after {display:none}
+ .workflow-tabs .service-icon {width:35px}
+ .work-details,.work-details [id] {scroll-margin-top:82px}
+ .work-details .work-guide-panel {padding:20px}
+ .chapter-cover {padding:22px 18px;gap:0}
+ .chapter-cover span {font-size:min(7cqw,2rem);max-width:70%}
+ .chapter-cover span::before {font-size:.75rem;margin-bottom:10px}
+ .chapter-cover .service-icon {width:27%}
+ .work-guide-result p {font-size:1rem}
+}
+@media(max-width:480px){
+ .work-details .work-guide-panel {padding:18px 15px}
+ .work-details .work-guide-panel>p {font-size:1rem}
+ .work-details .work-guide-panel .scheme {padding:14px 11px}
+ .work-guide-actions .btn {padding:12px 13px}
+}
+/* Each milestone tells its part of the handover. */
+.process-steps .phase {
+ width:100%;max-width:330px;justify-self:center;overflow:visible;
+ filter:drop-shadow(0 13px 15px #000b323d);pointer-events:none
+}
+.process .process-steps li {display:grid;align-content:start}
+.process-steps .step-index {grid-row:1;margin:0}
+.process .process-steps .phase {grid-row:2;margin:24px auto}
+.process .process-steps h3 {grid-row:3;line-height:1.14}
+.process .process-steps p {grid-row:4}
+@media(max-width:900px){
+ .process .process-steps {gap:34px}
+ .process .process-steps li {grid-template-columns:40px 1fr;column-gap:12px}
+ .process .process-steps h3 {grid-area:1/2;font-size:clamp(1.23rem,4vw,1.52rem)}
+ .process .process-steps .phase {grid-area:2/2;max-width:270px;margin:12px auto}
+ .process .process-steps p {grid-area:3/2}
+ .process .process-steps li:not(:last-child)::after {bottom:-22px}
+}
+@media(max-width:480px){
+ .process .process-steps {margin-inline:19px}
+ .process .process-steps .phase {width:96%}
+}
+@media print {
+ .chapter-print,.phase,.workflow-tabs {display:none!important}
+ .work-details {break-inside:avoid}
+ .chapter-cover {color:inherit;background:none}
 }
 @media (forced-colors:active) {
  .hero h1 em {color:CanvasText}

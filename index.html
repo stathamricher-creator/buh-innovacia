@@ -76,7 +76,7 @@
     ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   root.classList.toggle('economy', navigator.connection?.saveData === true);
 })();
-</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=f86633954a7f" crossorigin="anonymous" integrity="sha384-PS63abJ3LuTf0VBCmBeVkaB0Y7wOpIFMeyRKu9vwh7/JXxySKwtxRsyGGcSMc6rZ"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
+</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=2282686b7ea1" crossorigin="anonymous" integrity="sha384-+sDP3wOSdnF99grLX0WHYGoa+kcT8yWP0lss4hPONim0ruGyjxqFYRtTBc7imwpR"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
   <header class="topbar wrap">
     <a class="brand" href="#top"><img class="sign" src="./media/logo.webp?v=69ee213bf472" alt="" width="39" height="39"><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
     <nav class="nav" aria-label="Основное меню"><a href="#services">Услуги</a><a href="#advantages">Как работаем</a><a href="#about">О компании</a><a href="#faq">Вопросы</a><a href="#max">Контакты</a></nav>
@@ -234,8 +234,10 @@
   </div>
   <p id="workflowStatus" class="sr-only" role="status"></p>
   <div class="work-entries">
-  <span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span><details class="work-details" data-workflow="acc" data-anchor="accounting" id="work-acc">
-    <summary class="work-summary" id="accounting"><svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  <span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span><div class="work-details" tabindex="-1" data-workflow="acc" data-anchor="accounting" id="work-acc">
+    <div class="chapter-cover" aria-hidden="true" id="accounting">
+      <div class="chapter-print"></div>
+      <svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="row-acc-edge"><stop offset="0" stop-color="#071881"/><stop offset="0.25" stop-color="#0958ea"/><stop offset="0.5" stop-color="#64cfff"/><stop offset="0.75" stop-color="#2254fa"/><stop offset="1" stop-color="#0734bf"/></linearGradient>
       <linearGradient id="row-acc-face" x2=".82" y2="1"><stop stop-color="#65c6ff"/><stop offset=".34" stop-color="#2457fb"/><stop offset=".94" stop-color="#0527a1"/></linearGradient>
@@ -247,7 +249,9 @@
         <g transform="translate(32 16) scale(.92 .86)" stroke="#0736a7" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M37 18H83L103 38V105H37Z"/><path d="M81 18V40H103M49 51H72M49 67H91M49 83H76"/></g>
       </g>
     </g>
-  </svg>Бухгалтерское обслуживание</summary>
+  </svg>
+      <span data-number="01">Бухгалтерское обслуживание</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-acc">
       <h3 id="workflow-acc">Бухгалтерское обслуживание</h3>
       <span id="scope-acc" tabindex="-1"></span>
@@ -281,9 +285,11 @@
         <button class="text-link share-service" type="button" data-copy-service="./buhgalterskoe-obsluzhivanie.html" aria-label="Скопировать ссылку на услугу «Бухгалтерское обслуживание»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>
-  <details class="work-details" data-workflow="hr" data-anchor="kadrovoe-obsluzhivanie" id="work-hr">
-    <summary class="work-summary" id="kadrovoe-obsluzhivanie"><svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  </div>
+  <div class="work-details" tabindex="-1" data-workflow="hr" data-anchor="kadrovoe-obsluzhivanie" id="work-hr">
+    <div class="chapter-cover" aria-hidden="true" id="kadrovoe-obsluzhivanie">
+      <div class="chapter-print"></div>
+      <svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="row-hr-edge"><stop offset="0" stop-color="#071881"/><stop offset="0.25" stop-color="#0958ea"/><stop offset="0.5" stop-color="#64cfff"/><stop offset="0.75" stop-color="#2254fa"/><stop offset="1" stop-color="#0734bf"/></linearGradient>
       <linearGradient id="row-hr-face" x2=".82" y2="1"><stop stop-color="#65c6ff"/><stop offset=".34" stop-color="#2457fb"/><stop offset=".94" stop-color="#0527a1"/></linearGradient>
@@ -295,7 +301,9 @@
         <g transform="translate(32 16) scale(.92 .86)" stroke="#0736a7" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="42" r="20"/><path d="M19 97Q21 69 60 69T101 97ZM91 27A18 18 0 0 1 91 61M103 69Q120 73 121 94"/></g>
       </g>
     </g>
-  </svg>Кадровое обслуживание</summary>
+  </svg>
+      <span data-number="02">Кадровое обслуживание</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-hr">
       <h3 id="workflow-hr">Кадровое обслуживание</h3>
       <span id="scope-hr" tabindex="-1"></span>
@@ -325,9 +333,11 @@
         <button class="text-link share-service" type="button" data-copy-service="./kadrovoe-obsluzhivanie.html" aria-label="Скопировать ссылку на услугу «Кадровое обслуживание»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>
-  <details class="work-details" data-workflow="management" data-anchor="upravlencheskiy-uchet" id="work-management">
-    <summary class="work-summary" id="upravlencheskiy-uchet"><svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  </div>
+  <div class="work-details" tabindex="-1" data-workflow="management" data-anchor="upravlencheskiy-uchet" id="work-management">
+    <div class="chapter-cover" aria-hidden="true" id="upravlencheskiy-uchet">
+      <div class="chapter-print"></div>
+      <svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="row-management-edge"><stop offset="0" stop-color="#071881"/><stop offset="0.25" stop-color="#0958ea"/><stop offset="0.5" stop-color="#64cfff"/><stop offset="0.75" stop-color="#2254fa"/><stop offset="1" stop-color="#0734bf"/></linearGradient>
       <linearGradient id="row-management-face" x2=".82" y2="1"><stop stop-color="#65c6ff"/><stop offset=".34" stop-color="#2457fb"/><stop offset=".94" stop-color="#0527a1"/></linearGradient>
@@ -339,7 +349,9 @@
         <g transform="translate(32 16) scale(.92 .86)" stroke="#0736a7" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M26 94V73M51 94V53M76 94V66M101 94V32" stroke-width="15"/><path d="M20 50L50 27L76 40L103 12"/></g>
       </g>
     </g>
-  </svg>Управленческий учёт</summary>
+  </svg>
+      <span data-number="03">Управленческий учёт</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-management">
       <h3 id="workflow-management">Управленческий учёт</h3>
       <span id="scope-management" tabindex="-1"></span>
@@ -371,9 +383,11 @@
         <button class="text-link share-service" type="button" data-copy-service="./upravlencheskiy-uchet.html" aria-label="Скопировать ссылку на услугу «Управленческий учёт»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>
-  <details class="work-details" data-workflow="restore" data-anchor="restoration" id="work-restore">
-    <summary class="work-summary" id="restoration"><svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  </div>
+  <div class="work-details" tabindex="-1" data-workflow="restore" data-anchor="restoration" id="work-restore">
+    <div class="chapter-cover" aria-hidden="true" id="restoration">
+      <div class="chapter-print"></div>
+      <svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="row-restore-edge"><stop offset="0" stop-color="#071881"/><stop offset="0.25" stop-color="#0958ea"/><stop offset="0.5" stop-color="#64cfff"/><stop offset="0.75" stop-color="#2254fa"/><stop offset="1" stop-color="#0734bf"/></linearGradient>
       <linearGradient id="row-restore-face" x2=".82" y2="1"><stop stop-color="#65c6ff"/><stop offset=".34" stop-color="#2457fb"/><stop offset=".94" stop-color="#0527a1"/></linearGradient>
@@ -385,7 +399,9 @@
         <g transform="translate(32 16) scale(.92 .86)" stroke="#0736a7" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M33 51a39 39 0 1 1 9 37M14 30L30 53L54 37M70 39V61L88 74"/></g>
       </g>
     </g>
-  </svg>Восстановление бухучёта</summary>
+  </svg>
+      <span data-number="04">Восстановление бухучёта</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-restore">
       <h3 id="workflow-restore">Восстановление бухучёта</h3>
 
@@ -415,9 +431,11 @@
         <button class="text-link share-service" type="button" data-copy-service="./vosstanovlenie-ucheta.html" aria-label="Скопировать ссылку на услугу «Восстановление бухучёта»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>
-  <details class="work-details" data-workflow="reg" data-anchor="registration" id="work-reg">
-    <summary class="work-summary" id="registration"><svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  </div>
+  <div class="work-details" tabindex="-1" data-workflow="reg" data-anchor="registration" id="work-reg">
+    <div class="chapter-cover" aria-hidden="true" id="registration">
+      <div class="chapter-print"></div>
+      <svg class="service-icon" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="row-reg-edge"><stop offset="0" stop-color="#071881"/><stop offset="0.25" stop-color="#0958ea"/><stop offset="0.5" stop-color="#64cfff"/><stop offset="0.75" stop-color="#2254fa"/><stop offset="1" stop-color="#0734bf"/></linearGradient>
       <linearGradient id="row-reg-face" x2=".82" y2="1"><stop stop-color="#65c6ff"/><stop offset=".34" stop-color="#2457fb"/><stop offset=".94" stop-color="#0527a1"/></linearGradient>
@@ -429,7 +447,9 @@
         <g transform="translate(32 16) scale(.92 .86)" stroke="#0736a7" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M70 103H30V24H89V45M44 43H67M44 59H56"/><circle cx="90" cy="80" r="27"/><path d="M90 67V93M77 80H103"/></g>
       </g>
     </g>
-  </svg>Регистрация ООО и ИП</summary>
+  </svg>
+      <span data-number="05">Регистрация ООО и ИП</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-reg">
       <h3 id="workflow-reg">Регистрация ООО и ИП</h3>
 
@@ -459,7 +479,7 @@
         <button class="text-link share-service" id="detailShare" type="button" data-copy-service="./registraciya-ooo-ip.html" aria-label="Скопировать ссылку на услугу «Регистрация ООО и ИП»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>
+  </div>
   </div>
 <!-- WORKFLOWS END -->
   </div>
@@ -615,6 +635,8 @@
   <div class="conduit" aria-hidden="true">
     <svg viewBox="0 0 1000 216" preserveAspectRatio="none">
       <defs>
+        <linearGradient id="note-blue" x2=".85" y2="1"><stop stop-color="#57c2ff"/><stop offset=".52" stop-color="#165af8"/><stop offset="1" stop-color="#122dac"/></linearGradient>
+        <linearGradient id="note-white" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bedcff"/></linearGradient>
         <linearGradient id="wire"><stop stop-color="#3d7aff"/><stop offset=".38" stop-color="#bbfaff"/><stop offset=".73" stop-color="#4795ff"/><stop offset="1" stop-color="#3f62fc"/></linearGradient>
         <radialGradient id="pulse" cx=".28" cy=".2" r=".82"><stop stop-color="white"/><stop offset=".5" stop-color="#c1ff52"/><stop offset="1" stop-color="#83bf0c"/></radialGradient>
       </defs>
@@ -624,9 +646,40 @@
     </svg>
   </div>
   <ol class="process-steps" role="list">
-    <li><span class="step-index">1</span><h3>Знакомимся</h3><p>Вы рассказываете, чем занимается компания и&nbsp;какая задача сейчас важнее всего. Отмечаем ближайшие сроки.</p></li>
-    <li><span class="step-index">2</span><h3>Согласуем план</h3><p>Определяем, какие участки учёта берём на&nbsp;себя, какие документы понадобятся и&nbsp;кто их&nbsp;передаст.</p></li>
-    <li><span class="step-index">3</span><h3>Приступаем к работе</h3><p>Договариваемся, как будем обмениваться документами, сообщать о&nbsp;результатах и&nbsp;решать текущие вопросы.</p></li>
+    <li><span class="step-index">1</span><h3>Знакомимся</h3><p>Вы рассказываете, чем занимается компания и&nbsp;какая задача сейчас важнее всего. Отмечаем ближайшие сроки.</p>
+      <svg class="phase" aria-hidden="true" viewBox="0 0 300 174">
+        <g class="part">
+          <path fill="url(#note-blue)" d="M56 19H173Q192 19 192 38V72Q192 92 173 92H90L57 112V92Q36 92 36 73V38Q36 19 56 19"/>
+          <path d="M59 44H145M59 62H112" stroke="white" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g class="part">
+          <path fill="url(#note-white)" d="M167 74H248Q268 74 268 94V122Q268 140 250 140V156L222 140H167Q147 140 147 121V94Q147 74 167 74"/>
+          <g fill="#093996"><circle cx="185" cy="106" r="6"/><circle cx="208" cy="106" r="6"/><circle cx="231" cy="106" r="6"/></g>
+        </g>
+        <g class="part" fill="#baff52"><circle cx="191" cy="26" r="15"/><path d="M184 26l5 5 9-11" fill="none" stroke="#07245d" stroke-width="4"/></g>
+      </svg>
+    </li>
+    <li><span class="step-index">2</span><h3>Согласуем план</h3><p>Определяем, какие участки учёта берём на&nbsp;себя, какие документы понадобятся и&nbsp;кто их&nbsp;передаст.</p>
+      <svg class="phase" aria-hidden="true" viewBox="0 0 300 174">
+        <g class="part">
+          <rect x="45" y="23" width="211" height="130" rx="18" fill="url(#note-white)"/>
+          <path fill="url(#note-blue)" d="M45 60V41Q45 23 63 23H238Q256 23 256 41V60Z"/>
+          <path d="M92 12V34M207 12V34" stroke="#baff52" stroke-width="9" stroke-linecap="round"/>
+        </g>
+        <g class="part" fill="none" stroke="#9bbffb" stroke-width="2">
+          <path d="M45 90H256M45 120H256M87 61V153M129 61V153M171 61V153M213 61V153"/>
+          <rect fill="#1040c4" x="52" y="68" width="69" height="15" rx="7"/><rect fill="#568fff" x="97" y="98" width="90" height="15" rx="7"/>
+        </g>
+        <g class="part"><circle cx="216" cy="121" r="31" fill="#baff52"/><path d="M200 119l11 11 21-23" stroke="#07245d" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      </svg>
+    </li>
+    <li><span class="step-index">3</span><h3>Приступаем к работе</h3><p>Договариваемся, как будем обмениваться документами, сообщать о&nbsp;результатах и&nbsp;решать текущие вопросы.</p>
+      <svg class="phase" aria-hidden="true" viewBox="0 0 300 174">
+        <g class="part" transform="translate(0 0)"><rect x="30" y="28" width="185" height="109" rx="15" fill="url(#note-blue)"/><path d="M48 54H133M48 73H91" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
+        <g class="part"><rect x="84" y="59" width="173" height="97" rx="14" fill="url(#note-white)"/><path d="M106 137V115M129 137V102M152 137V112M175 137V94M198 137V83M221 137V78" stroke="#1651cc" stroke-width="12"/></g>
+        <g class="part"><path d="M195 38H269M244 12L270 38 244 64" stroke="#baff52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+      </svg>
+    </li>
   </ol>
 </section>
 <section class="prep section-space" id="prepare" aria-labelledby="prepTitle">
@@ -796,4 +849,4 @@
 <label class="consent-check"><input type="checkbox" name="consent" required><span>Даю согласие на обработку персональных данных для ответа на заявку.</span></label>
 <p class="privacy-note">В описании задачи не указывайте паспортные данные, данные сотрудников и пароли.</p><p class="privacy-note"><a href="./consent.html" target="_blank" rel="noopener">Текст согласия</a> · <a href="./privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></p>
 <button class="btn btn-primary" type="submit">Отправить заявку</button><p class="form-status" id="formStatus" role="status" hidden></p></form></div></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=d9386511bf17" defer crossorigin="anonymous" integrity="sha384-ei453VrqoAUvW5QH4zBvo2grTChqd7pg4IqipWqCfXs3vdnDp6ocesHucSs/Toez"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=6ef5cbee9273" defer crossorigin="anonymous" integrity="sha384-Ni9zN5bQ5226JhbIwU3VyvWYTbMkIw4s5uak2t3KkIYmelOoGTlBi6dlxV468Dls"></script><script src="./interface.js?v=6826892321e2" defer crossorigin="anonymous" integrity="sha384-xDT+56JEtC7mN6oP8DF/ipCHZQnR6PhGcFBy80CzVVz+fGSCGn2jmo4T3plwAaxu"></script><script src="./chooser.js?v=52fda6885895" defer crossorigin="anonymous" integrity="sha384-hBDZzP2P+yUSn6PZiwWFYtAs/NIvrhte96SwGcC4R7YudQN9qOHL4vcFbXr5Drag"></script></body></html>
+<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=492f872bf2f3" defer crossorigin="anonymous" integrity="sha384-RiK+G5xJp7esslklGVQEi5LRQGKFQShukC3vYZ8Q8nywHvZDiRJtSB4UqXq9jLQ5"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=6ef5cbee9273" defer crossorigin="anonymous" integrity="sha384-Ni9zN5bQ5226JhbIwU3VyvWYTbMkIw4s5uak2t3KkIYmelOoGTlBi6dlxV468Dls"></script><script src="./interface.js?v=1e5f3002d897" defer crossorigin="anonymous" integrity="sha384-tdVFE81PRy4cimU6OS826+e1VZdB5HpFVdKQNZCojKFcbHxi8XXtxFGKOJaZn3m5"></script><script src="./chooser.js?v=52fda6885895" defer crossorigin="anonymous" integrity="sha384-hBDZzP2P+yUSn6PZiwWFYtAs/NIvrhte96SwGcC4R7YudQN9qOHL4vcFbXr5Drag"></script></body></html>

@@ -120,6 +120,13 @@
           .to(art,{rotation:6,y:-14},1)
           .to(art.querySelector('.accent'),{x:16,y:-15},1);
       }
+      for(const cover of document.querySelectorAll('.chapter-cover')){
+        const timeline=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+          trigger:cover,start:'top bottom',end:'bottom top',scrub:.32
+        }});
+        timeline.fromTo(cover.querySelector('.chapter-print'),{rotation:12,xPercent:6},{rotation:55,xPercent:-6},0)
+          .fromTo(cover.querySelector('.service-icon'),{rotation:-10,yPercent:12},{rotation:10,yPercent:-10},0);
+      }
       const report = document.querySelector('.report');
       const slips = report.querySelectorAll('.papers .loose');
       gsap.fromTo(slips,{x:i=>i===1?-32:32,rotation:i=>(i-1)*6},
@@ -130,10 +137,12 @@
       });
       const switchReport=()=>report.classList.contains('sorted')?fold.play(0):fold.reverse();
       report.addEventListener('reportchange',switchReport);
-      gsap.fromTo('.process-steps li',{y:15},{
-        y:0,stagger:.26,duration:.4,ease:'sine.out',
-        scrollTrigger:{trigger:'.process-steps',start:'top 94%',end:'center 56%',scrub:.3}
-      });
+      for(const [index, step] of stages.entries()){
+        gsap.fromTo(step.querySelectorAll('.phase .part'),
+          {x:i=>(i-1)*23, y:i=>16+i*10, rotation:i=>8-i*8, svgOrigin:'150 87'},
+          {x:0,y:0,rotation:0,stagger:.15,duration:.72,ease:'power2.out',
+           scrollTrigger:{trigger:step,start:'top '+(93-index*3)+'%',end:'center 52%',scrub:.4}});
+      }
       const card=document.querySelector('.experience');
       gsap.fromTo(card.querySelector('.emblem'),{rotation:-18,scale:.82},
         {scale:1,rotation:5,scrollTrigger:{trigger:card,start:'top 94%',end:'center 43%',scrub:.4}});
@@ -171,22 +180,18 @@
           if (!isIntersecting) continue;
           observer.unobserve(target);
           if (target.matches('svg')) fan(target);
+          else if(target.matches('.scheme')){
+            animate(target.querySelectorAll('.data text'),{y:10});
+            animate(target.querySelectorAll('.pen circle'),{y:-15});
+          }
           else if(target.matches('.service-steps')) animate(target.querySelectorAll('li > div'),{x:22});
           else animate(target.querySelectorAll('.step-index'), {y:18,rotation:-18});
         }
       },{threshold:.18});
-      document.querySelectorAll('.prop,.service-object,.service-icon,.process-steps,.service-steps').forEach(el=>observer.observe(el));
-      document.querySelectorAll('[data-pick-workflow],.work-summary').forEach(el=>{
+      document.querySelectorAll('.prop,.service-object,.service-icon,.process-steps,.service-steps,.scheme').forEach(el=>observer.observe(el));
+      document.querySelectorAll('[data-pick-workflow],.chapter-cover').forEach(el=>{
         on(el,'click',()=>fan(el));
         on(el,'pointerenter',e=>{if(e.pointerType==='mouse')fan(el)});
-      });
-      // A new service brings in its own diagram, including keyboard navigation.
-      document.querySelectorAll('.work-details').forEach(el=>{
-        on(el,'toggle',()=>{
-          if (!el.open) return;
-          animate(el.querySelectorAll('.scheme .data text'),{y:7});
-          animate(el.querySelectorAll('.scheme .pen circle'),{y:-12});
-        });
       });
       const quiz = document.querySelector('#chooseOptions .options');
       const changes = new MutationObserver(()=>animate(quiz.children,{x:16}));

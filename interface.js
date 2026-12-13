@@ -9,48 +9,60 @@ const guide = $('workGuide');
 const controls = $('workflowControl');
 const tabs = Array.from(document.querySelectorAll('[data-pick-workflow]'));
 const panels = new Map(Array.from(document.querySelectorAll('[data-workflow]'), el => [el.dataset.workflow, el]));
-let active = 'acc';
-function pick(key, announce = false) {
+let active;
+function selectService(key, announce = false) {
+  if (!panels.has(key)) return;
+  const changed = key !== active;
+  active = key;
+  if (changed) {
+    for (const tab of tabs) {
+      const match = tab.dataset.pickWorkflow === key;
+      tab.setAttribute('aria-pressed', String(match));
+      if (match && !desktop.matches) {
+        const rail = tab.parentElement;
+        rail.scrollTo({left:tab.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,behavior:reduceEffects()?'instant':'smooth'});
+      }
+    }
+  }
+  if (announce) $('workflowStatus').textContent = panels.get(key).querySelector('h3').textContent;
+}
+function goToService(key, focus=false) {
   const panel = panels.get(key);
   if (!panel) return;
-  active = key;
-  for (const [service, detail] of panels) {
-    detail.open = service === key;
-    detail.classList.toggle('workflow-switching', service === key && announce && !reduceEffects());
-  }
-  for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.pickWorkflow === key));
-  if (announce) $('workflowStatus').textContent = panel.querySelector('h3').textContent;
+  selectService(key, true);
+  if (focus) panel.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start',behavior:reduceEffects()?'instant':'smooth'});
 }
-function syncService() {
-  const id = location.hash.slice(1);
-  const anchoredPanel = $(id)?.closest('[data-workflow]');
-  const key = id === 'buhgalterskoe-obsluzhivanie' ? 'acc' : anchoredPanel?.dataset.workflow;
+function syncService(){
+  const target=$(location.hash.slice(1));
+  const key=target?.id==='buhgalterskoe-obsluzhivanie'?'acc':target?.closest('[data-workflow]')?.dataset.workflow;
   if (!key) return;
-  pick(key);
-  const inner = $(id)?.closest('.work-contents');
-  if (inner) inner.open = true;
-  if (desktop.matches) requestAnimationFrame(() => guide.scrollIntoView({ block: 'start' }));
-  else requestAnimationFrame(() => panels.get(key).scrollIntoView({ block: 'start' }));
+  const inner=target.closest('.work-contents');
+  if (inner) inner.open=true;
+  requestAnimationFrame(()=>goToService(key));
 }
-for (const tab of tabs) tab.addEventListener('click', () => {
-  const key = tab.dataset.pickWorkflow;
-  pick(key, true);
-});
-for (const [key, detail] of panels) detail.addEventListener('toggle', () => {
-  if (!detail.open || desktop.matches || key === active) return;
-  pick(key, true);
-  // Collapsing a previous service can move the newly opened heading above the viewport.
-  requestAnimationFrame(() => {
-    if (desktop.matches || !detail.open || key !== active) return;
-    const rect = detail.getBoundingClientRect();
-    if (rect.top < 78 || rect.top > innerHeight / 3) detail.scrollIntoView({block:'start'});
-  });
-});
+for (const tab of tabs) tab.addEventListener('click',e=>goToService(tab.dataset.pickWorkflow,e.detail===0));
 guide.classList.add('workflow-enhanced');
-controls.hidden = false;
-if (desktop.matches) pick(active);
-window.addEventListener('hashchange', syncService);
-desktop.addEventListener('change', () => pick(active));
+controls.hidden=false;
+let pending=false;
+function updateIndex(){
+  pending=false;
+  const line=Math.min(innerHeight*.44,desktop.matches?340:295);
+  let current='acc';
+  for(const [key,panel] of panels) {
+    if(panel.getBoundingClientRect().top>line) break;
+    current=key;
+  }
+  selectService(current);
+}
+function scheduleIndex(){
+  if(!pending){ pending=true;requestAnimationFrame(updateIndex); }
+}
+window.addEventListener('scroll',scheduleIndex,{passive:true});
+window.addEventListener('resize',scheduleIndex);
+window.addEventListener('hashchange',syncService);
+new ResizeObserver(scheduleIndex).observe(guide);
+updateIndex();
 syncService();
 const dialog=$('consultDialog'),close=$('closeDialog'),leadForm=$('leadForm');
 const canSendLead=!leadForm.hidden;

@@ -62,14 +62,18 @@ const workflows = workflowOrder.map(key => serviceCatalog.find(service => servic
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
 const options = workflows.map(({ key, workflow }) =>
   `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${mark(key, 'tab')}${escapeHtml(workflow.label)}</button>`).join('\n');
-const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {
+const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }, index) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
   const contents = (scope ?? visual.map(([title]) => title)).map(item => `<li>${escapeHtml(item)}</li>`).join('');
   const aliases = (key === 'acc' ? '<span id="buhgalterskoe-obsluzhivanie" tabindex="-1"></span>' : '');
   const legacyAnchor = key === 'reg';
-  return `  ${aliases}<details class="work-details" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
-    <summary class="work-summary" id="${workflow.anchor}">${mark(key, 'row')}${escapeHtml(workflow.label)}</summary>
+  return `  ${aliases}<div class="work-details" tabindex="-1" data-workflow="${key}" data-anchor="${workflow.anchor}" id="work-${key}">
+    <div class="chapter-cover" aria-hidden="true" id="${workflow.anchor}">
+      <div class="chapter-print"></div>
+      ${mark(key, 'row')}
+      <span data-number="${String(index+1).padStart(2,'0')}">${escapeHtml(workflow.label)}</span>
+    </div>
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}
@@ -86,7 +90,7 @@ ${steps}
         <button class="text-link share-service"${legacyAnchor ? ' id="detailShare"' : ''} type="button" data-copy-service="./${slug}" aria-label="Скопировать ссылку на услугу «${escapeHtml(workflow.label)}»"><svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13.5a3 3 0 0 0 4.2 0l3.3-3.3a3 3 0 0 0-4.2-4.2l-1.6 1.6m.3 2.9a3 3 0 0 0-4.2 0L4.5 14a3 3 0 0 0 4.2 4.2l1.6-1.6"/></svg></button>
       </div>
     </article>
-  </details>`.replace(/^ +$/gm, '');
+  </div>`.replace(/^ +$/gm, '');
 }).join('\n');
 const workflowStart = '<!-- WORKFLOWS START -->';
 const workflowEnd = '<!-- WORKFLOWS END -->';
