@@ -94,3 +94,16 @@ test('stalled finite animations release to authored state by deadline',()=>{
  assert.ok(h.animations.every(a=>a.canceled));assert.equal(h.timers.size,0);
  h.setSorted(true);h.report.listeners.get('reportchange')();h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();assert.equal(h.timers.size,0);
 });
+
+
+test('finished hero effects are explicitly detached and release watchdogs',()=>{
+ const h=harness({heroEnabled:true});
+ for(const a of h.animations){
+  a.effect={};
+  assert.ok(a.frames.every(f=>typeof f.transform==='string'));
+  a.onfinish();
+  assert.equal(a.canceled,true);
+  assert.equal(a.effect,null);
+ }
+ assert.equal(h.timers.size,0);
+});

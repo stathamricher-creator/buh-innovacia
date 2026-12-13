@@ -56,7 +56,7 @@ try:
                         page.wait_for_timeout(50)
                     active=hero_copy.evaluate(entrance_state)
                     assert all(a["state"] not in ("running","pending") for a in active),(engine,width,color,motion,active)
-                    assert hero_copy.evaluate("""el=>['h1','.lead','.actions'].every(selector=>{const style=getComputedStyle(el.querySelector(selector));return parseFloat(style.opacity)>=.99&&['none','0px','0px 0px'].includes(style.translate)})"""), (engine,width,color,motion)
+                    assert hero_copy.evaluate("""el=>['h1','.lead','.actions'].every(selector=>{const style=getComputedStyle(el.querySelector(selector));return parseFloat(style.opacity)>=.99&&['none','0px','0px 0px'].includes(style.translate)&&(style.transform==='none'||new DOMMatrixReadOnly(style.transform).isIdentity)})"""), (engine,width,color,motion)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")

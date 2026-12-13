@@ -70,9 +70,18 @@
       liveAnimations.set(el,motion);
       // Every effect is finite. A stalled native timeline must not hold an old pose.
       const deadline=(options.duration??TIME.arrival)+(options.delay??0)+160;
-      const timer=setTimeout(()=>{if(liveAnimations.get(el)===motion)motion.cancel()},deadline);
+      const timer=setTimeout(()=>{if(liveAnimations.get(el)===motion)settle()},deadline);
       const release=()=>{clearTimeout(timer);if(liveAnimations.get(el)===motion)liveAnimations.delete(el)};
-      motion.onfinish=release;motion.oncancel=release;
+      // Explicitly remove finished effects as well as stalled ones. WebKit can
+      // retain a composited keyframe after the native timeline reports finished.
+      function settle(){
+        release();
+        motion.onfinish=null;
+        motion.oncancel=null;
+        motion.cancel();
+        if(motion.effect)motion.effect=null;
+      }
+      motion.onfinish=settle;motion.oncancel=release;
     }catch{/* Final authored state is already visible. */}
   }
   function stopMotion(){for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
@@ -99,9 +108,9 @@
     const heading=hero.querySelector('h1');
     const lead=hero.querySelector('.lead');
     const actions=hero.querySelector('.actions');
-    animate(heading,[{translate:'0 10px',opacity:.88},{translate:'0 0',opacity:1}],{id:'hero-entrance-title',duration:540,easing:EASE});
-    animate(lead,[{translate:'0 8px',opacity:.9},{translate:'0 0',opacity:1}],{id:'hero-entrance-lead',duration:410,delay:100,fill:'backwards'});
-    animate(actions,[{translate:'0 6px',opacity:.94},{translate:'0 0',opacity:1}],{id:'hero-entrance-actions',duration:360,delay:170,fill:'backwards'});
+    animate(heading,[{transform:'translateY(10px)',opacity:.88},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-title',duration:540,easing:EASE});
+    animate(lead,[{transform:'translateY(8px)',opacity:.9},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-lead',duration:410,delay:100,fill:'backwards'});
+    animate(actions,[{transform:'translateY(6px)',opacity:.94},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-actions',duration:360,delay:170,fill:'backwards'});
   }
   // Draw only actual solid diagram paths; preserve dashed "unmatched" semantics.
   function trace(el,index){
