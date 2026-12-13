@@ -50,8 +50,20 @@ test('deliverables are generated from catalog outcomes and have five existing li
  const chapter=html.match(/<section class="delivery-section[^"]*"[\s\S]*?<\/section>/)[0];
  const rows=chapter.match(/<!-- RESULTS START -->[\s\S]*?<!-- RESULTS END -->/)[0];
  assert.equal((rows.match(/<li>/g)||[]).length,5);
- assert.equal((rows.match(/class="result-icon"/g)||[]).length,5);
+ assert.equal((rows.match(/class="result-icon optical-mini"/g)||[]).length,5);
  for(const slug of ['buhgalterskoe-obsluzhivanie','kadrovoe-obsluzhivanie','upravlencheskiy-uchet','vosstanovlenie-ucheta','registraciya-ooo-ip'])assert.ok(rows.includes('href="./'+slug+'.html"'));
  assert.match(chapter,/href="#prepare"/);
  assert.match(chapter,/href="#max"/);
+});
+
+test('studio scenes have unique local materials and one financial module',()=>{
+ for(const cls of ['phase studio-calendar','finance-orbit-art']){
+  const svg=html.match(new RegExp('<svg class="'+cls+'"[\\s\\S]*?</svg>'))[0];
+  const ids=[...svg.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+  const refs=[...svg.matchAll(/url\(#([^)]+)\)/g)].map(x=>x[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const id of refs)assert.ok(ids.includes(id),id);
+  assert.doesNotMatch(svg,/<filter|<script/);
+ }
+ assert.equal((html.match(/class="finance-orbit-art"/g)||[]).length,1);
 });

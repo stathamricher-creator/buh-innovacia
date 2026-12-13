@@ -65,3 +65,8 @@
  --studio-stage-shadow:0 12px 30px -25px #000b;
  --studio-stage-border:#84aee34d;
 }
+
+:root{
+ --mini-depth:#244b85;--mini-blue:#5594d9;--mini-paper:#e1f1ff;--mini-lime:#baff52;
+ --mini-white:#f5fbff;--mini-ink:#214873;--mini-check:#193b43;--mini-rim:#a4d3f3;
+}

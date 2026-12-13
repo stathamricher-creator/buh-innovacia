@@ -1922,3 +1922,39 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  :is(.btn,.icon-btn,.share-service)::before{display:none!important}
  .home-page .process .process-steps li,.home-page .process .lit-stage{border-color:CanvasText}
 }
+
+/* Studio objects: use the existing Golos typeface, keep numerical content flat. */
+@media screen{
+ .home-page .finance-object{width:min(100%,420px);margin:clamp(18px,3vw,32px) 0 2px;isolation:isolate}
+ .home-page .finance-orbit-art{width:100%;height:auto;display:block;overflow:visible}
+ .studio-art-label{font-family:var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
+ .studio-art-number{letter-spacing:-.03em}
+ .studio-piece,.finance-piece{transform-box:fill-box;transform-origin:center}
+ .home-page .process .process-steps .studio-calendar{width:min(100%,280px);height:auto}
+ .optical-mini .mini-depth{fill:var(--mini-depth);stroke:none}
+ .optical-mini .mini-blue{fill:var(--mini-blue);stroke:var(--mini-rim);stroke-width:.7}
+ .optical-mini .mini-paper{fill:var(--mini-paper);stroke:var(--mini-white);stroke-width:.7}
+ .optical-mini .mini-white{fill:var(--mini-white);stroke:none}
+ .optical-mini .mini-lime{fill:var(--mini-lime);stroke:var(--mini-white);stroke-width:.65}
+ .optical-mini .mini-ink,.optical-mini .mini-check{fill:none;stroke:var(--mini-ink);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+ .optical-mini .mini-check{stroke:var(--mini-check);stroke-width:2}
+ .home-page .delivery-list .optical-mini,.service-page .service-neighbors .optical-mini{padding:3px;border-radius:11px;background:var(--glass-control-solid);box-shadow:inset 0 1px var(--glass-inner)}
+ .scheme svg{font-family:var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
+ .scheme svg text{font-weight:450}
+ .scheme svg .data text,.scheme svg .diagram-pending-text{font-weight:620}
+ .home-page .clarity-grid text,.home-page .clarity-days text{font-weight:510;letter-spacing:0}
+ .home-page .clarity-totals strong,.home-page .clarity-balances dd{font-variant-numeric:tabular-nums}
+}
+@media screen and (max-width:900px){
+ .home-page .finance-object{width:min(74%,330px);margin:14px auto 0}
+ .home-page .process .process-steps .studio-calendar{width:min(90%,240px)}
+}
+@media screen and (max-width:480px){
+ .home-page .finance-object{width:min(80%,275px)}
+ .home-page .delivery-list .optical-mini,.service-page .service-neighbors .optical-mini{padding:2px}
+}
+@media (forced-colors:active){
+ .optical-mini .mini-blue,.optical-mini .mini-paper,.optical-mini .mini-white,.optical-mini .mini-lime{fill:Canvas;stroke:CanvasText}
+ .optical-mini .mini-depth{fill:CanvasText}
+ .optical-mini .mini-ink,.optical-mini .mini-check{stroke:CanvasText}
+}

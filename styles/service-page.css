@@ -334,3 +334,6 @@
  .service-page .object-stage{aspect-ratio:1.26}
  .service-page .object-stage .service-object{width:min(84%,320px)}
 }
+
+@media screen{.service-page .service-neighbors .optical-mini{padding:3px}}
+@media screen and (max-width:480px){.service-page .service-neighbors .optical-mini{padding:2px}}

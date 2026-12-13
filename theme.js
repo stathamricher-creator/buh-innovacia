@@ -95,6 +95,10 @@
     }else if(target.matches('.case-art')){
       animate(target,[{translate:'0 12px',rotate:'-5deg',scale:'.97'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:640});
       target.querySelectorAll('.case-face,.accent').forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],{duration:430,delay:i*65}));
+    }else if(target.matches('.studio-calendar,.finance-orbit-art')){
+      // Animate inner groups so the authored parent rotation is preserved.
+      const pieces=target.querySelectorAll('.studio-piece,.finance-piece');
+      pieces.forEach((el,i)=>animate(el,[{translate:(i===0?'-7px':'12px')+' '+(12+i*4)+'px',scale:'.94',opacity:.68},{translate:'0 0',scale:'1',opacity:1}],{duration:720+i*55,delay:i*100,fill:'backwards'}));
     }else if(target.matches('.phase')){
       target.querySelectorAll('.part').forEach((el,i)=>animate(el,[{opacity:.5},{opacity:1}],{duration:440,delay:i*90,fill:'backwards'}));
     }else{
@@ -111,7 +115,7 @@
         if(allowed())reveal(entry.target);
       }
     },{threshold:.18});
-    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art').forEach(el=>observer.observe(el));
   }
   // New authored artworks use the same one-shot reveal and cancellation policy.
   const financialBoard=document.getElementById('clarityBoard');
@@ -120,6 +124,8 @@
     if(!panel||!allowed())return;
     panel.querySelectorAll('.clarity-line').forEach(trace);
     panel.querySelectorAll('.clarity-totals strong').forEach((el,i)=>lift(el,4,270,i*45));
+    const art=document.querySelector('.finance-orbit-art');
+    if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });
   // Hover light uses a single queued frame for the actual hovered control.
   let hoverFrame=0,hoverTarget=null,hoverPoint=null;
