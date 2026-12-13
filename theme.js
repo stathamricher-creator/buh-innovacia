@@ -96,9 +96,9 @@
     const heading=hero.querySelector('h1');
     const lead=hero.querySelector('.lead');
     const actions=hero.querySelector('.actions');
-    animate(heading,[{translate:'0 10px',opacity:.88},{translate:'0 0',opacity:1}],{duration:540,easing:EASE});
-    animate(lead,[{translate:'0 8px',opacity:.9},{translate:'0 0',opacity:1}],{duration:410,delay:100,fill:'backwards'});
-    animate(actions,[{translate:'0 6px',opacity:.94},{translate:'0 0',opacity:1}],{duration:360,delay:170,fill:'backwards'});
+    animate(heading,[{translate:'0 10px',opacity:.88},{translate:'0 0',opacity:1}],{id:'hero-entrance-title',duration:540,easing:EASE});
+    animate(lead,[{translate:'0 8px',opacity:.9},{translate:'0 0',opacity:1}],{id:'hero-entrance-lead',duration:410,delay:100,fill:'backwards'});
+    animate(actions,[{translate:'0 6px',opacity:.94},{translate:'0 0',opacity:1}],{id:'hero-entrance-actions',duration:360,delay:170,fill:'backwards'});
   }
   // Draw only actual solid diagram paths; preserve dashed "unmatched" semantics.
   function trace(el,index){

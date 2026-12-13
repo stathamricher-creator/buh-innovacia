@@ -67,6 +67,7 @@ test('hero entrance is one-shot, readable throughout and cancels on hide',()=>{
  const h=harness({heroEnabled:true});
  assert.equal(h.hero.dataset.entrance,'settled');
  assert.equal(h.animations.length,3);
+ assert.deepEqual(h.animations.map(a=>a.options.id),['hero-entrance-title','hero-entrance-lead','hero-entrance-actions']);
  for(const a of h.animations){assert.ok(a.frames.every(f=>f.opacity>=.88));assert.ok(a.options.duration<=540)}
  h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();
  assert.ok(h.animations.every(a=>a.canceled));

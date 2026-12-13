@@ -43,14 +43,20 @@ try:
                     page.evaluate("document.fonts.ready")
                     hero_copy=page.locator(".hero-copy")
                     assert hero_copy.get_attribute("data-entrance")=="settled"
+                    # Inspect the three finite entry animations, not unrelated button
+                    # transitions or pseudo-element animations. Keep CSP enabled.
+                    entrance_state="el=>el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('hero-entrance-')).map(a=>({id:a.id,state:a.playState,time:a.currentTime,end:a.effect.getComputedTiming().endTime}))"
                     if motion=="reduce":
-                        assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).length")==0
+                        assert hero_copy.evaluate(entrance_state)==[]
                     assert page.locator("#heroTitle").evaluate("el=>parseFloat(getComputedStyle(el).opacity)>=.87")
-                    # Locator.evaluate passes a function rather than eval in the page.
-                    for _ in range(30):
-                        if hero_copy.evaluate("el=>el.getAnimations({subtree:true}).every(a=>a.playState!=='running')"): break
+                    for _ in range(60):
+                        active=hero_copy.evaluate(entrance_state)
+                        assert all(a["end"]<=550 for a in active), active
+                        if all(a["state"] not in ("running","pending") for a in active): break
                         page.wait_for_timeout(50)
-                    assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).every(a=>a.playState!=='running')")
+                    active=hero_copy.evaluate(entrance_state)
+                    assert all(a["state"] not in ("running","pending") for a in active),(engine,width,color,motion,active)
+                    assert hero_copy.evaluate("""el=>['h1','.lead','.actions'].every(selector=>{const style=getComputedStyle(el.querySelector(selector));return parseFloat(style.opacity)>=.99&&['none','0px','0px 0px'].includes(style.translate)})"""), (engine,width,color,motion)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")
