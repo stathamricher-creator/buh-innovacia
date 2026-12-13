@@ -258,7 +258,7 @@ const scene = $('scene');
 const film = scene.querySelector('video');
 const replay = $('replay');
 const codecs = [
-  ['mp4', 'video/mp4; codecs="avc1.64001f"'],
+  ['mp4', 'video/mp4; codecs="avc1.640028"'],
   ['webm', 'video/webm; codecs="vp9"'],
 ].filter(([, type]) => film.canPlayType(type));
 if (!codecs.length) codecs.push(['mp4', 'video/mp4'], ['webm', 'video/webm']);
