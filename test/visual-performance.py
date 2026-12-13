@@ -14,6 +14,7 @@ server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,dire
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
 results=[]
+REPEATS=3
 try:
  with sync_playwright() as p:
   for engine in ("chromium","webkit"):
@@ -25,11 +26,14 @@ try:
     page.locator("#scene.interactive canvas").wait_for(timeout=10000)
     page.evaluate("document.fonts.ready")
     page.locator("#scene").scroll_into_view_if_needed()
-    frames=page.evaluate("""() => new Promise(resolve=>{let start=performance.now(),last=0,t=[];function frame(now){if(last)t.push(now-last);last=now;if(now-start<9200)requestAnimationFrame(frame);else resolve(t)}requestAnimationFrame(frame)})""")
-    assert len(frames)>10,(engine,width)
-    frames=sorted(frames)
+    samples=[]
+    for _ in range(REPEATS):
+     frames=page.evaluate("""() => new Promise(resolve=>{let start=performance.now(),last=0,t=[];function frame(now){if(last)t.push(now-last);last=now;if(now-start<9200)requestAnimationFrame(frame);else resolve(t)}requestAnimationFrame(frame)})""")
+     assert len(frames)>10,(engine,width)
+     samples.append(sorted(frames))
+    frames=sorted(v for sample in samples for v in sample)
     metrics=page.evaluate("""() => ({entries:window.__qualityEntries,canvas:[document.querySelector('.folio').width,document.querySelector('.folio').height],resources:performance.getEntriesByType('resource').map(e=>({name:e.name.split('/').pop(),bytes:e.transferSize}))})""")
-    results.append({"version":LABEL,"engine":engine,"width":width,"dpr":dpr,"frames":len(frames),"median_ms":round(statistics.median(frames),2),"p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),"over_25_ms":sum(v>25 for v in frames),"sample_duration_ms":round(sum(frames),2),"metrics":metrics})
+    results.append({"version":LABEL,"engine":engine,"width":width,"dpr":dpr,"frames":len(frames),"median_ms":round(statistics.median(frames),2),"p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),"over_25_ms":sum(v>25 for v in frames),"sample_duration_ms":round(sum(frames),2),"metrics":metrics,"repeat_p95_ms":[round(s[min(len(s)-1,int(len(s)*.95))],2) for s in samples]})
     pictures=set()
     for i in range(3):
      pictures.add(page.locator("#scene").screenshot(path=str(OUT/f"{LABEL}-{engine}-{width}-hero-phase-{i}.png")))
