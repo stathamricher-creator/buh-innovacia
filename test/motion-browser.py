@@ -42,21 +42,22 @@ try:
                     page.locator("#heroTitle").wait_for()
                     page.evaluate("document.fonts.ready")
                     hero_copy=page.locator(".hero-copy")
-                    assert hero_copy.get_attribute("data-entrance")=="settled"
-                    # Inspect the three finite entry animations, not unrelated button
-                    # transitions or pseudo-element animations. Keep CSP enabled.
-                    entrance_state="el=>el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('hero-entrance-')).map(a=>({id:a.id,state:a.playState,time:a.currentTime,end:a.effect.getComputedTiming().endTime}))"
+                    # The editorial copy now uses one finite frame clock rather than
+                    # WAAPI. Validate the real computed pose, not just timeline flags.
+                    entrance_state="el=>['h1','.lead','.actions'].map(selector=>{const node=el.querySelector(selector),s=getComputedStyle(node);return {selector,opacity:parseFloat(s.opacity),translate:s.translate,transform:s.transform,identity:s.transform==='none'||new DOMMatrixReadOnly(s.transform).isIdentity,inlineOpacity:node.style.getPropertyValue('opacity'),inlineTransform:node.style.getPropertyValue('transform')}})"
+                    def settled(pose):
+                        return all(s["opacity"]>=.99 and s["translate"] in ("none","0px","0px 0px") and s["identity"] and not s["inlineOpacity"] and not s["inlineTransform"] for s in pose)
+                    pose=hero_copy.evaluate(entrance_state)
+                    assert all(s["opacity"]>=.87 for s in pose), (engine,width,color,motion,pose)
                     if motion=="reduce":
-                        assert hero_copy.evaluate(entrance_state)==[]
-                    assert page.locator("#heroTitle").evaluate("el=>parseFloat(getComputedStyle(el).opacity)>=.87")
+                        assert hero_copy.get_attribute("data-entrance")=="settled"
+                        assert settled(pose), (engine,width,color,motion,pose)
                     for _ in range(60):
-                        active=hero_copy.evaluate(entrance_state)
-                        assert all(a["end"]<=550 for a in active), active
-                        if all(a["state"] not in ("running","pending") for a in active): break
+                        pose=hero_copy.evaluate(entrance_state)
+                        if hero_copy.get_attribute("data-entrance")=="settled" and settled(pose): break
                         page.wait_for_timeout(50)
-                    active=hero_copy.evaluate(entrance_state)
-                    assert all(a["state"] not in ("running","pending") for a in active),(engine,width,color,motion,active)
-                    assert hero_copy.evaluate("""el=>['h1','.lead','.actions'].every(selector=>{const style=getComputedStyle(el.querySelector(selector));return parseFloat(style.opacity)>=.99&&['none','0px','0px 0px'].includes(style.translate)&&(style.transform==='none'||new DOMMatrixReadOnly(style.transform).isIdentity)})"""), (engine,width,color,motion)
+                    assert hero_copy.get_attribute("data-entrance")=="settled" and settled(pose), (engine,width,color,motion,pose)
+                    assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('hero-entrance-')).length")==0
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")

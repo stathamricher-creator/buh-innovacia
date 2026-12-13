@@ -5,9 +5,9 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../theme.js',import.meta.url),'utf8');
 
 function harness({heroEnabled=false,reduced=false,hash='',scrollY=0}={}){
- const events=new Map(), queries=new Map(), observers=[], animations=[], timers=new Map();let timerId=0;
+ const events=new Map(), queries=new Map(), observers=[], animations=[], timers=new Map(),frames=new Map();let timerId=0,frameId=0,now=0;
  const listeners=(host={})=>Object.assign(host,{listeners:new Map(),addEventListener(k,f){this.listeners.set(k,f)}});
- const element=(extra={})=>listeners({dataset:{},attrs:{},style:{removeProperty(){},setProperty(){}},classList:{contains:()=>false,add(){},remove(){},toggle(){}},
+ const element=(extra={})=>listeners({dataset:{},attrs:{},style:{values:new Map(),removeProperty(k){this.values.delete(k)},setProperty(k,v,p=''){this.values.set(k,[v,p])},getPropertyValue(k){return this.values.get(k)?.[0]??''},getPropertyPriority(k){return this.values.get(k)?.[1]??''}},classList:{contains:()=>false,add(){},remove(){},toggle(){}},
   setAttribute(k,v){this.attrs[k]=v},querySelector(){return null},querySelectorAll(){return []},
   animate(frames,options){const motion={frames,options,canceled:false,cancel(){this.canceled=true;this.oncancel?.()}};animations.push(motion);return motion},...extra});
  const root=element({dataset:{theme:'light'}});
@@ -27,10 +27,10 @@ function harness({heroEnabled=false,reduced=false,hash='',scrollY=0}={}){
  const media=q=>{const m=listeners({matches:reduced&&q.includes('reduced-motion')});queries.set(q,m);return m};
  const env=listeners({document:doc,navigator:{userAgent:'test'},matchMedia:media,
   localStorage:{getItem(){return null},setItem(){}},MutationObserver:Observer,
-  IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout(fn,ms){timers.set(++timerId,{fn,ms});return timerId},clearTimeout(id){timers.delete(id)},innerHeight:900,location:{hash},scrollY});
+  IntersectionObserver:Observer,performance:{now:()=>now},requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId},cancelAnimationFrame(id){frames.delete(id)},setTimeout(fn,ms){timers.set(++timerId,{fn,ms});return timerId},clearTimeout(id){timers.delete(id)},innerHeight:900,location:{hash},scrollY});
  env.window=env;
  vm.runInNewContext(source,env);
- return {root,button,doc,queries,animations,transitions,report,hero,env,timers,setSorted(v){sorted=v},events};
+ return {root,button,doc,queries,animations,transitions,report,hero,heroTargets:[headline,lead,actions],env,timers,advance(ms){now=ms;const callbacks=[...frames.values()];frames.clear();for(const fn of callbacks)fn(now)},setSorted(v){sorted=v},events};
 }
 test('rapid theme changes use latest intent even if an old callback completes late',()=>{
  const h=harness();
@@ -65,18 +65,24 @@ test('hidden document stops active visual effects',()=>{
 
 test('hero entrance is one-shot, readable throughout and cancels on hide',()=>{
  const h=harness({heroEnabled:true});
- assert.equal(h.hero.dataset.entrance,'settled');
- assert.equal(h.animations.length,3);
- assert.deepEqual(h.animations.map(a=>a.options.id),['hero-entrance-title','hero-entrance-lead','hero-entrance-actions']);
- for(const a of h.animations){assert.ok(a.frames.every(f=>f.opacity>=.88));assert.ok(a.options.duration<=540)}
+ assert.equal(h.hero.dataset.entrance,'running');
+ assert.equal(h.animations.length,0);
+ assert.deepEqual(h.heroTargets.map(el=>el.style.getPropertyValue('transform')),['translateY(10px)','translateY(8px)','translateY(6px)']);
+ assert.deepEqual(h.heroTargets.map(el=>Number(el.style.getPropertyValue('opacity'))),[.88,.9,.94]);
+ h.advance(125);
+ assert.ok(Number(h.heroTargets[0].style.getPropertyValue('opacity'))>.88);
+ assert.ok(Number(h.heroTargets[1].style.getPropertyValue('opacity'))>.9);
+ assert.equal(Number(h.heroTargets[2].style.getPropertyValue('opacity')),.94);
  h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();
- assert.ok(h.animations.every(a=>a.canceled));
+ assert.equal(h.hero.dataset.entrance,'settled');
+ assert.ok(h.heroTargets.every(el=>!el.style.getPropertyValue('opacity')&&!el.style.getPropertyValue('transform')));
  h.doc.hidden=false;h.env.listeners.get('pageshow')();
- assert.equal(h.animations.length,3);
+ assert.equal(h.hero.dataset.entrance,'settled');
+ assert.equal(h.timers.size,0);
 });
 test('hero entrance skips reduced motion, deep links and restored scroll',()=>{
  for(const opts of [{reduced:true},{hash:'#cashflow'},{scrollY:220}]){
-  const h=harness({heroEnabled:true,...opts});assert.equal(h.animations.length,0);
+  const h=harness({heroEnabled:true,...opts});assert.equal(h.animations.length,0);assert.equal(h.hero.dataset.entrance,'settled');assert.equal(h.timers.size,0);
  }
 });
 
@@ -84,26 +90,33 @@ test('forced colors cancels current effects and prevents further animation',()=>
  const h=harness({heroEnabled:true});
  const forced=h.queries.get('(forced-colors: active)');
  forced.matches=true;forced.listeners.get('change')();
- assert.ok(h.animations.every(a=>a.canceled));
+ assert.equal(h.hero.dataset.entrance,'settled');
+ assert.ok(h.heroTargets.every(el=>!el.style.getPropertyValue('transform')));
  const before=h.animations.length;h.report.listeners.get('reportchange')();assert.equal(h.animations.length,before);
 });
 
-test('stalled finite animations release to authored state by deadline',()=>{
- const h=harness({heroEnabled:true});assert.equal(h.timers.size,3);
+test('hero watchdog releases all visual effects even with stalled frame clock',()=>{
+ const h=harness({heroEnabled:true});assert.equal(h.timers.size,1);
  for(const timer of [...h.timers.values()]){assert.ok(timer.ms<=700);timer.fn()}
- assert.ok(h.animations.every(a=>a.canceled));assert.equal(h.timers.size,0);
- h.setSorted(true);h.report.listeners.get('reportchange')();h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();assert.equal(h.timers.size,0);
+ assert.equal(h.hero.dataset.entrance,'settled');
+ assert.ok(h.heroTargets.every(el=>!el.style.getPropertyValue('opacity')&&!el.style.getPropertyValue('transform')));
+ assert.equal(h.timers.size,0);
 });
-
-
-test('finished hero effects are explicitly detached and release watchdogs',()=>{
+test('hero completes at 540ms and leaves no inline visual effects',()=>{
  const h=harness({heroEnabled:true});
- for(const a of h.animations){
-  a.effect={};
-  assert.ok(a.frames.every(f=>typeof f.transform==='string'));
-  a.onfinish();
-  assert.equal(a.canceled,true);
-  assert.equal(a.effect,null);
- }
+ h.advance(539);assert.equal(h.hero.dataset.entrance,'running');
+ h.advance(540);assert.equal(h.hero.dataset.entrance,'settled');
+ assert.ok(h.heroTargets.every(el=>!el.style.getPropertyValue('opacity')&&!el.style.getPropertyValue('transform')));
+ assert.equal(h.timers.size,0);
+});
+test('other stalled native animations still release by deadline',()=>{
+ const h=harness();h.setSorted(true);h.report.listeners.get('reportchange')();
+ assert.equal(h.animations.length,2);
+ for(const timer of [...h.timers.values()])timer.fn();
+ assert.ok(h.animations.every(a=>a.canceled));assert.equal(h.timers.size,0);
+});
+test('finished native effects are explicitly detached and release watchdogs',()=>{
+ const h=harness();h.setSorted(true);h.report.listeners.get('reportchange')();
+ for(const a of h.animations){a.effect={};a.onfinish();assert.equal(a.canceled,true);assert.equal(a.effect,null)}
  assert.equal(h.timers.size,0);
 });

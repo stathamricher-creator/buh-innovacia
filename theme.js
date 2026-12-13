@@ -84,7 +84,7 @@
       motion.onfinish=settle;motion.oncancel=release;
     }catch{/* Final authored state is already visible. */}
   }
-  function stopMotion(){for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
+  function stopMotion(){stopHero?.();for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
   function cancelTargets(targets){for(const el of targets)liveAnimations.get(el)?.cancel()}
   function cancelWithin(scope){
     if(!scope)return;
@@ -100,17 +100,47 @@
   }
   // Chapter 1: a restrained one-shot editorial entrance, not a second hero loop.
   // Never hide copy, wait on fonts, animate the canvas or intercept scrolling.
+  // A single short requestAnimationFrame clock for editorial copy avoids
+  // WebKit's stale WAAPI compositing state. The Canvas scene is independent.
+  let stopHero=null;
   function enterHero(){
     const hero=document.querySelector('.home-page .hero-copy');
     if(!hero||hero.dataset.entrance)return;
     hero.dataset.entrance='settled';
-    if(!allowed()||forced.matches||location.hash||window.scrollY>80)return;
-    const heading=hero.querySelector('h1');
-    const lead=hero.querySelector('.lead');
-    const actions=hero.querySelector('.actions');
-    animate(heading,[{transform:'translateY(10px)',opacity:.88},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-title',duration:540,easing:EASE});
-    animate(lead,[{transform:'translateY(8px)',opacity:.9},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-lead',duration:410,delay:100,fill:'backwards'});
-    animate(actions,[{transform:'translateY(6px)',opacity:.94},{transform:'translateY(0px)',opacity:1}],{id:'hero-entrance-actions',duration:360,delay:170,fill:'backwards'});
+    if(!allowed()||location.hash||window.scrollY>80)return;
+    const tracks=[
+      {el:hero.querySelector('h1'),offset:10,opacity:.88,duration:540,delay:0},
+      {el:hero.querySelector('.lead'),offset:8,opacity:.9,duration:410,delay:100},
+      {el:hero.querySelector('.actions'),offset:6,opacity:.94,duration:360,delay:170}
+    ];
+    if(tracks.some(t=>!t.el))return;
+    const started=performance.now();
+    const props=['transform','opacity'];
+    for(const t of tracks)t.original=props.map(k=>[k,t.el.style.getPropertyValue(k),t.el.style.getPropertyPriority(k)]);
+    let frame=0,timer=0;
+    function finish(){
+      cancelAnimationFrame(frame);clearTimeout(timer);
+      for(const t of tracks)for(const [k,v,priority] of t.original){
+        if(v)t.el.style.setProperty(k,v,priority);else t.el.style.removeProperty(k);
+      }
+      hero.dataset.entrance='settled';
+      stopHero=null;
+    }
+    function draw(now){
+      if(!allowed()||now-started>=540){finish();return}
+      for(const t of tracks){
+        const x=Math.min(1,Math.max(0,(now-started-t.delay)/t.duration));
+        // A decelerating, non-overshooting editorial arrival.
+        const eased=1-Math.pow(1-x,4);
+        t.el.style.setProperty('transform','translateY('+(t.offset*(1-eased))+'px)');
+        t.el.style.setProperty('opacity',String(t.opacity+(1-t.opacity)*eased));
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    hero.dataset.entrance='running';
+    stopHero=finish;
+    timer=setTimeout(finish,700);
+    draw(started);
   }
   // Draw only actual solid diagram paths; preserve dashed "unmatched" semantics.
   function trace(el,index){
@@ -499,7 +529,7 @@
   // Cancel scene animations and pending staggers when outside the viewport.
   if('IntersectionObserver' in window){
     const scenes=new IntersectionObserver(entries=>{
-      for(const entry of entries)if(!entry.isIntersecting)cancelWithin(entry.target);
+      for(const entry of entries)if(!entry.isIntersecting){if(entry.target.classList.contains('hero-copy'))stopHero?.();cancelWithin(entry.target)}
     });
     document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
