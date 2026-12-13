@@ -134,10 +134,14 @@
     const preload=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries)if(isIntersecting){
         preload.unobserve(target);
-        mountPlate(target);
+        target.querySelectorAll('[data-studio]').forEach(mountPlate);
       }
     },{rootMargin:'500px 0px'});
-    document.querySelectorAll('[data-studio]').forEach(node=>preload.observe(node));
+    // WebKit can report an empty intersection for an internal SVG group.
+    // Observe the HTML container with a layout box instead.
+    document.querySelectorAll('.finance-object,.process-steps li,.delivery-stage').forEach(node=>{
+      if(node.querySelector('[data-studio]'))preload.observe(node);
+    });
   }
   function reveal(target){
     for(const host of target.querySelectorAll('[data-studio="seal"],[data-studio="approval"]')){
