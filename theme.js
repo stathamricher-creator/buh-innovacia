@@ -114,7 +114,7 @@
     }else{
       const board=kind==='board';
       layer.append(svgNode('image',{href:bitmap.src,x:board?1:24,y:board?2:-2,width:board?350:228,height:board?245:198.26}));
-      const label=svgNode('g',{class:'studio-art-label',transform:board?'translate(51 76) rotate(-6)':'translate(62 87) rotate(-6)',fill:board?'#eff8ff':'#183966','font-size':board?14:11,'font-weight':610});
+      const label=svgNode('g',{class:'studio-art-label',transform:board?'translate(51 76) rotate(-6)':'translate(70 84) rotate(-6)',fill:board?'#eff8ff':'#183966','font-size':board?14:11,'font-weight':610});
       (board?['Финансовый модуль']:['Пн','Вт','Ср','Чт','Пт']).forEach((value,i)=>{
         const text=svgNode('text',{x:i*31.5,y:0,'text-anchor':board?'start':'middle'});
         text.textContent=value;
