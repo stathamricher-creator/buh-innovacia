@@ -65,6 +65,8 @@ try:
                         assert board.locator("[data-clarity-panel]:visible").count()==1
                     clean_section(page,"#clarityBoard",OUT / (name+"-cashflow.png"))
                     assert page.locator(".finance-orbit-art").count()==1
+                    page.locator(".finance-orbit-art").scroll_into_view_if_needed()
+                    page.locator('[data-studio="board"][data-ready]').wait_for(state="attached",timeout=6000)
                     clean_section(page,".finance-orbit-art",OUT / (name+"-finance-object.png"))
                     page.locator("#formats").scroll_into_view_if_needed()
                     clean_section(page,"#formats",OUT / (name+"-formats.png"))
@@ -87,6 +89,12 @@ try:
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     clean_section(page,"#advantages",OUT / (name+"-process.png"))
+                    page.locator(".studio-calendar").scroll_into_view_if_needed()
+                    page.locator('[data-studio="dates"][data-ready]').wait_for(state="attached",timeout=6000)
+                    if motion=="reduce":
+                        assert not page.locator(".turn-strip").count()
+                    elif not page.evaluate("document.documentElement.classList.contains('economy')"):
+                        page.locator(".studio-calendar .turn-strip").wait_for(state="attached",timeout=6000)
                     clean_section(page,".studio-calendar",OUT / (name+"-calendar-object.png"))
                     if motion=="reduce":
                         assert page.locator("#replay").is_hidden()

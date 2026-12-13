@@ -67,3 +67,18 @@ test('studio scenes have unique local materials and one financial module',()=>{
  }
  assert.equal((html.match(/class="finance-orbit-art"/g)||[]).length,1);
 });
+
+test('Cycles artwork retains SVG fallback and a bounded WebP budget',()=>{
+ let bytes=0;
+ for(const [name,count] of [['board',1],['dates',1],['turn',2]]){
+  const file='media/studio-'+name+'.webp';
+  assert.equal(html.split('data-src="./'+file+'?v=').length-1,count);
+  const buffer=readFileSync(new URL('../'+file,import.meta.url));
+  assert.equal(buffer.toString('ascii',8,12),'WEBP');
+  bytes+=buffer.length;
+ }
+ assert.equal((html.match(/data-studio=/g)||[]).length,4);
+ assert.ok(bytes<450*1024,'Studio images total '+bytes);
+ assert.match(html,/class="finance-piece finance-bars"/);
+ assert.match(html,/class="part studio-piece studio-calendar-days"/);
+});

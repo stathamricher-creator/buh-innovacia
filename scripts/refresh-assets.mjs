@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/studio-board.webp',
+  'media/studio-dates.webp',
+  'media/studio-turn.webp',
   'media/bars-small.webp',
   'media/trend-small.webp',
   'media/ruble-small.webp',

@@ -84,7 +84,67 @@
       {strokeDasharray:dash,strokeDashoffset:'0',opacity:1}],
       {duration:420+Math.min(index,4)*38,delay:Math.min(index,5)*48,fill:'backwards'});
   }
+  const forced=matchMedia('(forced-colors: active)');
+  // Transparent Cycles layers. Keep the complete vector illustration until
+  // decoding succeeds, including when a browser blocks or skips the download.
+  const svgNode=(name,attrs)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+    return node;
+  };
+  function spin(strip){
+    // Frame 23 is the resting pose, also restored on interruption.
+    animate(strip,[{transform:'translateX(2300px)'},{transform:'translateX(0px)'}],
+      {duration:770,easing:'steps(23,end)',fill:'backwards',delay:90});
+  }
+  async function mountPlate(host){
+    const kind=host.dataset.studio;
+    const turn=kind==='seal'||kind==='approval';
+    if(turn&&!canAnimate())return;
+    const bitmap=new Image();
+    bitmap.src=host.dataset.src;
+    try{await bitmap.decode()}catch{return}
+    if(turn&&(!canAnimate()||bitmap.naturalWidth!==24*bitmap.naturalHeight))return;
+    const layer=svgNode('g',{class:kind==='board'?'finance-piece finance-shell':kind==='dates'?'studio-piece studio-calendar-days':'studio-turn'});
+    if(turn){
+      const size=kind==='seal'?86:108;
+      const frame=svgNode('svg',{x:(kind==='seal'?0:279)-size/2,y:(kind==='seal'?0:239)-size/2,width:size,height:size,viewBox:'0 0 100 100',overflow:'hidden'});
+      frame.append(svgNode('image',{class:'turn-strip',href:bitmap.src,x:-2300,y:0,width:2400,height:100}));
+      layer.append(frame);
+    }else{
+      const board=kind==='board';
+      layer.append(svgNode('image',{href:bitmap.src,x:board?1:24,y:board?2:-2,width:board?350:228,height:board?245:198.26}));
+      const label=svgNode('g',{class:'studio-art-label',transform:board?'translate(51 76) rotate(-6)':'translate(62 87) rotate(-6)',fill:board?'#eff8ff':'#183966','font-size':board?14:11,'font-weight':610});
+      (board?['Финансовый модуль']:['Пн','Вт','Ср','Чт','Пт']).forEach((value,i)=>{
+        const text=svgNode('text',{x:i*31.5,y:0,'text-anchor':board?'start':'middle'});
+        text.textContent=value;
+        label.append(text);
+      });
+      layer.append(label);
+    }
+    host.removeAttribute('transform');
+    host.replaceChildren(layer);
+    host.dataset.ready='true';
+    if(turn&&host.dataset.revealed&&allowed()){
+      const box=host.getBoundingClientRect();
+      if(box.bottom>0&&box.top<innerHeight)spin(host.querySelector('.turn-strip'));
+    }
+  }
+  if('IntersectionObserver' in window&&!navigator.connection?.saveData&&!forced.matches){
+    const preload=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries)if(isIntersecting){
+        preload.unobserve(target);
+        mountPlate(target);
+      }
+    },{rootMargin:'500px 0px'});
+    document.querySelectorAll('[data-studio]').forEach(node=>preload.observe(node));
+  }
   function reveal(target){
+    for(const host of target.querySelectorAll('[data-studio="seal"],[data-studio="approval"]')){
+      host.dataset.revealed='true';
+      const strip=host.querySelector('.turn-strip');
+      if(strip)spin(strip);
+    }
     if(target.matches('.chapter-cover')){
       const icon=target.querySelector('.service-icon');
       animate(icon,[{translate:'0 12px',rotate:'-6deg',scale:'.96',opacity:.85},{translate:'0 0',rotate:'0deg',scale:'1',opacity:1}],{duration:680});
@@ -100,7 +160,15 @@
       const pieces=target.querySelectorAll('.studio-piece,.finance-piece');
       pieces.forEach((el,i)=>animate(el,[{translate:(i===0?'-7px':'12px')+' '+(12+i*4)+'px',scale:'.94',opacity:.68},{translate:'0 0',scale:'1',opacity:1}],{duration:720+i*55,delay:i*100,fill:'backwards'}));
     }else if(target.matches('.phase')){
-      target.querySelectorAll('.part').forEach((el,i)=>animate(el,[{opacity:.5},{opacity:1}],{duration:440,delay:i*90,fill:'backwards'}));
+      target.querySelectorAll('.part').forEach((el,i)=>animate(el,[
+        {translate:(i%2?'14px':'-12px')+' '+(18-i*3)+'px',opacity:.45},
+        {translate:'0 0',opacity:1}
+      ],{duration:640,delay:i*95,fill:'backwards'}));
+    }else if(target.matches('.delivery-art')){
+      target.querySelectorAll('.leaf').forEach((el,i)=>animate(el,[
+        {translate:(i===0?'-20px':i===1?'20px':'0')+' '+(i===3?'-16px':'24px'),opacity:.5},
+        {translate:'0 0',opacity:1}
+      ],{duration:700,delay:i*68,fill:'backwards'}));
     }else{
       // Do not overwrite pre-existing SVG group transform attributes.
       target.querySelectorAll('.leaf').forEach((el,i)=>animate(el,[{opacity:.48},{opacity:1}],{duration:390,delay:Math.min(i,5)*42,fill:'backwards'}));
@@ -285,7 +353,6 @@
   }
   const bar=document.querySelector('.topbar');
   const transparent=matchMedia('(prefers-reduced-transparency: reduce)');
-  const forced=matchMedia('(forced-colors: active)');
   const hasOptics=bar&&/Chrome\//.test(navigator.userAgent)&&
     'ResizeObserver' in window&&window.CSS?.supports('backdrop-filter','blur(16px) url(#glass-edge)');
   if(hasOptics){
