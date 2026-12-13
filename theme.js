@@ -21,9 +21,11 @@
   const canAnimate = () => !reduce.matches && !root.classList.contains('economy');
   function toggle() {
     explicit = true;
+    // Save before the asynchronous transition, even if navigation interrupts it.
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('buh-theme', next); } catch {}
     function apply() {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('buh-theme', root.dataset.theme); } catch {}
+      root.dataset.theme = next;
       showTheme();
     }
     if (canAnimate() && document.startViewTransition) document.startViewTransition(apply);
