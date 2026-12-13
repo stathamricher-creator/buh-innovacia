@@ -221,6 +221,7 @@ const toggle = $('sortPapers');
 toggle.hidden = false;
 toggle.addEventListener('click', () => {
   const sorted = report.classList.toggle('sorted');
+  report.dispatchEvent(new Event('reportchange'));
   report.querySelector('.papers').setAttribute('aria-hidden', String(sorted));
   report.querySelector('.summary-print').setAttribute('aria-hidden', String(!sorted));
   report.setAttribute('aria-labelledby', sorted ? 'summaryTitle' : 'reportTitle');

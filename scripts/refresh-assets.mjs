@@ -35,7 +35,7 @@ const assets = new Set([
   'media/management.webp',
   'media/restore.webp',
   'main.css', 'pages.css', 'service-page.css', 'theme.js', 'attribution.js',
-  'gsap.js', 'folio.js', 'interface.js', 'chooser.js', 'site.js', 'media/logo.webp', 'media/icon.png', 'media/max-qr.svg', 'media/apple-touch-icon.png',
+  'scroll-trigger.js', 'gsap.js', 'folio.js', 'interface.js', 'chooser.js', 'site.js', 'media/logo.webp', 'media/icon.png', 'media/max-qr.svg', 'media/apple-touch-icon.png',
 ]);
 
 function assetHash(path) {

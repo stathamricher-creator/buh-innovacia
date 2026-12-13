@@ -30,7 +30,7 @@ for (const name of pages) {
     page.indexOf('Content-Security-Policy') < page.search(/<(?:script|style|link)\b/i) && csp.has("default-src 'none'"));
   check(name+' · скрипты своего источника и точные хеши встроенных блоков',csp.has(["script-src 'self'",...inline('script')].join(' ')));
   check(name+' · стили своего источника и точные хеши CSS',csp.has(["style-src 'self'",...inline('style')].join(' ')));
-  check(name+' · контроль целостности подключённых JS и CSS',resources.length===(name==='index.html'?8:['privacy.html','consent.html'].includes(name)?1:6) && resources.every(tag=>{
+  check(name+' · контроль целостности подключённых JS и CSS',resources.length===(name==='index.html'?9:['privacy.html','consent.html'].includes(name)?1:6) && resources.every(tag=>{
     const f=tag.match(/(?:src|href)="\.\/([\w-]+\.(?:js|css))\?v=[a-f0-9]{12}"/)?.[1];
     return f && tag.includes('integrity="sha384-'+digest(read(f),'sha384')+'"') && tag.includes('crossorigin="anonymous"');
   }));
