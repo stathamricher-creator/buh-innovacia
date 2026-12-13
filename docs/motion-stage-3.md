@@ -24,7 +24,7 @@ Preserve the cobalt/navy/lime kinetic ledger. The hero remains the only repeatin
 theme.js, interface.js, chooser.js, folio.js, styles/main.css, styles/service-page.css. Existing content, service pricing/claims, routing, legal pages, and server untouched. Source-only: generated CSS/SRI need canonical build.
 
 ## Tests and release
-Run the entire stage 1/2 build and verification chain. Also run `node --check theme.js`, `node --check interface.js`, `node --check chooser.js`, `node --check folio.js`, `node --test test/folio-render.test.mjs test/motion-source.test.mjs`. Run the optional browser script in test/motion-browser.py after installing Python Playwright and its Chromium/WebKit browsers in a dev venv. The script uses a static preview and synthetic navigation only. No production deploy.
+Run the entire stage 1/2 build and verification chain. Also run `node --check theme.js`, `node --check interface.js`, `node --check chooser.js`, `node --check folio.js`, `node --test test/folio-render.test.mjs test/motion-source.test.mjs test/motion-runtime.test.mjs`. Run the optional browser script in test/motion-browser.py after installing Python Playwright and its Chromium/WebKit browsers in a dev venv. The script uses a static preview and synthetic navigation only. No production deploy.
 
 Compare main with this branch in Chromium and WebKit at 390x844 and 1440x900, normal/dark/reduced motion. Check:
 - Hero poster/Canvas, no clipping, scrub, pause, resize and frame times.
@@ -36,3 +36,9 @@ Compare main with this branch in Chromium and WebKit at 390x844 and 1440x900, no
 - Service pages and source generation, CSP/SRI and console. Capture normal and reduced-motion filmstrips using Impeccable when available. Run Taste gate and Web Design Guidelines/a11y audit. Profile before claiming any FPS or performance gain.
 
 No browser run, FPS measurement, or final build has been verified by this commit.
+
+### Additional hardening
+- Native animation ownership marker prevents duplicate CSS entrances when WAAPI is available.
+- Process signal interpolates between cached samples; no frame-time path geometry queries.
+- Do not animate initial offscreen questionnaire setup.
+- Added VM behavioral tests for rapid theme toggles, report animation replacement, reduced motion and hidden tabs.

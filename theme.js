@@ -55,6 +55,7 @@
   // Motion has one owner per element. No animation modifies layout or hides
   // essential text; authored artwork enters once, controls respond to actions.
   const liveAnimations=new Map();
+  if(typeof root.animate==='function')root.dataset.motionEngine='native';
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
   const narrow=matchMedia('(max-width: 900px)');
   const allowed=()=>canAnimate()&&!document.hidden;
@@ -152,7 +153,8 @@
     const r=process.getBoundingClientRect();
     const vh=innerHeight;
     const progress=Math.max(0,Math.min(1,(vh*.78-r.top)/(Math.max(r.height,1)+vh*.30)));
-    const sample=Math.round(progress*SAMPLE_COUNT);
+    const sample=progress*SAMPLE_COUNT;
+    const quantized=Math.round(sample*32)/32;
     // Mobile stages are stacked: select the one currently crossing the reading line.
     let index=Math.min(stages.length-1,Math.floor(progress*stages.length));
     if(narrow.matches){
@@ -160,9 +162,12 @@
       const readingLine=vh*.52;
       stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=readingLine)index=i});
     }
-    if(sample!==previousPoint){
-      const p=points[sample];signal.setAttribute('transform','translate('+p.x+' '+p.y+')');
-      previousPoint=sample;
+    if(quantized!==previousPoint){
+      const i=Math.floor(quantized),f=quantized-i;
+      const a=points[i],b=points[Math.min(SAMPLE_COUNT,i+1)];
+      const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+      signal.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
+      previousPoint=quantized;
     }
     if(index!==stageIndex){
       stages[stageIndex]?.classList.remove('lit-stage');
@@ -200,7 +205,7 @@
       routeVisible=entry.isIntersecting;
       if(routeVisible)scheduleRoute();else if(routeFrame){cancelAnimationFrame(routeFrame);routeFrame=0}
     }).observe(process);
-    else routeVisible=true;
+    else {routeVisible=true;scheduleRoute()}
     window.addEventListener('scroll',scheduleRoute,{passive:true});
     window.addEventListener('resize',scheduleRoute,{passive:true});
     narrow.addEventListener?.('change',buildRoute);
@@ -219,6 +224,8 @@
   if(quiz&&options&&'MutationObserver' in window){
     const observer=new MutationObserver(()=>{
       if(quiz.hidden||!allowed())return;
+      const bounds=quiz.getBoundingClientRect();
+      if(bounds.bottom<0||bounds.top>innerHeight)return;
       const direction=quiz.dataset.direction==='back'?-1:1;
       animate(quiz.querySelector('#promptTitle'),[{translate:(direction*7)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:220});
       Array.from(options.children).forEach((el,i)=>animate(el,[{translate:(direction*9)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:260,delay:Math.min(i,5)*24,fill:'backwards'}));
@@ -283,5 +290,6 @@
     new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(shape,120)}).observe(bar);
     reduce.addEventListener?.('change',shape);
     new MutationObserver(shape).observe(root,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',shape);
   }
 })();

@@ -10,9 +10,9 @@ test('motion respects preferences and preserves authored transforms',()=>{
  const source=read('theme.js');
  assert.match(source,/liveAnimations/);
  assert.match(source,/visibilitychange/);
- assert.match(source,/path\\.ink:not\\(\\.dash\\)/);
+ assert.match(source,/path\.ink:not\(\.dash\)/);
  assert.doesNotMatch(source,/clearProps:\s*['"]transform/);
- assert.doesNotMatch(source,/ScrollTrigger\\.refresh/);
+ assert.doesNotMatch(source,/ScrollTrigger\.refresh/);
 });
 test('report publishes completed semantic state before motion notification',()=>{
  const source=read('interface.js');
@@ -25,6 +25,6 @@ test('report publishes completed semantic state before motion notification',()=>
 });
 test('quiz has bounded back navigation and direction state',()=>{
  const source=read('chooser.js');
- assert.match(source,/if\\(step<=0\\)return/);
- assert.match(source,/dataset\\.direction/);
+ assert.match(source,/if\(step<=0\)return/);
+ assert.match(source,/dataset\.direction/);
 });

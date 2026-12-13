@@ -6,7 +6,6 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from functools import partial
-from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,8 +50,8 @@ try:
                     assert quiz.locator('input[name="answer"]').first.is_checked()
                     for key in ("acc","hr","management","restore","reg"):
                         page.locator('[data-pick-workflow="'+key+'"]').click()
-                        page.wait_for_timeout(500 if motion=="no-preference" else 60)
-                        assert page.locator('[data-pick-workflow="'+key+'"]').get_attribute("aria-pressed")=="true"
+                        page.wait_for_function("key => [...document.querySelectorAll('[data-pick-workflow]')].find(el => el.dataset.pickWorkflow === key).getAttribute('aria-pressed') === 'true'", arg=key)
+                        page.wait_for_timeout(600 if motion=="no-preference" else 60)
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     page.locator("#advantages").screenshot(path=str(OUT / (name+"-process.png")), animations="disabled")

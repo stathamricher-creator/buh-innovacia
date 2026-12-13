@@ -1519,3 +1519,8 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .process .step-index::after {display:none}
 }
 .economy .home-page .report-window>div {translate:none!important}
+
+/* Native artwork/state animation owns these transitions when available. */
+@media screen and (prefers-reduced-motion:no-preference) {
+ [data-motion-engine="native"] :is(#chooserResult,.work-contents[open]>:not(summary)) {animation:none}
+}
