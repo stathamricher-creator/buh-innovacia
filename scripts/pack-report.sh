@@ -34,4 +34,6 @@ for theme in light dark; do
     [ "$(wc -c < "$target")" -lt 1050000 ] || exit 1
     ffprobe -v error -show_entries format=filename,duration,size -of csv "$target"
   done
+  ffmpeg -y -v error -i "$base.mp4" -vf "fps=12,scale=336:288:flags=lanczos,tile=8x9" \
+    -frames:v 1 -quality 76 "media/frames${base#media/report}.webp"
 done

@@ -393,10 +393,11 @@ h3 {font-weight:550;letter-spacing:-.035em}
  background:radial-gradient(ellipse 42% 19% at 50% 73%,#598ed9,transparent),#dbedff
 }
 [data-theme=dark] .studio {background:radial-gradient(ellipse 42% 19% at 50% 73%,#030f2d,transparent),#163568}
+.studio canvas {position:absolute;inset:0;width:100%;height:100%}
 .studio img,.studio video {position:absolute;width:100%;height:100%;inset:0;transition:opacity .28s var(--ease)}
 .studio video,.has-frame .report-poster {opacity:0}
 @media print {
- .studio video,#replay {display:none!important}
+ .studio video,.studio canvas,#replay {display:none!important}
  .has-frame .report-poster {opacity:1}
 }
 .has-frame video {opacity:1}

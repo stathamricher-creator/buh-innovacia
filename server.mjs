@@ -135,6 +135,7 @@ const site = publicDocument('./index.html')
     ? `<a class="btn btn-secondary" href="${escapeHtml(directMax)}">Написать в MAX</a>`
     : '');
 const staticTypes = new Map([
+  ['/media/frames.webp', 'image/webp'], ['/media/frames-dark.webp', 'image/webp'],
   ['/media/report.webp', 'image/webp'],
   ['/media/report.mp4', 'video/mp4'], ['/media/report.webm', 'video/webm'],
   ['/media/report-dark.mp4', 'video/mp4'], ['/media/report-dark.webm', 'video/webm'],

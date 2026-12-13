@@ -13,7 +13,7 @@ const assets = new Set([
   'media/management-small.webp',
   'media/restore-small.webp',
   'media/reg-small.webp',
-  'media/report.webp', 'media/report.mp4', 'media/report.webm',
+  'media/frames.webp', 'media/frames-dark.webp', 'media/report.webp', 'media/report.mp4', 'media/report.webm',
   'media/report-dark.mp4', 'media/report-dark.webm',
   'media/bars.webp',
   'media/trend.webp',
@@ -66,7 +66,7 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
