@@ -125,3 +125,14 @@ test('optical icon family has five distinct local, accessible-by-context marks',
  }
  assert.throws(()=>resultIcon('unknown'));
 });
+
+test('large service scenes have real 960px source tiles and bounded local assets',()=>{
+ const js=readFileSync(new URL('../theme.js',import.meta.url),'utf8');const server=readFileSync(new URL('../server.mjs',import.meta.url),'utf8');let bytes=0;
+ for(const [key,count] of Object.entries({acc:2,hr:4,management:6,restore:2,reg:3})){
+  const path='media/retina-'+key+'.webp',buffer=readFileSync(new URL('../'+path,import.meta.url));
+  assert.equal(buffer.toString('ascii',8,12),'WEBP');assert.equal(buffer.toString('ascii',12,16),'VP8X');
+  assert.equal(buffer.readUIntLE(24,3)+1,960);assert.equal(buffer.readUIntLE(27,3)+1,960*count);
+  assert.ok(buffer.length<=240000,path);bytes+=buffer.length;
+  assert.ok(js.includes('./'+path+'?v='+createHash('sha256').update(buffer).digest('hex').slice(0,12)));assert.ok(server.includes("'/"+path+"'"));
+ }assert.ok(bytes<=1200000);
+});

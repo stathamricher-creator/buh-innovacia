@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../theme.js',import.meta.url),'utf8');
 
 function harness({heroEnabled=false,reduced=false,hash='',scrollY=0}={}){
- const events=new Map(), queries=new Map(), observers=[], animations=[];
+ const events=new Map(), queries=new Map(), observers=[], animations=[], timers=new Map();let timerId=0;
  const listeners=(host={})=>Object.assign(host,{listeners:new Map(),addEventListener(k,f){this.listeners.set(k,f)}});
  const element=(extra={})=>listeners({dataset:{},attrs:{},style:{removeProperty(){},setProperty(){}},classList:{contains:()=>false,add(){},remove(){},toggle(){}},
   setAttribute(k,v){this.attrs[k]=v},querySelector(){return null},querySelectorAll(){return []},
@@ -27,10 +27,10 @@ function harness({heroEnabled=false,reduced=false,hash='',scrollY=0}={}){
  const media=q=>{const m=listeners({matches:reduced&&q.includes('reduced-motion')});queries.set(q,m);return m};
  const env=listeners({document:doc,navigator:{userAgent:'test'},matchMedia:media,
   localStorage:{getItem(){return null},setItem(){}},MutationObserver:Observer,
-  IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerHeight:900,location:{hash},scrollY});
+  IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout(fn,ms){timers.set(++timerId,{fn,ms});return timerId},clearTimeout(id){timers.delete(id)},innerHeight:900,location:{hash},scrollY});
  env.window=env;
  vm.runInNewContext(source,env);
- return {root,button,doc,queries,animations,transitions,report,hero,env,setSorted(v){sorted=v},events};
+ return {root,button,doc,queries,animations,transitions,report,hero,env,timers,setSorted(v){sorted=v},events};
 }
 test('rapid theme changes use latest intent even if an old callback completes late',()=>{
  const h=harness();
@@ -86,4 +86,11 @@ test('forced colors cancels current effects and prevents further animation',()=>
  forced.matches=true;forced.listeners.get('change')();
  assert.ok(h.animations.every(a=>a.canceled));
  const before=h.animations.length;h.report.listeners.get('reportchange')();assert.equal(h.animations.length,before);
+});
+
+test('stalled finite animations release to authored state by deadline',()=>{
+ const h=harness({heroEnabled:true});assert.equal(h.timers.size,3);
+ for(const timer of [...h.timers.values()]){assert.ok(timer.ms<=700);timer.fn()}
+ assert.ok(h.animations.every(a=>a.canceled));assert.equal(h.timers.size,0);
+ h.setSorted(true);h.report.listeners.get('reportchange')();h.doc.hidden=true;h.doc.listeners.get('visibilitychange')();assert.equal(h.timers.size,0);
 });

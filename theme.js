@@ -68,7 +68,10 @@
     try{
       const motion=el.animate(frames,{duration:TIME.arrival,easing:EASE,fill:'none',...options});
       liveAnimations.set(el,motion);
-      const release=()=>{if(liveAnimations.get(el)===motion)liveAnimations.delete(el)};
+      // Every effect is finite. A stalled native timeline must not hold an old pose.
+      const deadline=(options.duration??TIME.arrival)+(options.delay??0)+160;
+      const timer=setTimeout(()=>{if(liveAnimations.get(el)===motion)motion.cancel()},deadline);
+      const release=()=>{clearTimeout(timer);if(liveAnimations.get(el)===motion)liveAnimations.delete(el)};
       motion.onfinish=release;motion.oncancel=release;
     }catch{/* Final authored state is already visible. */}
   }
@@ -179,6 +182,13 @@
     "reg": "./media/prism-reg.webp?v=133f7806345d",
     "tabs": "./media/prism-tabs.webp?v=adcee6246c45"
 };
+  const retinaPlates={
+    "acc": "./media/retina-acc.webp?v=000000000000",
+    "hr": "./media/retina-hr.webp?v=000000000000",
+    "management": "./media/retina-management.webp?v=000000000000",
+    "restore": "./media/retina-restore.webp?v=000000000000",
+    "reg": "./media/retina-reg.webp?v=000000000000"
+  };
   const counts={acc:2,hr:4,management:6,restore:2,reg:3};
   function playObject(svg,key){
     if(!allowed()||!inView(svg))return;
@@ -215,10 +225,19 @@
   async function loadObject(container,key){
     const svg=container.querySelector('.service-icon,.service-object,.prop.folder');
     if(!svg||!counts[key])return;
+    // Large service-page art alone needs the higher pixel density.
+    // The landing and low-density displays retain lightweight atlases.
+    const large=svg.matches('.service-object')&&
+      svg.getBoundingClientRect().width*Math.min(window.devicePixelRatio||1,2.25)>512;
     const img=new Image();
-    img.src=plates[key];
-    try{await img.decode()}catch{return}
+    img.src=large?retinaPlates[key]:plates[key];
+    try{await img.decode()}catch{
+      if(!large)return;
+      img.src=plates[key];
+      try{await img.decode()}catch{return}
+    }
     if(img.naturalHeight!==img.naturalWidth*counts[key])return;
+    svg.dataset.productResolution=String(img.naturalWidth);
     const layers=Array.from({length:counts[key]},(_,i)=>{
       const part=svgNode('g',{class:'product-part'});
       part.append(tile(img.src,counts[key],i));

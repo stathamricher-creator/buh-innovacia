@@ -210,6 +210,19 @@ try:
                         page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
                     assert not errors, (name, errors)
                     page.close()
+            # DPR 3 mobile and DPR 2 desktop: verify high-density source selection.
+            for width,dpr in ((390,3),(1440,2)):
+                page=browser.new_page(viewport={"width":width,"height":900},device_scale_factor=dpr,has_touch=width<500,reduced_motion="reduce")
+                for slug in ("buhgalterskoe-obsluzhivanie.html","kadrovoe-obsluzhivanie.html","upravlencheskiy-uchet.html","vosstanovlenie-ucheta.html","registraciya-ooo-ip.html"):
+                    page.goto(url+slug,wait_until="load")
+                    art=page.locator(".service-object")
+                    art.wait_for()
+                    art.scroll_into_view_if_needed()
+                    from playwright.sync_api import expect
+                    expect(art).to_have_attribute("data-product-resolution","960",timeout=10000)
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (engine,width,slug)
+                    art.screenshot(path=str(OUT / f"{engine}-{width}-retina-{slug.removesuffix('.html')}.png"))
+                page.close()
             # Additional narrow/tablet and no-JS checks for the new chapters.
             for width in (320,768):
                 page=browser.new_page(viewport={"width":width,"height":900}, has_touch=True, reduced_motion="reduce")

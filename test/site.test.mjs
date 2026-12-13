@@ -208,6 +208,11 @@ test('public assets support cache validators and HEAD without exposing server fi
   for (const [path, type] of [
     ['/main.css', 'text/css'], ['/pages.css', 'text/css'], ['/service-page.css', 'text/css'],
     ['/interface.js', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/attribution.js', 'text/javascript'], ['/chooser.js', 'text/javascript'], ['/site.js', 'text/javascript'],
+    ['/media/retina-acc.webp', 'image/webp'],
+    ['/media/retina-hr.webp', 'image/webp'],
+    ['/media/retina-management.webp', 'image/webp'],
+    ['/media/retina-restore.webp', 'image/webp'],
+    ['/media/retina-reg.webp', 'image/webp'],
     ['/media/report.webp', 'image/webp'],
     ['/media/report.mp4', 'video/mp4'], ['/media/report.webm', 'video/webm'],
     ['/media/report-dark.mp4', 'video/mp4'], ['/media/report-dark.webm', 'video/webm'],

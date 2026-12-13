@@ -12,7 +12,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  retina-service:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {key: acc, target: calculator}
+          - {key: hr, target: folder}
+          - {key: management, target: growth}
+          - {key: restore, target: shield}
+          - {key: reg, target: stamp}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash scripts/install-render-blender.sh
+      - name: Render original 960px Cycles service layers
+        env:
+          RENDER_DIR: ${{ runner.temp }}/retina
+          SERVICE_RETINA: '1'
+          TARGET: ${{ matrix.target }}
+        run: blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-prism.py -- "$TARGET"
+      - name: Encode native-resolution atlas
+        env:
+          KEY: ${{ matrix.key }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pack-venv"
+          "$RUNNER_TEMP/pack-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/pack-venv/bin/python" scripts/pack-retina-service.py "$KEY" "$RUNNER_TEMP/retina"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: retina-service-${{ matrix.key }}
+          path: media/retina-${{ matrix.key }}.webp
+          if-no-files-found: error
+          retention-days: 7
   verify-candidate:
+    needs: retina-service
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -24,9 +62,16 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: retina-service-*
+          path: media
+          merge-multiple: true
       - run: npm ci --ignore-scripts
       - name: Canonical build and integrity
         run: |
+          node scripts/stamp-retina-service.mjs
+          node scripts/stamp-retina-service.mjs --check
           npm run build:styles
           node scripts/refresh-assets.mjs
           node scripts/build-service-pages.mjs
@@ -78,7 +123,7 @@ jobs:
           echo "::add-mask::$auth"
           remote="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote origin "$GITHUB_REF" | cut -f1)"
           if [ "$remote" != "$GITHUB_SHA" ]; then echo "Candidate advanced; newer run owns generated assets."; exit 0; fi
-          git add -- main.css pages.css service-page.css index.html privacy.html consent.html sitemap.xml buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
+          git add -- media/retina-*.webp theme.js main.css pages.css service-page.css index.html privacy.html consent.html sitemap.xml buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build and verify Financial Experience 2 Canvas candidate'
           git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/design/financial-experience-2-canvas
