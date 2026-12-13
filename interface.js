@@ -4,7 +4,15 @@ const root = document.documentElement;
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const desktop = matchMedia('(min-width: 901px)');
-const reduceEffects = () => reduced.matches || root.classList.contains('economy');
+// Data saving limits transfers, not low-cost CSS effects. Respect the system
+// motion preference unless a visitor explicitly enables motion on this page.
+let motionOverride = false;
+try { motionOverride = sessionStorage.getItem('buh-motion') === 'on'; } catch {}
+const reduceEffects = () => reduced.matches && !motionOverride;
+function syncMotionPreference() {
+  root.dataset.motion = reduceEffects() ? 'off' : 'on';
+}
+syncMotionPreference();
 const guide = $('workGuide');
 const controls = $('workflowControl');
 const tabs = Array.from(document.querySelectorAll('[data-pick-workflow]'));
@@ -249,10 +257,7 @@ for (const list of document.querySelectorAll('.checklists details')) {
 
 const scene = $('scene');
 const film = scene.querySelector('video');
-const poster = scene.querySelector('.report-poster');
 const replay = $('replay');
-// Prefer native H.264 on iOS. Try the other stream on decode/network failure,
-// but never replace a Retina-quality image with the old 336×288 sprite.
 const codecs = [
   ['mp4', 'video/mp4; codecs="avc1.64001f"'],
   ['webm', 'video/webm; codecs="vp9"'],
@@ -260,33 +265,28 @@ const codecs = [
 if (!codecs.length) codecs.push(['mp4', 'video/mp4'], ['webm', 'video/webm']);
 let inView = false, userPaused = false, format = 0, theme;
 let watchdog, attempt = 0, blocked = false, exhausted = false;
-let posterMotion, posterOnly = false;
+let scrollQueued = false;
 const eligible = () => !reduceEffects() && !document.hidden && inView && !userPaused;
-function showControl(playing, fallback = false) {
-  replay.hidden = reduceEffects();
+film.muted = film.defaultMuted = film.playsInline = true;
+film.setAttribute('muted', '');
+film.setAttribute('playsinline', '');
+film.setAttribute('webkit-playsinline', '');
+function showControl(playing) {
+  replay.hidden = false;
   replay.classList.toggle('running', playing);
   replay.title = playing ? 'Приостановить анимацию'
-    : fallback ? 'Включить видео высокого качества' : 'Включить анимацию';
+    : reduceEffects() ? 'Включить анимации сайта'
+    : blocked || exhausted ? 'Запустить видео высокого качества' : 'Включить анимацию';
   replay.setAttribute('aria-label', replay.title);
-}
-function stopPoster() {
-  posterMotion?.cancel();
-  posterMotion = undefined;
 }
 function showPoster(animate) {
   scene.classList.remove('has-frame');
-  if (animate && !posterOnly && eligible() && poster.animate) {
-    // Animate the original 840×720 artwork at the display refresh rate;
-    // no upscaled sprite, per-frame timers, or canvas resampling.
-    if (!posterMotion) posterMotion = poster.animate(
-      [{transform:'translateY(0)'}, {transform:'translateY(-8px)'}, {transform:'translateY(0)'}],
-      {duration:4200, iterations:Infinity, easing:'ease-in-out'}
-    );
-  } else stopPoster();
-  showControl(false, true);
+  scene.classList.toggle('motion-poster', animate && eligible());
+  showControl(false);
 }
 function releaseFilm() {
   scene.classList.remove('has-frame');
+  film.autoplay = false;
   film.pause();
   if (film.hasAttribute('src')) {
     film.removeAttribute('src');
@@ -302,6 +302,12 @@ function nextFormat(id) {
   if (format >= codecs.length) exhausted = true;
   updateMotion();
 }
+function revealFilm() {
+  if (!eligible() || film.paused || film.readyState < 2 || blocked || exhausted) return;
+  scene.classList.remove('motion-poster');
+  scene.classList.add('has-frame');
+  showControl(true);
+}
 function updateMotion() {
   const id = ++attempt;
   clearTimeout(watchdog);
@@ -312,26 +318,23 @@ function updateMotion() {
     blocked = exhausted = false;
     releaseFilm();
   }
-  if (reduceEffects()) {
-    stopPoster();
-    releaseFilm();
-    showControl(false);
-    return;
-  }
   if (!eligible()) {
+    film.autoplay = false;
     film.pause();
-    stopPoster();
-    showControl(false, blocked || exhausted);
+    if (reduceEffects()) releaseFilm();
+    scene.classList.remove('motion-poster');
+    showControl(false);
     return;
   }
   if (blocked || exhausted) {
     showPoster(true);
     return;
   }
-  stopPoster();
-  film.muted = true;
-  film.defaultMuted = true;
-  film.playsInline = true;
+  // Start CSS motion immediately, including when native video is buffering.
+  if (film.paused || film.readyState < 2) showPoster(true);
+  else revealFilm();
+  film.autoplay = true;
+  film.muted = film.defaultMuted = true;
   if (!film.hasAttribute('src')) {
     film.src = film.getAttribute('data-' + theme + codecs[format][0]);
   }
@@ -342,15 +345,14 @@ function updateMotion() {
     last = film.currentTime;
     watchdog = setTimeout(checkProgress, 6500);
   }
-  // LTE can take several seconds to fetch the first frame; don't prematurely
-  // downgrade a healthy native player while it is buffering.
   watchdog = setTimeout(checkProgress, 12000);
   const play = film.play();
-  play?.catch(error => {
+  play?.then(() => { if (id === attempt) revealFilm(); }).catch(error => {
     if (id !== attempt || !eligible()) return;
     if (error.name === 'NotAllowedError') {
       blocked = true;
       clearTimeout(watchdog);
+      film.autoplay = false;
       film.pause();
       showPoster(true);
     } else if (error.name !== 'AbortError') {
@@ -358,53 +360,74 @@ function updateMotion() {
     }
   });
 }
-film.addEventListener('playing', () => {
-  const id = attempt;
-  if (film.paused || !eligible() || blocked || exhausted) return;
-  const reveal = () => {
-    if (id !== attempt || film.paused || !eligible() || blocked || exhausted) return;
-    stopPoster();
-    scene.classList.add('has-frame');
-    showControl(true);
-  };
-  if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(reveal);
-  else reveal();
-});
+film.addEventListener('playing', revealFilm);
+film.addEventListener('timeupdate', revealFilm);
 film.addEventListener('pause', () => {
-  if (film.paused) showControl(false, blocked || exhausted);
+  if (film.paused && eligible()) showPoster(true);
 });
 film.addEventListener('error', () => {
   if (!film.error || !film.hasAttribute('src') || blocked || exhausted) return;
   nextFormat(attempt);
 });
+function readVisibility() {
+  const rect = scene.getBoundingClientRect();
+  const height = window.visualViewport?.height || innerHeight;
+  const visible = rect.bottom > 0 && rect.top < height;
+  if (inView !== visible) {
+    inView = visible;
+    updateMotion();
+  }
+}
+function scheduleVisibility() {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => { scrollQueued = false; readVisibility(); });
+}
 replay.addEventListener('click', () => {
+  if (reduceEffects()) {
+    motionOverride = true;
+    try { sessionStorage.setItem('buh-motion', 'on'); } catch {}
+    syncMotionPreference();
+  }
   if (replay.classList.contains('running')) {
     userPaused = true;
   } else {
     userPaused = false;
     if (blocked || exhausted) {
-      // A real tap unlocks Safari playback. If it still fails, keep the
-      // full-resolution poster still rather than forcing decorative motion.
-      posterOnly = true;
       blocked = exhausted = false;
       format = 0;
       releaseFilm();
     }
   }
-  updateMotion(); // play() executes synchronously inside the user gesture.
-});
-window.addEventListener('pageshow', updateMotion);
-new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme','class']});
-reduced.addEventListener('change',updateMotion);
-navigator.connection?.addEventListener?.('change',updateMotion);
-document.addEventListener('visibilitychange',updateMotion);
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting && entry.intersectionRatio >= .12;
-    updateMotion();
-  },{threshold:.12}).observe(scene);
-} else {
+  // Invoke play() directly within a genuine touch gesture.
   inView = true;
   updateMotion();
+});
+window.addEventListener('pageshow', () => { readVisibility(); updateMotion(); });
+new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
+const preferenceChanged = () => { syncMotionPreference(); updateMotion(); };
+if (reduced.addEventListener) reduced.addEventListener('change', preferenceChanged);
+else reduced.addListener?.(preferenceChanged);
+document.addEventListener('visibilitychange',updateMotion);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(scheduleVisibility,{threshold:[0,.12]}).observe(scene);
+}
+window.addEventListener('scroll', scheduleVisibility, {passive:true});
+window.addEventListener('resize', scheduleVisibility, {passive:true});
+window.visualViewport?.addEventListener('resize', scheduleVisibility, {passive:true});
+readVisibility();
+showControl(false);
+// Touch-friendly entrance effects, independent of hover and of data saving.
+// Never hide content before observation and preserve the reduced-motion option.
+if ('IntersectionObserver' in window) {
+  const entrances = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || reduceEffects()) continue;
+      entrances.unobserve(entry.target);
+      entry.target.classList.add('mobile-arrival');
+      setTimeout(() => entry.target.classList.remove('mobile-arrival'), 800);
+    }
+  }, {threshold:.08});
+  document.querySelectorAll('.work-entries > details,.quick,.section-intro,.prop,.report,.process-steps,.checklists,.faq-card').forEach(el => entrances.observe(el));
 }
 })();
