@@ -146,7 +146,28 @@ def planning():
     bars(.45,-.94,.34,[.65,1.12,1.62],.57)
     line(-1.12,1.02,.24,1.20);line(1.12,1.02,.24,1.20)
     frame(-1.12,0,.58,1.94,2.71);frame(1.12,0,.58,1.94,2.71)
-scenes={k:v for k,v in [('assembly',assembly),('accounting',accounting),('hr',hr),('management',management),('restore',restore),('registration',registration),('documents',documents),('cashflow',cashflow),('risk',risk),('calendar',calendar),('planning',planning)]}
+def transparency():
+    base()
+    sheet(-1.0,.13,-.04,-6,2.4,3.05)
+    report(1.0,.03,.35,2.55,2.6)
+    # A true clear lens over a deliberately isolated paper structure.
+    ring(.57,.72,.08,steel).location=(-1.0,.35,.57)
+    circle(-1.0,.35,.68,.65,.16,.065,glass)
+def route():
+    base(5.65,3.85)
+    coords=[(-1.8,.72),(-.9,.72),(0,.05),(.9,-.60),(1.8,-.60)]
+    stroke([(x,y,.04) for x,y in coords],.065,steel)
+    for i,(x,y) in enumerate(coords):
+        circle(x,y,.10,.34,.18,.065,blue if i<4 else accent)
+        circle(x,y,.21,.23,.09,.032,paper)
+        if i<4:line(x,y,.27,.25,blue,.055)
+        else:check(x,y,.32,.50)
+def result():
+    base()
+    report(-.40,.05,.10,3.8,2.95)
+    slab(1.38,-.88,.85,1.30,1.14,.28,cobalt,.18,.10)
+    check(1.38,-.88,1.04,1.25)
+scenes={k:v for k,v in [('assembly',assembly),('accounting',accounting),('hr',hr),('management',management),('restore',restore),('registration',registration),('documents',documents),('cashflow',cashflow),('risk',risk),('calendar',calendar),('planning',planning),('transparency',transparency),('route',route),('result',result)]}
 scenes[target]()
 x,y,z=map(math.radians,(25,-21,-9))
 root.rotation_euler=(Matrix.Rotation(z,3,'Z')@Matrix.Rotation(x,3,'X')@Matrix.Rotation(y,3,'Y')).to_euler()
