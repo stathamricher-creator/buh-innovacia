@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eef5ff">
+  <meta name="theme-color" content="#f4f8ff">
   <title>{{title}} — БУХ-ИННОВАЦИЯ</title>
   <meta name="description" content="{{description}}">
   <link rel="canonical" href="{{publicUrl}}">
@@ -15,6 +15,7 @@
   <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg">
   <meta property="og:image:alt" content="БУХ-ИННОВАЦИЯ. Бухгалтерия для бизнеса.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="./media/apple-touch-icon.png">
   <link rel="icon" href="./media/icon.png" type="image/png" sizes="96x96">
   <script>
     (() => {
@@ -41,9 +42,14 @@
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
   <div class="header-wrap">
     <header class="topbar wrap">
-      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 42 42" fill="currentColor">
-  <path d="M3 9 29 1l10 5-27 8zM3 19l9 5 27-8v-6l-27 8-9-5zm0 10 9 5 27-8v-6l-27 8-9-5zm0 9 9 4 27-8v-5l-27 8-9-5z"/>
-</svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
+      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 44 44" fill="none">
+        <defs>
+          <linearGradient id="brandBlue" x1="0" y1="0" x2=".94" y2=".72"><stop stop-color="#66ceff"/><stop offset=".44" stop-color="#317cff"/><stop offset="1" stop-color="#073edb"/></linearGradient>
+          <linearGradient id="brandRim" x1=".23" y1="0" x2=".76" y2="1"><stop stop-color="#82bcff"/><stop offset=".45" stop-color="#0053ed"/><stop offset="1" stop-color="#112ab9"/></linearGradient>
+        </defs>
+        <g fill="url(#brandRim)"><path d="M4 25 22 33l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 33Q4 32 4 31Z"/><path d="M4 15 22 23l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 23Q4 22 4 21Z"/></g>
+        <path d="M5 10 20 3q2-1 4 0l15 7q3 1 0 3l-15 7q-2 1-4 0L5 13q-3-2 0-3Z" fill="url(#brandBlue)"/>
+      </svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
       <nav class="nav" aria-label="Основное меню">
         <a href="./#services" data-source-link>Все услуги</a>
         <a href="#service-steps">Как проходит работа</a>
@@ -72,16 +78,19 @@
           <a class="btn btn-secondary" href="#service-steps">Этапы работы ↓</a>
         </div>
       </div>
-      <div class="service-map" role="group" aria-labelledby="serviceMapTitle">
-        <div class="service-map-heading">
-          <img class="service-object" width="576" height="404" src="./media/{{serviceKey}}.webp" alt="">
-          {{illustration}}
-          <p class="service-map-title" id="serviceMapTitle">Состав работ</p>
-        </div>
+      <div class="object-stage" aria-hidden="true">
+        <img class="service-object" width="576" height="404" src="./media/{{serviceKey}}.webp" alt="" fetchpriority="high">
+        <i class="drop drop-a"></i><i class="drop drop-b"></i>
+      </div>
+    </section>
+    <section class="service-map" aria-labelledby="serviceMapTitle">
+      <div class="service-map-heading">
+        <h2 class="service-map-title" id="serviceMapTitle">Состав работ</h2>
         <ol role="list">
 {{visual}}
         </ol>
       </div>
+      {{illustration}}
     </section>
     <section class="service-page-section" id="service-cases" aria-labelledby="serviceCasesTitle">
       <div class="lower-heading"><h2 id="serviceCasesTitle">Когда стоит обратиться</h2></div>

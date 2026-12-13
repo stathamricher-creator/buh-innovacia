@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eef5ff">
+  <meta name="theme-color" content="#f4f8ff">
   <title>Управленческий учёт — БУХ-ИННОВАЦИЯ</title>
   <meta name="description" content="Внедрение управленческого учёта, отчёты о движении денег и прибыли, платёжный календарь, бюджеты и план-факт.">
   <link rel="canonical" href="https://stathamricher-creator.github.io/buh-innovacia/upravlencheskiy-uchet.html">
@@ -13,10 +13,11 @@
   <meta property="og:title" content="Управленческий учёт — БУХ-ИННОВАЦИЯ">
   <meta property="og:description" content="Внедрение управленческого учёта, отчёты о движении денег и прибыли, платёжный календарь, бюджеты и план-факт.">
   <meta property="og:url" content="https://stathamricher-creator.github.io/buh-innovacia/upravlencheskiy-uchet.html">
-  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg?v=a46048a8494f">
+  <meta property="og:image" content="https://stathamricher-creator.github.io/buh-innovacia/media/cover.jpg?v=24e43ca1ca39">
   <meta property="og:image:alt" content="БУХ-ИННОВАЦИЯ. Бухгалтерия для бизнеса.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./media/icon.png?v=155907a12081" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1">
+  <link rel="icon" href="./media/icon.png?v=938a98587a1e" type="image/png" sizes="96x96">
   <script>
     (() => {
       let saved;
@@ -28,9 +29,9 @@
     })();
   </script>
   <link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./main.css?v=acb0d66fe2cb">
-  <link rel="stylesheet" href="./service-page.css?v=81e795edb886">
-  <script src="./theme.js?v=6fbf9588cf86" defer></script>
+  <link rel="stylesheet" href="./main.css?v=2bfee502a1dd">
+  <link rel="stylesheet" href="./service-page.css?v=3b697f912ae3">
+  <script src="./theme.js?v=e4214527cd57" defer></script>
   <script src="./attribution.js?v=b43a3a6dc4ed" defer></script>
   <script src="./site.js?v=1a865b104d3d" defer></script>
   <noscript><style>#theme{display:none!important}</style></noscript>
@@ -52,9 +53,14 @@
   <a class="skip-main" href="#serviceMain">К основному содержимому</a>
   <div class="header-wrap">
     <header class="topbar wrap">
-      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 42 42" fill="currentColor">
-  <path d="M3 9 29 1l10 5-27 8zM3 19l9 5 27-8v-6l-27 8-9-5zm0 10 9 5 27-8v-6l-27 8-9-5zm0 9 9 4 27-8v-5l-27 8-9-5z"/>
-</svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
+      <a class="brand" href="./"><svg class="sign" aria-hidden="true" viewBox="0 0 44 44" fill="none">
+        <defs>
+          <linearGradient id="brandBlue" x1="0" y1="0" x2=".94" y2=".72"><stop stop-color="#66ceff"/><stop offset=".44" stop-color="#317cff"/><stop offset="1" stop-color="#073edb"/></linearGradient>
+          <linearGradient id="brandRim" x1=".23" y1="0" x2=".76" y2="1"><stop stop-color="#82bcff"/><stop offset=".45" stop-color="#0053ed"/><stop offset="1" stop-color="#112ab9"/></linearGradient>
+        </defs>
+        <g fill="url(#brandRim)"><path d="M4 25 22 33l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 33Q4 32 4 31Z"/><path d="M4 15 22 23l18-8v6q0 1-2 2l-14 7q-2 1-4 0L6 23Q4 22 4 21Z"/></g>
+        <path d="M5 10 20 3q2-1 4 0l15 7q3 1 0 3l-15 7q-2 1-4 0L5 13q-3-2 0-3Z" fill="url(#brandBlue)"/>
+      </svg><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
       <nav class="nav" aria-label="Основное меню">
         <a href="./#services" data-source-link>Все услуги</a>
         <a href="#service-steps">Как проходит работа</a>
@@ -83,10 +89,21 @@
           <a class="btn btn-secondary" href="#service-steps">Этапы работы ↓</a>
         </div>
       </div>
-      <div class="service-map" role="group" aria-labelledby="serviceMapTitle">
-        <div class="service-map-heading">
-          <img class="service-object" width="576" height="404" src="./media/management.webp?v=3d76e9310944" alt="">
-          <figure class="scheme">
+      <div class="object-stage" aria-hidden="true">
+        <img class="service-object" width="576" height="404" src="./media/management.webp?v=613a7917c151" alt="" fetchpriority="high">
+        <i class="drop drop-a"></i><i class="drop drop-b"></i>
+      </div>
+    </section>
+    <section class="service-map" aria-labelledby="serviceMapTitle">
+      <div class="service-map-heading">
+        <h2 class="service-map-title" id="serviceMapTitle">Состав работ</h2>
+        <ol role="list">
+          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Движение денег</strong><p>Поступления, платежи и кассовые разрывы</p></div></li>
+          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Прибыль и баланс</strong><p>Результаты по направлениям и состояние бизнеса</p></div></li>
+          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Планирование</strong><p>Бюджеты, календарь и сравнение плана с фактом</p></div></li>
+        </ol>
+      </div>
+      <figure class="scheme">
         <figcaption>Платёжный календарь<span class="sample">Пример</span></figcaption>
         <svg viewBox="0 0 420 154" role="img" aria-label="Остаток на 10 июня составляет 30 000 ₽. Платёж 45 000 ₽ создаёт разрыв 15 000 ₽. Поступление 35 000 ₽ закрывает его.">
       <text x="6" y="19">Остаток, тыс. ₽</text>
@@ -94,20 +111,12 @@
       <path d="M65 36L211 107L350 50" class="pen"/>
       <g class="ink"><circle cx="65" cy="36" r="5"/><circle cx="211" cy="107" r="5"/><circle cx="350" cy="50" r="5"/></g>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
-        <rect x="227" y="90" width="147" height="28" fill="#d9fa72"/><text x="234" y="110" fill="#191b18">−15 · разрыв</text>
+        <rect x="227" y="90" width="147" height="28" fill="#bceaff"/><text x="234" y="110" fill="#103477">−15 · разрыв</text>
       </g>
       <g text-anchor="middle"><text x="65" y="146">10 июня</text><text x="211" y="146">11 июня</text><text x="350" y="146">12 июня</text></g>
         </svg>
         <p>Остаток на 10 июня составляет 30 000 ₽. Платёж 45 000 ₽ создаёт разрыв 15 000 ₽. Поступление 35 000 ₽ закрывает его.</p>
       </figure>
-          <p class="service-map-title" id="serviceMapTitle">Состав работ</p>
-        </div>
-        <ol role="list">
-          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Движение денег</strong><p>Поступления, платежи и кассовые разрывы</p></div></li>
-          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Прибыль и баланс</strong><p>Результаты по направлениям и состояние бизнеса</p></div></li>
-          <li><span class="service-marker" aria-hidden="true"></span><div><strong>Планирование</strong><p>Бюджеты, календарь и сравнение плана с фактом</p></div></li>
-        </ol>
-      </div>
     </section>
     <section class="service-page-section" id="service-cases" aria-labelledby="serviceCasesTitle">
       <div class="lower-heading"><h2 id="serviceCasesTitle">Когда стоит обратиться</h2></div>

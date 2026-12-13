@@ -12,16 +12,22 @@
     const dark = root.dataset.theme === 'dark';
     theme.setAttribute('aria-pressed', String(dark));
     theme.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
-    color.content = dark ? '#07152d' : '#eef5ff';
+    color.content = dark ? '#081229' : '#f4f8ff';
     icon.innerHTML = dark
       ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>'
       : '<path d="M20.5 15.4A8.8 8.8 0 0 1 8.6 3.5a8.8 8.8 0 1 0 11.9 11.9Z"/>';
   }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const canAnimate = () => !reduce.matches && !root.classList.contains('economy');
   function toggle() {
     explicit = true;
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('buh-theme', root.dataset.theme); } catch {}
-    showTheme();
+    function apply() {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('buh-theme', root.dataset.theme); } catch {}
+      showTheme();
+    }
+    if (canAnimate() && document.startViewTransition) document.startViewTransition(apply);
+    else apply();
   }
   theme.addEventListener('click', toggle);
   system.addEventListener?.('change', event => {
@@ -33,14 +39,37 @@
     root.classList.toggle('economy', navigator.connection.saveData === true);
   });
   showTheme();
-  // Follow the pointer with the reflection without polling between interactions.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,#sortPapers')) {
-    control.addEventListener('pointermove',event=>{
-      if (event.pointerType!=='mouse'||reduce.matches||root.classList.contains('economy')) return;
-      control.style.setProperty('--light-x',event.clientX-control.getBoundingClientRect().left+'px');
+  // Paint only the control under the pointer, at most once per frame.
+  for (const control of document.querySelectorAll('.btn,.icon-btn,.share-service,.workflow-tabs button,.lens-icon')) {
+    let queue;
+    control.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || !canAnimate()) return;
+      cancelAnimationFrame(queue);
+      queue = requestAnimationFrame(() => {
+        const rect = control.getBoundingClientRect();
+        control.style.setProperty('--light-x',event.clientX - rect.left + 'px');
+        control.style.setProperty('--light-y',event.clientY - rect.top + 'px');
+      });
     });
-    control.addEventListener('pointerleave',()=>control.style.removeProperty('--light-x'));
+    control.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(queue);
+      control.style.removeProperty('--light-x');
+      control.style.removeProperty('--light-y');
+    });
+  }
+  // Start below the fold only. Nothing is hidden before the observer runs.
+  if ('IntersectionObserver' in window && canAnimate()) {
+    const enter = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        enter.unobserve(el);
+        if (!canAnimate() || entry.boundingClientRect.top < 90) continue;
+        el.classList.add('arriving');
+        setTimeout(() => el.classList.remove('arriving'), 1200);
+      }
+    }, {rootMargin:'0px 0px -24px'});
+    document.querySelectorAll('.section-intro,.workflow-select,.prop,.report,.process-steps,.checklists,.faq-card,.service-page-card,.service-steps li,.service-contact-card').forEach(el => enter.observe(el));
   }
   // Lens normals for the capsule's curved edges. Safari uses the regular blur.
   const bar = document.querySelector('.topbar');

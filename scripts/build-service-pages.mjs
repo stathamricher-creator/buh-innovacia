@@ -58,7 +58,7 @@ output('sitemap.xml', sitemap);
 const workflowOrder = ['acc', 'hr', 'management', 'restore', 'reg'];
 const workflows = workflowOrder.map(key => serviceCatalog.find(service => service.key === key));
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
-const model = key => `<img class="service-icon" loading="lazy" src="./media/${key}.webp" alt="" width="576" height="404">`;
+const model = key => `<picture class="service-icon"><source media="(max-width: 900px)" srcset="./media/${key}-small.webp"><img loading="lazy" src="./media/${key}.webp" alt="" width="576" height="404"></picture>`;
 const options = workflows.map(({ key, workflow }) =>
   `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${model(key)}${escapeHtml(workflow.label)}</button>`).join('\n');
 const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }) => {

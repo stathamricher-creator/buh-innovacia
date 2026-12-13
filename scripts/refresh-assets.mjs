@@ -3,6 +3,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/bars-small.webp',
+  'media/trend-small.webp',
+  'media/ruble-small.webp',
+  'media/check-small.webp',
+  'media/loupe-small.webp',
+  'media/acc-small.webp',
+  'media/hr-small.webp',
+  'media/management-small.webp',
+  'media/restore-small.webp',
+  'media/reg-small.webp',
+  'media/bars.webp',
+  'media/trend.webp',
+  'media/ruble.webp',
+  'media/check.webp',
+  'media/emblem.webp',
+  'media/loupe.webp',
   'media/crystal.webp', 'media/orbit.webp', 'media/badge.webp', 'media/turn.webp',
   'media/ledger.webp',
   'media/ledger-sm.webp',

@@ -24,7 +24,7 @@ const diagrams = {
       <path d="M65 36L211 107L350 50" class="pen"/>
       <g class="ink"><circle cx="65" cy="36" r="5"/><circle cx="211" cy="107" r="5"/><circle cx="350" cy="50" r="5"/></g>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
-        <rect x="227" y="90" width="147" height="28" fill="#d9fa72"/><text x="234" y="110" fill="#191b18">−15 · разрыв</text>
+        <rect x="227" y="90" width="147" height="28" fill="#bceaff"/><text x="234" y="110" fill="#103477">−15 · разрыв</text>
       </g>
       <g text-anchor="middle"><text x="65" y="146">10 июня</text><text x="211" y="146">11 июня</text><text x="350" y="146">12 июня</text></g>`,
   },
@@ -47,8 +47,8 @@ const diagrams = {
       <g text-anchor="middle"><text x="178" y="26">Апрель</text><text x="269" y="26">Май</text><text x="362" y="26">Июнь</text></g>
       <g class="data"><text x="12" y="70">Акт</text><text x="12" y="125">Выписка</text></g>
       <path class="pen" d="m168 62 8 8 16-18m160 10 8 8 16-18m-208 65 8 8 16-18m67 10 8 8 16-18"/>
-      <g fill="#d9fa72"><rect x="236" y="49" width="66" height="30"/><rect x="329" y="105" width="66" height="30"/></g>
-      <g fill="#191b18"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
+      <g fill="#bceaff"><rect x="236" y="49" width="66" height="30"/><rect x="329" y="105" width="66" height="30"/></g>
+      <g fill="#103477"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
   },
   reg: {
     title: 'Подготовка к регистрации',

@@ -214,96 +214,131 @@ if ('IntersectionObserver' in window) {
   updateNavigation();
   window.addEventListener('resize', updateNavigation);
 }
-const scene = $('scene');
+// The example works independently of the decorative scene and remains usable
+// with motion disabled. The two sides share a grid cell so the button stays put.
+const report = $('report');
 const toggle = $('sortPapers');
-const source = $('sceneResult').textContent;
 toggle.hidden = false;
 toggle.addEventListener('click', () => {
-  const sorted = scene.classList.toggle('sorted');
+  const sorted = report.classList.toggle('sorted');
+  report.querySelector('.papers').setAttribute('aria-hidden', String(sorted));
+  report.querySelector('.summary-print').setAttribute('aria-hidden', String(!sorted));
+  report.setAttribute('aria-labelledby', sorted ? 'summaryTitle' : 'reportTitle');
   toggle.querySelector('span').textContent = sorted ? 'К документам' : 'Собрать отчёт';
   $('sceneResult').textContent = sorted
-    ? 'Пример отчёта за 25 июня. Поступление 48 000 рублей, расход 12 500 рублей. Итого плюс 35 500 рублей. Акт подтверждает работу. Деньги учтены по выписке один раз.'
-    : source;
+    ? 'За 25 июня поступило 48 000 рублей, потрачено 12 500 рублей. Итого плюс 35 500 рублей. Поступление учтено один раз по выписке.'
+    : 'Документы за 25 июня. Акт на 48 000 рублей, поступление по выписке 48 000 рублей и расход по чеку 12 500 рублей.';
 });
 
-// Draw only the visible cell of the Blender animation. The static WebP is the fallback.
-const badge = scene.querySelector('.badge');
+// Keep the list on this page. No files, storage or form submission.
+for (const list of document.querySelectorAll('.checklists details')) {
+  const items = [...list.querySelectorAll('input')];
+  const count = document.createElement('span');
+  count.className = 'list-count';
+  count.setAttribute('role','status');
+  list.querySelector('summary').append(count);
+  function updateCount() {
+    const done = items.filter(item => item.checked).length;
+    count.textContent = done + '/' + items.length;
+    count.setAttribute('aria-label', 'Готово ' + done + ' из ' + items.length);
+    list.classList.toggle('complete', done === items.length);
+  }
+  updateCount();
+  list.addEventListener('change', updateCount);
+}
+
+const scene = $('scene');
+const coin = scene.querySelector('.coin');
 const replay = $('replay');
 const frames = new Image();
+frames.fetchPriority = 'low';
+const tile = 152;
 const canvas = document.createElement('canvas');
-canvas.width = canvas.height = 168;
-badge.querySelector('span').append(canvas);
+canvas.width = canvas.height = tile;
+coin.querySelector('span').append(canvas);
 const brush = canvas.getContext('2d');
-let turnId, finishTimer, startTimer;
+let drawing, timer, startTurn, sceneEnd, started = false, inView = false;
 function stopScene() {
-  cancelAnimationFrame(turnId);
-  clearTimeout(startTimer);
-  clearTimeout(finishTimer);
-  badge.classList.remove('turning');
+  cancelAnimationFrame(drawing);
+  clearTimeout(timer);
+  clearTimeout(startTurn);
+  frames.onload = null;
+  coin.classList.remove('turning');
   scene.classList.remove('playing');
 }
 function spin() {
-  if (!brush || reduceEffects() || !frames.naturalWidth || !frames.complete) return;
-  cancelAnimationFrame(turnId);
-  const started = performance.now();
-  function draw(now) {
-    const frame = Math.floor((now - started) / 42);
-    if (frame >= 22 || reduceEffects()) {
-      badge.classList.remove('turning');
+  if (!brush || reduceEffects() || !scene.classList.contains('playing')) return;
+  // On slow connections the atlas can arrive after the initial rise.
+  if (!frames.complete) {
+    frames.onload = spin;
+    return;
+  }
+  if (frames.naturalWidth !== 6*tile) return;
+  const start = performance.now();
+  clearTimeout(timer);
+  timer = setTimeout(stopScene, Math.max(sceneEnd-start, 1060));
+  let last = -1;
+  function paint(now) {
+    const frame = Math.max(0, Math.floor((now-start)/32));
+    if (frame >= 30 || reduceEffects()) {
+      coin.classList.remove('turning');
       return;
     }
-    brush.clearRect(0,0,168,168);
-    brush.drawImage(frames,frame%6*168,Math.floor(frame/6)*168,168,168,0,0,168,168);
-    badge.classList.add('turning');
-    turnId = requestAnimationFrame(draw);
+    if (last !== frame) {
+      brush.clearRect(0,0,tile,tile);
+      brush.drawImage(frames,frame%6*tile,Math.floor(frame/6)*tile,tile,tile,0,0,tile,tile);
+      coin.classList.add('turning');
+      last = frame;
+    }
+    drawing = requestAnimationFrame(paint);
   }
-  draw(started);
+  paint(start);
 }
 function play() {
   stopScene();
-  if (reduceEffects()) return;
-  if (!frames.src) {
-    frames.fetchPriority = 'low';
-    frames.src = badge.dataset.turn;
-  }
-  if (scene.classList.contains('sorted')) toggle.click();
+  if (reduceEffects() || document.hidden) return;
+  started = true;
+  if (!frames.src) frames.src = coin.dataset.turn;
   void scene.offsetWidth;
   scene.classList.add('playing');
-  startTimer = setTimeout(spin,1250);
-  finishTimer = setTimeout(stopScene,3360);
+  sceneEnd = performance.now() + 2700;
+  startTurn = setTimeout(spin, 610);
+  timer = setTimeout(stopScene, 2700);
 }
-function motionSettings() {
+function updateMotion() {
   replay.hidden = reduceEffects();
-  if (replay.hidden) {
+  if (replay.hidden || document.hidden || !inView) {
     stopScene();
-    scene.style.removeProperty('--pitch');
-    scene.style.removeProperty('--yaw');
-  }
+    clearPose();
+  } else if (!started) play();
 }
-reduced.addEventListener('change',motionSettings);
-navigator.connection?.addEventListener?.('change',motionSettings);
-motionSettings();
+reduced.addEventListener('change',updateMotion);
+navigator.connection?.addEventListener?.('change',updateMotion);
 replay.addEventListener('click',play);
-toggle.addEventListener('click',event=>{
-  stopScene();
-  if (event.isTrusted && scene.classList.contains('sorted')) spin();
-});
+document.addEventListener('visibilitychange',updateMotion);
 if ('IntersectionObserver' in window) {
-  let started = false;
-  new IntersectionObserver(([entry])=>{
-    if (!entry.isIntersecting) stopScene();
-    else if (!started) {started=true;play();}
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    updateMotion();
   },{threshold:.12}).observe(scene);
-} else play();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScene()});
-scene.addEventListener('pointermove',event=>{
-  if (reduceEffects() || event.pointerType !== 'mouse') return;
-  const rect = scene.getBoundingClientRect();
-  scene.style.setProperty('--pitch',(0.5-(event.clientY-rect.top)/rect.height)*11+'deg');
-  scene.style.setProperty('--yaw',((event.clientX-rect.left)/rect.width-.5)*15+'deg');
-});
-scene.addEventListener('pointerleave',()=>{
+} else {
+  inView = true;
+  updateMotion();
+}
+let poseFrame;
+function clearPose() {
+  cancelAnimationFrame(poseFrame);
   scene.style.removeProperty('--pitch');
   scene.style.removeProperty('--yaw');
+}
+scene.addEventListener('pointermove',event => {
+  if (reduceEffects() || event.pointerType !== 'mouse') return;
+  cancelAnimationFrame(poseFrame);
+  poseFrame = requestAnimationFrame(() => {
+    const rect = scene.getBoundingClientRect();
+    scene.style.setProperty('--pitch',(0.5-(event.clientY-rect.top)/rect.height)*12+'deg');
+    scene.style.setProperty('--yaw',((event.clientX-rect.left)/rect.width-.5)*16+'deg');
+  });
 });
+scene.addEventListener('pointerleave',clearPose);
 })();
