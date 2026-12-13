@@ -40,6 +40,30 @@ try:
                     page.evaluate("document.fonts.ready")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
+                    scene=page.locator("#scene")
+                    scene.locator(".prism").wait_for(timeout=10000)
+                    assert scene.locator(".prism-plate").count()==5
+                    assert scene.locator(".prism-coin").is_visible()
+                    if motion=="reduce":
+                        assert scene.locator(".prism-strip").count()==0
+                    elif color=="light":
+                        scene.scroll_into_view_if_needed()
+                        scene.locator(".prism-strip").wait_for(state="attached",timeout=10000)
+                        pause=scene.locator("#replay")
+                        pause.click()
+                        assert pause.get_attribute("aria-label")=="Включить анимацию"
+                        assert scene.evaluate("s=>s.querySelector('.prism').getAnimations({subtree:true}).every(a=>a.playState!=='running')")
+                        layer=scene.locator(".prism-plate").first
+                        old=layer.evaluate("el=>el.getAnimations()[0].currentTime")
+                        box=scene.bounding_box()
+                        x,y=box["x"]+box["width"]*.4,box["y"]+box["height"]*.5
+                        page.mouse.move(x,y)
+                        page.mouse.down()
+                        page.mouse.move(x+box["width"]*.24,y,steps=4)
+                        page.mouse.up()
+                        assert abs(layer.evaluate("el=>el.getAnimations()[0].currentTime")-old)>100
+                        pause.click()
+                        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT / (name+"-hero.png")), animations="disabled")
                     report=page.locator("#report")
                     button=page.locator("#sortPapers")
@@ -86,6 +110,11 @@ try:
                         page.locator('[data-pick-workflow="'+key+'"]').click()
                         page.wait_for_function("key => [...document.querySelectorAll('[data-pick-workflow]')].find(el => el.dataset.pickWorkflow === key).getAttribute('aria-pressed') === 'true'", arg=key)
                         page.wait_for_timeout(600 if motion=="no-preference" else 60)
+                        art=page.locator('[data-workflow="'+key+'"] .chapter-cover')
+                        art.scroll_into_view_if_needed()
+                        art.locator('[data-product="'+key+'"]').wait_for(state="attached",timeout=6000)
+                        if color=="light" and motion=="no-preference":
+                            clean_section(page,'[data-workflow="'+key+'"] .chapter-cover',OUT / (name+"-product-"+key+".png"))
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     clean_section(page,"#advantages",OUT / (name+"-process.png"))
@@ -102,6 +131,7 @@ try:
                     for slug in ("buhgalterskoe-obsluzhivanie.html","kadrovoe-obsluzhivanie.html","upravlencheskiy-uchet.html","vosstanovlenie-ucheta.html","registraciya-ooo-ip.html"):
                         page.goto(url+slug, wait_until="load")
                         page.locator("#serviceTitle").wait_for()
+                        page.locator(".service-object[data-product]").wait_for(state="attached",timeout=6000)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (name, slug)
                         assert page.locator(".service-outcome").count()==1
                         assert page.locator(".service-neighbors li a").count()==4

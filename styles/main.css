@@ -1958,3 +1958,45 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .optical-mini .mini-depth{fill:CanvasText}
  .optical-mini .mini-ink,.optical-mini .mini-check{stroke:CanvasText}
 }
+
+/* Cycles studio — full size surfaces, time controlled by the playback button. */
+.prism{position:absolute;inset:0;isolation:isolate;overflow:clip;pointer-events:none}
+.prism::before{content:"";position:absolute;inset:75% 4% 1% 8%;background:radial-gradient(ellipse,#06277859,transparent 68%);transform:rotate(9deg)}
+[data-theme=dark] .prism::before{background:radial-gradient(ellipse,#000a,transparent 69%)}
+.prism-plate,.prism-bars,.prism-coin,.prism-strip{position:absolute;background-repeat:no-repeat;pointer-events:none}
+.prism-plate{width:110%;height:auto;aspect-ratio:1;top:50%;left:-5%;margin-top:-55%;background-size:200% 200%}
+.prism-bars{inset:0;background-size:200% 200%}
+.prism-coin{width:26%;aspect-ratio:1;left:60%;top:12%;background-size:100% 100%}
+.prism-strip{inset:0;background-size:800% 400%}
+.has-prism .folio{opacity:0}
+.product-part{transform-box:view-box;transform-origin:50% 50%}
+[data-product=hr] .product-part:nth-child(2){transform:translate(-6px,-3px) rotate(-8deg)}
+[data-product=management] .product-part{transform-origin:50% 76%}
+[data-product=acc] .product-part:last-child{transform-origin:70% 74%}
+@media screen and (forced-colors:none){
+ .home-page .chapter-cover .service-icon{width:clamp(112px,31%,254px)}
+ .home-page .chapter-cover .chapter-print{opacity:.29}
+ .home-page .chapter-cover span{max-width:66%;font-weight:595;letter-spacing:-.036em;text-wrap:balance}
+ .home-page .chapter-cover span::before{font-size:clamp(.76rem,1.4cqw,.95rem);letter-spacing:.065em}
+ .home-page .chapter-cover::after{box-shadow:inset 0 2px 1px #ffffff57,inset 0 -1px 0 #071a3828,inset 0 0 24px #a5deff20}
+ .home-page .chapter-cover{background:radial-gradient(ellipse 32% 85% at 82% 35%,#fff3,transparent),var(--cover)}
+ .home-page .hero h1{font-weight:625;letter-spacing:-.052em;text-wrap:balance}
+ .home-page .hero h1 em{color:var(--blue)}
+ .home-page .hero h1 em::after{border-radius:50%;background:currentColor}
+ .home-page .hero .btn,.home-page .hero .btn-secondary{border-radius:16px}
+ .home-page .hero .btn-secondary,.home-page .interactive #replay{
+  background:linear-gradient(145deg,#fff5,transparent 46%,#75b9ff19 80%,#fff3),var(--glass-control-solid);
+  box-shadow:inset 0 1px 1px #fffa,inset 0 -2px 3px #294b8524,0 6px 16px -10px #09246266
+ }
+ .home-page .hero .btn-primary{box-shadow:inset 0 1px 2px #c6e7ff63,inset 0 -2px 2px #01102952,0 9px 22px -12px #001c5ba8}
+ .home-page .topbar{box-shadow:inset 0 1px 1px var(--glass-inner),inset 0 -2px 2px #2558a519,0 10px 38px -25px #143f8299}
+ .home-page .work-guide-panel h3{letter-spacing:-.03em}
+}
+@media screen and (max-width:740px){
+ .home-page .chapter-cover .service-icon{width:30%}
+ .home-page .hero h1{font-size:clamp(2rem,11.1vw,4.35rem);line-height:1.04}
+ .home-page .hero .lead{margin-top:19px}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .home-page .workflow-tabs button:hover .service-icon{transform:translateY(-2px) rotate(-4deg)}
+}

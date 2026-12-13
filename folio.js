@@ -17,7 +17,7 @@
   const initial={spread:.82,turn:-.12,chart:.34,seal:0,light:0};
   const settled={spread:0,turn:0,chart:1,seal:1,light:0};
   const state={...initial};
-  let materials;
+  let materials,prism;
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   function rect(c,x,y,w,h,r,fill){
     c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
@@ -209,7 +209,7 @@
     ctx.drawImage(stillLayer,0,0,WIDTH,HEIGHT);
   }
   function draw(override=null,force=false){
-    if(!materials)return;
+    if(prism||!materials)return;
     const s=override||state;
     const dark=root.dataset.theme==='dark';
     const key=[s.spread,s.turn,s.chart,s.seal,s.light].map(v=>v.toFixed(5)).join(':')+dark;
@@ -232,6 +232,7 @@
   }
   let tier=0,resizeFrame=0;
   function resize(){
+    if(prism)return true;
     const cssWidth=scene.clientWidth;
     if(cssWidth<2)return false;
     const dpr=Math.min(devicePixelRatio||1,coarse.matches?2.25:2.5);
@@ -258,10 +259,118 @@
     .to(state,{seal:1,light:1,duration:.64,ease:'power2.out'},'-=.12')
     .to(state,{light:0,duration:.2,ease:'none'})
     .to(state,{spread:initial.spread,turn:initial.turn,chart:initial.chart,seal:initial.seal,duration:2.2},'+=1.6');
+  // Orthographic Cycles plates. No per-frame JavaScript after decode.
+  // An unavailable or corrupt plate leaves the interactive canvas intact.
+  async function installPrism(){
+    if(!scene.dataset?.plates||!scene.animate||dataSaver()||matchMedia('(forced-colors: active)').matches)return;
+    const load=async src=>{
+      const image=new Image();
+      image.src=src;
+      await image.decode();
+      return image;
+    };
+    const [atlas,seal]=await Promise.all([load(scene.dataset.plates),load(scene.dataset.seal)]);
+    if(atlas.naturalWidth!==atlas.naturalHeight||dataSaver())return;
+    const stage=document.createElement('div');
+    stage.className='prism';
+    stage.setAttribute('aria-hidden','true');
+    const duration=8200,tracks=[];
+    const ease='cubic-bezier(.45,0,.2,1)';
+    function track(node,frames){
+      const animation=node.animate(frames,{duration,iterations:Infinity,fill:'both'});
+      animation.pause();animation.currentTime=0;
+      tracks.push(animation);
+      return animation;
+    }
+    function part(parent,name,image,tile){
+      const el=document.createElement('div');
+      el.className='prism-'+name;
+      if(image){
+        el.style.backgroundImage='url("'+image.src+'")';
+        el.style.backgroundPosition=(tile%2*100)+'% '+(Math.floor(tile/2)*100)+'%';
+      }
+      parent.append(el);
+      return el;
+    }
+    function pose(x,y,r,z=1){
+      return 'translate3d('+x+'%,'+y+'%,0) rotate('+r+'deg) scale('+z+')';
+    }
+    function flight(el,i,rest,open){
+      const wait=i*.021;
+      track(el,[
+        {offset:0,transform:rest,easing:ease},
+        {offset:.055+wait,transform:rest,easing:ease},
+        {offset:.32+wait,transform:open,easing:ease},
+        {offset:.395+wait,transform:open,easing:ease},
+        {offset:.60+wait,transform:rest,easing:ease},
+        {offset:1,transform:rest}
+      ]);
+    }
+    const base=part(stage,'plate',atlas,0);
+    flight(base,0,pose(4.9,7.9,-11),pose(6.6,10.2,-4,.96));
+    for(let i=0;i<3;i++){
+      const paper=part(stage,'plate',atlas,1);
+      flight(paper,i+1,pose(3.1-i*2.15,4.2-i*2.5,[-15,-9,-12][i]),
+        pose([-5.4,6.6,-7.2][i],[6.3,1.3,-3.3][i],[-27,3,-23][i]));
+    }
+    const report=part(stage,'plate',atlas,2);
+    flight(report,4,pose(-3.8,-6.1,-11),pose(1.9,-10.7,-19,.98));
+    const bars=part(report,'bars',atlas,3);
+    track(bars,[
+      {offset:0,transform:pose(0,0,0),easing:ease},
+      {offset:.23,transform:pose(0,0,0),easing:ease},
+      {offset:.44,transform:pose(-3,-3,0),easing:ease},
+      {offset:.69,transform:pose(0,0,0)},{offset:1,transform:pose(0,0,0)}
+    ]);
+    const coin=part(stage,'coin',seal,0);
+    track(coin,[
+      {offset:0,transform:pose(0,0,0),opacity:1,easing:ease},
+      {offset:.12,transform:pose(0,0,0),opacity:1,easing:ease},
+      {offset:.32,transform:pose(28,-33,17,.76),opacity:0},
+      {offset:.63,transform:pose(24,-22,-9,.82),opacity:0,easing:'cubic-bezier(.2,.8,.25,1)'},
+      {offset:.74,transform:pose(0,2,0,1.025),opacity:1,easing:ease},
+      {offset:.79,transform:pose(0,0,0),opacity:1},{offset:1,transform:pose(0,0,0),opacity:1}
+    ]);
+    let running=false,requested=false;
+    function streamTurn(){
+      if(requested||!scene.dataset.spin||navigator.connection?.effectiveType?.endsWith('2g'))return;
+      requested=true;
+      load(scene.dataset.spin).then(image=>{
+        if(image.naturalWidth!==2*image.naturalHeight||dataSaver()||reduced.matches)return;
+        // Only the small seal changes texture. Hold the high-resolution still
+        // before and after the turn, avoiding a sustained animation repaint.
+        const strip=part(coin,'strip',image,0);
+        const frames=Array.from({length:32},(_,i)=>({
+          offset:.63+i*.0037,backgroundPosition:(i%8)*100/7+'% '+Math.floor(i/8)*100/3+'%',
+          opacity:1,easing:'steps(1,end)'
+        }));
+        const turn=track(strip,[{offset:0,opacity:0,easing:'steps(1,end)'},...frames,{offset:.75,opacity:0},{offset:1,opacity:0}]);
+        const cover=track(coin,[{offset:0,backgroundSize:'100% 100%',easing:'steps(1,end)'},
+          {offset:.63,backgroundSize:'0% 0%',easing:'steps(1,end)'},{offset:.75,backgroundSize:'100% 100%'},{offset:1,backgroundSize:'100% 100%'}]);
+        for(const a of [turn,cover]){a.currentTime=tracks[0].currentTime;if(running)a.play()}
+      }).catch(()=>{});
+    }
+    prism={
+      time:()=>tracks[0].currentTime||0,
+      seek(t){for(const a of tracks)a.currentTime=((t%duration)+duration)%duration},
+      run(active,still){
+        if(active!==running){
+          running=active;
+          for(const a of tracks)active?a.play():a.pause();
+          if(active)streamTurn();
+        }
+        if(still)this.seek(0);
+      },duration
+    };
+    scene.prepend(stage);
+    scene.classList.add('has-prism');
+    sync();
+  }
   function sync(){
     const still=reduced.matches||dataSaver();
     const run=!still&&!paused&&visible&&!document.hidden&&!drag?.active;
-    loop.paused(!run);
+    loop.paused(!run||!!prism);
+    prism?.run(run,still);
     if(still)draw(settled);else if(visible&&!document.hidden)draw();
     button.hidden=still;
     button.classList.toggle('running',!paused&&!still);
@@ -277,7 +386,7 @@
   button.onclick=()=>{paused=!paused;sync()};
   canvas.onpointerdown=e=>{
     if(button.hidden||!e.isPrimary||e.button!==0)return;
-    drag={x:e.clientX,y:e.clientY,time:loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
+    drag={x:e.clientX,y:e.clientY,time:prism?prism.time():loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
     if(drag.active){try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync()}
   };
   canvas.onpointermove=e=>{
@@ -288,6 +397,7 @@
       if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
       drag.active=true;try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync();
     }
+    if(prism){prism.seek(drag.time+dx*prism.duration/Math.max(1,canvas.clientWidth));return}
     loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*loop.duration()/Math.max(1,canvas.clientWidth)));
   };
   function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;sync()}
@@ -301,4 +411,5 @@
   window.addEventListener('pageshow',()=>{scheduleResize();sync()});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
   sync();
+  installPrism().catch(()=>{});
 })();

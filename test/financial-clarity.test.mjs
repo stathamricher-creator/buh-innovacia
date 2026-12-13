@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -81,4 +82,18 @@ test('Cycles artwork retains SVG fallback and a bounded WebP budget',()=>{
  assert.ok(bytes<450*1024,'Studio images total '+bytes);
  assert.match(html,/class="finance-piece finance-bars"/);
  assert.match(html,/class="part studio-piece studio-calendar-days"/);
+});
+
+test('Cycles packs are local, versioned and fit their transfer budgets',()=>{
+ const js=readFileSync(new URL('../theme.js',import.meta.url),'utf8');
+ const server=readFileSync(new URL('../server.mjs',import.meta.url),'utf8');
+ let total=0;
+ for(const [name,max] of Object.entries({hero:280000,seal:40000,motion:460000,acc:90000,hr:100000,management:90000,restore:90000,reg:90000,tabs:55000})){
+  const path='media/prism-'+name+'.webp',buffer=readFileSync(new URL('../'+path,import.meta.url));
+  assert.equal(buffer.toString('ascii',8,12),'WEBP');
+  assert.ok((html+js).includes('./'+path+'?v='+createHash('sha256').update(buffer).digest('hex').slice(0,12)));
+  assert.ok(server.includes("'/"+path+"'"));
+  assert.ok(buffer.length<max,path);total+=buffer.length;
+ }
+ assert.ok(total<1050000);
 });
