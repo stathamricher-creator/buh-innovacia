@@ -99,3 +99,40 @@ test('Cycles packs are local, versioned and fit their transfer budgets',()=>{
  }
  assert.ok(total<1050000);
 });
+
+test('format artworks are distinct optical compositions with local gradients and no filters',()=>{
+ const section=html.match(/<section class="formats-section[^"]*"[^>]*>[\s\S]*?<\/section>/)[0];
+ const artworks=[...section.matchAll(/<svg\b[\s\S]*?<\/svg>/g)].map(x=>x[0]);
+ assert.equal(artworks.length,2);
+ const ids=new Set();
+ for(const svg of artworks){
+  assert.match(svg,/radialGradient/);assert.match(svg,/class="leaf"/);
+  assert.doesNotMatch(svg,/<filter|<script|<image/);
+  for(const [,id] of svg.matchAll(/\bid="([^"]+)"/g)){assert.ok(!ids.has(id),id);ids.add(id)}
+ }
+ assert.match(artworks[0],/fmt-regular-edge/);assert.match(artworks[1],/fmt-specific-lens/);
+});
+
+test('optical icon family has five distinct local, accessible-by-context marks',async()=>{
+ const {resultIcon}=await import('../scripts/result-icons.mjs');
+ const icons=['acc','hr','management','restore','reg'].map(resultIcon);
+ assert.equal(new Set(icons).size,5);
+ for(const svg of icons){
+  assert.match(svg,/viewBox="0 0 36 36"/);
+  assert.match(svg,/aria-hidden="true" focusable="false"/);
+  assert.match(svg,/mini-glint/);
+  assert.doesNotMatch(svg,/<filter|<image|<text|\bid=|\bhref=/);
+ }
+ assert.throws(()=>resultIcon('unknown'));
+});
+
+test('large service scenes have real 960px source tiles and bounded local assets',()=>{
+ const js=readFileSync(new URL('../theme.js',import.meta.url),'utf8');const server=readFileSync(new URL('../server.mjs',import.meta.url),'utf8');let bytes=0;
+ for(const [key,count] of Object.entries({acc:2,hr:4,management:6,restore:2,reg:3})){
+  const path='media/retina-'+key+'.webp',buffer=readFileSync(new URL('../'+path,import.meta.url));
+  assert.equal(buffer.toString('ascii',8,12),'WEBP');assert.equal(buffer.toString('ascii',12,16),'VP8X');
+  assert.equal(buffer.readUIntLE(24,3)+1,960);assert.equal(buffer.readUIntLE(27,3)+1,960*count);
+  assert.ok(buffer.length<=240000,path);bytes+=buffer.length;
+  assert.ok(js.includes('./'+path+'?v='+createHash('sha256').update(buffer).digest('hex').slice(0,12)));assert.ok(server.includes("'/"+path+"'"));
+ }assert.ok(bytes<=1200000);
+});

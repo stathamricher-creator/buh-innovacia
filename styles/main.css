@@ -2000,3 +2000,133 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
  .home-page .workflow-tabs button:hover .service-icon{transform:translateY(-2px) rotate(-4deg)}
 }
+
+/* Optical format chapter: distinct materials, readable copy, no live filters. */
+@media screen and (forced-colors:none){
+ .home-page .formats-heading h2{overflow-wrap:break-word;min-width:0;text-wrap:balance}
+ .home-page .formats-spread article{border-radius:clamp(18px,2.1vw,28px);box-shadow:inset 0 1px var(--format-shine),var(--format-shadow)}
+ .home-page .format-regular{background:radial-gradient(ellipse at 42% 0%,var(--format-surface),transparent 58%),var(--format-deep);border-color:var(--format-rim)}
+ .home-page .format-specific{background:var(--glass-face),var(--sheet);border-color:var(--format-paper-rim)}
+ .home-page .format-art{max-width:480px;overflow:visible;margin-bottom:clamp(16px,2.4vw,28px)}
+ .home-page .format-art svg{overflow:visible}
+ .home-page .formats-spread h3{text-wrap:balance;overflow-wrap:break-word}
+ .home-page .formats-spread li{padding-block:12px}
+ .home-page .formats-spread .btn:focus-visible{outline-offset:4px}
+}
+@media screen and (max-width:480px){
+ .home-page .formats-spread article{padding:clamp(16px,5vw,24px)}
+ .home-page .formats-heading h2{font-size:clamp(2rem,8vw,2.65rem)}
+ .home-page .formats-spread h3{font-size:clamp(1.45rem,6.1vw,1.9rem)}
+ .home-page .formats-spread li{font-size:.96rem;line-height:1.5}
+ .home-page .format-art{margin-bottom:18px}
+}
+
+/* Editorial typography: hierarchy over excessive tracking, optical icons over tiny detail. */
+@media screen{
+ .home-page,.service-page{font-weight:var(--type-body);letter-spacing:var(--type-body-track)}
+ .home-page .hero h1{font-weight:var(--type-display);letter-spacing:var(--type-display-track);line-height:1.04}
+ .home-page .hero .lead{font-weight:var(--type-body);letter-spacing:var(--type-body-track);line-height:1.57;max-width:39ch;color:var(--quiet)}
+ .home-page main h2{font-weight:var(--type-section);letter-spacing:var(--type-section-track);line-height:1.09}
+ .home-page main h3{font-weight:var(--type-subtitle);letter-spacing:-.022em;line-height:1.2}
+ .home-page :is(.hero .eyebrow,main section:not(.hero) .eyebrow,#stepCount){font-family:var(--sans);font-weight:var(--type-label);letter-spacing:0;text-transform:none}
+ .home-page :is(.demo-copy>p:not(.eyebrow),.chooser-intro,.prep .lead,.delivery-heading p,.formats-heading p,.formats-spread p,.process-steps p){line-height:var(--type-reading-line);letter-spacing:0}
+ .home-page .delivery-list a{grid-template-columns:52px minmax(0,1fr) 24px;gap:14px;min-height:88px}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{width:48px;height:48px;padding:4px;border-radius:13px;background:var(--glass-face),var(--glass-control-solid);border-color:var(--glass-edge);box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under)}
+ .home-page .delivery-list strong,.service-page .service-neighbors strong{font-weight:var(--type-subtitle);letter-spacing:-.012em;line-height:1.3}
+ .home-page .delivery-list small,.service-page .service-neighbors small{font-size:.9375rem;line-height:1.5;letter-spacing:0}
+ .optical-mini .mini-glint{fill:none;stroke:var(--mini-glint);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+ .optical-mini .mini-outline{fill:none;stroke:var(--mini-outline);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+ .optical-mini .mini-ink{stroke-width:1.7}
+ .optical-mini .mini-check{stroke:var(--mini-accent-ink);stroke-width:2.1}
+ .home-page .clarity-balances dd,.home-page .clarity-totals strong,.home-page .step-index{font-variant-numeric:tabular-nums}
+}
+@media screen and (max-width:480px){
+ .home-page .hero h1{font-size:clamp(2rem,10.8vw,4.35rem)}
+ .home-page .hero .lead{font-size:clamp(1rem,4.1vw,1.125rem);line-height:1.55}
+ .home-page .delivery-list a{grid-template-columns:44px minmax(0,1fr) 18px;gap:10px}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{width:44px;height:44px;padding:3px}
+ .home-page .delivery-list small,.service-page .service-neighbors small{font-size:.9375rem}
+}
+@media (forced-colors:active){
+ .optical-mini .mini-glint,.optical-mini .mini-outline,.optical-mini .mini-check{stroke:CanvasText}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{background:Canvas;border-color:CanvasText;box-shadow:none}
+}
+
+/* C5: report evidence is a real reading control, not a decorative slideshow. */
+@media screen{
+ .home-page .report-anatomy{margin-top:22px;border-top:1px solid var(--kl-report-rule);padding-top:18px;color:var(--kl-report-ink)}
+ .home-page .report-anatomy h4{font-size:1.04rem;line-height:1.3;letter-spacing:-.012em;font-weight:var(--type-subtitle)}
+ .home-page .anatomy-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+ .home-page .anatomy-options button{min-height:44px;padding:8px 4px;border:1px solid var(--kl-report-rule);border-radius:10px;font-size:.875rem;line-height:1.25;color:var(--kl-report-ink)}
+ .home-page .anatomy-options button[aria-pressed=true]{background:var(--kl-accent);color:var(--kl-navy);border-color:var(--mini-outline);font-weight:600}
+ .home-page .anatomy-options button:focus-visible{outline:2px solid var(--mini-outline);outline-offset:3px}
+ .home-page .anatomy-notes p{font-size:.9375rem;line-height:1.52;color:var(--kl-report-ink);margin:8px 0 0}
+ .home-page .anatomy-notes{display:grid;align-items:start}
+ .home-page .report-anatomy[data-enhanced] .anatomy-notes>p{grid-area:1/1}
+ .home-page .report[data-evidence=act] .act,.home-page .report[data-evidence=bank] .bank,.home-page .report[data-evidence=slip] .slip{outline:2px solid var(--mini-outline);outline-offset:2px}
+}
+@media (forced-colors:active){.home-page .anatomy-options button[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* Living Interface G1–G5: coherent optical surfaces, one static light. */
+@media screen and (forced-colors:none){
+ .home-page :is(.hero .btn-secondary,.interactive #replay,.work-guide-actions .share-service),.service-page .service-hero .btn-secondary{
+  box-shadow:var(--living-edge),var(--living-contact);background:var(--glass-face),var(--glass-control-solid)
+ }
+ .home-page .hero .btn-primary,.service-page .service-hero .btn-primary{box-shadow:var(--living-edge),var(--living-contact)}
+ .home-page .delivery-stage{background:var(--living-dark-stage);box-shadow:var(--living-edge),var(--living-contact-wide)}
+ .home-page .formats-spread article{box-shadow:var(--living-edge),var(--living-contact-wide)}
+ .home-page .demo .report{box-shadow:0 3px var(--studio-edge-light),0 6px var(--studio-blue),var(--living-contact-wide)}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{box-shadow:var(--living-edge),var(--living-contact)}
+ .home-page .anatomy-options button:not([aria-pressed=true]){background:var(--glass-face);box-shadow:inset 0 1px var(--living-key)}
+ .home-page .workflow-tabs button[aria-pressed=true]{border-color:var(--blue)}
+ .home-page .contact-phone.copied{outline:2px solid var(--blue);outline-offset:2px}
+ .home-page .contact-phone.copied span{font-weight:600}
+ :is(.btn,.icon-btn,.share-service)::before{background:linear-gradient(155deg,var(--living-key),transparent 25%);opacity:.45}
+}
+@media screen and (hover:hover) and (pointer:fine) and (forced-colors:none){
+ :is(.btn,.icon-btn,.share-service):hover::before{background:linear-gradient(155deg,var(--living-key),transparent 30%);opacity:.68}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root:not(.economy) :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active:not(:disabled){scale:.985;transition:scale var(--living-press) var(--motion-ease)}
+ :root:not(.economy) :is(.anatomy-options button,.workflow-tabs button){transition:scale var(--living-return) var(--motion-ease),background-color var(--living-step),border-color var(--living-step),color var(--living-step)}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active{scale:none!important}
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ .home-page :is(.hero .btn-secondary,.interactive #replay,.work-guide-actions .share-service),.service-page .service-hero .btn-secondary{background:var(--glass-control-solid)}
+}
+.economy :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active{scale:none!important}
+
+/* Visual review: editorial links form a clear next-step route, not another card grid. */
+@media screen{
+ .home-page .chapter-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;align-items:stretch;margin-top:clamp(20px,3vw,40px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .home-page .chapter-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;min-height:64px;padding:12px 4px;color:var(--ink);font-weight:550;line-height:1.35;text-decoration:none}
+ .home-page .chapter-links a span{min-width:0;overflow-wrap:break-word}
+ .home-page .chapter-arrow{color:var(--blue);flex:0 0 20px;width:20px;height:20px}
+ .home-page .chapter-links a:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+ .home-page .formats-spread{gap:clamp(16px,2.1vw,28px)}
+ .home-page .formats-spread .format-specific{background:var(--glass-face),var(--sheet)}
+ [data-theme=dark] .home-page .formats-spread .format-specific{background:linear-gradient(148deg,#233d64 0%,#152a49 45%,#102139 100%);border-color:#7298c76b}
+ [data-theme=dark] .home-page .formats-spread .format-specific .btn{background:var(--glass-control-solid);border:1px solid var(--glass-edge);color:var(--ink)}
+ .home-page .format-specific .btn{border:1px solid var(--glass-edge)}
+ .home-page .report-anatomy .anatomy-options button{font-weight:550}
+}
+@media screen and (hover:hover) and (pointer:fine){
+ .home-page .chapter-links a:hover span{text-decoration:underline;text-underline-offset:4px}
+ .home-page .chapter-links a:hover .chapter-arrow{translate:3px 0}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root:not(.economy) .home-page .chapter-arrow{transition:translate var(--motion-feedback) var(--motion-ease)}
+}
+@media screen and (max-width:760px){
+ .home-page .chapter-links{grid-template-columns:minmax(0,1fr);gap:0}
+ .home-page .chapter-links a{min-height:52px;padding-block:12px}
+ .home-page .chapter-links a+a{border-top:1px solid var(--line)}
+ .home-page .formats-spread{gap:16px}
+}
+@media (forced-colors:active){
+ .home-page .chapter-links a{color:LinkText;text-decoration:underline}
+ .home-page .chapter-arrow{color:LinkText}
+ [data-theme=dark] .home-page .formats-spread .format-specific{background:Canvas;color:CanvasText;border-color:CanvasText}
+}
