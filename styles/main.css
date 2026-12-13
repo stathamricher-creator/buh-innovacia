@@ -491,7 +491,7 @@ a.text-link:hover,.work-guide-link:hover,.scroll-link:hover,.modal-channel:hover
 .workflow-tabs button::after {position:absolute;right:17px;top:17px;opacity:.72;transform:rotate(-45deg);width:16px;height:16px;transition:transform .5s var(--ease)}
 .workflow-tabs button[aria-pressed=true]::after {transform:rotate(90deg)}
 .service-icon {display:block;width:62px;flex:none;filter:drop-shadow(0 9px 9px #0e4ea440);transition:transform .56s var(--spring)}
-.workflow-tabs .service-icon {width:82%;align-self:center;margin:3px 0 7px}
+.workflow-tabs .service-icon {width:62%;align-self:center;margin:3px 0 7px}
 .workflow-tabs button[aria-pressed=true] {color:var(--blue);background-color:var(--glow);box-shadow:var(--rim),0 0 0 1.5px var(--blue),0 10px 24px -8px var(--glow)}
 .workflow-tabs button:hover {text-decoration:none;color:var(--blue);transform:translateY(-3px)}
 .workflow-tabs button:is(:hover,[aria-pressed=true]) img,.work-details[open] .service-icon {transform:rotate(-6deg) scale(1.09)}
@@ -725,7 +725,7 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .section-intro {margin-bottom:18px}
  .work-entries {padding:3px 15px}
  .work-summary {font-size:clamp(1rem,4.35vw,1.24rem);gap:10px}
- .service-icon {width:clamp(46px,14vw,68px)}
+ .service-icon {width:clamp(46px,13vw,60px)}
  .work-guide-panel {padding-inline:1px}
  .work-guide-actions {gap:10px}
  .work-guide-actions .btn {padding:11px;font-size:.88rem}

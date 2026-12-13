@@ -13,7 +13,7 @@
 .object-stage .drop {position:absolute}
 .object-stage .drop-a {left:15%;top:16%}
 .object-stage .drop-b {top:87%;right:22%}
-.service-object {width:100%;margin:auto;filter:drop-shadow(0 28px 16px #1045a435)}
+.service-object {width:min(82%,420px);margin:auto;filter:drop-shadow(0 28px 16px #1045a435)}
 .service-map {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;margin-bottom:20px}
 .service-map-title {font-size:clamp(2rem,3vw,3rem);margin-bottom:18px}
 .service-map ol {padding:0;list-style:none}

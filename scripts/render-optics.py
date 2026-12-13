@@ -282,62 +282,104 @@ def loupe():
         stroke([(0,-x1,0),(0,-x2,0)],rad,m)
     pose(11,28,-42)
     pivot.location=(.68,.7,0)
-def calculator():
-    plate(0,0,-.04,2.8,3.65,.53,.42,clear,.19)
-    plate(0,0,.136,2.57,3.41,.22,.33,blue,.09)
-    plate(0,1.05,.293,2.04,.71,.17,.15,white,.072)
+# Service series. One lens, common lighting and the same apparent scale even
+# for a wide ID card and a tall ledger. Transparent rims surround satin inlays.
+satin=mat("Etched silica",(.66,.83,1),.31,.04,.48,.21)
+ink=mat("Sapphire ink",(.005,.055,.55),.18,.32,.1,.38)
+mist=mat("Blue etching",(.093,.335,.78),.22,.19,.15,.25)
+
+def ledger():
+    plate(0,0,-.32,3.21,3.85,.29,.35,sapphire,.126)
     for i in range(3):
-        for j in range(3):
-            if j==2 and i==2:continue
-            large=i==2 and j==1
-            plate(-.712+i*.712,.22-.64*j-(.32 if large else 0),.35,.565,1.13 if large else .51,.237,.16,
-                  (aqua if large else frost) if i==2 else white,.103)
-    for x in [.77,.49,.21]:plate(x,1.05,.407,.124,.41,.069,.056,blue,.032)
-    pose(21,27,-11)
+        plate(.03,0,-.12+i*.106,3.05,3.67,.1,.26,white if i!=1 else frost,.04)
+    plate(0,0,.276,3.21,3.85,.247,.35,clear,.104)
+    plate(.08,0,.41,2.77,3.43,.123,.23,satin,.057)
+    plate(-1.04,0,.477,.18,3.41,.112,.088,marine,.05)
+    for y in [-1.22,-.41,.41,1.22]:
+        circle(-1.32,y,.43,.145,.105,.04,ink)
+        loop=ring(0,.35,.093,chrome)
+        loop.rotation_euler.x=pi/2
+        loop.location=(-1.59,y,.281)
+    plate(-.19,1.07,.545,1.07,.268,.156,.13,sapphire,.069)
+    for i in range(3):
+        y=.414-i*.51
+        plate(-.18,y,.504,1.09,.139,.084,.069,mist,.039)
+        plate(.94,y,.523,.485,.148,.115,.073,ink,.05)
+    shape([(.53,-1.16),(1.19,-1.16),(1.19,-2.16),(.86,-1.936),(.53,-2.16)],.565,.174,.064,sapphire)
+    pose(21,-26,15)
+
 def employee():
-    plate(0,-.22,-.13,4,2.83,.44,.38,sapphire,.166)
-    plate(0,-.22,.09,3.72,2.53,.155,.25,white,.07)
-    plate(-.92,-.27,.254,1.37,1.73,.19,.27,frost,.073)
-    circle(-.92,.024,.414,.32,.217,.092,blue)
-    plate(-.92,-.706,.398,1.01,.541,.226,.261,sapphire,.103)
-    for i in range(3):plate(.78,-.22-.33*i,.23,1.45,.126,.118,.06,frost,.05)
-    plate(.58,.28,.244,1.06,.228,.151,.113,blue,.068)
-    plate(0,1.28,.188,.62,1.09,.29,.135,chrome,.114)
-    plate(0,1.55,.351,.441,.693,.17,.105,blue,.08)
-    circle(0,.992,.363,.078,.069,.03,blue)
-    pose(17,-30,10)
-def pie():
-    for a,k,r,z,m in [(5,89,1.7,.58,blue),(94,237,1.7,0,sapphire),(242,360,1.7,0,clear)]:
-        pts=[(0,0)]+[(r*cos(radians(t)),r*sin(radians(t))) for t in range(a,k+1)]
-        p=shape(pts,z,.93,.079,m)
-        mid=radians((a+k)/2)
-        p.location=(.18*cos(mid),.18*sin(mid),z)
-    pose(37,-16,-15)
-def calendar():
-    plate(0,-.12,-.21,3.81,3.09,.49,.39,clear,.165)
-    plate(0,-.16,.031,3.54,2.79,.179,.235,white,.079)
-    plate(0,.83,.14,3.62,.813,.27,.209,sapphire,.122)
-    for x in [-1,0,1]:plate(x,1.227,.296,.26,.88,.289,.125,chrome,.113)
-    for x in range(4):
-        for y in range(3):
-            m=blue if x==2 and y==1 else edge if y==0 else frost
-            plate(-1.248+x*.832,.018-y*.566,.198,.61,.397,.166,.11,m,.07)
-    pose(20,25,-9)
+    plate(0,-.22,-.188,4.14,2.97,.41,.42,sapphire,.18)
+    plate(0,-.22,.064,4.13,2.96,.28,.41,clear,.125)
+    plate(0,-.22,.20,3.78,2.59,.138,.26,satin,.063)
+    plate(-.92,-.27,.336,1.45,1.8,.181,.27,clear,.081)
+    circle(-.92,.025,.541,.366,.284,.133,sapphire)
+    plate(-.92,-.71,.533,1.133,.575,.277,.28,ink,.132)
+    for i,w in enumerate([1.37,1.37,.91]):
+        plate(.112+w/2,-.25-.332*i,.312,w,.128,.086,.063,mist,.04)
+    plate(.649,.245,.35,1.074,.243,.162,.116,ink,.078)
+    plate(0,1.33,.327,.73,1.13,.263,.165,chrome,.109)
+    plate(0,1.618,.476,.515,.788,.193,.112,sapphire,.086)
+    circle(0,1.06,.477,.098,.103,.043,ink)
+    pose(18,-26,15)
+
+def breakdown():
+    # The separated wedge and cut-through centre stay legible at 40 CSS px.
+    for a,b,h,offset,m in [(5,88,.78,.42,sapphire),(94,231,.05,.04,satin),(237,359,.05,.04,marine)]:
+        def arc(radius,angles):
+            return [(radius*cos(radians(t)),radius*sin(radians(t))) for t in angles]
+        outline=arc(1.81,range(a,b+1))+arc(.71,range(b,a-1,-1))
+        mid=radians((a+b)/2)
+        for z,depth,bevel,material in [(h-.41,.252,.051,clear),(h+.083,.718,.068,m)]:
+            p=shape(outline,z,depth,bevel,material)
+            p.location=(offset*cos(mid),offset*sin(mid),z)
+    pose(37,-19,-12)
+
+def restore():
+    plate(-.12,.13,-.48,3.28,3.69,.314,.34,sapphire,.135).rotation_euler.z=.125
+    plate(-.03,.04,-.165,3.28,3.69,.244,.34,clear,.11).rotation_euler.z=.061
+    plate(.09,-.09,.07,3.28,3.69,.206,.32,satin,.091)
+    plate(.09,-.09,.187,3.07,3.47,.103,.27,white,.049)
+    # Continuous rewind arrow with a short clock hand inside the open loop.
+    def arc(r,start,end,step):
+        return [(r*cos(radians(t)),r*sin(radians(t))-.12) for t in range(start,end,step)]
+    arrow=arc(1.266,-142,171,2)+[(-1.59,.086),(-1.15,-.551),(-.49,.022)]+arc(.894,170,-143,-2)
+    shape(arrow,.438,.364,.074,sapphire)
+    shape([(-.088,.528),(.08,.528),(.08,-.059),(.475,-.31),(.388,-.451),(-.088,-.166)],.364,.216,.063,ink)
+    pose(21,-26,15)
+
 def registration():
-    plate(-.32,.08,-.28,2.74,3.38,.252,.32,sapphire,.11)
-    plate(-.16,0,-.039,2.74,3.38,.173,.27,clear,.071)
-    plate(-.02,-.1,.169,2.74,3.38,.221,.245,white,.088)
-    for i in range(5):plate(-.28 if i==0 else -.02,1.04-.44*i,.331,1.32 if i==0 else 1.86,.177,.129,.087,frost if i else blue,.055)
-    circle(1,-.689,.462,.966,.401,.174,marine)
-    shape([(-.51,0),(-.415,.093),(-.146,-.161),(.403,.392),(.49,.302),(-.146,-.332)],.697,.147,.058,white).location=(1,-.689,.697)
-    pose(12,-26,9)
+    plate(-.32,.08,-.362,2.87,3.61,.326,.36,blue,.138)
+    plate(-.16,0,-.048,2.87,3.61,.26,.33,clear,.112)
+    plate(-.02,-.1,.2,2.87,3.61,.21,.275,satin,.094)
+    for i,w in enumerate([1.21,1.99,1.99,1.62,1.08]):
+        plate(-1+w/2,1.064-.46*i,.37,w,.24 if i==0 else .156,.127,.077,mist if i else ink,.056)
+    circle(1,-.743,.582,1.09,.456,.192,clear)
+    circle(1,-.743,.739,.958,.331,.143,sapphire)
+    shape([(-.568,.01),(-.423,.165),(-.16,-.098),(.441,.505),(.59,.352),(-.16,-.404)],.974,.198,.078,white).location=(1,-.743,.974)
+    pose(19,-26,15)
+
+services={'acc':ledger,'hr':employee,'management':breakdown,'restore':restore,'reg':registration}
+
+def fit_service():
+    # Measure projected, bevelled silhouettes without a preliminary render.
+    bpy.context.view_layer.update()
+    deps=bpy.context.evaluated_depsgraph_get()
+    points=[]
+    for child in pivot.children:
+        obj=child.evaluated_get(deps)
+        mesh=obj.to_mesh()
+        points.extend(obj.matrix_world @ v.co for v in mesh.vertices)
+        obj.to_mesh_clear()
+    lo,hi=[Vector([op(p[i] for p in points) for i in range(3)]) for op in (min,max)]
+    scale=4.5/max(hi.x-lo.x,hi.y-lo.y)
+    pivot.scale=(scale,)*3
+    pivot.location=-(lo+hi)*(.5*scale)
 
 shots={
        'emblem':(emblem,6.62,1040,940),'folder':(folder,6.45,920,736),
        'loupe':(loupe,5.67,720,670),
-       'acc':(calculator,5.97,704,494),'hr':(employee,5.92,704,494),
-       'management':(pie,6.02,704,494),'restore':(calendar,5.9,704,494),
-       'reg':(registration,6.2,704,494),
+       **{key:(fn,5,640,640) for key,fn in services.items()},
        'bars':(bars,7.,1456,1360),'trend':(trend,7.5,1600,1344),
        'turn':(ruble,2.24,224,224),'ruble':(ruble,2.24,520,520),'check':(check,2.21,420,420)}
 def render(name):
@@ -358,11 +400,12 @@ def render(name):
         sc.render.use_persistent_data=True
     else:
         fn()
+        if name in services: fit_service()
         sc.cycles.samples=8 if draft else (80 if name in ['check','ruble'] else 64)
     camera.data.ortho_scale=scale
     sc.render.resolution_x=w
     sc.render.resolution_y=h
-    sc.render.resolution_percentage=52 if draft else 100
+    sc.render.resolution_percentage=25 if draft else 100
     sc.render.filepath=str(out/(name+'.png'))
     if name=='turn':
         sc.render.filepath=str(out/'turn-')
