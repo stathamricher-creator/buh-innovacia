@@ -63,3 +63,14 @@ Branch design/financial-clarity. CI may save canonical generated files to this b
 
 ## Skill usage
 Read upstream guidance from Taste Skill (composition and authored focal motion), UI/UX Pro Max (chart readability, touch, responsiveness), Hallmark (distinct identity, no fabricated claims), Impeccable craft-floor and animate (material depth, purposeful finite motion), Addy Osmani performance-optimization (measure before optimization), Superpowers systematic-debugging (diagnose failed write from logs), Vercel Web Design Guidelines (semantics/focus/reduced motion), and Anthropic Webapp Testing (repeatable Playwright checks). Existing Playwright CI is used; skill-specific detectors, Open Design catalog, Agent Browser CLI and Blender were not run. No claim of installed skill runtime or full visual signoff.
+
+## Pass E — screenshot-led studio finish
+Reviewed real Chromium screenshots from run 49142193495 (artifact 16688570740, revision b97b5b8e). These precede later passes; they are evidence for the observed visual issues, not proof of the newest revision.
+- Static white hotspots on primary buttons and report controls replaced with narrow specular edges; hover light only on fine pointers. Avoid a glowing blob in the reading plane.
+- Desktop cashflow board compacted, plot centered and chart aspect retained; mobile balance layout retained.
+- Process artwork given actual extruded edge silhouettes, polished outlines and layered calendar/report geometry. Mobile process copy uses full card width instead of a narrow column.
+- Service art stage: less floating-card shadow, smaller mobile stage, focus on the object itself.
+- Fixed HR checkmark coordinates, added consistent restoration matrix success marks.
+- Capture isolated sections without sticky header obscuring the screenshot (test-only CSS). Real hero still includes navigation.
+- Added baseline vs candidate synthetic performance measurements on the same runner, pinned to released 9c6a0585. Cancel stale branch runs instead of building outdated revisions; non-force push remains.
+- Taste / Impeccable: screenshot-led hierarchy and material restraint; Hallmark: individual art direction; UI/UX Pro Max and Web Design Guidelines: chart and mobile readability; Addy performance: compare against baseline, no claimed gain before results; Webapp Testing: reproducible review captures. Open Design and Agent Browser runtime not executed.

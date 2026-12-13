@@ -1,12 +1,14 @@
 """Synthetic visual performance; CI runner is not a physical iPhone."""
-import json, statistics
+import json, statistics, os
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/".motion-review"
+PROJECT=Path(__file__).resolve().parents[1]
+ROOT=Path(os.environ.get("VISUAL_ROOT",str(PROJECT))).resolve()
+LABEL=os.environ.get("VISUAL_LABEL","candidate")
+OUT=PROJECT/".motion-review"
 OUT.mkdir(exist_ok=True)
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
@@ -27,14 +29,14 @@ try:
     assert len(frames)>10,(engine,width)
     frames=sorted(frames)
     metrics=page.evaluate("""() => ({entries:window.__qualityEntries,canvas:[document.querySelector('.folio').width,document.querySelector('.folio').height],resources:performance.getEntriesByType('resource').map(e=>({name:e.name.split('/').pop(),bytes:e.transferSize}))})""")
-    results.append({"engine":engine,"width":width,"dpr":dpr,"frames":len(frames),"median_ms":round(statistics.median(frames),2),"p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),"over_25_ms":sum(v>25 for v in frames),"metrics":metrics})
+    results.append({"version":LABEL,"engine":engine,"width":width,"dpr":dpr,"frames":len(frames),"median_ms":round(statistics.median(frames),2),"p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),"over_25_ms":sum(v>25 for v in frames),"metrics":metrics})
     for i in range(3):
-     page.locator("#scene").screenshot(path=str(OUT/f"{engine}-{width}-hero-phase-{i}.png"))
+     page.locator("#scene").screenshot(path=str(OUT/f"{LABEL}-{engine}-{width}-hero-phase-{i}.png"))
      page.wait_for_timeout(900)
     page.close()
    browser.close()
 finally:
  server.shutdown()
  server.server_close()
-(OUT/"visual-performance.json").write_text(json.dumps(results,indent=2))
+(OUT/f"visual-performance-{LABEL}.json").write_text(json.dumps(results,indent=2))
 print(json.dumps(results,indent=2))

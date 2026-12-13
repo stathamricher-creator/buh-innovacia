@@ -33,7 +33,7 @@ const diagrams = {
     desc: 'При приёме готовим договор, к отпуску уточняем даты, при переводе оформляем изменения.',
     content: `
       <path class="ink" d="M68 74H355"/><g class="diagram-row"><circle cx="68" cy="74" r="20"/><circle cx="210" cy="74" r="20"/><circle cx="355" cy="74" r="20"/></g>
-      <g class="diagram-ok"><circle cx="68" cy="74" r="13"/><circle cx="210" cy="74" r="13"/><circle cx="355" cy="74" r="13"/></g><g class="pen diagram-check"><path d="m62 74 4 4 8-8m130 4 4 4 8-8m137 4 4 4 8-8"/></g>
+      <g class="diagram-ok"><circle cx="68" cy="74" r="13"/><circle cx="210" cy="74" r="13"/><circle cx="355" cy="74" r="13"/></g><g class="pen diagram-check"><path d="M62 74l4 4 8-8M204 74l4 4 8-8M349 74l4 4 8-8"/></g>
       <g text-anchor="middle">
         <g class="data"><text x="68" y="36">Приём</text><text x="210" y="36">Отпуск</text><text x="355" y="36">Перевод</text></g>
         <text x="68" y="123">Договор</text><text x="210" y="123">Даты</text><text x="355" y="123">Изменения</text>
@@ -46,7 +46,7 @@ const diagrams = {
       <path class="rule" d="M12 38H407M12 91H407M12 146H407M134 9V146M224 9V146M316 9V146"/>
       <g text-anchor="middle"><text x="178" y="26">Апрель</text><text x="269" y="26">Май</text><text x="362" y="26">Июнь</text></g>
       <g class="data"><text x="12" y="70">Акт</text><text x="12" y="125">Выписка</text></g>
-      <path class="pen" d="m168 62 8 8 16-18m160 10 8 8 16-18m-208 65 8 8 16-18m67 10 8 8 16-18"/>
+      <g class="diagram-ok"><circle cx="178" cy="65" r="14"/><circle cx="362" cy="65" r="14"/><circle cx="178" cy="119" r="14"/><circle cx="269" cy="119" r="14"/></g><path class="pen diagram-check" d="M171 65l5 5 10-10M355 65l5 5 10-10M171 119l5 5 10-10M262 119l5 5 10-10"/>
       <g class="diagram-pending"><rect x="236" y="49" width="66" height="30" rx="6"/><rect x="329" y="105" width="66" height="30" rx="6"/></g>
       <g class="diagram-pending-text"><text x="251" y="70">Нет</text><text x="344" y="126">Нет</text></g>`,
   },

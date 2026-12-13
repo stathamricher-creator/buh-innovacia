@@ -49,3 +49,19 @@
  --glass-control-solid:#203c63;--glass-control-hover:#2a4b77;
  --glass-selection:#345d90;--glass-selection-ink:#f3f8ff;
 }
+
+/* Studio finish — reflected light belongs to edges, not the reading plane. */
+:root{
+ --studio-keyline:#7ba4ce;--studio-highlight:#dcecffb8;
+ --studio-control-light:#b6d8ff34;--studio-control-light-active:#dcefff60;
+ --studio-ink:#102b56;--studio-blue:#285ab5;--studio-paper:#e7f2ff;
+ --studio-depth:#0c214b;--studio-edge-light:#c2e8ff;--studio-lime:#baff52;
+ --studio-stage-shadow:0 12px 30px -25px #12428265;
+ --studio-stage-border:#9cc0e566;
+}
+:root[data-theme=dark]{
+ --studio-keyline:#739dcb;--studio-highlight:#b5d9ff55;
+ --studio-control-light:#b6d8ff20;--studio-control-light-active:#b5d9ff44;
+ --studio-stage-shadow:0 12px 30px -25px #000b;
+ --studio-stage-border:#84aee34d;
+}

@@ -8,6 +8,15 @@ from threading import Thread
 from functools import partial
 from playwright.sync_api import sync_playwright
 
+def clean_section(page, selector, filename):
+    # Sticky navigation can obscure the middle of a tall element screenshot.
+    # Keep header in full hero shots; remove only during isolated section capture.
+    style=page.add_style_tag(content=".header-wrap{visibility:hidden!important}")
+    try:
+        page.locator(selector).screenshot(path=str(filename), animations="disabled")
+    finally:
+        style.evaluate("el=>el.remove()")
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".motion-review"
 OUT.mkdir(exist_ok=True)
@@ -51,13 +60,13 @@ try:
                         assert minimum in panel.locator(".clarity-totals").inner_text()
                         assert "80 000 ₽" in panel.locator(".clarity-totals").inner_text()
                         assert board.locator("[data-clarity-panel]:visible").count()==1
-                    board.screenshot(path=str(OUT / (name+"-cashflow.png")), animations="disabled")
+                    clean_section(page,"#clarityBoard",OUT / (name+"-cashflow.png"))
                     page.locator("#formats").scroll_into_view_if_needed()
-                    page.locator("#formats").screenshot(path=str(OUT / (name+"-formats.png")), animations="disabled")
+                    clean_section(page,"#formats",OUT / (name+"-formats.png"))
                     delivery=page.locator("#deliverables")
                     delivery.scroll_into_view_if_needed()
                     assert delivery.locator(".delivery-list a").count()==5
-                    delivery.screenshot(path=str(OUT / (name+"-deliverables.png")), animations="disabled")
+                    clean_section(page,"#deliverables",OUT / (name+"-deliverables.png"))
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()
                     quiz.locator('input[name="answer"]').first.check()
@@ -72,7 +81,7 @@ try:
                         page.wait_for_timeout(600 if motion=="no-preference" else 60)
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
-                    page.locator("#advantages").screenshot(path=str(OUT / (name+"-process.png")), animations="disabled")
+                    clean_section(page,"#advantages",OUT / (name+"-process.png"))
                     if motion=="reduce":
                         assert page.locator("#replay").is_hidden()
                     assert not errors, (name, errors)
