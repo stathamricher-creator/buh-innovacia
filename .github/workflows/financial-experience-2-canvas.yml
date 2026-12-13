@@ -44,16 +44,13 @@ jobs:
           RENDER_RUN: '49158856145'
         run: |
           set -euo pipefail
-          # Only the editorial runtime, its tests and this workflow may differ.
-          # Any other change requires a fresh native render.
+          # All native Cycles inputs must be byte-identical to the original run.
+          # The renderer uses only these scripts, the factory scene and pinned Blender.
           git merge-base --is-ancestor "$RENDER_HEAD" HEAD
-          changed="$(git diff --name-only "$RENDER_HEAD" HEAD)"
-          while IFS= read -r file; do
-            case "$file" in
-              ''|theme.js|test/motion-browser.py|test/motion-runtime.test.mjs|.github/workflows/financial-experience-2-canvas.yml) ;;
-              *) echo "Render inputs or other sources changed; render afresh."; exit 0 ;;
-            esac
-          done <<< "$changed"
+          if ! git diff --quiet "$RENDER_HEAD" HEAD -- scripts/render-prism.py scripts/render-optics.py scripts/install-render-blender.sh scripts/pack-retina-service.py; then
+            echo "Render inputs changed; render afresh."
+            exit 0
+          fi
           metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
           if ! jq -e --arg key "$KEY" --arg digest "sha256:$EXPECTED_DIGEST" --arg head "$RENDER_HEAD" --arg run "$RENDER_RUN" '
             .name == ("retina-service-" + $key) and .digest == $digest and

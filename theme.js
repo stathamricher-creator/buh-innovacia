@@ -130,6 +130,9 @@
       if(!allowed()||now-started>=540){finish();return}
       for(const t of tracks){
         const x=Math.min(1,Math.max(0,(now-started-t.delay)/t.duration));
+        // Avoid redundant style invalidations for waiting/finished tracks.
+        if(t.progress===x)continue;
+        t.progress=x;
         // A decelerating, non-overshooting editorial arrival.
         const eased=1-Math.pow(1-x,4);
         t.el.style.setProperty('transform','translateY('+(t.offset*(1-eased))+'px)');
@@ -387,8 +390,11 @@
     const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
     cancelWithin(financialBoard);
     if(!panel||!allowed())return;
-    panel.querySelectorAll('.clarity-line').forEach(trace);
-    panel.querySelectorAll('.clarity-totals strong').forEach((el,i)=>lift(el,4,270,i*45));
+    // The full chart and totals are static authored artwork. Animate their
+    // composited HTML/SVG surfaces, not stroke-dashoffset (which repaints the
+    // path on each WebKit frame). All values stay readable while settling.
+    animate(panel.querySelector('.clarity-chart'),[{opacity:.86},{opacity:1}],{duration:260,easing:EASE});
+    animate(panel.querySelector('.clarity-totals'),[{opacity:.91,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0px)'}],{duration:220,easing:EASE});
     const art=document.querySelector('.finance-orbit-art');
     if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });

@@ -17,7 +17,7 @@ results=[]
 interactions=[]
 REPEATS=3
 
-def measure_interaction(page, selector, name, engine, width):
+def measure_interaction(page, selector, name, engine, width, repeat):
     target=page.locator(selector)
     target.scroll_into_view_if_needed()
     # Do not measure scrolling or first-time asset decoding as a button transition.
@@ -35,7 +35,7 @@ def measure_interaction(page, selector, name, engine, width):
     frames=sorted(result["intervals"])
     assert len(frames)>=5,(name,engine,width,"too few sampled frames")
     interactions.append({"version":LABEL,"engine":engine,"width":width,
-        "interaction":name,"frames":len(frames),"median_ms":round(statistics.median(frames),2),
+        "interaction":name,"repeat":repeat,"frames":len(frames),"median_ms":round(statistics.median(frames),2),
         "p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),
         "over_25_ms":sum(v>25 for v in frames),"sample_duration_ms":round(result["elapsed"],2)})
 
@@ -67,16 +67,19 @@ try:
     # evidence control is measured on the candidate only. Pointer/keyboard
     # interaction itself is tested separately by motion-browser.py.
     report=page.locator("#report")
-    measure_interaction(page,"#sortPapers","report-assemble",engine,width)
-    assert report.evaluate("el=>el.classList.contains('sorted')")
-    assert "35 500" in report.locator(".total").inner_text()
-    measure_interaction(page,"#sortPapers","report-reset",engine,width)
-    assert not report.evaluate("el=>el.classList.contains('sorted')")
-    measure_interaction(page,'[data-clarity-pick="early"]',"calendar-scenario",engine,width)
-    assert page.locator("#clarity-early").is_visible()
-    if page.locator('#reportAnatomy [data-report-pick="bank"]').count():
-     measure_interaction(page,'[data-report-pick="bank"]',"report-evidence",engine,width)
-     assert report.get_attribute("data-evidence")=="bank"
+    for repeat in range(REPEATS):
+     measure_interaction(page,"#sortPapers","report-assemble",engine,width,repeat)
+     assert report.evaluate("el=>el.classList.contains('sorted')")
+     assert "35 500" in report.locator(".total").inner_text()
+     measure_interaction(page,"#sortPapers","report-reset",engine,width,repeat)
+     assert not report.evaluate("el=>el.classList.contains('sorted')")
+     page.locator('[data-clarity-pick="gap"]').evaluate("el=>el.click()")
+     measure_interaction(page,'[data-clarity-pick="early"]',"calendar-scenario",engine,width,repeat)
+     assert page.locator("#clarity-early").is_visible()
+     if page.locator('#reportAnatomy [data-report-pick="bank"]').count():
+      page.locator('[data-report-pick="act"]').evaluate("el=>el.click()")
+      measure_interaction(page,'[data-report-pick="bank"]',"report-evidence",engine,width,repeat)
+      assert report.get_attribute("data-evidence")=="bank"
     page.close()
    browser.close()
 finally:
