@@ -26,7 +26,7 @@ body {margin:0;background:radial-gradient(ellipse 75% 340px at 85% 0,var(--sky),
 .bar a:first-child {color:var(--ink);font-size:1.06rem;font-weight:700;letter-spacing:-.035em;text-decoration:none}
 .bar a:first-child::before {content:"";width:20px;height:20px;margin-right:10px;background:linear-gradient(to bottom,var(--accent) 25%,transparent 25% 36%,var(--accent) 36% 61%,transparent 61% 72%,var(--accent) 72%);transform:skewY(-16deg)}
 .page {padding:clamp(32px,6vw,82px) 0;overflow-wrap:anywhere}
-h1,h2 {line-height:1.08;letter-spacing:-.04em;font-weight:560;text-wrap:balance}
+h1,h2 {line-height:1.08;letter-spacing:-.04em;font-weight:595;text-wrap:balance}
 h1 {margin:0;font-size:clamp(1.85rem,5vw,3.75rem)}
 h2 {font-size:clamp(1.38rem,2.4vw,1.72rem);margin:38px 0 12px}
 a {color:var(--accent);text-underline-offset:.2em}
@@ -79,9 +79,16 @@ button:disabled {opacity:.55}
 }
 body {background:radial-gradient(ellipse at 94% 7%,#4494ff40,transparent 45%),radial-gradient(ellipse at 0% 61%,#48e2ff24,transparent 54%),var(--bg);min-height:100vh;padding:22px 0}
 .bar,.page {background:linear-gradient(124deg,color-mix(in srgb,var(--glass) 80%,transparent),color-mix(in srgb,var(--glass) 42%,transparent));box-shadow:inset 0 1px 2px #fffa,inset 0 -2px 3px #5483d315,0 0 0 1px #729bd426,0 14px 45px -20px #15468647;backdrop-filter:blur(19px) saturate(150%);border-radius:30px;padding-inline:clamp(18px,4vw,50px)}
-.bar {border:0;border-radius:50px;min-height:68px;margin-bottom:26px}
-.bar a:first-child:before {background:linear-gradient(125deg,#42beff,#1059eb 64%,#1129ba);transform:none;clip-path:polygon(0 21%,50% 0,100% 21%,50% 42%,0 21%,0 32%,50% 54%,100% 32%,100% 49%,50% 71%,0 49%,0 61%,50% 83%,100% 61%,100% 78%,50% 100%,0 78%);width:28px;height:28px}
+.bar {border:0;border-radius:22px;min-height:68px;margin-bottom:26px}
+.bar a:first-child:before {width:32px;height:32px;background:white url(./media/logo.webp) center/92% no-repeat;border-radius:50%;transform:none}
 .page {padding-block:clamp(24px,4vw,52px)}
+.page h2 {border-top:1px solid var(--line);padding-top:26px}
 .notice,button {border-radius:14px}
 @media(max-width:480px){body{padding:14px 0;font-size:1rem}.bar{padding:9px 14px;min-height:58px;gap:0 10px}.bar a:first-child:before{display:none}.page h1{font-size:1.62rem}.page{border-radius:22px}.bar a,.bar a:first-child{font-size:.84rem}}
 @media(prefers-reduced-transparency:reduce){.bar,.page{background:var(--glass);backdrop-filter:none}}
+@media screen {
+ .page h1 {font-weight:630;letter-spacing:-.055em;line-height:1.06}
+ .page h2 {font-weight:590;letter-spacing:-.034em}
+ .page {box-shadow:none;border:1px solid var(--line);border-radius:18px;background:var(--sheet)}
+ .bar {border-radius:16px}
+}
