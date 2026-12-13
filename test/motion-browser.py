@@ -146,6 +146,11 @@ try:
                     assert delivery.locator(".delivery-list small").first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)>=15")
                     assert page.locator("#heroTitle").evaluate("el=>getComputedStyle(el).fontFamily.includes('Golos')")
                     assert page.evaluate("document.fonts.check('16px Golos','Бухгалтерия')")
+                    chapter_links=delivery.locator(".chapter-links a")
+                    assert chapter_links.count()==3
+                    for link in chapter_links.all():
+                        assert link.locator(".chapter-arrow").count()==1
+                        assert link.evaluate("el=>el.getBoundingClientRect().height>=44&&el.scrollWidth<=el.clientWidth+2")
                     clean_section(page,"#deliverables",OUT / (name+"-deliverables.png"))
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()

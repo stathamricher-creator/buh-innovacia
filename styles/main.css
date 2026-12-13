@@ -2097,3 +2097,36 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page :is(.hero .btn-secondary,.interactive #replay,.work-guide-actions .share-service),.service-page .service-hero .btn-secondary{background:var(--glass-control-solid)}
 }
 .economy :is(.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button):active{scale:none!important}
+
+/* Visual review: editorial links form a clear next-step route, not another card grid. */
+@media screen{
+ .home-page .chapter-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;align-items:stretch;margin-top:clamp(20px,3vw,40px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .home-page .chapter-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;min-height:64px;padding:12px 4px;color:var(--ink);font-weight:550;line-height:1.35;text-decoration:none}
+ .home-page .chapter-links a span{min-width:0;overflow-wrap:break-word}
+ .home-page .chapter-arrow{color:var(--blue);flex:0 0 20px;width:20px;height:20px}
+ .home-page .chapter-links a:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+ .home-page .formats-spread{gap:clamp(16px,2.1vw,28px)}
+ .home-page .formats-spread .format-specific{background:var(--glass-face),var(--sheet)}
+ [data-theme=dark] .home-page .formats-spread .format-specific{background:linear-gradient(148deg,#233d64 0%,#152a49 45%,#102139 100%);border-color:#7298c76b}
+ [data-theme=dark] .home-page .formats-spread .format-specific .btn{background:var(--glass-control-solid);border:1px solid var(--glass-edge);color:var(--ink)}
+ .home-page .format-specific .btn{border:1px solid var(--glass-edge)}
+ .home-page .report-anatomy .anatomy-options button{font-weight:550}
+}
+@media screen and (hover:hover) and (pointer:fine){
+ .home-page .chapter-links a:hover span{text-decoration:underline;text-underline-offset:4px}
+ .home-page .chapter-links a:hover .chapter-arrow{translate:3px 0}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root:not(.economy) .home-page .chapter-arrow{transition:translate var(--motion-feedback) var(--motion-ease)}
+}
+@media screen and (max-width:760px){
+ .home-page .chapter-links{grid-template-columns:minmax(0,1fr);gap:0}
+ .home-page .chapter-links a{min-height:52px;padding-block:12px}
+ .home-page .chapter-links a+a{border-top:1px solid var(--line)}
+ .home-page .formats-spread{gap:16px}
+}
+@media (forced-colors:active){
+ .home-page .chapter-links a{color:LinkText;text-decoration:underline}
+ .home-page .chapter-arrow{color:LinkText}
+ [data-theme=dark] .home-page .formats-spread .format-specific{background:Canvas;color:CanvasText;border-color:CanvasText}
+}
