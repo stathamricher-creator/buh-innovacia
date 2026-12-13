@@ -48,10 +48,12 @@ jobs:
           # Any other change requires a fresh native render.
           git merge-base --is-ancestor "$RENDER_HEAD" HEAD
           changed="$(git diff --name-only "$RENDER_HEAD" HEAD)"
-          if printf '%s\n' "$changed" | grep -Ev '^($|theme\.js|test/motion-browser\.py|test/motion-runtime\.test\.mjs|\.github/workflows/financial-experience-2-canvas\.yml)$)'| grep -q .; then
-            echo "Render inputs or other sources changed; render afresh."
-            exit 0
-          fi
+          while IFS= read -r file; do
+            case "$file" in
+              ''|theme.js|test/motion-browser.py|test/motion-runtime.test.mjs|.github/workflows/financial-experience-2-canvas.yml) ;;
+              *) echo "Render inputs or other sources changed; render afresh."; exit 0 ;;
+            esac
+          done <<< "$changed"
           metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
           if ! jq -e --arg key "$KEY" --arg digest "sha256:$EXPECTED_DIGEST" --arg head "$RENDER_HEAD" --arg run "$RENDER_RUN" '
             .name == ("retina-service-" + $key) and .digest == $digest and
