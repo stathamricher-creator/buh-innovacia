@@ -249,119 +249,152 @@ for (const list of document.querySelectorAll('.checklists details')) {
 
 const scene = $('scene');
 const film = scene.querySelector('video');
+const poster = scene.querySelector('.report-poster');
 const replay = $('replay');
+// Prefer native H.264 on iOS. Try the other stream on decode/network failure,
+// but never replace a Retina-quality image with the old 336×288 sprite.
 const codecs = [
   ['mp4', 'video/mp4; codecs="avc1.64001f"'],
   ['webm', 'video/webm; codecs="vp9"'],
 ].filter(([, type]) => film.canPlayType(type));
-let inView = false;
-let userPaused = false;
-let format = 0;
-let theme;
-let watchdog, attempt = 0;
-
-// The same six seconds at 12 fps for browsers that disallow inline playback.
-const canvas = document.createElement('canvas');
-canvas.width = 336;
-canvas.height = 288;
-const ctx = canvas.getContext('2d');
-const sheet = new Image();
-let frame = 0, tick, failed = false;
-function showControl(playing) {
-  replay.hidden = reduceEffects() || failed;
+if (!codecs.length) codecs.push(['mp4', 'video/mp4'], ['webm', 'video/webm']);
+let inView = false, userPaused = false, format = 0, theme;
+let watchdog, attempt = 0, blocked = false, exhausted = false;
+let posterMotion, posterOnly = false;
+const eligible = () => !reduceEffects() && !document.hidden && inView && !userPaused;
+function showControl(playing, fallback = false) {
+  replay.hidden = reduceEffects();
   replay.classList.toggle('running', playing);
-  replay.title = playing ? 'Приостановить анимацию' : 'Включить анимацию';
+  replay.title = playing ? 'Приостановить анимацию'
+    : fallback ? 'Включить видео высокого качества' : 'Включить анимацию';
   replay.setAttribute('aria-label', replay.title);
+}
+function stopPoster() {
+  posterMotion?.cancel();
+  posterMotion = undefined;
+}
+function showPoster(animate) {
+  scene.classList.remove('has-frame');
+  if (animate && !posterOnly && eligible() && poster.animate) {
+    // Animate the original 840×720 artwork at the display refresh rate;
+    // no upscaled sprite, per-frame timers, or canvas resampling.
+    if (!posterMotion) posterMotion = poster.animate(
+      [{transform:'translateY(0)'}, {transform:'translateY(-8px)'}, {transform:'translateY(0)'}],
+      {duration:4200, iterations:Infinity, easing:'ease-in-out'}
+    );
+  } else stopPoster();
+  showControl(false, true);
 }
 function releaseFilm() {
   scene.classList.remove('has-frame');
+  film.pause();
   if (film.hasAttribute('src')) {
     film.removeAttribute('src');
     film.load();
   }
 }
-function drawFrames() {
-  const url = film.getAttribute('data-' + theme + 'frames');
-  if (sheet.getAttribute('src') !== url) {
-    sheet.src = url;
-    return;
-  }
-  if (!sheet.complete || !sheet.naturalWidth || !ctx) return;
-  if (!canvas.isConnected) film.after(canvas);
-  const start = performance.now() - frame * 1000 / 12;
-  function paint() {
-    frame = Math.floor((performance.now() - start) * 12 / 1000) % 72;
-    const {width:w, height:h} = canvas;
-    ctx.drawImage(sheet, frame%8*w, Math.floor(frame/8)*h, w,h, 0,0,w,h);
-    tick = setTimeout(paint, 1000 / 12);
-  }
-  paint();
-  showControl(true);
-}
-sheet.onload = () => updateMotion();
-sheet.onerror = () => {
-  failed = true;
-  canvas.remove();
-  showControl(false);
-};
-function fallback() {
-  format = codecs.length;
+function nextFormat(id) {
+  if (id !== attempt) return;
+  ++attempt;
+  clearTimeout(watchdog);
+  format++;
   releaseFilm();
+  if (format >= codecs.length) exhausted = true;
   updateMotion();
 }
 function updateMotion() {
   const id = ++attempt;
   clearTimeout(watchdog);
-  clearTimeout(tick);
   const nextTheme = root.dataset.theme === 'dark' ? 'dark-' : '';
-  if (theme !== nextTheme || reduceEffects()) {
-    canvas.remove();
+  if (theme !== nextTheme) {
+    theme = nextTheme;
+    format = 0;
+    blocked = exhausted = false;
     releaseFilm();
-    failed = false;
   }
-  theme = nextTheme;
-  if (reduceEffects() || failed || document.hidden || !inView || userPaused) {
-    film.pause();
+  if (reduceEffects()) {
+    stopPoster();
+    releaseFilm();
     showControl(false);
     return;
   }
-  if (!codecs[format]) return drawFrames();
+  if (!eligible()) {
+    film.pause();
+    stopPoster();
+    showControl(false, blocked || exhausted);
+    return;
+  }
+  if (blocked || exhausted) {
+    showPoster(true);
+    return;
+  }
+  stopPoster();
   film.muted = true;
+  film.defaultMuted = true;
   film.playsInline = true;
-  if (!film.hasAttribute('src')) film.src = film.getAttribute('data-' + theme + codecs[format][0]);
-  // Also catch a player which accepts play() but never advances.
+  if (!film.hasAttribute('src')) {
+    film.src = film.getAttribute('data-' + theme + codecs[format][0]);
+  }
   let last = film.currentTime;
   function checkProgress() {
-    if (id !== attempt || document.hidden) return;
-    if (film.currentTime === last) return fallback();
+    if (id !== attempt || !eligible()) return;
+    if (Math.abs(film.currentTime - last) < .001) return nextFormat(id);
     last = film.currentTime;
-    watchdog = setTimeout(checkProgress, 2800);
+    watchdog = setTimeout(checkProgress, 6500);
   }
-  watchdog = setTimeout(checkProgress, 5000);
-  film.play().catch(error => {
-    if (id === attempt && error.name !== 'NotSupportedError') fallback();
+  // LTE can take several seconds to fetch the first frame; don't prematurely
+  // downgrade a healthy native player while it is buffering.
+  watchdog = setTimeout(checkProgress, 12000);
+  const play = film.play();
+  play?.catch(error => {
+    if (id !== attempt || !eligible()) return;
+    if (error.name === 'NotAllowedError') {
+      blocked = true;
+      clearTimeout(watchdog);
+      film.pause();
+      showPoster(true);
+    } else if (error.name !== 'AbortError') {
+      nextFormat(id);
+    }
   });
 }
 film.addEventListener('playing', () => {
-  if (film.paused || reduceEffects() || !codecs[format]) return;
-  scene.classList.add('has-frame');
-  showControl(true);
+  const id = attempt;
+  if (film.paused || !eligible() || blocked || exhausted) return;
+  const reveal = () => {
+    if (id !== attempt || film.paused || !eligible() || blocked || exhausted) return;
+    stopPoster();
+    scene.classList.add('has-frame');
+    showControl(true);
+  };
+  if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(reveal);
+  else reveal();
 });
 film.addEventListener('pause', () => {
-  if (codecs[format] && film.paused) showControl(false);
+  if (film.paused) showControl(false, blocked || exhausted);
 });
 film.addEventListener('error', () => {
-  if (!film.error || !film.hasAttribute('src')) return;
-  format++;
-  releaseFilm();
-  updateMotion();
+  if (!film.error || !film.hasAttribute('src') || blocked || exhausted) return;
+  nextFormat(attempt);
 });
 replay.addEventListener('click', () => {
-  userPaused = replay.classList.contains('running');
-  updateMotion();
+  if (replay.classList.contains('running')) {
+    userPaused = true;
+  } else {
+    userPaused = false;
+    if (blocked || exhausted) {
+      // A real tap unlocks Safari playback. If it still fails, keep the
+      // full-resolution poster still rather than forcing decorative motion.
+      posterOnly = true;
+      blocked = exhausted = false;
+      format = 0;
+      releaseFilm();
+    }
+  }
+  updateMotion(); // play() executes synchronously inside the user gesture.
 });
 window.addEventListener('pageshow', updateMotion);
-new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme']});
+new MutationObserver(updateMotion).observe(root, {attributes:true, attributeFilter:['data-theme','class']});
 reduced.addEventListener('change',updateMotion);
 navigator.connection?.addEventListener?.('change',updateMotion);
 document.addEventListener('visibilitychange',updateMotion);
