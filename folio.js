@@ -259,10 +259,10 @@
     .to(state,{seal:1,light:1,duration:.64,ease:'power2.out'},'-=.12')
     .to(state,{light:0,duration:.2,ease:'none'})
     .to(state,{spread:initial.spread,turn:initial.turn,chart:initial.chart,seal:initial.seal,duration:2.2},'+=1.6');
-  // Orthographic Cycles plates. No per-frame JavaScript after decode.
+  // Orthographic Cycles plates. Update transforms only, with no geometry reads in the loop.
   // An unavailable or corrupt plate leaves the interactive canvas intact.
   async function installPrism(){
-    if(!scene.dataset?.plates||!scene.animate||dataSaver()||matchMedia('(forced-colors: active)').matches)return;
+    if(!scene.dataset?.plates||dataSaver()||matchMedia('(forced-colors: active)').matches)return;
     const load=async src=>{
       const image=new Image();
       image.src=src;
@@ -274,94 +274,90 @@
     const stage=document.createElement('div');
     stage.className='prism';
     stage.setAttribute('aria-hidden','true');
-    const duration=8200,tracks=[];
-    const ease='cubic-bezier(.45,0,.2,1)';
-    function track(node,frames){
-      const animation=node.animate(frames,{duration,iterations:Infinity,fill:'both'});
-      animation.pause();animation.currentTime=0;
-      tracks.push(animation);
-      return animation;
-    }
-    function part(parent,name,image,tile){
+    const duration=8200;
+    function part(parent,name,image,tile=0){
       const el=document.createElement('div');
       el.className='prism-'+name;
-      if(image){
-        el.style.backgroundImage='url("'+image.src+'")';
-        el.style.backgroundPosition=(tile%2*100)+'% '+(Math.floor(tile/2)*100)+'%';
-      }
+      el.style.backgroundImage='url("'+image.src+'")';
+      // Crop the transparent perimeter from each atlas tile (75% remains).
+      if(image===atlas)el.style.backgroundPosition=(tile%2?90:10)+'% '+(tile>1?90:10)+'%';
       parent.append(el);
       return el;
     }
-    function pose(x,y,r,z=1){
-      return 'translate3d('+x+'%,'+y+'%,0) rotate('+r+'deg) scale('+z+')';
-    }
-    function flight(el,i,rest,open){
-      const wait=i*.021;
-      track(el,[
-        {offset:0,transform:rest,easing:ease},
-        {offset:.055+wait,transform:rest,easing:ease},
-        {offset:.32+wait,transform:open,easing:ease},
-        {offset:.395+wait,transform:open,easing:ease},
-        {offset:.60+wait,transform:rest,easing:ease},
-        {offset:1,transform:rest}
-      ]);
-    }
-    const base=part(stage,'plate',atlas,0);
-    flight(base,0,pose(4.9,7.9,-11),pose(6.6,10.2,-4,.96));
-    for(let i=0;i<3;i++){
-      const paper=part(stage,'plate',atlas,1);
-      flight(paper,i+1,pose(3.1-i*2.15,4.2-i*2.5,[-15,-9,-12][i]),
-        pose([-5.4,6.6,-7.2][i],[6.3,1.3,-3.3][i],[-27,3,-23][i]));
-    }
-    const report=part(stage,'plate',atlas,2);
-    flight(report,4,pose(-3.8,-6.1,-11),pose(1.9,-10.7,-19,.98));
-    const bars=part(report,'bars',atlas,3);
-    track(bars,[
-      {offset:0,transform:pose(0,0,0),easing:ease},
-      {offset:.23,transform:pose(0,0,0),easing:ease},
-      {offset:.44,transform:pose(-3,-3,0),easing:ease},
-      {offset:.69,transform:pose(0,0,0)},{offset:1,transform:pose(0,0,0)}
-    ]);
-    const coin=part(stage,'coin',seal,0);
-    track(coin,[
-      {offset:0,transform:pose(0,0,0),opacity:1,easing:ease},
-      {offset:.12,transform:pose(0,0,0),opacity:1,easing:ease},
-      {offset:.32,transform:pose(28,-33,17,.76),opacity:0},
-      {offset:.63,transform:pose(24,-22,-9,.82),opacity:0,easing:'cubic-bezier(.2,.8,.25,1)'},
-      {offset:.74,transform:pose(0,2,0,1.025),opacity:1,easing:ease},
-      {offset:.79,transform:pose(0,0,0),opacity:1},{offset:1,transform:pose(0,0,0),opacity:1}
-    ]);
-    let running=false,requested=false;
+    const layers=[
+      [[4.9,7.9,-11],[6.6,9.3,-4]],
+      [[3.1,4.2,-15],[-5.4,6.3,-27]],
+      [[.95,1.7,-9],[6.6,1.3,3]],
+      [[-1.2,-.8,-12],[-7.2,-3.3,-23]],
+      [[-3.8,-6.1,-11],[1.9,-9.6,-19]]
+    ].map(([rest,open],i)=>({rest,open,el:part(stage,'plate',atlas,i===0?0:i===4?2:1)}));
+    const bars=part(layers[4].el,'bars',atlas,3);
+    const coin=part(stage,'coin',seal);
+    let running=false,requested=false,strip=null,frame=0,clock=0,epoch=0;
     function streamTurn(){
       if(requested||!scene.dataset.spin||navigator.connection?.effectiveType?.endsWith('2g'))return;
       requested=true;
       load(scene.dataset.spin).then(image=>{
         if(image.naturalWidth!==2*image.naturalHeight||dataSaver()||reduced.matches)return;
-        // Only the small seal changes texture. Hold the high-resolution still
-        // before and after the turn, avoiding a sustained animation repaint.
-        const strip=part(coin,'strip',image,0);
-        const frames=Array.from({length:32},(_,i)=>({
-          offset:.63+i*.0037,backgroundPosition:(i%8)*100/7+'% '+Math.floor(i/8)*100/3+'%',
-          opacity:1,easing:'steps(1,end)'
-        }));
-        const turn=track(strip,[{offset:0,opacity:0,easing:'steps(1,end)'},...frames,{offset:.75,opacity:0},{offset:1,opacity:0}]);
-        const cover=track(coin,[{offset:0,backgroundSize:'100% 100%',easing:'steps(1,end)'},
-          {offset:.63,backgroundSize:'0% 0%',easing:'steps(1,end)'},{offset:.75,backgroundSize:'100% 100%'},{offset:1,backgroundSize:'100% 100%'}]);
-        for(const a of [turn,cover]){a.currentTime=tracks[0].currentTime;if(running)a.play()}
+        strip=part(coin,'strip',image);
+        strip.hidden=true;
       }).catch(()=>{});
     }
+    function position(el,x,y,r){
+      const next='translate3d('+x.toFixed(3)+'%,'+y.toFixed(3)+'%,0) rotate('+r.toFixed(3)+'deg)';
+      if(el._pose!==next){el.style.transform=next;el._pose=next}
+    }
+    function paint(t){
+      for(let i=0;i<layers.length;i++){
+        const {rest:a,open:b,el}=layers[i];
+        const local=t-i*.021;
+        const p=smooth((local-.045)/.26)-smooth((local-.39)/.21);
+        position(el,(a[0]+(b[0]-a[0])*p)/.75,(a[1]+(b[1]-a[1])*p)/.75,a[2]+(b[2]-a[2])*p);
+      }
+      const lift=-4*(smooth((t-.23)/.21)-smooth((t-.44)/.25));
+      position(bars,lift,lift,0);
+      const out=smooth((t-.12)/.2),land=smooth((t-.63)/.118);
+      position(coin,24*(out-land),-28*(out-land),10*(out-land));
+      const opacity=(1-out+smooth((t-.63)/.052)).toFixed(3);
+      if(coin._alpha!==opacity){coin.style.opacity=opacity;coin._alpha=opacity}
+      if(strip){
+        const index=Math.floor((t-.63)/.0037);
+        const spinning=index>=0&&index<32;
+        if(strip.hidden===spinning){
+          strip.hidden=!spinning;
+          coin.style.backgroundSize=spinning?'0% 0%':'100% 100%';
+        }
+        if(spinning&&strip._index!==index){
+          strip.style.backgroundPosition=(index%8)*100/7+'% '+Math.floor(index/8)*100/3+'%';
+          strip._index=index;
+        }
+      }
+    }
+    // A single visible-time clock keeps hands-on scrubbing and all plates
+    // synchronized, including after scrolling away or restoring from bfcache.
+    function tick(now){
+      if(!running)return;
+      clock=Math.max(0,now-epoch)%duration;
+      paint(clock/duration);
+      frame=requestAnimationFrame(tick);
+    }
     prism={
-      time:()=>tracks[0].currentTime||0,
-      seek(t){for(const a of tracks)a.currentTime=((t%duration)+duration)%duration},
+      time:()=>clock,
+      seek(t){
+        clock=((t%duration)+duration)%duration;
+        epoch=performance.now()-clock;
+        paint(clock/duration);
+      },
       run(active,still){
         if(active!==running){
           running=active;
-          for(const a of tracks)active?a.play():a.pause();
-          if(active)streamTurn();
+          if(active){epoch=performance.now()-clock;streamTurn();frame=requestAnimationFrame(tick)}
+          else cancelAnimationFrame(frame);
         }
         if(still)this.seek(0);
       },duration
     };
+    paint(0);
     scene.prepend(stage);
     scene.classList.add('has-prism');
     sync();

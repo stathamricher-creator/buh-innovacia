@@ -19,8 +19,8 @@ try:
   for engine in ("chromium","webkit"):
    browser=getattr(p,engine).launch()
    for width,height,dpr in ((390,844,3),(1440,900,1)):
-    page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=dpr,has_touch=width<500)
-    page.add_init_script("""() => {window.__qualityEntries={}; for(const type of ['largest-contentful-paint','layout-shift','longtask']){try{if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;window.__qualityEntries[type]=0;new PerformanceObserver(list=>{for(const e of list.getEntries()){if(type==='largest-contentful-paint')window.__qualityEntries[type]=e.startTime;else if(type==='layout-shift'&&!e.hadRecentInput)window.__qualityEntries[type]+=e.value;else if(type==='longtask')window.__qualityEntries[type]++}}).observe({type,buffered:true})}catch{}}}""")
+    page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=dpr,has_touch=width<500,reduced_motion="no-preference")
+    page.add_init_script("""(() => {window.__qualityEntries={}; for(const type of ['largest-contentful-paint','layout-shift','longtask']){try{if(!PerformanceObserver.supportedEntryTypes.includes(type))continue;window.__qualityEntries[type]=0;new PerformanceObserver(list=>{for(const e of list.getEntries()){if(type==='largest-contentful-paint')window.__qualityEntries[type]=e.startTime;else if(type==='layout-shift'&&!e.hadRecentInput)window.__qualityEntries[type]+=e.value;else if(type==='longtask')window.__qualityEntries[type]++}}).observe({type,buffered:true})}catch{}}})()""")
     page.goto(url,wait_until="load")
     page.locator("#scene.interactive canvas").wait_for(timeout=10000)
     page.evaluate("document.fonts.ready")
@@ -30,9 +30,11 @@ try:
     frames=sorted(frames)
     metrics=page.evaluate("""() => ({entries:window.__qualityEntries,canvas:[document.querySelector('.folio').width,document.querySelector('.folio').height],resources:performance.getEntriesByType('resource').map(e=>({name:e.name.split('/').pop(),bytes:e.transferSize}))})""")
     results.append({"version":LABEL,"engine":engine,"width":width,"dpr":dpr,"frames":len(frames),"median_ms":round(statistics.median(frames),2),"p95_ms":round(frames[min(len(frames)-1,int(len(frames)*.95))],2),"over_25_ms":sum(v>25 for v in frames),"sample_duration_ms":round(sum(frames),2),"metrics":metrics})
+    pictures=set()
     for i in range(3):
-     page.locator("#scene").screenshot(path=str(OUT/f"{LABEL}-{engine}-{width}-hero-phase-{i}.png"))
+     pictures.add(page.locator("#scene").screenshot(path=str(OUT/f"{LABEL}-{engine}-{width}-hero-phase-{i}.png")))
      page.wait_for_timeout(900)
+    if LABEL=="candidate":assert len(pictures)>1,("Static hero",engine,width)
     page.close()
    browser.close()
 finally:

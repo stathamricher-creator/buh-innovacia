@@ -13,11 +13,14 @@ def clean_section(page, selector, filename):
     # Keep header in full hero shots; remove only during isolated section capture.
     # CSSOM mutation does not add a CSP-blocked stylesheet.
     header=page.locator(".header-wrap").first
+    tabs=page.locator("#workflowControl")
+    if selector.startswith("[data-workflow"): tabs.evaluate("el=>el.style.visibility='hidden'")
     old=header.evaluate("el=>[el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')]")
     header.evaluate("el=>el.style.setProperty('visibility','hidden','important')")
     try:
         page.locator(selector).screenshot(path=str(filename), animations="disabled")
     finally:
+        if selector.startswith("[data-workflow"): tabs.evaluate("el=>el.style.removeProperty('visibility')")
         header.evaluate("(el,old)=>old[0]?el.style.setProperty('visibility',old[0],old[1]):el.style.removeProperty('visibility')",old)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,16 +55,17 @@ try:
                         pause=scene.locator("#replay")
                         pause.click()
                         assert pause.get_attribute("aria-label")=="Включить анимацию"
-                        assert scene.evaluate("s=>s.querySelector('.prism').getAnimations({subtree:true}).every(a=>a.playState!=='running')")
                         layer=scene.locator(".prism-plate").first
-                        old=layer.evaluate("el=>el.getAnimations()[0].currentTime")
+                        old=layer.evaluate("el=>getComputedStyle(el).transform")
+                        page.wait_for_timeout(140)
+                        assert layer.evaluate("el=>getComputedStyle(el).transform")==old
                         box=scene.bounding_box()
                         x,y=box["x"]+box["width"]*.4,box["y"]+box["height"]*.5
                         page.mouse.move(x,y)
                         page.mouse.down()
                         page.mouse.move(x+box["width"]*.24,y,steps=4)
                         page.mouse.up()
-                        assert abs(layer.evaluate("el=>el.getAnimations()[0].currentTime")-old)>100
+                        assert layer.evaluate("el=>getComputedStyle(el).transform")!=old
                         pause.click()
                         page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                     page.screenshot(path=str(OUT / (name+"-hero.png")), animations="disabled")

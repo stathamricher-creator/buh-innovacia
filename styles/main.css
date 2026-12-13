@@ -1964,8 +1964,8 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .prism::before{content:"";position:absolute;inset:75% 4% 1% 8%;background:radial-gradient(ellipse,#06277859,transparent 68%);transform:rotate(9deg)}
 [data-theme=dark] .prism::before{background:radial-gradient(ellipse,#000a,transparent 69%)}
 .prism-plate,.prism-bars,.prism-coin,.prism-strip{position:absolute;background-repeat:no-repeat;pointer-events:none}
-.prism-plate{width:110%;height:auto;aspect-ratio:1;top:50%;left:-5%;margin-top:-55%;background-size:200% 200%}
-.prism-bars{inset:0;background-size:200% 200%}
+.prism-plate{width:82.5%;height:auto;aspect-ratio:1;top:50%;left:8.75%;margin-top:-41.25%;background-size:266.66667% 266.66667%}
+.prism-bars{inset:0;background-size:266.66667% 266.66667%}
 .prism-coin{width:26%;aspect-ratio:1;left:60%;top:12%;background-size:100% 100%}
 .prism-strip{inset:0;background-size:800% 400%}
 .has-prism .folio{opacity:0}
