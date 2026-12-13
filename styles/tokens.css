@@ -23,3 +23,29 @@
   --lit:#cbe1ff78;--low:#548aef55;--ice:#739ad41f;--glaze:#193961;--glow:#3869ff42;
   --depth:0 4px 10px -6px #0006,0 22px 65px -28px #0006;
 }
+
+/* Optical surface tokens: real backdrop on floating navigation only. */
+:root {
+ --glass-core:#f5faffed;--glass-solid:#f5faff;
+ --glass-face:linear-gradient(145deg,#ffffffb8 0%,#ffffff26 35%,#dcecff35 74%,#ffffff91 100%);
+ --glass-rim:linear-gradient(138deg,#ffffff 0%,#b5d5f3 19%,#ffffff40 38%,#6393c780 68%,#ffffffda 88%,#d5e8ff);
+ --glass-edge:#a8c6e4;--glass-inner:#ffffffd9;--glass-under:#4c79aa38;
+ --glass-shadow:0 12px 30px -20px #173a6e66;
+ --glass-specular:#ffffffa8;--glass-reflect:#a6ceff48;
+ --glass-control:linear-gradient(150deg,#ffffffdc,#ebf5ffb8 56%,#d7eaffc2);
+ --glass-control-solid:#edf5ff;--glass-control-hover:#e3efff;
+ --glass-filter:blur(16px) saturate(142%);
+ --glass-filter-mobile:blur(10px) saturate(120%);
+ --glass-selection:#c8e1ff;--glass-selection-ink:#0c2850;
+}
+:root[data-theme=dark] {
+ --glass-core:#14284ded;--glass-solid:#14284d;
+ --glass-face:linear-gradient(145deg,#98c5ff38 0%,#6ca8e50c 35%,#0b1c391c 74%,#b3d6ff1c 100%);
+ --glass-rim:linear-gradient(138deg,#d5eaff8c 0%,#7ba7e45c 19%,#41638a40 38%,#2c50828a 68%,#a7caff8c 88%,#32547f);
+ --glass-edge:#41638e;--glass-inner:#b2d8ff55;--glass-under:#040e25a0;
+ --glass-shadow:0 12px 30px -20px #000b;
+ --glass-specular:#b9daff45;--glass-reflect:#7da9f32b;
+ --glass-control:linear-gradient(150deg,#34598bc2,#1c3c66d9 56%,#193052);
+ --glass-control-solid:#203c63;--glass-control-hover:#2a4b77;
+ --glass-selection:#345d90;--glass-selection-ink:#f3f8ff;
+}

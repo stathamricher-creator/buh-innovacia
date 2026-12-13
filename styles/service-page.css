@@ -290,3 +290,14 @@
  .service-jump {display:none!important}
  .service-outcome {break-inside:avoid}
 }
+
+@media screen {
+ .service-page .service-hero .btn-secondary {
+  background:var(--glass-control);border-color:var(--glass-edge);
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under)
+ }
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ .service-page .service-hero .btn-secondary {background:var(--glass-control-solid)}
+}
+.economy .service-page .service-hero .btn-secondary {background:var(--glass-control-solid)}

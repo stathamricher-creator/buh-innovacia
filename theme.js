@@ -250,46 +250,76 @@
   document.addEventListener('visibilitychange',motionPreference);
   new MutationObserver(motionPreference).observe(root,{attributes:true,attributeFilter:['class']});
   window.addEventListener('pageshow',motionPreference);
-  // Lens normals for the capsule's curved edges. Safari uses the regular blur.
-  const bar = document.querySelector('.topbar');
-  if (bar && fine.matches && /Chrome\//.test(navigator.userAgent) && 'ResizeObserver' in window &&
-      CSS.supports('backdrop-filter','url(#glass-edge)') && !root.classList.contains('economy')) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  // Rounded-rectangle rim normals. Only the edge displaces the background;
+  // the center remains neutral. No per-frame map generation.
+  function lensNormal(x,y,w,h,r,band){
+    const cx=w/2,cy=h/2;
+    const dx=x-cx,dy=y-cy;
+    const qx=Math.abs(dx)-(cx-r),qy=Math.abs(dy)-(cy-r);
+    const ox=Math.max(qx,0),oy=Math.max(qy,0);
+    const distance=Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-r;
+    const depth=-distance;
+    if(depth<0||depth>=band)return [128,128];
+    let nx=0,ny=0;
+    const len=Math.hypot(ox,oy);
+    if(len>0){nx=Math.sign(dx)*ox/len;ny=Math.sign(dy)*oy/len}
+    else if(qx>qy)nx=Math.sign(dx);
+    else ny=Math.sign(dy);
+    const t=depth/band;
+    const amplitude=76*Math.sin(Math.PI*t)**2;
+    return [128-nx*amplitude,128-ny*amplitude];
+  }
+  const bar=document.querySelector('.topbar');
+  const transparent=matchMedia('(prefers-reduced-transparency: reduce)');
+  const forced=matchMedia('(forced-colors: active)');
+  const hasOptics=bar&&/Chrome\//.test(navigator.userAgent)&&
+    'ResizeObserver' in window&&window.CSS?.supports('backdrop-filter','blur(16px) url(#glass-edge)');
+  if(hasOptics){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('aria-hidden','true');
-    svg.setAttribute('width','0');
-    svg.setAttribute('height','0');
-    svg.style.position = 'absolute';
-    svg.innerHTML = '<filter id="glass-edge" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="lens" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="lens" scale="25" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    svg.setAttribute('width','0');svg.setAttribute('height','0');
+    svg.style.position='absolute';
+    svg.innerHTML='<filter id="glass-edge" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="lens" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="lens" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>';
     document.body.append(svg);
-    const map = svg.querySelector('feImage');
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    let oldW=0,oldH=0;
-    function shape() {
-      if(!allowed()){delete root.dataset.optics;return}
-      const w=Math.round(bar.offsetWidth/2),h=Math.round(bar.offsetHeight/2);
-      if(!w||!h||!ctx)return;
-      if(w===oldW&&h===oldH){root.dataset.optics='';return}
-      canvas.width=w;canvas.height=h;oldW=w;oldH=h;
-      const pixels = ctx.createImageData(w,h);
-      const r = h/2;
-      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-        const dx = x - Math.max(r,Math.min(w-r,x)), dy = y-r;
-        const d = Math.hypot(dx,dy);
-        const strength = 112*Math.pow(Math.max(0,1-Math.abs(r-d-1)/7),2)/Math.max(d,1);
-        const i = 4*(y*w+x);
-        pixels.data[i] = 128-dx*strength;
-        pixels.data[i+1] = 128-dy*strength;
-        pixels.data[i+3] = 255;
-      }
-      ctx.putImageData(pixels,0,0);
-      map.setAttribute('href',canvas.toDataURL());
-      root.dataset.optics = '';
+    const map=svg.querySelector('feImage');
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    let cached='',timer=0;
+    const eligible=()=>allowed()&&fine.matches&&!narrow.matches&&!transparent.matches&&!forced.matches;
+    function shape(){
+      if(!eligible()||!ctx){delete root.dataset.optics;return}
+      const bounds=bar.getBoundingClientRect();
+      if(bounds.width<2||bounds.height<2){delete root.dataset.optics;return}
+      const scale=Math.min(.5,640/bounds.width,64/bounds.height);
+      const w=Math.max(1,Math.round(bounds.width*scale)),h=Math.max(1,Math.round(bounds.height*scale));
+      const radius=parseFloat(getComputedStyle(bar).borderTopLeftRadius)||16;
+      const r=Math.min(w/2,h/2,radius*scale);
+      const key=[w,h,r.toFixed(2)].join(':');
+      if(cached===key){root.dataset.optics='edge';return}
+      try{
+        canvas.width=w;canvas.height=h;
+        const pixels=ctx.createImageData(w,h),band=Math.max(1,9*scale);
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const [red,green]=lensNormal(x+.5,y+.5,w,h,r,band);
+          const i=4*(y*w+x);pixels.data[i]=red;pixels.data[i+1]=green;
+          pixels.data[i+2]=128;pixels.data[i+3]=255;
+        }
+        ctx.putImageData(pixels,0,0);
+        const data=canvas.toDataURL('image/png');
+        if(!data.startsWith('data:image/png'))throw Error('Optics map unavailable');
+        map.setAttribute('href',data);
+        cached=key;root.dataset.optics='edge';
+      }catch{cached='';delete root.dataset.optics}
     }
-    let timer;
-    new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(shape,120)}).observe(bar);
-    reduce.addEventListener?.('change',shape);
-    new MutationObserver(shape).observe(root,{attributes:true,attributeFilter:['class']});
-    document.addEventListener('visibilitychange',shape);
+    function queueShape(){
+      clearTimeout(timer);
+      if(!eligible()){delete root.dataset.optics;return}
+      timer=setTimeout(shape,140);
+    }
+    new ResizeObserver(queueShape).observe(bar);
+    for(const pref of [reduce,fine,narrow,transparent,forced])pref.addEventListener?.('change',queueShape);
+    new MutationObserver(queueShape).observe(root,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',queueShape);
+    window.addEventListener('pageshow',queueShape);
+    queueShape();
   }
 })();

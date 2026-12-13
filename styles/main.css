@@ -356,7 +356,7 @@ h3 {font-weight:550;letter-spacing:-.035em}
 .topbar {height:74px;min-height:0;border-radius:24px;padding:0 15px 0 26px;pointer-events:auto;
  background:linear-gradient(112deg,var(--ice),transparent 52%,var(--ice)),color-mix(in srgb,var(--paper) 46%,transparent);
  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim)}
-[data-optics] .topbar {backdrop-filter:url(#glass-edge) blur(14px) saturate(154%)}
+/* Optical enhancement is defined in stage 5, after the material cascade. */
 .brand {font-size:clamp(1.19rem,1.55vw,1.55rem);font-weight:640;gap:9px;letter-spacing:-.043em}
 .sign {width:39px;height:39px;flex:none;padding:2px;background:#fff;border-radius:50%;box-shadow:0 2px 6px #0041e820}
 .nav {font-size:clamp(.875rem,1.06vw,1rem);gap:clamp(16px,2.1vw,36px);font-weight:460}
@@ -1563,4 +1563,105 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 }
 @media (forced-colors:active){
  .scheme {--diagram-row:Canvas;--diagram-pending:Canvas;--diagram-pending-ink:CanvasText;--diagram-ink:CanvasText;--diagram-text:CanvasText}
+}
+
+/* Stage 5 — optical surfaces. Preserve typography and content under every lens. */
+@media screen {
+ :root {accent-color:var(--blue)}
+ ::selection {background:var(--glass-selection);color:var(--glass-selection-ink)}
+ html,body {overflow-x:clip}
+ /* Reset the older universal filter. An optical material does not imply live blur. */
+ :is(.pane,.service-page-card,.work-entries,#quiz,.service-map,.faq-card,.workflow-tabs button,.btn,.icon-btn,.share-service,dialog) {
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ :is(.topbar,.home-page .topbar) {
+  background:var(--glass-face),var(--glass-core);
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-inner),inset 0 -1px 0 var(--glass-under),var(--glass-shadow);
+  isolation:isolate;
+  -webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);
+ }
+ :is(.topbar,.home-page .topbar)::before {
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  padding:0;background:none;mask:none;box-shadow:inset 0 1px 0 var(--glass-inner);
+ }
+ @supports (mask-composite:exclude) {
+  :is(.topbar,.home-page .topbar)::before {
+   inset:0;padding:1.2px;background:var(--glass-rim);box-shadow:none;
+   mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude
+  }
+ }
+ /* Static controls share the bevel; reflections never intercept the hit area. */
+ :is(.topbar,.home-page .topbar) .icon-btn,
+ .home-page .hero .btn-secondary,.home-page .interactive #replay,
+ .home-page .work-guide-actions .share-service,
+ .service-page .service-hero .btn-secondary {
+  background:var(--glass-control);border:1px solid var(--glass-edge);color:var(--ink);
+  box-shadow:inset 0 1px 0 var(--glass-inner),inset 0 -1px 0 var(--glass-under);
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ :is(.btn,.icon-btn,.share-service)::before {
+  background:radial-gradient(ellipse 66px 45px at var(--light-x,30%) var(--light-y,0%),var(--glass-specular),transparent 82%);
+  pointer-events:none;mask:none
+ }
+ .home-page .work-guide-actions .share-service {margin-left:auto}
+ .home-page .workflow-tabs button::before {mask:none;box-shadow:none}
+ .home-page .workflow-tabs button[aria-pressed=true]::before {display:none}
+ .home-page .workflow-tabs button[aria-pressed=true] {outline:1px solid var(--kl-accent);outline-offset:-2px}
+ .home-page .workflow-tabs button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+ /* Native dialogs and menus need a stable readable surface rather than a second filter. */
+ dialog.modal {
+  background:var(--glass-solid);border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px var(--glass-inner),var(--glass-shadow)
+ }
+ dialog::before {display:none}
+ .menu-pop {background:var(--glass-solid);border:1px solid var(--glass-edge)}
+ .menu-pop::before {display:none}
+ .home-page .report::before,.home-page .chooser-panel #quiz::before,
+ .home-page .work-entries::before,.service-page .service-map::before,
+ .service-page .service-page-card::before,.service-page .faq-card::before {display:none}
+ /* Decorative reflections inside the artwork stage use only static gradients. */
+ .service-page .object-stage {position:relative}
+ .service-page .object-stage::before {
+  display:block;inset:1px;transform:none;z-index:0;border-radius:inherit;
+  border:1px solid var(--glass-inner);box-shadow:none;pointer-events:none;
+  background:linear-gradient(143deg,var(--glass-specular),transparent 33%,transparent 72%,var(--glass-reflect))
+ }
+ .service-page .object-stage::after {display:none}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference) {
+ /* Chromium only; enhancement is bounded to the static rounded rim map.
+    Unsupported filter or map: the earlier native blur remains. */
+ [data-optics="edge"] :is(.topbar,.home-page .topbar) {
+  backdrop-filter:var(--glass-filter) url(#glass-edge)
+ }
+}
+@media screen and (hover:hover) and (pointer:fine) {
+ :is(.topbar,.home-page .topbar) .icon-btn:hover,
+ .home-page .hero .btn-secondary:hover,.home-page .interactive #replay:hover,
+ .service-page .service-hero .btn-secondary:hover {
+  background:var(--glass-control-hover);
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under)
+ }
+}
+@media screen and (max-width:900px),(pointer:coarse) {
+ :is(.topbar,.home-page .topbar) {
+  background:var(--glass-face),var(--glass-core);
+  -webkit-backdrop-filter:var(--glass-filter-mobile);backdrop-filter:var(--glass-filter-mobile);
+  box-shadow:inset 0 1px var(--glass-inner),0 1px 0 var(--glass-edge)
+ }
+}
+@media screen and (prefers-reduced-transparency:reduce) {
+ :is(.topbar,.home-page .topbar) {background:var(--glass-solid);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :is(.topbar,.home-page .topbar) .icon-btn,.home-page .hero .btn-secondary,
+ .home-page .interactive #replay,.service-page .service-hero .btn-secondary {background:var(--glass-control-solid)}
+ .service-page .object-stage::before {display:none}
+}
+.economy :is(.topbar,.home-page .topbar) {background:var(--glass-solid);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.economy :is(.icon-btn,.btn-secondary,.share-service) {background:var(--glass-control-solid)}
+.economy :is(.btn,.icon-btn,.share-service)::before {display:none}
+@media (forced-colors:active){
+ :is(.topbar,.home-page .topbar),dialog.modal,.menu-pop {background:Canvas!important;border:1px solid CanvasText;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :is(.topbar,.home-page .topbar)::before,.service-page .object-stage::before {display:none}
+ :is(.btn,.icon-btn,.share-service)::before {display:none}
 }

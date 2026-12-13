@@ -96,3 +96,6 @@ See [Motion system](motion-stage-3.md) for whole-site animation, interaction and
 
 ## Stage 4
 See [Optical Objects](optical-objects-stage-4.md) for individual service artwork, service page art direction and QA requirements.
+
+## Stage 5
+See [Optical finish](optical-finish-stage-5.md) for the final material system and browser acceptance criteria.
