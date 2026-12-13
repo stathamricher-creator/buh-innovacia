@@ -26,12 +26,12 @@ test('new chapters use only real existing destinations',()=>{
 });
 
 test('chart geometry matches the explicitly stated example balances',()=>{
- const scenarios={gap:[40,40,-20,80,80],early:[40,140,80,80,80],later:[40,40,40,140,80]};
+ const scenarios={gap:[40,40,-20,-20,80,80],early:[40,140,80,80,80,80],later:[40,40,40,40,140,80]};
  for(const [key,values] of Object.entries(scenarios)){
   const panel=html.match(new RegExp('<article id="clarity-'+key+'"[\\s\\S]*?</article>'))[0];
   const points=[...panel.matchAll(/<circle class="clarity-(?:negative|point)" cx="([^"]+)" cy="([^"]+)"/g)];
-  assert.equal(points.length,5);
-  for(let i=0;i<5;i++){
+  assert.equal(points.length,6);
+  for(let i=0;i<6;i++){
    assert.ok(Math.abs((159-Number(points[i][2]))/.8-values[i])<.001);
   }
   assert.equal(values.at(-1),80);

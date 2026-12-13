@@ -52,3 +52,14 @@ Branch design/financial-clarity. CI may save canonical generated files to this b
 4. Page architecture: new chapter before format comparison, deliberate spacing, footer and mobile menu links, related next actions.
 5. Mobile/service pages: compact result rows, dynamic viewport/safe-area menu height, related service outcomes and links generated on all five destinations.
 6. QA: five-link/no-JS checks, mobile narrow container checks, screenshot capture of new chapter and related navigation, source validation. Browser comparison, actual contrast and FPS still pending.
+
+## Pass D — optical studio and measurable QA
+- Hero: orthographic camera with yaw/pitch, projected sheet thickness, softer fan trajectory, reflective rim inset, report chart frame, one clipped animated glint using a cached texture. Canvas 2.5D, not a Blender render or physical refraction. No extra media requests.
+- Service objects: precise bevel highlight and vertical facet on detailed variants, existing tab detail budget preserved.
+- Infographics: distinct matched/negative states in bank reconciliation and cashflow, negative zone, HR milestones, theme/forced-colors tokens; all business examples unchanged.
+- Payment calendar: six chronological snapshots including Wednesday, step chart for day-end balance rather than fictional continuous changes, larger chart labels and 3-column mobile balance list. Exact coordinates verified in tests.
+- Performance: added synthetic Chromium/WebKit frame pacing, hero phase capture, resource sizes and supported paint/shift observations at DPR 3 mobile and DPR 1 desktop. Measurement harness, not proof of speedup or real iPhone FPS. No new runtime dependency.
+- CI: old runs check remote branch before writing generated assets; do not overwrite newer commits. Prior run passed browser tests but its push was rejected because branch advanced.
+
+## Skill usage
+Read upstream guidance from Taste Skill (composition and authored focal motion), UI/UX Pro Max (chart readability, touch, responsiveness), Hallmark (distinct identity, no fabricated claims), Impeccable craft-floor and animate (material depth, purposeful finite motion), Addy Osmani performance-optimization (measure before optimization), Superpowers systematic-debugging (diagnose failed write from logs), Vercel Web Design Guidelines (semantics/focus/reduced motion), and Anthropic Webapp Testing (repeatable Playwright checks). Existing Playwright CI is used; skill-specific detectors, Open Design catalog, Agent Browser CLI and Blender were not run. No claim of installed skill runtime or full visual signoff.

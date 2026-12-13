@@ -53,3 +53,14 @@ test('reduced motion is static and hides playback control',()=>{
 test('visibility change suspends playback',()=>{
   const h=harness();h.visible();h.doc.hidden=true;h.listeners.visibilitychange();assert.equal(h.stats.paused,true);
 });
+
+test('camera projection is bounded, nondegenerate and thickness follows the normal',()=>{
+ const start=source.indexOf('  function projectSheet('),end=source.indexOf('  function materialFace',start);
+ const project=new Function(source.slice(start,end)+';return projectSheet')();
+ for(let a=-Math.PI;a<=Math.PI;a+=.08){
+  const p=project(a,.91,.16,8);
+  assert.ok(Object.values(p).every(Number.isFinite));
+  assert.ok(Math.abs(p.a*p.d-p.b*p.c)>.5);
+  assert.ok(Math.abs(p.ex)<3&&p.ey>5&&p.ey<8);
+ }
+});

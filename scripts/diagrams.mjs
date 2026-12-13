@@ -9,20 +9,20 @@ const diagrams = {
       <rect class="diagram-row" x="6" y="39" width="408" height="32" rx="7"/><rect class="diagram-row" x="6" y="78" width="408" height="32" rx="7"/><path d="M107 53H260M107 92H260" class="ink"/>
       <path d="M107 131H260" class="ink dash"/><rect class="diagram-pending" x="280" y="115" width="128" height="30" rx="6"/>
       <g class="data">
-        <text x="12" y="60">Акт №1</text><text x="286" y="60">12 000 ₽</text>
-        <text x="12" y="99">Акт №2</text><text x="286" y="99">36 000 ₽</text>
+        <text x="12" y="60">Акт №1</text><text x="278" y="60">12 000 ₽</text>
+        <text x="12" y="99">Акт №2</text><text x="278" y="99">36 000 ₽</text>
         <text x="12" y="138">Акт №3</text><text x="286" y="138" class="diagram-pending-text">Проверить</text>
       </g>
-      <g class="pen"><path d="m386 53 5 5 10-10m-15 44 5 5 10-10"/></g>`,
+      <g class="diagram-ok"><circle cx="397" cy="55" r="11"/><circle cx="397" cy="94" r="11"/></g><g class="pen diagram-check"><path d="m391 55 4 4 8-8m-12 47 4 4 8-8"/></g>`,
   },
   management: {
     title: 'Платёжный календарь',
     desc: 'Остаток на 10 июня составляет 30 000 ₽. Платёж 45 000 ₽ создаёт разрыв 15 000 ₽. Поступление 35 000 ₽ закрывает его.',
     content: `
       <text x="6" y="19">Остаток, тыс. ₽</text>
-      <path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
+      <rect class="diagram-gap-zone" x="10" y="80" width="400" height="57" rx="4"/><path d="M10 80H410" class="rule dash"/><text x="8" y="73">0</text>
       <path d="M65 39.5L211 100.25L350 53" class="pen"/>
-      <g class="ink"><circle cx="65" cy="39.5" r="5"/><circle cx="211" cy="100.25" r="5"/><circle cx="350" cy="53" r="5"/></g>
+      <g class="diagram-ok"><circle cx="65" cy="39.5" r="6"/><circle cx="350" cy="53" r="6"/></g><circle class="diagram-deficit" cx="211" cy="100.25" r="6"/>
       <g class="data"><text x="80" y="40">+30</text><text x="322" y="34">+20</text>
         <rect class="diagram-pending" x="225" y="111" width="147" height="25" rx="6"/><text x="232" y="129" class="diagram-pending-text">−15 · разрыв</text>
       </g>
@@ -33,7 +33,7 @@ const diagrams = {
     desc: 'При приёме готовим договор, к отпуску уточняем даты, при переводе оформляем изменения.',
     content: `
       <path class="ink" d="M68 74H355"/><g class="diagram-row"><circle cx="68" cy="74" r="20"/><circle cx="210" cy="74" r="20"/><circle cx="355" cy="74" r="20"/></g>
-      <g class="pen"><circle cx="68" cy="74" r="10"/><circle cx="210" cy="74" r="10"/><circle cx="355" cy="74" r="10"/></g>
+      <g class="diagram-ok"><circle cx="68" cy="74" r="13"/><circle cx="210" cy="74" r="13"/><circle cx="355" cy="74" r="13"/></g><g class="pen diagram-check"><path d="m62 74 4 4 8-8m130 4 4 4 8-8m137 4 4 4 8-8"/></g>
       <g text-anchor="middle">
         <g class="data"><text x="68" y="36">Приём</text><text x="210" y="36">Отпуск</text><text x="355" y="36">Перевод</text></g>
         <text x="68" y="123">Договор</text><text x="210" y="123">Даты</text><text x="355" y="123">Изменения</text>

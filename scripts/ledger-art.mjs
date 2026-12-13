@@ -24,7 +24,9 @@ export function opticalDefs(id){
 function slab(id,x,y,w,h,r,fill='face',detail=true){
   return rect(x,y+5,w,h,r,mat(id,'edge'),P.navy,.8)+
     rect(x,y,w,h,r,mat(id,fill),P.rim,1.1)+
-    (detail?rect(x+3,y+3,w-6,h-6,Math.max(1,r-3),'none',P.white,.65):'');
+    (detail?rect(x+3,y+3,w-6,h-6,Math.max(1,r-3),'none',P.white,.65)+
+      path('M'+(x+r)+' '+(y+2)+'H'+(x+w-r),'none',mat(id,'glint'),1.4)+
+      path('M'+(x+2)+' '+(y+r)+'V'+(y+h-r),'none',P.pale,.8):'');
 }
 function ground(id){return '<ellipse cx="104" cy="181" rx="82" ry="17" fill="'+mat(id,'ground')+'"/>'}
 function ledger(id,detail){

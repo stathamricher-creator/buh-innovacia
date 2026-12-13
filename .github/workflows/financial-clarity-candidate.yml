@@ -47,6 +47,9 @@ jobs:
       - name: Desktop and mobile Chromium and WebKit
         run: |
           "$RUNNER_TEMP/qa-venv/bin/python" test/motion-browser.py
+      - name: Measure hero frame pacing and capture phases
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/visual-performance.py
       - name: Save screenshots for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -64,9 +67,11 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/design/financial-clarity
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          remote="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote origin "$GITHUB_REF" | cut -f1)"
+          if [ "$remote" != "$GITHUB_SHA" ]; then echo "Candidate advanced; newer run owns generated assets."; exit 0; fi
           git add -- main.css pages.css service-page.css index.html privacy.html consent.html sitemap.xml buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build and verify Financial Clarity candidate'
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          echo "::add-mask::$auth"
           git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/design/financial-clarity

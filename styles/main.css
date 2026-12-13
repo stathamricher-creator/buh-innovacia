@@ -1837,3 +1837,29 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .delivery-stage,.home-page .chapter-links{display:none!important}
  .home-page .delivery-layout{display:block}
 }
+
+/* Optical studio: analytical graphic states and denser mobile chart labels. */
+@media screen{
+ :root{--diagram-ok-fill:#d9f4b0;--diagram-ok-ink:#214d29;--diagram-gap:#f8e9e3;--diagram-loss:#a43728}
+ :root[data-theme=dark]{--diagram-ok-fill:#c0e987;--diagram-ok-ink:#163c1e;--diagram-gap:#49323b;--diagram-loss:#ffab99}
+ .scheme .diagram-ok{fill:var(--diagram-ok-fill);stroke:var(--diagram-ok-ink);stroke-width:1}
+ .scheme .diagram-check{stroke:var(--diagram-ok-ink);stroke-width:2}
+ .scheme .diagram-gap-zone{fill:var(--diagram-gap)}
+ .scheme .diagram-deficit{fill:var(--diagram-loss);stroke:var(--sheet);stroke-width:1.2}
+ .scheme .diagram-row{opacity:.88}
+ .scheme .rule{stroke-width:1.15}
+ .scheme .data{font-variant-numeric:tabular-nums}
+ .home-page .clarity-balances{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .home-page .clarity-line{stroke-width:2.7}
+ .home-page .clarity-grid text,.home-page .clarity-days{font-size:12px}
+ .home-page .delivery-stage{background:radial-gradient(ellipse at 42% 25%,#497bbf 0%,#224a81 38%,#102b56 82%)}
+}
+@media screen and (max-width:560px){
+ .home-page .clarity-balances{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-page .clarity-balances dd{font-size:.8rem}
+ .home-page .clarity-grid text,.home-page .clarity-days{font-size:13px}
+}
+@media (forced-colors:active){
+ .scheme {--diagram-ok-fill:Canvas;--diagram-ok-ink:CanvasText;--diagram-gap:Canvas;--diagram-loss:CanvasText}
+ .scheme svg{forced-color-adjust:auto}
+}

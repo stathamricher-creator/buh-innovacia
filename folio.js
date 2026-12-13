@@ -41,6 +41,13 @@
   function outline(c,x,y,w,h,r,width,color){
     c.beginPath();c.roundRect(x,y,w,h,r);c.lineWidth=width;c.strokeStyle=color;c.stroke();
   }
+  // Orthographic projection of a rotated sheet and its extruded normal.
+  function projectSheet(angle,pitch,yaw,thickness){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+    return {a:cy*c+sy*sp*s,b:cp*s,c:-cy*s+sy*sp*c,d:cp*c,
+      ex:-sy*cp*thickness,ey:sp*thickness};
+  }
   function materialFace(c,variant){
     const paper=variant==='report';
     const accent=variant==='accent';
@@ -56,10 +63,16 @@
     outline(c,-237,-181,474,362,25,1.3,paper?'#ffffff':'#c6ebff9c');
     const reflection=gradient(c,-240,-180,170,170,[[0,'#ffffff55'],[.24,'#ffffff12'],[.48,'#ffffff00'],[.72,'#ffffff00'],[.94,'#ffffff24'],[1,'#ffffff55']]);
     rect(c,-240,-184,480,368,27,reflection);
+    const facet=gradient(c,-240,-184,240,-184,[[0,'#ffffff00'],[.12,'#ffffffb0'],[.46,'#ffffff36'],[.85,'#ffffff70'],[1,'#ffffff00']]);
+    rect(c,-218,-183,436,2,1,facet);
+    line(c,-238,-155,-238,151,1.3,'#e5f7ff70');
     if(paper){
       rect(c,-204,-145,145,13,6,'#0a285b');
       rect(c,-204,-120,94,7,3,'#6080a7');
       rect(c,-204,-96,62,4,2,'#9bb5d3');
+      rect(c,-203,-72,406,196,10,'#ffffff42');
+      outline(c,-203,-72,406,196,10,1,'#a9c5e0');
+      line(c,-185,-54,-185,116,1.2,'#7896ba');
       for(let i=0;i<5;i++){
         const y=-36+i*38;
         line(c,-200,y,200,y,1,'#7896ba68');
@@ -98,6 +111,10 @@
         outline(c,-45,-45,90,90,45,1.8,'#92cef4');
         outline(c,-38,-38,76,76,38,1,'#7096bf');
       },scale),
+      glint:texture(160,400,c=>{
+        const g=gradient(c,-80,0,80,0,[[0,'#ffffff00'],[.35,'#ffffff00'],[.5,'#ffffffb0'],[.65,'#ffffff00'],[1,'#ffffff00']]);
+        rect(c,-80,-200,160,400,0,g);
+      },1),
       shadow:texture(620,220,c=>{
         c.save();c.scale(1,.31);
         const g=c.createRadialGradient(0,0,0,0,0,300);
@@ -144,29 +161,35 @@
     ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
     ctx.clearRect(0,0,WIDTH,HEIGHT);
     const spread=clamp(s.spread,0,1);
+    const fan=spread*spread*(3-2*spread);
     ctx.save();ctx.translate(400,619+18*spread);ctx.scale(1+.12*spread,1);
     ctx.globalAlpha=dark?.66:.83;blit(materials.shadow,620,220);ctx.restore();
     for(let i=0;i<COUNT;i++){
       const u=i/(COUNT-1);
-      const angle=-.58+s.turn+(1-u)*spread*2.85;
-      const c=Math.cos(angle),sin=Math.sin(angle);
+      const angle=-.58+s.turn+(1-u)*fan*2.65;
+      const projection=projectSheet(angle,.91+.08*fan,.16+.11*fan,8);
       const top=i===COUNT-1,accent=i===4;
-      const cx=400+Math.sin((u-.5)*5)*spread*50;
-      const cy=369+(9-i)*(7.8+9.4*spread);
-      const tilt=.60-.045*spread;
+      const cx=400+Math.sin((u-.5)*5)*fan*46+(u-.5)*12;
+      const cy=369+(9-i)*(8.3+8.8*fan);
       ctx.save();ctx.translate(cx,cy);
       // The glass edge has real screen-space thickness even as the sheet rotates.
-      ctx.save();ctx.translate(0,7);ctx.transform(c,tilt*sin,-sin,tilt*c,0,0);
+      ctx.save();ctx.translate(projection.ex,projection.ey);
+      ctx.transform(projection.a,projection.b,projection.c,projection.d,0,0);
       blit(accent?materials.accentEdge:materials.edge);ctx.restore();
-      ctx.transform(c,tilt*sin,-sin,tilt*c,0,0);
+      ctx.transform(projection.a,projection.b,projection.c,projection.d,0,0);
       blit(materials.faces[top?3:accent?2:i%2]);
       if(top){
         drawReport(s);
         // A single short reflection follows the final alignment, not an idle shimmer.
         const flash=Math.sin(Math.PI*clamp(s.light,0,1))*.18;
         if(flash>0){
+          ctx.save();
+          ctx.beginPath();ctx.roundRect(-242,-186,484,372,28);ctx.clip();
           ctx.globalAlpha=flash;
-          outline(ctx,-243,-187,486,374,29,3,'#ffffff');
+          ctx.translate(-310+620*s.light,0);ctx.rotate(-.16);
+          blit(materials.glint,160,400);ctx.restore();
+          ctx.globalAlpha=flash;
+          outline(ctx,-243,-187,486,374,29,2,'#ffffff');
         }
       }
       ctx.restore();
@@ -194,7 +217,7 @@
   try{resize()}catch{/* Retain the first rendered frame. */}
   let visible=false,paused=false,drag=null;
   const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:()=>draw(),defaults:{ease:'power2.inOut'}})
-    .to(state,{spread:1,turn:.09,chart:.34,duration:1.3})
+    .to(state,{spread:1,turn:.09,chart:.34,duration:1.45,ease:'sine.inOut'})
     .to(state,{spread:0,turn:0,duration:2.15,ease:'power3.inOut'})
     .to(state,{chart:1,duration:.72,ease:'power3.out'},'-=.22')
     .to(state,{seal:1,light:1,duration:.64,ease:'power2.out'},'-=.12')
