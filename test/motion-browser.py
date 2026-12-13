@@ -54,6 +54,10 @@ try:
                     board.screenshot(path=str(OUT / (name+"-cashflow.png")), animations="disabled")
                     page.locator("#formats").scroll_into_view_if_needed()
                     page.locator("#formats").screenshot(path=str(OUT / (name+"-formats.png")), animations="disabled")
+                    delivery=page.locator("#deliverables")
+                    delivery.scroll_into_view_if_needed()
+                    assert delivery.locator(".delivery-list a").count()==5
+                    delivery.screenshot(path=str(OUT / (name+"-deliverables.png")), animations="disabled")
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()
                     quiz.locator('input[name="answer"]').first.check()
@@ -77,6 +81,8 @@ try:
                         page.locator("#serviceTitle").wait_for()
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (name, slug)
                         assert page.locator(".service-outcome").count()==1
+                        assert page.locator(".service-neighbors li a").count()==4
+                        assert page.locator(".related-overview").get_attribute("href")=="./#deliverables"
                         page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
                     assert not errors, (name, errors)
                     page.close()
@@ -90,7 +96,7 @@ try:
                 board.locator('[data-clarity-pick="early"]').focus()
                 page.keyboard.press("Enter")
                 assert board.locator("#clarity-early").is_visible()
-                assert page.evaluate("""() => [...document.querySelectorAll('.clarity-board,.clarity-totals,.clarity-balances,.formats-spread article')].filter(e=>e.getClientRects().length).every(e=>e.scrollWidth<=e.clientWidth+2)"""), (engine,width)
+                assert page.evaluate("""() => [...document.querySelectorAll('.clarity-board,.clarity-totals,.clarity-balances,.formats-spread article,.delivery-list,.delivery-list a')].filter(e=>e.getClientRects().length).every(e=>e.scrollWidth<=e.clientWidth+2)"""), (engine,width)
                 board.screenshot(path=str(OUT / f"{engine}-{width}-cashflow.png"),animations="disabled")
                 page.close()
             page=browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
@@ -98,6 +104,7 @@ try:
             assert page.locator(".clarity-options").is_hidden()
             assert page.locator("[data-clarity-panel]:visible").count()==3
             assert page.locator("#formats a").count()==2
+            assert page.locator("#deliverables .delivery-list a:visible").count()==5
             page.close()
             browser.close()
 finally:

@@ -1764,8 +1764,8 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .formats-spread .btn{width:100%;justify-content:center}
 }
 @media screen and (prefers-reduced-motion:no-preference){
- .home-page .clarity-board[data-enhanced] .clarity-panel:not([hidden]) .clarity-line{animation:clarity-trace .56s cubic-bezier(.16,1,.3,1) both;stroke-dasharray:600;stroke-dashoffset:0}
- @keyframes clarity-trace{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+ /* Chart drawing is action-triggered in theme.js, not on initial/offscreen rendering. */
+
 }
 @media screen and (forced-colors:active){
  .home-page .clarity-section{--clarity-board:Canvas;--clarity-ink:CanvasText;--clarity-muted:CanvasText;--clarity-rule:CanvasText;--clarity-chart:CanvasText;--clarity-loss:CanvasText;--clarity-loss-bg:Canvas}
@@ -1782,4 +1782,58 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .clarity-balances dd{font-size:.76rem}
  .home-page .clarity-events{grid-template-columns:minmax(0,1fr)}
  .home-page .clarity-totals strong{font-size:1.15rem}
+}
+
+/* Financial Clarity — deliverables, long-page navigation and responsive rhythm. */
+@media screen{
+ .home-page .delivery-heading{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:end;gap:clamp(20px,4vw,60px);margin-bottom:clamp(24px,4vw,48px)}
+ .home-page .delivery-heading h2{max-width:16ch;line-height:1.04}
+ .home-page .delivery-heading p{max-width:48ch;color:var(--quiet);line-height:1.55}
+ .home-page .delivery-layout{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(20px,4vw,64px);align-items:stretch}
+ .home-page .delivery-stage{min-width:0;display:grid;align-content:center;justify-items:center;isolation:isolate;border-radius:26px;padding:clamp(16px,3vw,36px);background:radial-gradient(ellipse at 52% 38%,#3463ad 0%,#153969 54%,#102b56 100%);border:1px solid #4779bb;color:#f0f7ff;box-shadow:inset 0 1px #bde6ff59,0 16px 36px -28px #0e2e68}
+ .home-page .delivery-art{width:min(100%,400px);height:auto;overflow:visible}
+ .home-page .delivery-stage p{font-size:.875rem;letter-spacing:.015em;text-align:center;color:#d4e6ff;margin-top:8px}
+ .home-page .delivery-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line);min-width:0}
+ .home-page .delivery-list li{border-bottom:1px solid var(--line)}
+ .home-page .delivery-list a{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;align-items:center;gap:14px;min-height:84px;padding:15px 4px;color:var(--ink);text-decoration:none}
+ .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{width:44px;height:44px;padding:9px;color:var(--blue);border:1px solid var(--glass-edge);border-radius:12px;background:var(--glass-control-solid);box-shadow:inset 0 1px var(--glass-inner)}
+ .home-page .delivery-list strong,.service-page .service-neighbors strong{display:block;font-weight:620;letter-spacing:-.02em;line-height:1.22}
+ .home-page .delivery-list small,.service-page .service-neighbors small{display:block;color:var(--quiet);font-size:.9rem;line-height:1.44;margin-top:5px}
+ .home-page .delivery-list .result-arrow,.service-page .service-neighbors .result-arrow{width:24px;height:24px;color:var(--blue)}
+ .home-page .chapter-links{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;align-items:center}
+ .home-page .chapter-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+ .home-page :is(#cashflow,#deliverables,#formats){scroll-margin-top:12px}
+ .home-page .delivery-section{padding-block:clamp(48px,7vw,100px)}
+ .home-page .formats-section{padding-top:0}
+ .home-page .delivery-list a:focus-visible,.home-page .chapter-links a:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:5px}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .home-page .delivery-list a .result-arrow,.service-page .service-neighbors a .result-arrow{transition:translate 180ms ease-out}
+ .home-page .delivery-list a:is(:hover,:focus-visible) .result-arrow,.service-page .service-neighbors a:is(:hover,:focus-visible) .result-arrow{translate:3px 0}
+ .home-page .delivery-list a:hover strong{text-decoration:underline;text-underline-offset:3px}
+}
+@media screen and (max-width:900px){
+ .home-page .delivery-heading,.home-page .delivery-layout{grid-template-columns:minmax(0,1fr)}
+ .home-page .delivery-heading{gap:14px}
+ .home-page .delivery-stage{width:100%;max-width:680px;justify-self:center}
+ .home-page .delivery-art{width:min(100%,340px)}
+ .home-page .menu-pop{max-height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+ .home-page .menu-pop a{min-height:48px;font-size:1.05rem}
+}
+@media screen and (max-width:480px){
+ .home-page .delivery-list a{grid-template-columns:40px minmax(0,1fr) 18px;gap:10px;padding-block:14px}
+ .home-page .delivery-list .result-icon{width:38px;height:38px;padding:7px}
+ .home-page .delivery-list .result-arrow{width:18px;height:18px}
+ .home-page .delivery-list small{font-size:.86rem}
+ .home-page .chapter-links{gap:0;flex-direction:column;align-items:flex-start}
+ .home-page .delivery-stage{padding:18px}
+ .home-page .delivery-art{max-width:280px}
+}
+@media (forced-colors:active){
+ .home-page .delivery-stage{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+ .home-page .delivery-stage p{color:CanvasText}
+}
+@media print{
+ .home-page .delivery-stage,.home-page .chapter-links{display:none!important}
+ .home-page .delivery-layout{display:block}
 }

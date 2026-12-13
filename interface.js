@@ -269,6 +269,7 @@ if(clarityBoard){
     if(announce){
       const current=scenarios.find(panel=>panel.dataset.clarityPanel===key);
       status.textContent=current.querySelector('.clarity-insight').textContent.trim();
+      clarityBoard.dispatchEvent(new CustomEvent('claritychange',{detail:{key}}));
     }
   }
   for(const choice of choices)choice.addEventListener('click',()=>showClarity(choice.dataset.clarityPick,true));

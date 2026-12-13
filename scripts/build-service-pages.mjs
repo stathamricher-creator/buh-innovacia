@@ -4,6 +4,7 @@ import { serviceCatalog } from '../service-catalog.mjs';
 import { escapeHtml } from '../views.mjs';
 import { stampAssets } from './refresh-assets.mjs';
 import { diagram } from './diagrams.mjs';
+import { resultIcon } from './result-icons.mjs';
 
 const root = new URL('../', import.meta.url);
 const template = readFileSync(new URL('./service-page-template.html', import.meta.url), 'utf8');
@@ -29,8 +30,8 @@ for (const service of serviceCatalog) {
     draft: escapeHtml(`Здравствуйте! Хочу обсудить услугу «${service.shortName}». Подскажите, что подготовить к первому разговору?`),
     schema,
     illustration: diagram(service.key),
-    neighbors: serviceCatalog.filter(({ key }) => key !== service.key).map(({ slug, shortName }) =>
-      `          <li><a href="./${slug}" data-source-link>${escapeHtml(shortName)}</a></li>`).join('\n'),
+    neighbors: serviceCatalog.filter(({ key }) => key !== service.key).map(({ key, slug, shortName, workflow }) =>
+      `          <li><a href="./${slug}" data-source-link>${resultIcon(key)}<span><strong>${escapeHtml(shortName)}</strong><small>${escapeHtml(workflow.result)}</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a></li>`).join('\n'),
     question: escapeHtml(service.question[0]),
     answer: escapeHtml(service.question[1]),
     outcome: escapeHtml(service.workflow.result),
@@ -110,7 +111,12 @@ ${panels}
 ${workflowEnd}`;
 const rendered = index.replace(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/, () => workflowBlock);
 if (!rendered.includes(workflowBlock)) throw new Error('Missing workflow markers in index.html');
-output('index.html', stampAssets(rendered.replace(/<!-- MARK (loupe|folder|emblem) -->[\s\S]*?<!-- END MARK -->/g,
+const resultRows = workflows.map(({ key, slug, shortName, workflow }) =>
+  `    <li><a href="./${slug}" data-source-link>${resultIcon(key)}<span><strong>${escapeHtml(shortName)}</strong><small>${escapeHtml(workflow.result)}</small></span><svg class="result-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>`).join('\n');
+const resultsBlock = '<!-- RESULTS START -->\n'+resultRows+'\n<!-- RESULTS END -->';
+const withResults = rendered.replace(/<!-- RESULTS START -->[\s\S]*?<!-- RESULTS END -->/,()=>resultsBlock);
+if(!withResults.includes(resultsBlock))throw new Error('Missing result markers in index.html');
+output('index.html', stampAssets(withResults.replace(/<!-- MARK (loupe|folder|emblem) -->[\s\S]*?<!-- END MARK -->/g,
   (_,key)=>`<!-- MARK ${key} -->${mark(key,'feature')}<!-- END MARK -->`)));
 
 function output(name, content) {

@@ -111,8 +111,16 @@
         if(allowed())reveal(entry.target);
       }
     },{threshold:.18});
-    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg').forEach(el=>observer.observe(el));
   }
+  // New authored artworks use the same one-shot reveal and cancellation policy.
+  const financialBoard=document.getElementById('clarityBoard');
+  financialBoard?.addEventListener('claritychange',()=>{
+    const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
+    if(!panel||!allowed())return;
+    panel.querySelectorAll('.clarity-line').forEach(trace);
+    panel.querySelectorAll('.clarity-totals strong').forEach((el,i)=>lift(el,4,270,i*45));
+  });
   // Hover light uses a single queued frame for the actual hovered control.
   let hoverFrame=0,hoverTarget=null,hoverPoint=null;
   function clearHover(){

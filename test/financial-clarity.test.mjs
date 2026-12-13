@@ -45,3 +45,13 @@ test('new format artwork resolves materials within each SVG',()=>{
   for(const id of refs)assert.ok(ids.includes(id),id);
  }
 });
+
+test('deliverables are generated from catalog outcomes and have five existing links',()=>{
+ const chapter=html.match(/<section class="delivery-section[^"]*"[\s\S]*?<\/section>/)[0];
+ const rows=chapter.match(/<!-- RESULTS START -->[\s\S]*?<!-- RESULTS END -->/)[0];
+ assert.equal((rows.match(/<li>/g)||[]).length,5);
+ assert.equal((rows.match(/class="result-icon"/g)||[]).length,5);
+ for(const slug of ['buhgalterskoe-obsluzhivanie','kadrovoe-obsluzhivanie','upravlencheskiy-uchet','vosstanovlenie-ucheta','registraciya-ooo-ip'])assert.ok(rows.includes('href="./'+slug+'.html"'));
+ assert.match(chapter,/href="#prepare"/);
+ assert.match(chapter,/href="#max"/);
+});

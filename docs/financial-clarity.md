@@ -44,3 +44,11 @@ Branch design/financial-clarity. CI may save canonical generated files to this b
 - Self-contained SVG gradient definitions in each format illustration, avoiding cross-SVG dependencies.
 - Narrow 320px layout: wrap balances into two rows, stack transaction metadata.
 - Browser tests at 320 and 768, keyboard activation, and no-JS fallback. Added chart-coordinate and local-material assertions.
+
+## Pass C — six parallel design directions
+1. Content: new catalog-backed results chapter; five real outcomes, no invented clients or guarantees; generation markers in canonical script.
+2. Art: authored multilayer document/seal illustration, shared palette, five distinct compact result icons for navigation (no filters or media downloads).
+3. Motion: use existing WAAPI observer for two format illustrations and new result art; chart trace only on actual scenario changes; no initial offscreen CSS trace, respect reduced motion and hidden tabs.
+4. Page architecture: new chapter before format comparison, deliberate spacing, footer and mobile menu links, related next actions.
+5. Mobile/service pages: compact result rows, dynamic viewport/safe-area menu height, related service outcomes and links generated on all five destinations.
+6. QA: five-link/no-JS checks, mobile narrow container checks, screenshot capture of new chapter and related navigation, source validation. Browser comparison, actual contrast and FPS still pending.
