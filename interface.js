@@ -225,4 +225,85 @@ toggle.addEventListener('click', () => {
     ? 'Пример отчёта за 25 июня. Поступление 48 000 рублей, расход 12 500 рублей. Итого плюс 35 500 рублей. Акт подтверждает работу. Деньги учтены по выписке один раз.'
     : source;
 });
+
+// Draw only the visible cell of the Blender animation. The static WebP is the fallback.
+const badge = scene.querySelector('.badge');
+const replay = $('replay');
+const frames = new Image();
+const canvas = document.createElement('canvas');
+canvas.width = canvas.height = 168;
+badge.querySelector('span').append(canvas);
+const brush = canvas.getContext('2d');
+let turnId, finishTimer, startTimer;
+function stopScene() {
+  cancelAnimationFrame(turnId);
+  clearTimeout(startTimer);
+  clearTimeout(finishTimer);
+  badge.classList.remove('turning');
+  scene.classList.remove('playing');
+}
+function spin() {
+  if (!brush || reduceEffects() || !frames.naturalWidth || !frames.complete) return;
+  cancelAnimationFrame(turnId);
+  const started = performance.now();
+  function draw(now) {
+    const frame = Math.floor((now - started) / 42);
+    if (frame >= 22 || reduceEffects()) {
+      badge.classList.remove('turning');
+      return;
+    }
+    brush.clearRect(0,0,168,168);
+    brush.drawImage(frames,frame%6*168,Math.floor(frame/6)*168,168,168,0,0,168,168);
+    badge.classList.add('turning');
+    turnId = requestAnimationFrame(draw);
+  }
+  draw(started);
+}
+function play() {
+  stopScene();
+  if (reduceEffects()) return;
+  if (!frames.src) {
+    frames.fetchPriority = 'low';
+    frames.src = badge.dataset.turn;
+  }
+  if (scene.classList.contains('sorted')) toggle.click();
+  void scene.offsetWidth;
+  scene.classList.add('playing');
+  startTimer = setTimeout(spin,1250);
+  finishTimer = setTimeout(stopScene,3360);
+}
+function motionSettings() {
+  replay.hidden = reduceEffects();
+  if (replay.hidden) {
+    stopScene();
+    scene.style.removeProperty('--pitch');
+    scene.style.removeProperty('--yaw');
+  }
+}
+reduced.addEventListener('change',motionSettings);
+navigator.connection?.addEventListener?.('change',motionSettings);
+motionSettings();
+replay.addEventListener('click',play);
+toggle.addEventListener('click',event=>{
+  stopScene();
+  if (event.isTrusted && scene.classList.contains('sorted')) spin();
+});
+if ('IntersectionObserver' in window) {
+  let started = false;
+  new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) stopScene();
+    else if (!started) {started=true;play();}
+  },{threshold:.12}).observe(scene);
+} else play();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScene()});
+scene.addEventListener('pointermove',event=>{
+  if (reduceEffects() || event.pointerType !== 'mouse') return;
+  const rect = scene.getBoundingClientRect();
+  scene.style.setProperty('--pitch',(0.5-(event.clientY-rect.top)/rect.height)*11+'deg');
+  scene.style.setProperty('--yaw',((event.clientX-rect.left)/rect.width-.5)*15+'deg');
+});
+scene.addEventListener('pointerleave',()=>{
+  scene.style.removeProperty('--pitch');
+  scene.style.removeProperty('--yaw');
+});
 })();

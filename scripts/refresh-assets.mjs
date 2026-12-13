@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/crystal.webp', 'media/orbit.webp', 'media/badge.webp', 'media/turn.webp',
   'media/ledger.webp',
   'media/ledger-sm.webp',
   'media/folder.webp',
@@ -24,7 +25,7 @@ function assetHash(path) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href)="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-turn)="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });

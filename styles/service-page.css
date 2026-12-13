@@ -69,3 +69,8 @@
   .service-contact-card {background:white;color:black;--quiet:black}
   .service-hero {display:block}
 }
+.service-object {width:min(44%,190px);margin:-8px auto 16px;filter:drop-shadow(0 12px 14px #183a7d2b)}
+.service-contact-card {border-radius:32px}
+.service-map .scheme {background:var(--glaze)}
+.service-page-card {border-top:1px solid var(--line)}
+@media(max-width:900px){.service-contact-card{margin-inline:0;padding:20px}.service-contact strong{font-size:1.35rem}}
