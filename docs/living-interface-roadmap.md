@@ -3,10 +3,10 @@ Owner: continue point by point, cinema first. Keep 19-sheet Canvas direction, Go
 
 ## C — Cinematography (first)
 - [x] C1 Implement single editorial hero entrance; verification pending.
-- [ ] C2 Refine transitions between visual scenes through native anchor navigation and action-triggered changes; no scroll-jacking or generic scroll reveals.
-- [ ] C3 Refine existing 3D service object choreography, preserving authored transforms; ensure one animation owner and bounded staggering.
-- [ ] C4 Synchronize process flow and report feedback, cancel stale animations on fast input; no continuous offscreen loop.
-- [ ] C5 Build one memorable interactive middle-page moment: inspect the anatomy of an illustrative financial report, accessible by buttons and keyboard; use existing report instead of duplicating it.
+- [x] C2 Refine transitions between visual scenes through native anchor navigation and action-triggered changes; no scroll-jacking or generic scroll reveals.
+- [x] C3 Refine existing 3D service object choreography, preserving authored transforms; ensure one animation owner and bounded staggering.
+- [x] C4 Synchronize process flow and report feedback, cancel stale animations on fast input; no continuous offscreen loop.
+- [x] C5 Build one memorable interactive middle-page moment: inspect the anatomy of an illustrative financial report, accessible by buttons and keyboard; use existing report instead of duplicating it.
 
 ## G — Optical materials
 - [ ] G1 Consistent bevels on interactive buttons.
@@ -18,7 +18,7 @@ Owner: continue point by point, cinema first. Keep 19-sheet Canvas direction, Go
 ## I — Interaction
 - [ ] I1 FAQ answer transition without height animation or hiding essential content.
 - [ ] I2 Service chooser step transitions with interruption and focus restoration.
-- [ ] I3 Interactive document flow on explicit input.
+- [x] I3 Interactive document flow on explicit input.
 - [ ] I4 Copy-contact confirmation with accessible status.
 - [ ] I5 Service selection visual feedback, touch and keyboard parity.
 
@@ -31,3 +31,5 @@ Owner: continue point by point, cinema first. Keep 19-sheet Canvas direction, Go
 
 ## Gates per point
 Source diff; build/integrity; unit/security/functional; Chromium/WebKit at 390/1440, narrow/tablet and no-JS; reduced motion, theme, touch/keyboard; no extra layout shift or unacceptable performance regression. A code checkbox is not a passed CI result. Never claim 60 FPS without actual evidence. Keep release branch separate; publish only verified head with explicit release approval.
+
+C2–C5/I3 code: explicit service selection acknowledgment, bounded 3D assembly using individual transforms, report cancellation, evidence inspector integrated into existing report. Touch/keyboard/no-JS checks authored; CI pending. No new hero loop or generic scroll reveals.

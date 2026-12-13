@@ -91,6 +91,22 @@ try:
                     report.screenshot(path=str(OUT / (name+"-report.png")), animations="disabled")
                     button.click()
                     assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    anatomy=report.locator("#reportAnatomy")
+                    for key in ("bank","slip","act"):
+                        pick=anatomy.locator('[data-report-pick="'+key+'"]')
+                        if width<500: pick.tap()
+                        else:
+                            pick.focus()
+                            page.keyboard.press("Enter")
+                        assert pick.get_attribute("aria-pressed")=="true"
+                        assert anatomy.locator('[data-report-note="'+key+'"]').is_visible()
+                        assert anatomy.locator("[data-report-note]:visible").count()==1
+                        assert report.get_attribute("data-evidence")==key
+                    button.click()
+                    anatomy.locator('[data-report-pick="bank"]').click()
+                    assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    assert report.get_attribute("data-evidence")=="bank"
+                    clean_section(page,"#report",OUT / (name+"-report-anatomy.png"))
                     board=page.locator("#clarityBoard")
                     board.scroll_into_view_if_needed()
                     for key,minimum in (("gap","−20 000 ₽"),("early","40 000 ₽"),("later","40 000 ₽"),("gap","−20 000 ₽")):
@@ -178,6 +194,8 @@ try:
             page=browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
             page.goto(url,wait_until="load")
             assert page.locator(".clarity-options").is_hidden()
+            assert page.locator("#reportAnatomy .anatomy-options").is_hidden()
+            assert page.locator("#reportAnatomy [data-report-note]:visible").count()==3
             assert page.locator("[data-clarity-panel]:visible").count()==3
             assert page.locator("#formats a").count()==2
             assert page.locator("#deliverables .delivery-list a:visible").count()==5

@@ -29,7 +29,10 @@ function selectService(key, announce = false) {
       }
     }
   }
-  if (announce) $('workflowStatus').textContent = panels.get(key).querySelector('h3').textContent;
+  if (announce) {
+    $('workflowStatus').textContent = panels.get(key).querySelector('h3').textContent;
+    guide.dispatchEvent(new CustomEvent('workflowchange',{detail:{key,button:tabs.find(tab=>tab.dataset.pickWorkflow===key)}}));
+  }
 }
 function goToService(key, focus=false) {
   const panel = panels.get(key);
@@ -252,6 +255,33 @@ toggle.addEventListener('click', () => {
     : 'Документы за 25 июня. Акт на 48 000 рублей, поступление по выписке 48 000 рублей и расход по чеку 12 500 рублей.';
   report.dispatchEvent(new Event('reportchange'));
 });
+
+// Inspect the evidence behind the illustrative report. The text remains
+// readable without JavaScript; only the enhanced controls are hidden.
+const anatomy=$('reportAnatomy');
+if(anatomy){
+  const buttons=[...anatomy.querySelectorAll('[data-report-pick]')];
+  const notes=[...anatomy.querySelectorAll('[data-report-note]')];
+  const status=$('reportAnatomyStatus');
+  function selectEvidence(key,announce=false){
+    if(!notes.some(note=>note.dataset.reportNote===key))return;
+    for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn.dataset.reportPick===key));
+    for(const note of notes)note.hidden=note.dataset.reportNote!==key;
+    if(announce){
+      if(report.classList.contains('sorted'))toggle.click();
+      report.dataset.evidence=key;
+      status.textContent=notes.find(note=>note.dataset.reportNote===key).textContent.trim();
+      report.dispatchEvent(new CustomEvent('reportinspect',{detail:{key}}));
+    }
+  }
+  buttons.forEach(btn=>btn.addEventListener('click',()=>selectEvidence(btn.dataset.reportPick,true)));
+  report.addEventListener('reportchange',()=>{delete report.dataset.evidence});
+  if(buttons.length===3&&notes.length===3){
+    selectEvidence('act');
+    anatomy.querySelector('.anatomy-options').hidden=false;
+    anatomy.dataset.enhanced='true';
+  }
+}
 
 // Illustrative payment calendar. Static panels remain readable without JavaScript.
 const clarityBoard=$('clarityBoard');

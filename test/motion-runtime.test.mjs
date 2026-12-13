@@ -49,6 +49,7 @@ test('report state animations replace previous ones and stop on reduced motion',
  assert.equal(h.animations.length,2);
  h.setSorted(false);h.report.listeners.get('reportchange')();
  assert.equal(h.animations[0].canceled,true);
+ assert.equal(h.animations[1].canceled,true);
  const pref=h.queries.get('(prefers-reduced-motion: reduce)');
  pref.matches=true;pref.listeners.get('change')();
  assert.ok(h.animations.every(a=>a.canceled));

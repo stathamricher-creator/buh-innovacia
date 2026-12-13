@@ -71,6 +71,16 @@
     }catch{/* Final authored state is already visible. */}
   }
   function stopMotion(){for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
+  function cancelTargets(targets){for(const el of targets)liveAnimations.get(el)?.cancel()}
+  function cancelWithin(scope){
+    if(!scope)return;
+    for(const [el,motion] of liveAnimations)if(el===scope||scope.contains?.(el))motion.cancel();
+  }
+  function inView(el){
+    if(!el)return false;
+    const r=el.getBoundingClientRect();
+    return r.bottom>0&&r.top<innerHeight&&r.width>0&&r.height>0;
+  }
   function lift(el,offset=8,duration=420,delay=0){
     animate(el,[{translate:'0 '+offset+'px',opacity:.72},{translate:'0 0',opacity:1}],{duration,delay,fill:'backwards'});
   }
@@ -170,31 +180,30 @@
 };
   const counts={acc:2,hr:4,management:6,restore:2,reg:3};
   function playObject(svg,key){
-    if(!allowed())return;
-    const layers=svg.querySelectorAll('.product-part');
-    function move(i,frames,duration,delay=0,easing='cubic-bezier(.22,.74,.24,1)'){
-      animate(layers[i],frames,{duration,delay,fill:'backwards',easing});
+    if(!allowed()||!inView(svg))return;
+    const layers=[...svg.querySelectorAll('.product-part')];
+    cancelTargets(layers);
+    // Individual transform properties leave each authored CSS transform intact.
+    const rest={translate:'0 0',rotate:'0deg',scale:'1',opacity:1};
+    function move(index,first,duration,delay=0){
+      animate(layers[index],[{...rest,...first},rest],{duration,delay,fill:'backwards',easing:EASE});
     }
-    const rest={transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1};
     if(key==='acc'){
-      move(1,[rest,{transform:'translate(2px,5px) scale(.93)',offset:.32},rest],390,335,'ease-in-out');
-      move(0,[{opacity:.55,transform:'rotate(-9deg) translateY(10px)'},rest],570);
+      move(0,{translate:'0 9px',rotate:'-5deg',opacity:.8},540);
+      move(1,{translate:'0 -8px',scale:'.88',opacity:.85},340,270);
     }else if(key==='hr'){
-      for(const i of [1,2])move(i,[
-        {transform:'translateY(25px)',opacity:.55},
-        {transform:'translateY(-13px) rotate('+(i===1?-12:6)+'deg)',offset:.56,opacity:1},
-        {transform:i===1?'translate(-6px,-3px) rotate(-8deg)':'none'}
-      ],950,80*i);
-      move(3,[{transform:'translateY(9px) scaleY(.88)'},rest],620,180);
+      move(1,{translate:'-12px 14px',opacity:.75},560);
+      move(2,{translate:'10px 12px',opacity:.75},560,65);
+      move(3,{translate:'0 8px',scale:'.96 .88'},430,160);
     }else if(key==='management'){
-      for(let i=1;i<=4;i++)move(i,[{transform:'scaleY(.08)',opacity:.35},rest],660,95*i);
-      move(5,[{transform:'translate(-22px,16px)',opacity:0},rest],500,490);
+      for(let k=1;k<=4;k++)move(k,{scale:'1 .12',opacity:.65},510,65*k);
+      move(5,{translate:'-12px 8px',opacity:.7},410,330);
     }else if(key==='restore'){
-      move(0,[{transform:'rotate(-12deg) scale(.86)',opacity:.4},rest],710);
-      move(1,[{transform:'translateY(-14px) scale(.5)',opacity:0},{transform:'scale(1.09)',opacity:1,offset:.60},rest],490,290);
+      move(0,{rotate:'-5deg',scale:'.96',opacity:.8},530);
+      move(1,{translate:'-12px -8px',scale:'.9',opacity:.75},510,120);
     }else if(key==='reg'){
-      move(2,[{transform:'translate(10px,-21px) rotate(7deg)'},{transform:'translate(-13px,21px)',offset:.48},{transform:'translate(-13px,21px)',offset:.55},rest],940,80,'ease-in-out');
-      move(1,[{opacity:0},{opacity:1}],100,525);
+      move(2,{translate:'9px -16px',rotate:'5deg'},540,70);
+      move(1,{scale:'.92',opacity:.72},280,360);
     }
   }
   function tile(url,count,i){
@@ -307,6 +316,12 @@
     },{threshold:.18});
     document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art').forEach(el=>observer.observe(el));
   }
+  // Explicit service navigation: one responsive acknowledgment, no scroll hijacking.
+  document.getElementById('workGuide')?.addEventListener('workflowchange',event=>{
+    const button=event.detail?.button;
+    if(button&&inView(button))animate(button.querySelector('.service-icon'),[
+      {scale:'.94',opacity:.86},{scale:'1',opacity:1}],{duration:280,easing:EASE});
+  });
   // New authored artworks use the same one-shot reveal and cancellation policy.
   const financialBoard=document.getElementById('clarityBoard');
   financialBoard?.addEventListener('claritychange',()=>{
@@ -416,11 +431,26 @@
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
+  let reportTargets=[];
   report?.addEventListener('reportchange',()=>{
+    cancelTargets(reportTargets);reportTargets=[];
     const sorted=report.classList.contains('sorted');
     const incoming=report.querySelectorAll(sorted?'.summary-print .balance':'.papers .loose');
+    reportTargets=[...incoming];
     incoming.forEach((row,i)=>lift(row,sorted?9:5,sorted?340:280,i*48));
-    if(sorted)animate(report.querySelector('.total b'),[{opacity:.55,scale:'.96'},{opacity:1,scale:'1'}],{duration:360,delay:110});
+    if(sorted){
+      const total=report.querySelector('.total b');
+      if(total)reportTargets.push(total);
+      animate(total,[{opacity:.82,scale:'.96'},{opacity:1,scale:'1'}],{duration:360,delay:110});
+    }
+  });
+  report?.addEventListener('reportinspect',event=>{
+    cancelTargets(reportTargets);reportTargets=[];
+    const row=report.querySelector('.papers .'+event.detail.key);
+    if(row){
+      reportTargets=[row];
+      animate(row,[{translate:'0 4px',scale:'.985'},{translate:'0 0',scale:'1'}],{duration:300,easing:EASE});
+    }
   });
   const quiz=document.getElementById('quiz');
   const options=quiz?.querySelector('.options');

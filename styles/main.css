@@ -2051,3 +2051,18 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .optical-mini .mini-glint,.optical-mini .mini-outline,.optical-mini .mini-check{stroke:CanvasText}
  .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{background:Canvas;border-color:CanvasText;box-shadow:none}
 }
+
+/* C5: report evidence is a real reading control, not a decorative slideshow. */
+@media screen{
+ .home-page .report-anatomy{margin-top:22px;border-top:1px solid var(--kl-report-rule);padding-top:18px;color:var(--kl-report-ink)}
+ .home-page .report-anatomy h4{font-size:1.04rem;line-height:1.3;letter-spacing:-.012em;font-weight:var(--type-subtitle)}
+ .home-page .anatomy-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+ .home-page .anatomy-options button{min-height:44px;padding:8px 4px;border:1px solid var(--kl-report-rule);border-radius:10px;font-size:.875rem;line-height:1.25;color:var(--kl-report-ink)}
+ .home-page .anatomy-options button[aria-pressed=true]{background:var(--kl-accent);color:var(--kl-navy);border-color:var(--mini-outline);font-weight:600}
+ .home-page .anatomy-options button:focus-visible{outline:2px solid var(--mini-outline);outline-offset:3px}
+ .home-page .anatomy-notes p{font-size:.9375rem;line-height:1.52;color:var(--kl-report-ink);margin:8px 0 0}
+ .home-page .anatomy-notes{display:grid;align-items:start}
+ .home-page .report-anatomy[data-enhanced] .anatomy-notes>p{grid-area:1/1}
+ .home-page .report[data-evidence=act] .act,.home-page .report[data-evidence=bank] .bank,.home-page .report[data-evidence=slip] .slip{outline:2px solid var(--mini-outline);outline-offset:2px}
+}
+@media (forced-colors:active){.home-page .anatomy-options button[aria-pressed=true]{outline:2px solid Highlight}}

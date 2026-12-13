@@ -479,6 +479,20 @@
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
       </button>
       <p id="sceneResult" role="status" class="sr-only"></p>
+      <section id="reportAnatomy" class="report-anatomy" aria-labelledby="reportAnatomyTitle">
+        <h4 id="reportAnatomyTitle">Из чего складывается отчёт</h4>
+        <div class="anatomy-options" role="group" aria-label="Выберите источник данных" hidden>
+          <button type="button" data-report-pick="act" aria-controls="report-note-act" aria-pressed="false">Акт</button>
+          <button type="button" data-report-pick="bank" aria-controls="report-note-bank" aria-pressed="false">Выписка</button>
+          <button type="button" data-report-pick="slip" aria-controls="report-note-slip" aria-pressed="false">Чек</button>
+        </div>
+        <div class="anatomy-notes">
+          <p id="report-note-act" data-report-note="act"><strong>Акт.</strong> Подтверждает выполнение работы, но сам по себе не означает поступление денег.</p>
+          <p id="report-note-bank" data-report-note="bank"><strong>Выписка.</strong> Показывает фактическое поступление оплаты. Учитываем его один раз.</p>
+          <p id="report-note-slip" data-report-note="slip"><strong>Чек.</strong> Подтверждает расход на материалы. Вычитаем его при расчёте движения денег.</p>
+        </div>
+        <p id="reportAnatomyStatus" class="sr-only" role="status"></p>
+      </section>
       <noscript><p>В выписке одно поступление. За день денег стало больше на 35 500 ₽.</p></noscript>
     </figure>
   </div>
