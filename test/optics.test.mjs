@@ -32,3 +32,11 @@ test('optics have preference gates, bounded texture and no per-frame regeneratio
  assert.match(css,/forced-colors:active/);
  assert.match(css,/--glass-filter-mobile/);
 });
+
+test('optical material finish is tokenized and no longer repaints on pointer movement',()=>{
+ const css=read('styles/main.css'),tokens=read('styles/tokens.css');
+ for(const name of ['--living-edge','--living-contact','--living-key','--living-dark-stage'])assert.ok(tokens.includes(name));
+ assert.match(css,/var\(--living-edge\)/);
+ assert.doesNotMatch(source,/hoverTarget|hoverFrame|--light-x/);
+ assert.match(css,/prefers-reduced-transparency:reduce/);
+});

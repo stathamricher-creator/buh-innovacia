@@ -41,6 +41,23 @@ try:
                     page.goto(url, wait_until="load")
                     page.locator("#heroTitle").wait_for()
                     page.evaluate("document.fonts.ready")
+                    hero_copy=page.locator(".hero-copy")
+                    # The editorial copy now uses one finite frame clock rather than
+                    # WAAPI. Validate the real computed pose, not just timeline flags.
+                    entrance_state="el=>['h1','.lead','.actions'].map(selector=>{const node=el.querySelector(selector),s=getComputedStyle(node);return {selector,opacity:parseFloat(s.opacity),translate:s.translate,transform:s.transform,identity:s.transform==='none'||new DOMMatrixReadOnly(s.transform).isIdentity,inlineOpacity:node.style.getPropertyValue('opacity'),inlineTransform:node.style.getPropertyValue('transform')}})"
+                    def settled(pose):
+                        return all(s["opacity"]>=.99 and s["translate"] in ("none","0px","0px 0px") and s["identity"] and not s["inlineOpacity"] and not s["inlineTransform"] for s in pose)
+                    pose=hero_copy.evaluate(entrance_state)
+                    assert all(s["opacity"]>=.87 for s in pose), (engine,width,color,motion,pose)
+                    if motion=="reduce":
+                        assert hero_copy.get_attribute("data-entrance")=="settled"
+                        assert settled(pose), (engine,width,color,motion,pose)
+                    for _ in range(60):
+                        pose=hero_copy.evaluate(entrance_state)
+                        if hero_copy.get_attribute("data-entrance")=="settled" and settled(pose): break
+                        page.wait_for_timeout(50)
+                    assert hero_copy.get_attribute("data-entrance")=="settled" and settled(pose), (engine,width,color,motion,pose)
+                    assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('hero-entrance-')).length")==0
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")
@@ -85,6 +102,22 @@ try:
                     report.screenshot(path=str(OUT / (name+"-report.png")), animations="disabled")
                     button.click()
                     assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    anatomy=report.locator("#reportAnatomy")
+                    for key in ("bank","slip","act"):
+                        pick=anatomy.locator('[data-report-pick="'+key+'"]')
+                        if width<500: pick.tap()
+                        else:
+                            pick.focus()
+                            page.keyboard.press("Enter")
+                        assert pick.get_attribute("aria-pressed")=="true"
+                        assert anatomy.locator('[data-report-note="'+key+'"]').is_visible()
+                        assert anatomy.locator("[data-report-note]:visible").count()==1
+                        assert report.get_attribute("data-evidence")==key
+                    button.click()
+                    anatomy.locator('[data-report-pick="bank"]').click()
+                    assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    assert report.get_attribute("data-evidence")=="bank"
+                    clean_section(page,"#report",OUT / (name+"-report-anatomy.png"))
                     board=page.locator("#clarityBoard")
                     board.scroll_into_view_if_needed()
                     for key,minimum in (("gap","−20 000 ₽"),("early","40 000 ₽"),("later","40 000 ₽"),("gap","−20 000 ₽")):
@@ -102,10 +135,23 @@ try:
                     page.locator('[data-studio="board"][data-ready]').wait_for(state="attached",timeout=6000)
                     clean_section(page,".finance-orbit-art",OUT / (name+"-finance-object.png"))
                     page.locator("#formats").scroll_into_view_if_needed()
+                    assert page.locator("#formats .format-art svg").count()==2
+                    assert page.locator("#formats .format-art svg:visible").count()==2
+                    assert page.evaluate("""() => [...document.querySelectorAll('#formats .formats-spread article')].every(e=>e.scrollWidth<=e.clientWidth+2)"""), name
                     clean_section(page,"#formats",OUT / (name+"-formats.png"))
                     delivery=page.locator("#deliverables")
                     delivery.scroll_into_view_if_needed()
                     assert delivery.locator(".delivery-list a").count()==5
+                    assert delivery.locator(".optical-mini").count()==5
+                    assert delivery.locator(".optical-mini").first.evaluate("el=>el.getBoundingClientRect().width>=44")
+                    assert delivery.locator(".delivery-list small").first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)>=15")
+                    assert page.locator("#heroTitle").evaluate("el=>getComputedStyle(el).fontFamily.includes('Golos')")
+                    assert page.evaluate("document.fonts.check('16px Golos','Бухгалтерия')")
+                    chapter_links=delivery.locator(".chapter-links a")
+                    assert chapter_links.count()==3
+                    for link in chapter_links.all():
+                        assert link.locator(".chapter-arrow").count()==1
+                        assert link.evaluate("el=>el.getBoundingClientRect().height>=44&&el.scrollWidth<=el.clientWidth+2")
                     clean_section(page,"#deliverables",OUT / (name+"-deliverables.png"))
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()
@@ -115,15 +161,32 @@ try:
                     quiz.locator("#quizBack").click()
                     assert "1" in quiz.locator("#stepCount").inner_text()
                     assert quiz.locator('input[name="answer"]').first.is_checked()
+                    for _ in range(3):
+                        quiz.locator("#quizNext").click()
+                        quiz.locator("#quizBack").click()
+                    assert "1" in quiz.locator("#stepCount").inner_text()
+                    assert quiz.locator('input[name="answer"]').first.is_checked()
                     for key in ("acc","hr","management","restore","reg"):
-                        page.locator('[data-pick-workflow="'+key+'"]').click()
-                        page.wait_for_function("key => [...document.querySelectorAll('[data-pick-workflow]')].find(el => el.dataset.pickWorkflow === key).getAttribute('aria-pressed') === 'true'", arg=key)
+                        choice=page.locator('[data-pick-workflow="'+key+'"]')
+                        if width<500:choice.tap()
+                        else:
+                            choice.focus()
+                            page.keyboard.press("Enter")
+                        from playwright.sync_api import expect
+                        expect(page.locator('[data-pick-workflow="'+key+'"]')).to_have_attribute("aria-pressed","true")
                         page.wait_for_timeout(600 if motion=="no-preference" else 60)
                         art=page.locator('[data-workflow="'+key+'"] .chapter-cover')
                         art.scroll_into_view_if_needed()
                         art.locator('[data-product="'+key+'"]').wait_for(state="attached",timeout=6000)
                         if color=="light" and motion=="no-preference":
                             clean_section(page,'[data-workflow="'+key+'"] .chapter-cover',OUT / (name+"-product-"+key+".png"))
+                    faq=page.locator("#faq details").first
+                    if faq.count():
+                        summary=faq.locator("summary")
+                        for _ in range(3):
+                            if width<500:summary.tap()
+                            else:summary.click()
+                        assert summary.is_visible()
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     clean_section(page,"#advantages",OUT / (name+"-process.png"))
@@ -148,6 +211,19 @@ try:
                         page.screenshot(path=str(OUT / (name+"-"+slug.removesuffix(".html")+".png")), full_page=True, animations="disabled")
                     assert not errors, (name, errors)
                     page.close()
+            # DPR 3 mobile and DPR 2 desktop: verify high-density source selection.
+            for width,dpr in ((390,3),(1440,2)):
+                page=browser.new_page(viewport={"width":width,"height":900},device_scale_factor=dpr,has_touch=width<500,reduced_motion="reduce")
+                for slug in ("buhgalterskoe-obsluzhivanie.html","kadrovoe-obsluzhivanie.html","upravlencheskiy-uchet.html","vosstanovlenie-ucheta.html","registraciya-ooo-ip.html"):
+                    page.goto(url+slug,wait_until="load")
+                    art=page.locator(".service-object")
+                    art.wait_for()
+                    art.scroll_into_view_if_needed()
+                    from playwright.sync_api import expect
+                    expect(art).to_have_attribute("data-product-resolution","960",timeout=10000)
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (engine,width,slug)
+                    art.screenshot(path=str(OUT / f"{engine}-{width}-retina-{slug.removesuffix('.html')}.png"))
+                page.close()
             # Additional narrow/tablet and no-JS checks for the new chapters.
             for width in (320,768):
                 page=browser.new_page(viewport={"width":width,"height":900}, has_touch=True, reduced_motion="reduce")
@@ -164,6 +240,8 @@ try:
             page=browser.new_page(viewport={"width":390,"height":844},java_script_enabled=False)
             page.goto(url,wait_until="load")
             assert page.locator(".clarity-options").is_hidden()
+            assert page.locator("#reportAnatomy .anatomy-options").is_hidden()
+            assert page.locator("#reportAnatomy [data-report-note]:visible").count()==3
             assert page.locator("[data-clarity-panel]:visible").count()==3
             assert page.locator("#formats a").count()==2
             assert page.locator("#deliverables .delivery-list a:visible").count()==5

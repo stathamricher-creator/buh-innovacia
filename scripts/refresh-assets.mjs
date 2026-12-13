@@ -3,6 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/retina-acc.webp',
+  'media/retina-hr.webp',
+  'media/retina-management.webp',
+  'media/retina-restore.webp',
+  'media/retina-reg.webp',
   'media/prism-acc.webp',
   'media/prism-hero.webp',
   'media/prism-hr.webp',

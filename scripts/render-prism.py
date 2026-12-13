@@ -37,7 +37,13 @@ def begin(name,scale,dim,tilt):
     x,y,z=map(rad,tilt)
     root.rotation_euler=(Matrix.Rotation(z,3,'Z')@Matrix.Rotation(x,3,'X')@Matrix.Rotation(y,3,'Y')).to_euler()
     camera.data.ortho_scale=scale
-    sc.render.resolution_x=sc.render.resolution_y=400 if draft else dim
+    retina=os.getenv('SERVICE_RETINA')=='1' and name.startswith(('acc-','hr-','management-','restore-','reg-'))
+    sc.render.resolution_x=sc.render.resolution_y=400 if draft else (960 if retina else dim)
+    if retina and not draft:
+        sc.cycles.samples=96
+        sc.cycles.use_denoising=True
+        sc.cycles.adaptive_threshold=.025
+        sc.view_settings.exposure=-.72
 def save():
     sc.render.filepath=str(out/(root.name+'.png'))
     bpy.ops.render.render(write_still=True)
