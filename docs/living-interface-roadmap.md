@@ -16,20 +16,22 @@ Owner: continue point by point, cinema first. Keep 19-sheet Canvas direction, Go
 - [ ] G5 Match 3D lighting across scenes.
 
 ## I — Interaction
-- [ ] I1 FAQ answer transition without height animation or hiding essential content.
-- [ ] I2 Service chooser step transitions with interruption and focus restoration.
+- [x] I1 FAQ answer transition without height animation or hiding essential content.
+- [x] I2 Service chooser step transitions with interruption and focus restoration.
 - [x] I3 Interactive document flow on explicit input.
-- [ ] I4 Copy-contact confirmation with accessible status.
-- [ ] I5 Service selection visual feedback, touch and keyboard parity.
+- [x] I4 Copy-contact confirmation with accessible status.
+- [x] I5 Service selection visual feedback, touch and keyboard parity.
 
 ## P — Engineering
-- [ ] P1 Shared motion durations and easing, avoid overshoot.
-- [ ] P2 Stop offscreen/hidden effects and lazy-decode heavy art.
-- [ ] P3 Verify interruption under rapid actions.
-- [ ] P4 Separate mobile touch review; don't infer physical iPhone from WebKit.
+- [x] P1 Shared motion durations and easing, avoid overshoot.
+- [x] P2 Stop offscreen/hidden effects and lazy-decode heavy art.
+- [~] P3 Added interruption regression assertions; execution pending.
+- [~] P4 Added mobile tap and desktop keyboard regression paths; real-device review pending.
 - [ ] P5 Compare baseline/candidate performance, visual screenshots, accessibility and regression tests.
 
 ## Gates per point
 Source diff; build/integrity; unit/security/functional; Chromium/WebKit at 390/1440, narrow/tablet and no-JS; reduced motion, theme, touch/keyboard; no extra layout shift or unacceptable performance regression. A code checkbox is not a passed CI result. Never claim 60 FPS without actual evidence. Keep release branch separate; publish only verified head with explicit release approval.
 
 C2–C5/I3 code: explicit service selection acknowledgment, bounded 3D assembly using individual transforms, report cancellation, evidence inspector integrated into existing report. Touch/keyboard/no-JS checks authored; CI pending. No new hero loop or generic scroll reveals.
+
+I/P code: scoped cancellation of offscreen effects and detached quiz nodes, copy feedback after clipboard success, native selection/FAQ interactions, shared motion timing roles, forced-colors cancellation. CSP-safe test polling instead of evaluating strings; no CSP changes. CI pending.

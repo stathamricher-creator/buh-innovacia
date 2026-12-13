@@ -186,6 +186,7 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
   try {
     await copyText(value);
     toast('Скопировано: ' + value);
+    button.dispatchEvent(new CustomEvent('copyconfirmed',{bubbles:true}));
     const label = button.querySelector('span');
     if (label && button.classList.contains('contact-phone')) {
       label.textContent = 'Скопировано';
@@ -207,6 +208,7 @@ document.querySelectorAll('[data-copy-service]').forEach(button => button.addEve
     url.search = '';
     await copyText(url.href);
     toast('Ссылка на услугу скопирована');
+    button.dispatchEvent(new CustomEvent('copyconfirmed',{bubbles:true}));
   } catch {
     toast('Не удалось скопировать ссылку');
   }

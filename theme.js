@@ -58,13 +58,15 @@
   if(typeof root.animate==='function')root.dataset.motionEngine='native';
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
   const narrow=matchMedia('(max-width: 900px)');
-  const allowed=()=>canAnimate()&&!document.hidden;
+  const forced=matchMedia('(forced-colors: active)');
+  const allowed=()=>canAnimate()&&!document.hidden&&!forced.matches;
   const EASE='cubic-bezier(.16,1,.3,1)';
+  const TIME=Object.freeze({feedback:150,step:240,arrival:440,acknowledge:300});
   function animate(el,frames,options={}){
     if(!el||!allowed()||typeof el.animate!=='function')return;
     liveAnimations.get(el)?.cancel();
     try{
-      const motion=el.animate(frames,{duration:420,easing:EASE,fill:'none',...options});
+      const motion=el.animate(frames,{duration:TIME.arrival,easing:EASE,fill:'none',...options});
       liveAnimations.set(el,motion);
       const release=()=>{if(liveAnimations.get(el)===motion)liveAnimations.delete(el)};
       motion.onfinish=release;motion.oncancel=release;
@@ -108,7 +110,6 @@
       {strokeDasharray:dash,strokeDashoffset:'0',opacity:1}],
       {duration:420+Math.min(index,4)*38,delay:Math.min(index,5)*48,fill:'backwards'});
   }
-  const forced=matchMedia('(forced-colors: active)');
   enterHero();
   // Transparent Cycles layers. Keep the complete vector illustration until
   // decoding succeeds, including when a browser blocks or skips the download.
@@ -326,6 +327,7 @@
   const financialBoard=document.getElementById('clarityBoard');
   financialBoard?.addEventListener('claritychange',()=>{
     const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
+    cancelWithin(financialBoard);
     if(!panel||!allowed())return;
     panel.querySelectorAll('.clarity-line').forEach(trace);
     panel.querySelectorAll('.clarity-totals strong').forEach((el,i)=>lift(el,4,270,i*45));
@@ -456,30 +458,53 @@
   const options=quiz?.querySelector('.options');
   const result=document.getElementById('chooserResult');
   if(quiz&&options&&'MutationObserver' in window){
+    let quizTargets=[];
     const observer=new MutationObserver(()=>{
+      cancelTargets(quizTargets);quizTargets=[];
       if(quiz.hidden||!allowed())return;
       const bounds=quiz.getBoundingClientRect();
       if(bounds.bottom<0||bounds.top>innerHeight)return;
       const direction=quiz.dataset.direction==='back'?-1:1;
-      animate(quiz.querySelector('#promptTitle'),[{translate:(direction*7)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:220});
-      Array.from(options.children).forEach((el,i)=>animate(el,[{translate:(direction*9)+'px 0',opacity:.75},{translate:'0 0',opacity:1}],{duration:260,delay:Math.min(i,5)*24,fill:'backwards'}));
+      const title=quiz.querySelector('#promptTitle');
+      quizTargets=[title,...options.children].filter(Boolean);
+      animate(title,[{translate:(direction*6)+'px 0',opacity:.9},{translate:'0 0',opacity:1}],{duration:TIME.step});
+      Array.from(options.children).forEach((el,i)=>animate(el,[{translate:(direction*6)+'px 0',opacity:.88},{translate:'0 0',opacity:1}],{duration:TIME.step,delay:Math.min(i,4)*18,fill:'backwards'}));
     });
     observer.observe(options,{childList:true});
     if(result)new MutationObserver(()=>{
-      if(!result.hidden)lift(result,8,340);
+      cancelTargets(quizTargets);quizTargets=[];
+      cancelWithin(result);
+      if(!result.hidden&&inView(result))lift(result,6,TIME.arrival);
     }).observe(result,{attributes:true,attributeFilter:['hidden']});
   }
   for(const details of document.querySelectorAll('.faq-card details,.checklists details,.service-faq details,.work-contents,.service-draft')){
     details.addEventListener('toggle',()=>{
-      if(!details.open)return;
-      Array.from(details.children).filter(el=>el.tagName!=='SUMMARY').forEach(el=>lift(el,-4,240));
+      cancelWithin(details);
+      if(!details.open||!inView(details))return;
+      Array.from(details.children).filter(el=>el.tagName!=='SUMMARY').forEach(el=>animate(el,[
+        {translate:'0 -3px',opacity:.9},{translate:'0 0',opacity:1}],{duration:TIME.step}));
     });
+  }
+  // Copy success is emitted only after the actual clipboard write succeeds.
+  document.addEventListener('copyconfirmed',event=>{
+    const button=event.target;
+    if(!button?.matches?.('[data-copy],[data-copy-service]')||!inView(button))return;
+    animate(button.querySelector('svg')||button.querySelector('span')||button,[
+      {scale:'.96',opacity:.9},{scale:'1',opacity:1}],{duration:TIME.acknowledge});
+  });
+  // Cancel scene animations and pending staggers when outside the viewport.
+  if('IntersectionObserver' in window){
+    const scenes=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(!entry.isIntersecting)cancelWithin(entry.target);
+    });
+    document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
     if(!allowed()){stopMotion();clearHover();resetRoute()}
     else scheduleRoute();
   };
   reduce.addEventListener?.('change',motionPreference);
+  forced.addEventListener?.('change',motionPreference);
   fine.addEventListener?.('change',clearHover);
   document.addEventListener('visibilitychange',motionPreference);
   new MutationObserver(motionPreference).observe(root,{attributes:true,attributeFilter:['class']});

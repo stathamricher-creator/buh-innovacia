@@ -78,3 +78,11 @@ test('hero entrance skips reduced motion, deep links and restored scroll',()=>{
   const h=harness({heroEnabled:true,...opts});assert.equal(h.animations.length,0);
  }
 });
+
+test('forced colors cancels current effects and prevents further animation',()=>{
+ const h=harness({heroEnabled:true});
+ const forced=h.queries.get('(forced-colors: active)');
+ forced.matches=true;forced.listeners.get('change')();
+ assert.ok(h.animations.every(a=>a.canceled));
+ const before=h.animations.length;h.report.listeners.get('reportchange')();assert.equal(h.animations.length,before);
+});

@@ -46,7 +46,11 @@ try:
                     if motion=="reduce":
                         assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).length")==0
                     assert page.locator("#heroTitle").evaluate("el=>parseFloat(getComputedStyle(el).opacity)>=.87")
-                    page.wait_for_function("document.querySelector('.hero-copy').getAnimations({subtree:true}).every(a=>a.playState!=='running')")
+                    # Locator.evaluate passes a function rather than eval in the page.
+                    for _ in range(30):
+                        if hero_copy.evaluate("el=>el.getAnimations({subtree:true}).every(a=>a.playState!=='running')"): break
+                        page.wait_for_timeout(50)
+                    assert hero_copy.evaluate("el=>el.getAnimations({subtree:true}).every(a=>a.playState!=='running')")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
                     name=f"{engine}-{width}-{color}-{motion}"
                     scene=page.locator("#scene")
@@ -145,15 +149,32 @@ try:
                     quiz.locator("#quizBack").click()
                     assert "1" in quiz.locator("#stepCount").inner_text()
                     assert quiz.locator('input[name="answer"]').first.is_checked()
+                    for _ in range(3):
+                        quiz.locator("#quizNext").click()
+                        quiz.locator("#quizBack").click()
+                    assert "1" in quiz.locator("#stepCount").inner_text()
+                    assert quiz.locator('input[name="answer"]').first.is_checked()
                     for key in ("acc","hr","management","restore","reg"):
-                        page.locator('[data-pick-workflow="'+key+'"]').click()
-                        page.wait_for_function("key => [...document.querySelectorAll('[data-pick-workflow]')].find(el => el.dataset.pickWorkflow === key).getAttribute('aria-pressed') === 'true'", arg=key)
+                        choice=page.locator('[data-pick-workflow="'+key+'"]')
+                        if width<500:choice.tap()
+                        else:
+                            choice.focus()
+                            page.keyboard.press("Enter")
+                        from playwright.sync_api import expect
+                        expect(page.locator('[data-pick-workflow="'+key+'"]')).to_have_attribute("aria-pressed","true")
                         page.wait_for_timeout(600 if motion=="no-preference" else 60)
                         art=page.locator('[data-workflow="'+key+'"] .chapter-cover')
                         art.scroll_into_view_if_needed()
                         art.locator('[data-product="'+key+'"]').wait_for(state="attached",timeout=6000)
                         if color=="light" and motion=="no-preference":
                             clean_section(page,'[data-workflow="'+key+'"] .chapter-cover',OUT / (name+"-product-"+key+".png"))
+                    faq=page.locator("#faq details").first
+                    if faq.count():
+                        summary=faq.locator("summary")
+                        for _ in range(3):
+                            if width<500:summary.tap()
+                            else:summary.click()
+                        assert summary.is_visible()
                     page.locator("#advantages").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     clean_section(page,"#advantages",OUT / (name+"-process.png"))
