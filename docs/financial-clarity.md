@@ -1,0 +1,40 @@
+# Chapter VI — Financial Clarity
+Base: 9c6a0585a247678fa4638d08da3350f84da22f93; production main remains untouched. 
+Objective: expand the site with useful visual demonstrations of accounting and finance, maintain the cobalt/navy/lime optical design language, and avoid fabricated claims, testimonials, prices or client data.
+
+## Implemented pass A
+1. New narrative chapter: why a positive ending balance does not eliminate a cash gap.
+2. Three illustrative payment-calendar scenarios, same inflows/outflows and ending balance.
+3. Precisely scaled SVG plot, zero axis, negative point, accessible balance list.
+4. Conditional payment timing, explicit label that the deficit is not an overdraft.
+5. Native buttons with pressed state, keyboard focus, a polite announcement.
+6. No-JS full static content; no personal data, storage, requests or extra client dependencies.
+7. Reduced-motion handling and dark-theme contrast tokens.
+8. Responsive editorial split, mobile layout, clear chart scales and local service link.
+9. New regular-vs-specific support section based on the existing catalog.
+10. Two custom authored SVG illustrations, shared materials, asymmetric layout.
+11. Real links to service page and existing quiz.
+12. Footer navigation to both new chapters.
+13. Extend Chromium/WebKit browser tests and screenshots; source tests for examples and links.
+14. Separate automatic CI build, security tests, Docker smoke test and browser verification.
+
+## Planned passes (not yet implemented)
+15. Review screenshots against current main, check 320/390/768/1440, light/dark/reduced motion.
+16. Audit chart readability and negative/positive semantic states.
+17. Test scenario keyboard interactions, screen reader announcement, static no-JS.
+18. Compare actual file sizes and resource loads; do not claim measured FPS.
+19. Improve section transitions and spacing so the extra length remains deliberate.
+20. Audit existing decorative motion for interruption and unnecessary loops.
+21. Refine mobile fixed header and long-page navigation without trapping scroll.
+22. Improve service page cross-navigation and decision-making flow.
+23. Add one content-rich visual chapter showing deliverables only if supported by existing catalog.
+24. Refine five service objects with screenshot-guided corrections.
+25. Compare SVG and existing raster materials; no Blender claim without renderer.
+26. Audit contrast, keyboard focus, text zoom, large text and no-JS states.
+27. Compare LCP/CLS and animation frame times on target devices; record baseline.
+28. Run existing security and server tests after any build changes.
+29. Review artifacts, remove redundant styles, record every issue and fix.
+30. Only release after explicit owner approval, successful build and visual review; preserve rollback commit.
+
+## Handoff
+Branch design/financial-clarity. CI may save canonical generated files to this branch only after successful checks. No automated publication to main. The design skills' upstream guidance was read; local automated skill-specific detectors not executed.

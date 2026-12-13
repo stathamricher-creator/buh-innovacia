@@ -40,6 +40,20 @@ try:
                     report.screenshot(path=str(OUT / (name+"-report.png")), animations="disabled")
                     button.click()
                     assert report.locator(".papers").get_attribute("aria-hidden")=="false"
+                    board=page.locator("#clarityBoard")
+                    board.scroll_into_view_if_needed()
+                    for key,minimum in (("gap","−20 000 ₽"),("early","40 000 ₽"),("later","40 000 ₽"),("gap","−20 000 ₽")):
+                        pick=board.locator('[data-clarity-pick="'+key+'"]')
+                        pick.click()
+                        panel=board.locator('[data-clarity-panel="'+key+'"]')
+                        assert panel.is_visible(), (name,key)
+                        assert pick.get_attribute("aria-pressed")=="true"
+                        assert minimum in panel.locator(".clarity-totals").inner_text()
+                        assert "80 000 ₽" in panel.locator(".clarity-totals").inner_text()
+                        assert board.locator("[data-clarity-panel]:visible").count()==1
+                    board.screenshot(path=str(OUT / (name+"-cashflow.png")), animations="disabled")
+                    page.locator("#formats").scroll_into_view_if_needed()
+                    page.locator("#formats").screenshot(path=str(OUT / (name+"-formats.png")), animations="disabled")
                     quiz=page.locator("#quiz")
                     quiz.scroll_into_view_if_needed()
                     quiz.locator('input[name="answer"]').first.check()

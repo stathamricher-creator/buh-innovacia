@@ -253,6 +253,28 @@ toggle.addEventListener('click', () => {
   report.dispatchEvent(new Event('reportchange'));
 });
 
+// Illustrative payment calendar. Static panels remain readable without JavaScript.
+const clarityBoard=$('clarityBoard');
+if(clarityBoard){
+  const choices=[...clarityBoard.querySelectorAll('[data-clarity-pick]')];
+  const scenarios=[...clarityBoard.querySelectorAll('[data-clarity-panel]')];
+  const group=clarityBoard.querySelector('.clarity-options');
+  const status=$('clarityStatus');
+  let chosen=null;
+  function showClarity(key,announce=false){
+    if(!scenarios.some(panel=>panel.dataset.clarityPanel===key)||key===chosen)return;
+    chosen=key;
+    for(const choice of choices)choice.setAttribute('aria-pressed',String(choice.dataset.clarityPick===key));
+    for(const panel of scenarios)panel.hidden=panel.dataset.clarityPanel!==key;
+    if(announce){
+      const current=scenarios.find(panel=>panel.dataset.clarityPanel===key);
+      status.textContent=current.querySelector('.clarity-insight').textContent.trim();
+    }
+  }
+  for(const choice of choices)choice.addEventListener('click',()=>showClarity(choice.dataset.clarityPick,true));
+  if(choices.length&&scenarios.length&&group){showClarity(choices[0].dataset.clarityPick);group.hidden=false;clarityBoard.dataset.enhanced='true'}
+}
+
 // Keep the list on this page. No files, storage or form submission.
 for (const list of document.querySelectorAll('.checklists details')) {
   const items = [...list.querySelectorAll('input')];

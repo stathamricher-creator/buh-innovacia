@@ -483,6 +483,73 @@
     </figure>
   </div>
 </section>
+<section class="clarity-section section-space" id="cashflow" aria-labelledby="clarityTitle">
+ <div class="wrap clarity-layout">
+  <div class="clarity-copy">
+   <h2 id="clarityTitle">Деньги вовремя</h2>
+   <p class="clarity-lead">Положительный итог недели не гарантирует, что в день платежа на счёте хватит денег.</p>
+   <p>Платёжный календарь связывает даты поступлений и расходов. Сравните три условных сценария с одинаковыми суммами, но разными сроками.</p>
+   <a class="text-link clarity-service" href="./upravlencheskiy-uchet.html">Управленческий учёт <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+  </div>
+  <div class="clarity-board" id="clarityBoard">
+   <div class="clarity-board-head"><div><h3>Платёжный календарь</h3><p>Учебный пример · суммы в тыс. ₽</p></div><svg class="clarity-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="4" y="7" width="40" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 17h40M15 4v7M33 4v7M12 29l8-5 7 6 9-9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="clarity-options" role="group" aria-label="Сценарий платежей" hidden><button type="button" data-clarity-pick="gap" aria-pressed="true" aria-controls="clarity-gap">Оплата раньше поступления</button><button type="button" data-clarity-pick="early" aria-pressed="false" aria-controls="clarity-early">Клиент платит раньше</button><button type="button" data-clarity-pick="later" aria-pressed="false" aria-controls="clarity-later">Платёж перенесён</button></div>
+   <article id="clarity-gap" data-clarity-panel="gap" class="clarity-panel">
+    <h4 class="clarity-case-title">Оплата раньше поступления</h4>
+    <div class="clarity-totals"><div><span>Минимальный остаток</span><strong class="clarity-deficit">−20 000 ₽</strong></div><div><span>Итог недели</span><strong>80 000 ₽</strong></div></div>
+    <svg class="clarity-chart" viewBox="0 0 400 205" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="clarity-fill-gap" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6daaff" stop-opacity=".40"/><stop offset="1" stop-color="#6daaff" stop-opacity=".02"/></linearGradient></defs>
+ <g class="clarity-grid"><path d="M47 39H365"/><text x="40" y="43" text-anchor="end">150</text><path d="M47 79H365"/><text x="40" y="83" text-anchor="end">100</text><path d="M47 119H365"/><text x="40" y="123" text-anchor="end">50</text><path d="M47 159H365"/><text x="40" y="163" text-anchor="end">0</text><path d="M47 179H365"/><text x="40" y="183" text-anchor="end">−25</text></g>
+ <path d="M47 159H365" class="clarity-zero"/>
+ <path d="M55 159 L55 127 L128 127 L201 175 L274 95 L347 95 L347 159 Z" fill="url(#clarity-fill-gap)"/>
+ <path class="clarity-line" d="M55 127 L128 127 L201 175 L274 95 L347 95"/>
+ <circle class="clarity-point" cx="55" cy="127" r="4"/><circle class="clarity-point" cx="128" cy="127" r="4"/><circle class="clarity-negative" cx="201" cy="175" r="5.5"/><circle class="clarity-point" cx="274" cy="95" r="4"/><circle class="clarity-point" cx="347" cy="95" r="4"/>
+ <g class="clarity-days"><text x="55" y="198" text-anchor="middle">Старт</text><text x="128" y="198" text-anchor="middle">Пн</text><text x="201" y="198" text-anchor="middle">Вт</text><text x="274" y="198" text-anchor="middle">Чт</text><text x="347" y="198" text-anchor="middle">Пт</text></g>
+ </svg>
+    <dl class="clarity-balances"><div><dt>Старт</dt><dd class="">40 000 ₽</dd></div><div><dt>Пн</dt><dd class="">40 000 ₽</dd></div><div><dt>Вт</dt><dd class="clarity-deficit">−20 000 ₽</dd></div><div><dt>Чт</dt><dd class="">80 000 ₽</dd></div><div><dt>Пт</dt><dd class="">80 000 ₽</dd></div></dl>
+    <div class="clarity-events"><div><span class="clarity-event-icon" aria-hidden="true">+</span><span>Поступление<strong>Чт · +100 000 ₽</strong></span></div><div><span class="clarity-event-icon out" aria-hidden="true">−</span><span>Платёж<strong>Вт · −60 000 ₽</strong></span></div></div>
+    <div class="clarity-insight gap-insight"><strong>Во вторник не хватает 20 000 ₽</strong><p>Итог недели положительный, но во вторник возникает дефицит. Отрицательное значение — расчётная нехватка, а не фактический овердрафт.</p></div>
+    <p class="sr-only">На счёте 40 000 ₽. Во вторник нужно заплатить 60 000 ₽, а клиент переведёт 100 000 ₽ только в четверг. Без дополнительных средств возникает кассовый разрыв.</p>
+   </article>
+<article id="clarity-early" data-clarity-panel="early" class="clarity-panel">
+    <h4 class="clarity-case-title">Клиент платит раньше</h4>
+    <div class="clarity-totals"><div><span>Минимальный остаток</span><strong class="">40 000 ₽</strong></div><div><span>Итог недели</span><strong>80 000 ₽</strong></div></div>
+    <svg class="clarity-chart" viewBox="0 0 400 205" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="clarity-fill-early" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6daaff" stop-opacity=".40"/><stop offset="1" stop-color="#6daaff" stop-opacity=".02"/></linearGradient></defs>
+ <g class="clarity-grid"><path d="M47 39H365"/><text x="40" y="43" text-anchor="end">150</text><path d="M47 79H365"/><text x="40" y="83" text-anchor="end">100</text><path d="M47 119H365"/><text x="40" y="123" text-anchor="end">50</text><path d="M47 159H365"/><text x="40" y="163" text-anchor="end">0</text><path d="M47 179H365"/><text x="40" y="183" text-anchor="end">−25</text></g>
+ <path d="M47 159H365" class="clarity-zero"/>
+ <path d="M55 159 L55 127 L128 47 L201 95 L274 95 L347 95 L347 159 Z" fill="url(#clarity-fill-early)"/>
+ <path class="clarity-line" d="M55 127 L128 47 L201 95 L274 95 L347 95"/>
+ <circle class="clarity-point" cx="55" cy="127" r="4"/><circle class="clarity-point" cx="128" cy="47" r="4"/><circle class="clarity-point" cx="201" cy="95" r="4"/><circle class="clarity-point" cx="274" cy="95" r="4"/><circle class="clarity-point" cx="347" cy="95" r="4"/>
+ <g class="clarity-days"><text x="55" y="198" text-anchor="middle">Старт</text><text x="128" y="198" text-anchor="middle">Пн</text><text x="201" y="198" text-anchor="middle">Вт</text><text x="274" y="198" text-anchor="middle">Чт</text><text x="347" y="198" text-anchor="middle">Пт</text></g>
+ </svg>
+    <dl class="clarity-balances"><div><dt>Старт</dt><dd class="">40 000 ₽</dd></div><div><dt>Пн</dt><dd class="">140 000 ₽</dd></div><div><dt>Вт</dt><dd class="">80 000 ₽</dd></div><div><dt>Чт</dt><dd class="">80 000 ₽</dd></div><div><dt>Пт</dt><dd class="">80 000 ₽</dd></div></dl>
+    <div class="clarity-events"><div><span class="clarity-event-icon" aria-hidden="true">+</span><span>Поступление<strong>Пн · +100 000 ₽</strong></span></div><div><span class="clarity-event-icon out" aria-hidden="true">−</span><span>Платёж<strong>Вт · −60 000 ₽</strong></span></div></div>
+    <div class="clarity-insight "><strong>Поступление закрывает платёж</strong><p>Согласованное более раннее поступление убирает расчётный разрыв. Итог недели остаётся тем же.</p></div>
+    <p class="sr-only">Клиент перечисляет 100 000 ₽ в понедельник. Во вторник можно выполнить платёж в 60 000 ₽ из доступных средств.</p>
+   </article>
+<article id="clarity-later" data-clarity-panel="later" class="clarity-panel">
+    <h4 class="clarity-case-title">Платёж перенесён</h4>
+    <div class="clarity-totals"><div><span>Минимальный остаток</span><strong class="">40 000 ₽</strong></div><div><span>Итог недели</span><strong>80 000 ₽</strong></div></div>
+    <svg class="clarity-chart" viewBox="0 0 400 205" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="clarity-fill-later" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6daaff" stop-opacity=".40"/><stop offset="1" stop-color="#6daaff" stop-opacity=".02"/></linearGradient></defs>
+ <g class="clarity-grid"><path d="M47 39H365"/><text x="40" y="43" text-anchor="end">150</text><path d="M47 79H365"/><text x="40" y="83" text-anchor="end">100</text><path d="M47 119H365"/><text x="40" y="123" text-anchor="end">50</text><path d="M47 159H365"/><text x="40" y="163" text-anchor="end">0</text><path d="M47 179H365"/><text x="40" y="183" text-anchor="end">−25</text></g>
+ <path d="M47 159H365" class="clarity-zero"/>
+ <path d="M55 159 L55 127 L128 127 L201 127 L274 47 L347 95 L347 159 Z" fill="url(#clarity-fill-later)"/>
+ <path class="clarity-line" d="M55 127 L128 127 L201 127 L274 47 L347 95"/>
+ <circle class="clarity-point" cx="55" cy="127" r="4"/><circle class="clarity-point" cx="128" cy="127" r="4"/><circle class="clarity-point" cx="201" cy="127" r="4"/><circle class="clarity-point" cx="274" cy="47" r="4"/><circle class="clarity-point" cx="347" cy="95" r="4"/>
+ <g class="clarity-days"><text x="55" y="198" text-anchor="middle">Старт</text><text x="128" y="198" text-anchor="middle">Пн</text><text x="201" y="198" text-anchor="middle">Вт</text><text x="274" y="198" text-anchor="middle">Чт</text><text x="347" y="198" text-anchor="middle">Пт</text></g>
+ </svg>
+    <dl class="clarity-balances"><div><dt>Старт</dt><dd class="">40 000 ₽</dd></div><div><dt>Пн</dt><dd class="">40 000 ₽</dd></div><div><dt>Вт</dt><dd class="">40 000 ₽</dd></div><div><dt>Чт</dt><dd class="">140 000 ₽</dd></div><div><dt>Пт</dt><dd class="">80 000 ₽</dd></div></dl>
+    <div class="clarity-events"><div><span class="clarity-event-icon" aria-hidden="true">+</span><span>Поступление<strong>Чт · +100 000 ₽</strong></span></div><div><span class="clarity-event-icon out" aria-hidden="true">−</span><span>Платёж<strong>Пт · −60 000 ₽</strong></span></div></div>
+    <div class="clarity-insight "><strong>Средств хватает до конца недели</strong><p>Согласованный перенос срока помогает избежать нехватки денег. Самостоятельно нарушать договорные сроки не следует.</p></div>
+    <p class="sr-only">Поступление 100 000 ₽ остаётся в четверг. Платёж 60 000 ₽ по согласованию переносится на пятницу.</p>
+   </article>
+   <p id="clarityStatus" class="sr-only" role="status"></p>
+   <p class="clarity-disclaimer">Иллюстрация принципа, не прогноз и не данные клиентов. Другие операции не учитываются.</p>
+  </div>
+ </div>
+</section>
 <section class="chooser-band" id="choose-service" aria-labelledby="chooseTitle">
   <div class="wrap chooser-panel section-space">
     <div>
@@ -587,6 +654,34 @@
       </svg>
     </li>
   </ol>
+</section>
+<section class="formats-section wrap section-space" id="formats" aria-labelledby="formatsTitle">
+ <div class="formats-heading"><h2 id="formatsTitle">Выберите формат работы</h2><p>Можно передать учёт целиком или обратиться по конкретной задаче. Состав работ согласовывается с вами.</p></div>
+ <div class="formats-spread">
+  <article class="format-regular">
+   <div class="format-art" aria-hidden="true">
+    <svg viewBox="0 0 360 170" focusable="false">
+     <defs><linearGradient id="formats-cobalt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9dd7ff"/><stop offset=".48" stop-color="#3275cf"/><stop offset="1" stop-color="#163f96"/></linearGradient><linearGradient id="formats-paper" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient></defs>
+     <path d="M28 117H332" fill="none" stroke="#90c2ff" stroke-width="2"/>
+     <g transform="translate(24 20)"><rect x="0" y="5" width="90" height="119" rx="12" fill="#204b91"/><rect width="90" height="119" rx="12" fill="url(#formats-cobalt)" stroke="#bce8ff"/><rect x="12" y="16" width="66" height="16" rx="5" fill="#e0f3ff"/><path d="M12 45H78M12 62H78M12 79H78M12 96H78M35 39V110M58 39V110" stroke="#b8dfff" stroke-width="1" fill="none"/></g>
+     <g transform="translate(135 20)"><rect y="5" width="90" height="119" rx="12" fill="#204b91"/><rect width="90" height="119" rx="12" fill="url(#formats-cobalt)" stroke="#bce8ff"/><rect x="12" y="16" width="66" height="16" rx="5" fill="#e0f3ff"/><path d="M12 45H78M12 62H78M12 79H78M12 96H78M35 39V110M58 39V110" stroke="#b8dfff" stroke-width="1" fill="none"/></g>
+     <g transform="translate(246 20)"><rect y="5" width="90" height="119" rx="12" fill="#6794bf"/><rect width="90" height="119" rx="12" fill="url(#formats-paper)" stroke="#fff"/><rect x="12" y="16" width="51" height="8" rx="3" fill="#143a80"/><path d="M12 44H78M12 63H78M12 82H78" stroke="#7399c5" fill="none"/><rect x="12" y="93" width="66" height="16" rx="5" fill="#baff52"/><path d="m40 101 5 5 10-10" fill="none" stroke="#123669" stroke-width="2.6" stroke-linecap="round"/></g>
+     <circle cx="124" cy="82" r="5" fill="#baff52"/><circle cx="235" cy="82" r="5" fill="#baff52"/>
+    </svg>
+   </div>
+   <h3>Регулярное сопровождение</h3><p>Когда нужно вести текущий учёт, готовить отчётность и сопровождать кадровые вопросы в согласованном объёме.</p>
+   <ul><li>Первичные документы и банковские операции</li><li>Зарплата, налоги и отчётность</li><li>Кадровое обслуживание и сверки</li></ul>
+   <a class="btn btn-primary" href="./buhgalterskoe-obsluzhivanie.html">Обслуживание бизнеса</a>
+  </article>
+  <article class="format-specific">
+   <div class="format-art" aria-hidden="true">
+    <svg viewBox="0 0 360 170" focusable="false"><g transform="translate(70 14) rotate(-8 70 70)"><rect y="6" width="136" height="143" rx="15" fill="#1e4b91"/><rect width="136" height="143" rx="15" fill="url(#formats-paper)" stroke="#fff"/><rect x="15" y="17" width="64" height="9" rx="3" fill="#194b99"/><path d="M15 44H120M15 64H120M15 84H120M15 104H120" stroke="#7ea3ce" stroke-width="1.5"/><rect x="15" y="91" width="105" height="13" rx="5" fill="#baff52" opacity=".8"/></g><circle cx="226" cy="88" r="57" fill="#123d92"/><circle cx="226" cy="83" r="55" fill="url(#formats-cobalt)" stroke="#b4e9ff" stroke-width="2"/><circle cx="226" cy="83" r="38" fill="#e7f6ff" stroke="#fff" stroke-width="2"/><path d="m254 125 29 30" stroke="#103779" stroke-width="16" stroke-linecap="round"/><path d="m252 121 29 30" stroke="#8ac4ff" stroke-width="11" stroke-linecap="round"/><path d="m207 82 13 13 26-28" fill="none" stroke="#194d99" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </div>
+   <h3>Конкретная задача</h3><p>Когда требуется восстановить документы, разобраться с расчётами, зарегистрировать бизнес или наладить отдельный участок учёта.</p>
+   <ul><li>Проверка и восстановление учёта</li><li>Регистрация ООО и ИП</li><li>Отдельные отчёты и финансовые задачи</li></ul>
+   <a class="btn btn-secondary" href="#choose-service">Подобрать услугу</a>
+  </article>
+ </div>
 </section>
 <section class="prep section-space" id="prepare" aria-labelledby="prepTitle">
   <div class="wrap prep-layout">
@@ -720,7 +815,7 @@
 </section>
 <section class="final-section" id="max" aria-labelledby="finalTitle"><div class="wrap final-card"><div><p class="eyebrow"><span class="asterisk" aria-hidden="true"></span>Связь в MAX</p><h2 id="finalTitle">Обсудим <em>задачу?</em></h2><p>Найдите нас в MAX по номеру телефона. Напишите, с чем нужна помощь.</p></div><div class="final-actions contact-method">
   <p class="contact-label">Номер для переписки в MAX</p><!-- MAX_CONTACT_LINK --><noscript><p>Для обращения в MAX найдите нас по номеру +7 967 300-44-22.</p></noscript><button type="button" class="copy-btn contact-phone" data-copy="+79673004422"><strong>+7 967 300-44-22</strong><span>Скопировать</span></button><a class="final-max contact-channel" href="https://max.ru/id2311366770_biz">Канал компании в MAX <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><button type="button" class="btn btn-primary" data-consult>Написать в MAX</button><p class="feedback-line" id="reviews"><button class="text-link" type="button" data-consult data-feedback><span id="reviewsTitle">Поделиться отзывом в MAX</span></button></p></div>
-<a class="contact-qr" href="https://max.ru/id2311366770_biz"><img src="./media/max-qr.svg?v=5a957ff5ed63" width="140" height="140" loading="lazy" decoding="async" alt="QR-код канала БУХ-ИННОВАЦИИ в MAX"><span>Открыть канал</span></a></div></section></main><footer class="footer wrap" id="requisites"><div class="footer-upper"><div><strong class="footer-brand">БУХ-ИННОВАЦИЯ</strong><p>Бухгалтерское сопровождение ИП и ООО</p></div><nav class="footer-nav" aria-label="Навигация в подвале"><a href="#services">Услуги</a><a href="#about">О компании</a><a href="#advantages">Наш подход</a><a href="#faq">Частые вопросы</a><a href="#max">Написать в MAX</a><a href="./privacy.html">Политика конфиденциальности</a><a class="footer-max" href="https://max.ru/id2311366770_biz"><svg class="max-chat" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Канал в MAX</a></nav></div><div class="footer-lower"><span>© 2026 ООО «БУХ-ИННОВАЦИЯ»</span><div class="requisites"><button class="copy-btn" type="button" data-copy="2311366770" aria-label="Скопировать ИНН 2311366770">ИНН 2311366770</button><button class="copy-btn" type="button" data-copy="231101001" aria-label="Скопировать КПП 231101001">КПП 231101001</button></div><a class="scroll-link" href="#top">Наверх ↑</a></div></footer><template id="reviewCardTemplate"><figure class="review-card"><blockquote data-review-quote></blockquote><figcaption data-review-author></figcaption></figure></template><dialog id="consultDialog" aria-labelledby="modalTitle" aria-describedby="modalContext"><div class="modal"><div class="modal-heading"><button class="icon-btn modal-close" type="button" id="closeDialog" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="modalTitle">Обсудим ваш бизнес</h2><p id="modalContext">Расскажите, какая бухгалтерская задача стоит перед вами.</p></div><div class="modal-body"><div class="consult-contact">
+<a class="contact-qr" href="https://max.ru/id2311366770_biz"><img src="./media/max-qr.svg?v=5a957ff5ed63" width="140" height="140" loading="lazy" decoding="async" alt="QR-код канала БУХ-ИННОВАЦИИ в MAX"><span>Открыть канал</span></a></div></section></main><footer class="footer wrap" id="requisites"><div class="footer-upper"><div><strong class="footer-brand">БУХ-ИННОВАЦИЯ</strong><p>Бухгалтерское сопровождение ИП и ООО</p></div><nav class="footer-nav" aria-label="Навигация в подвале"><a href="#services">Услуги</a><a href="#about">О компании</a><a href="#advantages">Наш подход</a><a href="#cashflow">Платёжный календарь</a><a href="#formats">Форматы работы</a><a href="#faq">Частые вопросы</a><a href="#max">Написать в MAX</a><a href="./privacy.html">Политика конфиденциальности</a><a class="footer-max" href="https://max.ru/id2311366770_biz"><svg class="max-chat" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Канал в MAX</a></nav></div><div class="footer-lower"><span>© 2026 ООО «БУХ-ИННОВАЦИЯ»</span><div class="requisites"><button class="copy-btn" type="button" data-copy="2311366770" aria-label="Скопировать ИНН 2311366770">ИНН 2311366770</button><button class="copy-btn" type="button" data-copy="231101001" aria-label="Скопировать КПП 231101001">КПП 231101001</button></div><a class="scroll-link" href="#top">Наверх ↑</a></div></footer><template id="reviewCardTemplate"><figure class="review-card"><blockquote data-review-quote></blockquote><figcaption data-review-author></figcaption></figure></template><dialog id="consultDialog" aria-labelledby="modalTitle" aria-describedby="modalContext"><div class="modal"><div class="modal-heading"><button class="icon-btn modal-close" type="button" id="closeDialog" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="modalTitle">Обсудим ваш бизнес</h2><p id="modalContext">Расскажите, какая бухгалтерская задача стоит перед вами.</p></div><div class="modal-body"><div class="consult-contact">
   <!-- MAX_CHAT_LINK -->
   <p>Чтобы написать в MAX, найдите нас по номеру:</p>
   <button class="copy-btn contact-phone" type="button" data-copy="+79673004422"><strong>+7 967 300-44-22</strong><span>Скопировать</span></button>
