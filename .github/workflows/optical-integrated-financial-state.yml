@@ -1,0 +1,46 @@
+name: Optical integrated financial state acceptance
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrated-financial-state.yml','test/optical-integrated-financial-state.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: published-baseline
+          persist-credentials: false
+      - name: Install same browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Check integrated data, native disclosure and quick state transitions
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          BASELINE_ROOT: published-baseline
+          OUT: state-review
+        run: |
+          test "$(git -C published-baseline rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          "$RUNNER_TEMP/qa/bin/python" test/optical-integrated-financial-state.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-financial-state-${{ matrix.engine }}
+          path: state-review/
+          if-no-files-found: warn
+          retention-days: 7
