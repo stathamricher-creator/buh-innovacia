@@ -81,7 +81,7 @@
 
 ## F. Optical Engine — Liquid Glass
 - [x] F01. Command Glass: кнопки и интерактивные контролы, чёткие hit areas, грани и press-feedback.
-- [ ] F02. Display Glass: стеклянные витринные панели для графики, читаемая оптика и ограниченная область эффекта.
+- [x] F02. Display Glass: стеклянные витринные панели для графики, читаемая оптика и ограниченная область эффекта.
 - [x] F03. Document Glass: листы и отчёты, устойчивый текстовый контраст, материальная глубина.
 - [x] F04. Ambient Glass: редкие фоновые слои для композиции, без влияния на взаимодействие.
 - [x] F05. Создать общие CSS-токены границ, толщины, контактных теней и света; светлая/тёмная тема; оптическая согласованность с Blender.
@@ -108,7 +108,7 @@
 **Gate H:** ясная типографическая иерархия, общий характер графики и текста; сравнение полных страниц, не только фрагментов.
 
 ## I. Mobile Experience — отдельный дизайн, не масштабирование
-- [ ] I01. Контрольные ширины: 320/360/390/430/768/1440 px, портрет/ландшафт; проверка длинных русских строк.
+- [x] I01. Контрольные ширины: 320/360/390/430/768/1440 px, портрет/ландшафт; проверка длинных русских строк.
 - [ ] I02. Мобильное кадрирование hero и 3D-сцен, сохранение CTA и читаемости; обязательный постер.
 - [ ] I03. Разделить уровни графики по видимому размеру/DPR и стоимости декодирования; не отправлять Retina всем устройствам.
 - [ ] I04. Проверить touch, клавиатуру, фокус, меню, формы, ссылки, reduced-motion/no-JS, safe areas, увеличение текста.
@@ -298,3 +298,5 @@ ID задачи; проверенный SHA проекта и источника
 - 14.12.2026 07:49 UTC — owner requests next five, then 50. Accepted four independently evidenced current-interface items F03/F04/H03/H04. Both original 49236973336 jobs had 28 valid contexts each and eight legal selector errors each; all 16 legal contexts successfully recovered 49238413721. Both recovery jobs still failed mobile command assertions, no F01 acceptance. Authenticated original artifacts 16728575248/16728048046, recovery 16728492288/16727788406 and identical candidate patch SHA256 d3da49194f66f9859b654704d826fe22c6d7f848d7fea27240140e145bc29207. Reviewed all 144 captures in four contact sheets, 80 full slices, 40 service detail, 16 report, 8 ambient. 176 report text contrasts min 5.915:1, 720 icon observations, eight ambient contexts pass. Exact eight-file candidate patch canonical/security/Docker checked and integrated by 49239264388. F01 remains partial: Chromium mobile mouse simulation lacked active feedback in four contexts, WebKit one occluded center after keyboard focus; investigate actual touch, do not mask. V6 still pilot. Matrix 44 confirmed, 56 partial, 4 open. Main HOLD.
 
 - 14.12.2026 07:49 UTC batch: F01 accepted and fifth closure reached. Native pointer candidate 49239715508 WebKit 16/16, Chromium 14/16; two missing Chromium mobile service button contexts recovered 49240312363 (no competing recenter after actual focused hit), original failure retained. Three archive digests and identical patch SHA256 c14469ed3b6d9c72346d9cbf65f5f0451a79498f8374b81a4c5da4333e4988e2 independently verified; 32 contexts and 104 observed actual controls. Press events trusted and cleanup on release observed, no fake :active; actual theme activation pass. Exact candidate patch integrated after canonical/security/Docker checks by 49240785098. V6 pilot 49237858656 passed, three frames and 48 evaluated poses reviewed, no final hero superiority claim. Display/layout first run 49240009132 has 224 successful page contexts and 32 home failures due clipped semantic-only headings; targeted recovery pending. Matrix 45 confirmed, 55 partial, 4 open. Main HOLD remains.
+
+- 14.12.2026 08:07 UTC — owner requests pre-work report and 50 confirmed. I01/F02 accepted from original 49240009132 (both jobs failure solely 16 home semantic-heading contexts per engine; 112 valid each) and corrected 1ab627eb / 49241368980 both jobs success, 16 home contexts each. Four SHA-verified archives 16729705255/16729092795/16730090191/16728314251, all reports and 72 viewport captures reviewed. Combined 256 valid contexts, six required widths plus two landscape, 48 bounded displays with all art decoded, no live backdrop filter, no visible clipping, minimum art margin 2px service and 20px home. First attempted recovery 49240592622 failed because actual clipped h3 are not sr-only class; corrected test matches work-guide panel heading AND verifies computed 1px absolute clipped box; semantic DOM unchanged. B02 native geometry and original Hallmark S17 audit launched 28ebb020; no acceptance pending findings. Matrix 47 confirmed, 53 partial, 4 open. Main HOLD.
