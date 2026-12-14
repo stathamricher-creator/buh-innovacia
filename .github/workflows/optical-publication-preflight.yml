@@ -1,0 +1,70 @@
+name: Optical publication preflight — no deployment
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-publication-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch exact successful private preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49277995804" | jq -e '.conclusion=="success" and .head_sha=="d30fdeb80ba12573aefcdefd8969ee1a7e36ca87"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16748385628" | jq -e '.digest=="sha256:c462d9b5e3b375989a294d9686b6d1ae67885a0e92fa739626ad5c726251d710" and .expired==false and .workflow_run.id==49277995804 and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16748385628/zip" > "$RUNNER_TEMP/preview.zip"
+          echo "c462d9b5e3b375989a294d9686b6d1ae67885a0e92fa739626ad5c726251d710  $RUNNER_TEMP/preview.zip" | sha256sum --check --strict
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          PREVIEW_ARCHIVE="$RUNNER_TEMP/preview.zip" "$RUNNER_TEMP/qa/bin/python" scripts/optical-publication-preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-publication-archive-audit
+          path: release-preflight/
+          retention-days: 7
+          if-no-files-found: warn
+  canonical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact current branch, original canonical and security tests
+        run: |
+          set -euo pipefail
+          mkdir release-preflight
+          git rev-parse HEAD > release-preflight/head.txt
+          git diff --check db3ac17f91a7028d2d6d2e296a993584bd930f0a HEAD
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs | tee release-preflight/site-tests.txt
+          node test/security.mjs | tee release-preflight/security.txt
+      - name: Production-shaped isolated Docker HTTPS, test forms and backup
+        run: |
+          set -euo pipefail
+          bash scripts/check-deployment.sh 2>&1 | tee release-preflight/deployment.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-publication-canonical-audit
+          path: release-preflight/
+          retention-days: 7
+          if-no-files-found: warn
