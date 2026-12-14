@@ -1,0 +1,174 @@
+name: Optical parallel integrated canonical grid and accessibility
+on:
+  push:
+    branches: [qa/optical-parallel-release]
+    paths: ['.github/workflows/optical-parallel-integrated-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  grid:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: f4725fab31a365c8620b6055b6e6d6707b19a38c
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Measure actual container alignment, chapter rhythm and CTA visibility
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          mkdir grid-review
+          git rev-parse HEAD > grid-review/head.txt
+          "$RUNNER_TEMP/qa/bin/python" - <<'PY'
+          import json,os,threading
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright
+          class Handler(SimpleHTTPRequestHandler):
+              def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          engine=os.environ['ENGINE'];out=Path('grid-review')
+          files=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html']
+          sizes=[(1440,900),(1024,768),(820,1180),(768,1024),(390,844),(320,740),(1280,800),(1920,1080)]
+          rows=[];fails=[]
+          try:
+              with sync_playwright() as pw:
+                  browser=getattr(pw,engine).launch()
+                  for w,h in sizes:
+                      for theme in ('light','dark'):
+                          for file in files:
+                              key=f'{engine}-{w}x{h}-{theme}-{file}'
+                              ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,color_scheme=theme,reduced_motion='reduce',is_mobile=w<500,has_touch=w<500)
+                              page=ctx.new_page();errors=[]
+                              page.on('pageerror',lambda e:errors.append(str(e)))
+                              page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
+                              try:
+                                  ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+                                  page.goto(base+'/'+file,wait_until='load');page.evaluate('()=>document.fonts.ready')
+                                  d=page.evaluate("""()=>{const rect=e=>{let b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,right:b.right,y:b.y,bottom:b.bottom,w:b.width,h:b.height,scroll:e.scrollWidth-e.clientWidth,display:s.display,position:s.position}};
+                                  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>1;
+                                  const sections=[...document.querySelectorAll('main > section')].filter(visible).map(e=>{let c=e.matches('.wrap')?e:e.querySelector(':scope > .wrap');let h=e.querySelector('h1,h2');return {id:e.id||e.className,box:rect(e),wrap:c?rect(c):null,heading:h?{text:h.textContent.trim(),...rect(h)}:null}});
+                                  const hero=document.querySelector('.hero,.service-hero'),h1=hero.querySelector('h1');
+                                  const wraps=[...document.querySelectorAll('.topbar.wrap,main.wrap,main > .wrap,main > section > .wrap,.footer.wrap')].filter(visible).map(e=>({label:e.id||e.className,...rect(e)}));
+                                  const cta=[...hero.querySelectorAll('.actions a,.actions button')].filter(visible).map(e=>({text:e.textContent.trim(),...rect(e)}));
+                                  return {width:innerWidth,height:innerHeight,theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth,wraps,sections,hero:rect(hero),h1:rect(h1),cta};}""")
+                                  assert d['theme']==theme and d['width']==w and d['overflow']<=1,d
+                                  assert d['wraps'] and d['sections'] and d['cta'],d
+                                  assert all(abs(q['x']-(w-q['right']))<=2 and q['x']>=-1 and q['right']<=w+1 for q in d['wraps']),d['wraps']
+                                  assert all(q['box']['h']>0 and (q['heading'] is None or q['heading']['scroll']<=2) for q in d['sections']),d['sections']
+                                  assert all(q['h']>=44 and q['x']>=-1 and q['right']<=w+1 for q in d['cta']),d['cta']
+                                  if w==1280:
+                                      assert d['h1']['y']>=0 and d['h1']['bottom']<=h and d['cta'][0]['bottom']<=h,d
+                                  assert not errors,errors
+                                  if file=='index.html' or w in (1280,1920):
+                                      page.screenshot(path=str(out/f'{key}.png'))
+                                      assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
+                                  rows.append({'key':key,'geometry':d,'capture_diagnostics':errors})
+                              except Exception as e:fails.append({'key':key,'error':str(e)})
+                              finally:ctx.close()
+                  browser.close()
+          finally:server.shutdown();server.server_close()
+          (out/'report.json').write_text(json.dumps({'engine':engine,'results':rows,'failures':fails,'limits':['current canonical runtime, not final new hero','chapter rhythm requires visual review','no physical device']},indent=2,ensure_ascii=False))
+          assert len(rows)==96 and not fails,fails
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-integrated-grid-${{ matrix.engine }}
+          path: grid-review/
+          if-no-files-found: warn
+          retention-days: 7
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: f4725fab31a365c8620b6055b6e6d6707b19a38c
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install original pinned axe engine and browsers
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/axe" accessibility-review
+          cd "$RUNNER_TEMP/axe"
+          npm pack axe-core@4.10.3 --ignore-scripts
+          tar -xzf axe-core-4.10.3.tgz package/axe.min.js package/package.json
+          sha256sum package/axe.min.js > "$GITHUB_WORKSPACE/accessibility-review/axe-sha256.txt"
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Audit all actual public pages, both themes and viewport classes
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa/bin/python" - <<'PY'
+          import os,json,threading
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright
+          class Handler(SimpleHTTPRequestHandler):
+            def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          source=(Path(os.environ['RUNNER_TEMP'])/'axe/package/axe.min.js').read_text()
+          out=Path('accessibility-review')
+          files=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html','privacy.html','consent.html']
+          results=[];failures=[]
+          try:
+            with sync_playwright() as pw:
+              for engine in (os.environ['ENGINE'],):
+                browser=getattr(pw,engine).launch()
+                for w,h in ((390,844),(1440,900)):
+                  for theme in ('light','dark'):
+                    for file in files:
+                      key=f'{engine}-{w}-{theme}-{file}'
+                      ctx=browser.new_context(viewport={'width':w,'height':h},color_scheme=theme,reduced_motion='reduce',is_mobile=w<500,has_touch=w<500)
+                      page=ctx.new_page()
+                      try:
+                        ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+                        page.goto(base+'/'+file,wait_until='load')
+                        page.evaluate('()=>document.fonts.ready')
+                        # DevTools evaluation is audit instrumentation, not a change to site CSP.
+                        page.evaluate(source)
+                        data=page.evaluate("""async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})""")
+                        assert data['testEngine']['version']=='4.10.3'
+                        (out/f'{key}.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+                        results.append({'key':key,'violations':[{'id':v['id'],'impact':v['impact'],'nodes':len(v['nodes'])} for v in data['violations']],'incomplete':[v['id'] for v in data['incomplete']],'passes':len(data['passes'])})
+                      except Exception as e:failures.append({'key':key,'error':str(e)})
+                      finally:ctx.close()
+                browser.close()
+          finally:server.shutdown()
+          (out/'summary.json').write_text(json.dumps({'results':results,'failures':failures,'limitations':['automated audit only; manual keyboard, screen reader and physical iPhone remain separate','audited current branch, not future final head']},indent=2))
+          assert len(results)==32 and not failures,failures
+          assert not any(r['violations'] for r in results),'Accessibility violations present; inspect evidence'
+          assert not any('aria-prohibited-attr' in r['incomplete'] for r in results),'Unresolved ARIA findings after role fix'
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-integrated-axe-${{ matrix.engine }}
+          path: accessibility-review/
+          if-no-files-found: warn
+          retention-days: 7

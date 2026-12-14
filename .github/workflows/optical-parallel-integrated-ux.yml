@@ -1,0 +1,56 @@
+name: Optical parallel integrated canonical UX lifecycle
+on:
+  push:
+    branches: [qa/optical-parallel-release]
+    paths: ['.github/workflows/optical-parallel-integrated-ux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: f4725fab31a365c8620b6055b6e6d6707b19a38c
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Generate exact candidate fingerprints and verify canonical HTML
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          mkdir -p ux-review
+          git diff --binary > ux-review/candidate.patch
+      - name: Install same browser binaries and actual X window manager
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool
+      - name: Unified actual UX plus genuine OS visibility
+        env:
+          ENGINE: ${{ matrix.engine }}
+          OUT: ux-review
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'openbox >/tmp/oi-openbox.log 2>&1 & sleep 1; "$RUNNER_TEMP/qa/bin/python" test/optical-release-ux-recovery.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-integrated-ux-${{ matrix.engine }}
+          path: ux-review/
+          if-no-files-found: warn
+          retention-days: 7
