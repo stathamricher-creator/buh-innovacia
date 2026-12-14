@@ -167,6 +167,9 @@ align(seal,(.10,-.08,.15),-12,27,40)
 for f,t in [(1,.87),(28,.87),(40,1),(48,1)]:
     seal.scale=(t,t,t);seal.keyframe_insert(data_path='scale',frame=f)
 # Fit the unchanged camera to every evaluated frame, including typography.
+# Camera projection depends on output aspect ratio: establish the square output first.
+s.render.resolution_x=s.render.resolution_y=1024;s.render.resolution_percentage=100
+s.render.pixel_aspect_x=s.render.pixel_aspect_y=1
 allp=[]
 for f in range(1,49):
     s.frame_set(f);allp.extend(points())
