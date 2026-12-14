@@ -21,7 +21,7 @@
     if(!src)return;
     started=true;const id=++token;
     const img=new Image();
-    img.className='service-object oi-motion-image';img.alt='';img.width=tier;img.height=tier;
+    img.className='oi-motion-art oi-motion-image';img.alt='';img.width=tier;img.height=tier;
     img.decoding='async';active=img;picture.dataset.motionState='loading';
     img.addEventListener('load',()=>{
       if(id!==token||!allowed()){img.removeAttribute('src');return}
@@ -38,7 +38,7 @@
   poster.addEventListener('load',update);
   if('IntersectionObserver' in window){
     observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.25;update()},{threshold:.25});
-    observer.observe(picture);
+    observer.observe(picture.parentElement);
   }
   reduced.addEventListener('change',update);
   navigator.connection?.addEventListener?.('change',update);
