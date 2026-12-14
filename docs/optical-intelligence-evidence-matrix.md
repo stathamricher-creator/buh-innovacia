@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 32 подтверждены; 66 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 33 подтверждены; 65 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 | B09 | Частично | Native .blend, metadata, alpha и два фона в CI | Постоянное хранение финальных источников и карточки материалов. |
 | C01 | Подтверждён | 49201533865 artifacts 16713400873/16713790025 SHA verified; actual light/dark images show documents, dominant ascending analysis plate and anchored clear check | Final visual superiority and browser integration separately C05/C07–C10. |
 | C02 | Подтверждён | 1006786e authored independent camera/blocking; corrected 1600² renders 49201533865, evaluated bounds and studio audit 49202248884 native success | Final camera and material change require regression review. |
-| C03 | Частично | 49199978923 обе сцены, выявлена перекрытая печать; 1006786e новая геометрия glyph/раздельные зоны | Проверить новые рендеры и материалы. |
+| C03 | Частично | Native v5 49230957435 desktop/mobile jobs success, four actual material roles applied, 1600²/192 samples, SHA-verified artifacts 16725202120 and 16725303879; both themes viewed, taller columns and material depth. Report title partly occluded by bars. 59d08eaf / 49232765855 corrects title on saved native sources, no redundant material render. | Inspect corrected native results and compare in actual page context before visual closure. |
 | C04 | Подтверждён | 49201533865 actual desktop/mobile renders 1600², alpha desktop [97,414,1503,1186], mobile [97,196,1503,1404]; both themes viewed, seal clearly visible | Browser comparison C05/A06 and full motion remain open. |
 | C05 | Частично | 49202248884 corrected instrument vs pinned 2.0 context test success; compact review 49204054258 | Visual comparison with identical copy/CTA and real Canvas frames, no automatic acceptance from geometry test. |
 | C06 | Подтверждён | 64ed89da: storyboard 48 кадров с пятью фазами, раздельные desktop/mobile, проверены ограничения прежнего и нового пилота | Реализация движения и приёмка отдельно C07–C10/G02–G07. |
@@ -79,7 +79,7 @@
 | J05 | Частично | 2.0 lifecycle; 49200067063 запущен | Профиль узких мест и финальное сравнение. |
 | J06 | Открыт | Полевых CWV нет; CI RAF не физический FPS | Лабораторный отчёт и полевые данные при наличии. |
 | J07 | Частично | 49200067063 измерения полные; WebKit mobile services p95 77→101 ms dark, desktop light hero long frames 18.8→34.7% | Профиль причин и повторное сравнение, не считать pass. |
-| J08 | Частично | Проверенные SHA и source provenance в CI | Полный transitive input cache и постоянное хранение. |
+| J08 | Подтверждён | Native v5 content-addressed render pipeline 514cc1dd: explicit target and all transitive scripts, workflow, pinned Blender 4.3.2 and Pillow/font dependency versions, local font SHA, source and output hashes. 49230957435 desktop/mobile real render jobs pass. 49233028244 success, afc39557 persist exact authenticated originals; two real cache HITs restored byte-identical outputs without Blender installation; every transitive input mutation changes fingerprint; tampered/missing output rejects reuse. Earlier HR recovery reuses authenticated source frames. | Material target cache to be sealed after its original render finishes; register future scene inputs before reuse. No visual acceptance inferred from cache. |
 | K01 | Подтверждён | Architecture and exact immutable snapshot 53640771: architecture.md and architecture-inventory.json, actual GitHub compare baseline db3ac17f, 121 changed paths, 78 media versions, 12 OI3 SHA256/dimensions, live 104-item matrix and canonical source/build/security/runtime ownership | Refresh inventory at final head and attach release QA separately K07/K08. |
 | K02 | Частично | 49197783349 и 49198260735 passed; Claude audit failed | Повторить на окончательном head, включая console. |
 | K03 | Частично | 72 reduced-motion contexts; 49196675013 failure | Полная motion/no-JS/keyboard/touch матрица. |
