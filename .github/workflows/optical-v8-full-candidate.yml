@@ -1,0 +1,122 @@
+name: Optical V8 complete native cinematic candidate
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v8-full-candidate.yml','scripts/render-optical-v8-full-candidate.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        range: ['1 8','9 16','17 24','25 32','33 40','41 48']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate native V8 and same verified Blender installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p pilot blender-package
+          while read -r id run digest name folder; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --arg n "$name" --argjson r "$run" '.digest==$d and .name==$n and .expired==false and .workflow_run.id==$r and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -q "$RUNNER_TEMP/$id.zip" -d "$folder"
+          done <<'ARTIFACTS'
+          16735582330 49256026793 89d9fb5a42773019b287acaaff4e6b1de32e76207a9967e1ab40570bc655ad44 optical-hero-v8-pilot pilot
+          16736067054 49256631678 980d2cda0a8486a92faa2839a0f5e2a1758827d58ca41674b8370fc63ae7db33 verified-blender-4-3-2 blender-package
+          ARTIFACTS
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('pilot');s=json.loads((p/'settings.json').read_text());v=json.loads((p/'validation.json').read_text())
+          assert s['engine']=='CYCLES' and s['samples']==128 and s['resolution']==[1024,1024] and len(s['evaluated_bounds'])==48
+          for r in v['frames']:assert hashlib.sha256((p/f"frame-{r['frame']:03d}.png").read_bytes()).hexdigest()==r['sha256']
+          assert (p/'hero-v8-pilot.blend').is_file()
+          PY
+          cd blender-package
+          sha256sum --check --strict SHA256SUMS
+          tar -xf blender-4.3.2-linux-x64.tar.xz
+          echo "$PWD/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Render exact assigned frame range, reuse three original keyframes
+        env:
+          RANGE: ${{ matrix.range }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/v8-frames" PILOT_DIR="$PWD/pilot"
+          mkdir -p "$RENDER_DIR"
+          read -r START END <<< "$RANGE"
+          blender -b pilot/hero-v8-pilot.blend -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-v8-full-candidate.py -- "$START" "$END"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v8-full-chunk-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/v8-frames/
+          retention-days: 7
+          if-no-files-found: warn
+  review:
+    needs: frames
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v8-full-chunk-*
+          path: frames
+          merge-multiple: true
+      - name: Validate full native sequence and compare transport sizes
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0
+          mkdir review
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('frames');out=Path('review');chunks=[json.loads(n.read_text()) for n in sorted(p.glob('chunk-*.json'))]
+          assert len(chunks)==6 and [c['range'] for c in chunks]==[[1,8],[9,16],[17,24],[25,32],[33,40],[41,48]]
+          assert len({c['source_sha256'] for c in chunks})==1 and all(c['samples']==128 and c['resolution']==[1024,1024] for c in chunks)
+          images=[];records=[]
+          for c in chunks:
+              for r in c['frames']:
+                  f=r['frame'];n=p/f'frame-{f:03d}.png';assert hashlib.sha256(n.read_bytes()).hexdigest()==r['sha256']
+                  im=Image.open(n);im.load();assert im.mode=='RGBA' and im.size==(1024,1024)
+                  a=im.getchannel('A');b=a.getbbox();assert b and a.getextrema()==(0,255) and min(b[0],b[1],1024-b[2],1024-b[3])>=12
+                  images.append(im);records.append({**r,'bounds':b})
+          assert len(images)==48 and len({r['sha256'] for r in records})>=24
+          for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+              sheet=Image.new('RGB',(8*224,6*244),bg);d=ImageDraw.Draw(sheet)
+              for i,im in enumerate(images):
+                  x=i%8*224;y=i//8*244;c=Image.new('RGBA',(224,224),bg);c.alpha_composite(im.resize((224,224),Image.Resampling.LANCZOS));sheet.paste(c.convert('RGB'),(x,y));d.text((x+4,y+226),str(i+1),fill='#777777')
+              sheet.save(out/f'{theme}-contact.jpg',quality=95)
+          durations=[round((f+1)*1000/24)-round(f*1000/24) for f in range(48)]
+          transports=[]
+          for width in (640,896,1024):
+              seq=[im.resize((width,width),Image.Resampling.LANCZOS) for im in images]
+              dest=out/f'hero-v8-{width}.webp'
+              seq[0].save(dest,save_all=True,append_images=seq[1:],duration=durations,loop=1,quality=92,method=6,alpha_quality=100)
+              seq[-1].save(out/f'hero-v8-{width}-poster.webp',quality=94,method=6,alpha_quality=100)
+              with Image.open(dest) as dec:
+                  elapsed=0
+                  for i in range(dec.n_frames):
+                      dec.seek(i);dec.load();elapsed+=dec.info.get('duration',0)
+                  assert elapsed==2000
+              transports.append({'width':width,'bytes':dest.stat().st_size,'duration_ms':elapsed,'decoded_rgba_per_frame':width*width*4})
+          (out/'validation.json').write_text(json.dumps({'chunks':chunks,'frames':records,'transport':transports,'status':'candidate only, actual motion comparison and budget acceptance pending'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-v8-full-cinematic-review
+          path: review/
+          retention-days: 7
+          if-no-files-found: error
