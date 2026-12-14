@@ -2,7 +2,7 @@ name: Optical V8 canonical integration staging
 on:
   push:
     branches: [design/optical-intelligence]
-    paths: ['.github/workflows/optical-v8-canonical-staging.yml','scripts/optical-v8-canonical-staging.py']
+    paths: ['.github/workflows/optical-v8-canonical-staging.yml','scripts/optical-v8-canonical-staging.py','test/optical-v8-canonical-staging.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,11 @@ permissions:
 jobs:
   stage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -46,21 +50,14 @@ jobs:
       - name: Actual integrated hero fallback and replay in both engines
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
-          result=0
-          for engine in chromium webkit; do
-            ENGINE="$engine" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-canonical-staging.py || result=1
-            if test -d hero-browser-evidence; then
-              mv hero-browser-evidence "hero-integration-evidence/$engine"
-            fi
-          done
-          exit "$result"
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          ENGINE="${{ matrix.engine }}" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-canonical-staging.py
       - name: Isolated production-shaped deployment
         run: bash scripts/check-deployment.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: optical-v8-canonical-staging-evidence
+          name: optical-v8-canonical-staging-evidence-${{ matrix.engine }}
           path: |
             hero-integration-evidence/
             hero-browser-evidence/

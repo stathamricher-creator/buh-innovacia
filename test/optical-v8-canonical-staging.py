@@ -30,6 +30,7 @@ try:
      page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
      page.on('request',lambda r:requests.append(r.url) if re.search(r'oi3-hero-v8-\d+\.webp',r.url) else None)
      page.on('response',lambda r:bad.append(r.url) if r.url.startswith(base+'/') and r.status>=400 else None)
+     phase='load';replay_delta=None;diagnostics=[]
      try:
       page.goto(base+'/index.html',wait_until='load');page.evaluate('()=>document.fonts.ready')
       assert page.locator('h1').is_visible() and page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1')
@@ -41,25 +42,52 @@ try:
       else:
        page.locator('#scene').scroll_into_view_if_needed()
        if failure:
+        phase='native failure and legacy fallback'
         page.wait_for_function("()=>['legacy','fallback'].includes(document.querySelector('.oi-native-hero').dataset.motionState)",timeout=12000)
         assert len(requests)==1
         assert page.locator('canvas.folio').is_visible() or poster.is_visible()
+        diagnostics.extend(capture(page,out/(key+'-fallback.png'),errors))
        else:
+        phase='first native playback'
         page.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.motionState==='playing'",timeout=12000)
-        assert len(requests)==1 and page.locator('canvas.folio').count()==0
+        assert len(requests)==1 and page.locator('canvas.folio').count()==0,{'requests':requests,'canvas':page.locator('canvas.folio').count()}
+        first=page.locator('.oi-hero-moving').element_handle();assert first is not None
+        first_src=first.evaluate('e=>e.currentSrc||e.src')
+        phase='first playback settled'
         page.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.motionState==='settled'",timeout=8000)
-        assert poster.is_visible() and page.locator('.oi-hero-moving').count()==0
+        assert poster.is_visible() and page.locator('.oi-hero-moving').count()==0,{'poster':poster.is_visible(),'moving':page.locator('.oi-hero-moving').count()}
+        phase='replay'
         page.locator('#replay').click()
         page.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.motionState==='playing'",timeout=10000)
-        assert len(requests)==2
+        moving=page.locator('.oi-hero-moving');second=moving.element_handle()
+        assert second and second.evaluate('e=>e.currentSrc||e.src')==first_src
+        assert first.evaluate('e=>!e.isConnected') and moving.count()==1
+        # A cache hit need not generate another network request. Require actual
+        # painted change and exact same resource, never duplicate downloads.
+        assert 1<=len(requests)<=2 and len(set(requests))==1,requests
+        phase='replay actual painted movement'
+        shot1=out/(key+'-replay-early.png');shot2=out/(key+'-replay-late.png')
+        assert moving.is_visible(),{'state':stage.get_attribute('data-motion-state'),'requests':requests}
+        assert not errors,errors
+        stage.screenshot(path=str(shot1));assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
+        diagnostics.extend(errors);errors.clear()
+        page.wait_for_timeout(450)
+        stage.screenshot(path=str(shot2));assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
+        diagnostics.extend(errors);errors.clear()
+        with Image.open(shot1) as x,Image.open(shot2) as y:
+         assert x.size==y.size,(x.size,y.size)
+         replay_delta=sum(ImageStat.Stat(ImageChops.difference(x.convert('RGB'),y.convert('RGB'))).mean)/3
+        assert replay_delta>.04,{'pixel_delta':replay_delta,'requests':requests,'state':stage.get_attribute('data-motion-state')}
+        phase='reduced motion after replay'
         page.emulate_media(reduced_motion='reduce')
         page.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.motionState==='poster'",timeout=5000)
-        assert poster.is_visible() and page.locator('.oi-hero-moving').count()==0
+        assert poster.is_visible() and page.locator('.oi-hero-moving').count()==0,{'poster':poster.is_visible(),'moving':page.locator('.oi-hero-moving').count()}
+       phase='financial interaction'
        page.locator('[data-clarity-pick="early"]').click()
        assert page.locator('[data-clarity-pick="early"]').get_attribute('aria-pressed')=='true'
-      diagnostics=capture(page,out/(key+'.png'),errors)
-      rows.append({'key':key,'requests':requests,'state':stage.get_attribute('data-motion-state'),'capture_diagnostics':diagnostics})
-     except Exception as e:fails.append({'key':key,'error':str(e),'repr':repr(e)})
+      phase='final capture';diagnostics.extend(capture(page,out/(key+'.png'),errors))
+      rows.append({'key':key,'requests':requests,'state':stage.get_attribute('data-motion-state'),'capture_diagnostics':diagnostics,'replay_pixel_delta':replay_delta})
+     except Exception as e:fails.append({'key':key,'phase':phase,'requests':requests,'error':str(e),'repr':repr(e)})
      finally:c.close()
   b.close()
 finally:s.shutdown();s.server_close()
