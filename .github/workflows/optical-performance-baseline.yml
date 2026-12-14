@@ -1,5 +1,8 @@
 name: Optical Intelligence 3 performance baseline
 on:
+  pull_request:
+    branches: [design/optical-intelligence]
+    paths: ['test/optical-performance-baseline.py', '.github/workflows/optical-performance-baseline.yml']
   push:
     branches: [design/optical-intelligence]
     paths:
@@ -35,6 +38,14 @@ jobs:
           PERF_OUT: .optical-performance
           PERF_VARIANT: baseline
           SITE_COMMIT: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
+      - name: Measure optical candidate on the same runner
+        env:
+          SITE_ROOT: .
+          PERF_OUT: .optical-performance/candidate
+          PERF_VARIANT: candidate
+          SITE_COMMIT: ${{ github.sha }}
         run: |
           "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
