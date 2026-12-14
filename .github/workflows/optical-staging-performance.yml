@@ -1,0 +1,77 @@
+name: Optical Intelligence 3 same-run staging performance
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-staging-performance.yml'
+      - 'test/optical-performance-baseline.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - name: Fetch exact successful integrated staging candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16708017566" | jq -e '.name=="optical-v3-integrated-staging" and .expired==false and .digest=="sha256:01d8cc2339ad3c636b1137955c5b5cf68e2f2e229dbf8f29549b87e484c637a9" and .workflow_run.id==49191051578 and .workflow_run.head_sha=="99b12cfc74c05ca9fec5fd7a2fb0bc8f525b1bb0" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16708017566/zip" > "$RUNNER_TEMP/staging.zip"
+          echo "01d8cc2339ad3c636b1137955c5b5cf68e2f2e229dbf8f29549b87e484c637a9  $RUNNER_TEMP/staging.zip" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/staging"
+          unzip -p "$RUNNER_TEMP/staging.zip" optical-v3-site.tar.gz | tar -xz --no-same-owner --no-same-permissions -C "$RUNNER_TEMP/staging"
+          test -s "$RUNNER_TEMP/staging/index.html"
+      - name: Install same browser environment for both versions
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Measure exact baseline and candidate sequentially on same runner
+        run: |
+          set -euo pipefail
+          SITE_ROOT=baseline-2 PERF_OUT=performance/baseline PERF_VARIANT=baseline SITE_COMMIT=db3ac17f91a7028d2d6d2e296a993584bd930f0a "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
+          SITE_ROOT="$RUNNER_TEMP/staging" PERF_OUT=performance/candidate PERF_VARIANT=candidate SITE_COMMIT=99b12cfc74c05ca9fec5fd7a2fb0bc8f525b1bb0 "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
+      - name: Compare all group metrics without discarding frames
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('performance')
+          a=json.loads((p/'baseline/performance.json').read_text())
+          b=json.loads((p/'candidate/performance.json').read_text())
+          def key(r):return (r['engine'],r['width'],r['theme'],r['scene'])
+          assert not a['failures'] and not b['failures']
+          aa={key(r):r for r in a['groups']};bb={key(r):r for r in b['groups']}
+          assert len(aa)==len(bb)==24 and aa.keys()==bb.keys()
+          assert {(r['engine'],r['browser_version']) for r in a['results']}=={(r['engine'],r['browser_version']) for r in b['results']}
+          rows=[]
+          for k in sorted(aa):
+              u,v=aa[k],bb[k]
+              metrics={}
+              for m in ('median_ms','p95_ms','long_frame_ratio'):
+                  x,y=u[m],v[m]
+                  metrics[m]={'baseline':x,'candidate':y,'absolute_delta':y-x,'relative_delta':(y-x)/x if x else None}
+              rows.append({'engine':k[0],'width':k[1],'theme':k[2],'scene':k[3],'metrics':metrics})
+          (p/'comparison.json').write_text(json.dumps({'status':'measurement complete; manual regression acceptance pending; no field FPS claims','candidate_artifact':16708017566,'groups':rows,'limitations':['sequential runs on same CI runner, possible thermal and scheduling drift','localhost unthrottled','physical iPhone and field CWV unavailable']},indent=2))
+          print('48 independent contexts, 144 scenario traces, 24 matched groups; inspect raw and delta reports.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-staging-performance-comparison
+          path: performance/
+          if-no-files-found: error
+          retention-days: 7
