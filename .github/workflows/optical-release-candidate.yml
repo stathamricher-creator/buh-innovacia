@@ -55,6 +55,12 @@ jobs:
           "$RUNNER_TEMP/stage-venv/bin/pip" install Pillow==11.3.0
           STAGE_ROOT="$RUNNER_TEMP/stage" NATIVE_ARCHIVES="$RUNNER_TEMP/native" "$RUNNER_TEMP/stage-venv/bin/python" scripts/assemble-optical-v3-staging.py
           cd "$RUNNER_TEMP/stage"
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('styles/main.css','styles/service-page.css'):
+              p=Path(name)
+              p.write_text(p.read_text(encoding='utf-8').rstrip()+'\n',encoding='utf-8')
+          PY
           npm ci --ignore-scripts
           npm run build:styles
           node scripts/refresh-assets.mjs
