@@ -1,0 +1,56 @@
+name: Optical Intelligence 3 integrate verified identity
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-identity.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate visually accepted exact identity patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713570915" > "$RUNNER_TEMP/identity-meta.json"
+          jq -e '.name=="optical-identity-v3-review" and .expired==false and .digest=="sha256:3a55cd98110f928af4496667526997be924c5edfc490110d5200afd2757010de" and .workflow_run.id==49202475995 and .workflow_run.head_sha=="19662fb0fd527a247852559f6ec79cc35995f24a" and .workflow_run.repository_id==.workflow_run.head_repository_id' "$RUNNER_TEMP/identity-meta.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713570915/zip" > "$RUNNER_TEMP/identity.zip"
+          echo "3a55cd98110f928af4496667526997be924c5edfc490110d5200afd2757010de  $RUNNER_TEMP/identity.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/identity.zip" identity.patch > "$RUNNER_TEMP/identity.patch"
+          unzip -p "$RUNNER_TEMP/identity.zip" report.json > "$RUNNER_TEMP/identity-report.json"
+          jq -e '(.results|length)==96 and (.failures|length)==0 and ([.results[].runtime_errors|length]|add)==0' "$RUNNER_TEMP/identity-report.json"
+          git apply --check "$RUNNER_TEMP/identity.patch"
+          git apply "$RUNNER_TEMP/identity.patch"
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+      - name: Commit only reviewed 17 canonical files on design branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- styles/main.css styles/service-page.css styles/tokens.css scripts/marks.mjs scripts/result-icons.mjs main.css pages.css service-page.css theme.js index.html privacy.html consent.html buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html
+          test "$(git diff --cached --name-only | wc -l)" -eq 17
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Integrate verified Optical 3 compact identity and shared tokens"
+          git push origin HEAD:refs/heads/design/optical-intelligence
