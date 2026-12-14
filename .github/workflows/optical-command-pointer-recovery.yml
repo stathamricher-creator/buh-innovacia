@@ -1,0 +1,64 @@
+name: Optical recover two Chromium touch contexts without competing focus scroll
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-command-pointer-recovery.yml','test/optical-command-pointer-recovery.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Apply exact previously tested pointer patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728073749" | jq -e '.name=="optical-command-pointer-chromium" and .digest=="sha256:ab6247ad995d666adcf7639acbd0782246e04aba3f924641d88f24442cbb9500" and .workflow_run.id==49239715508 and .workflow_run.head_sha=="3cb20c73c15a302d564222800388056da886f1cc"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728073749/zip" > "$RUNNER_TEMP/candidate.zip"
+          echo 'ab6247ad995d666adcf7639acbd0782246e04aba3f924641d88f24442cbb9500'"  $RUNNER_TEMP/candidate.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/candidate.zip" candidate.patch > "$RUNNER_TEMP/candidate.patch"
+          echo 'c14469ed3b6d9c72346d9cbf65f5f0451a79498f8374b81a4c5da4333e4988e2'"  $RUNNER_TEMP/candidate.patch" | sha256sum --check --strict
+          git apply --check "$RUNNER_TEMP/candidate.patch"
+          git apply "$RUNNER_TEMP/candidate.patch"
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+          mkdir pointer-review
+          git diff --binary > pointer-review/candidate.patch
+          sha256sum pointer-review/candidate.patch
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise trusted touch and mouse input without fake CSS states
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: pointer-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-command-pointer-recovery.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-command-pointer-recovered-${{ matrix.engine }}
+          path: pointer-review/
+          if-no-files-found: warn
+          retention-days: 7
