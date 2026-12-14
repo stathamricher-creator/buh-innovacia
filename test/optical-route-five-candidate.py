@@ -37,6 +37,9 @@ try:
       img.evaluate('e=>e.decode()')
       assert img.evaluate("e=>e.naturalHeight===320&&e.alt===''&&e.currentSrc.includes('6e965e3c9320')")
       records=[]
+      # Both themes deliberately retain a dark process stage. Check actual resolved rail colours, not root theme tokens.
+      colors=nav.evaluate("""e=>{const rgb=v=>v.match(/\\d+(?:\\.\\d+)?/g).slice(0,3).map(Number);const lum=v=>rgb(v).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);const ratio=(a,b)=>{let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};let bg=getComputedStyle(e).backgroundColor;return [...e.querySelectorAll('a')].map(a=>{let s=getComputedStyle(a),own=s.backgroundColor;return {foreground:s.color,background:own==='rgba(0, 0, 0, 0)'?bg:own,ratio:ratio(s.color,own==='rgba(0, 0, 0, 0)'?bg:own)}})}""")
+      assert all(c['ratio']>=4.5 for c in colors),colors
       for k in keys:
        a=nav.locator(f'a[href="#route-{k}"]');box=a.bounding_box()
        assert box['width']>=44 and box['height']>=44,box
@@ -53,10 +56,11 @@ try:
       assert not errors,errors
       if js and motion=='reduce' and w in (390,1440):
        route.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+       if js:page.wait_for_function("()=>document.querySelector('.oi-route-nav [aria-current=step]')?.hash==='#route-request'",timeout=5000)
        page.screenshot(path=str(out/f'{key}.png'))
        assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
        notes.extend(errors);errors.clear()
-      rows.append({'key':key,'records':records,'capture_diagnostics':notes})
+      rows.append({'key':key,'records':records,'rail_contrast':colors,'capture_diagnostics':notes})
      except Exception as e:
       state=page.evaluate("""()=>({hash:location.hash,visibility:document.visibilityState,scroll:scrollY,rootPadding:getComputedStyle(document.documentElement).scrollPaddingTop,stages:[...document.querySelectorAll('.oi-route-stages li')].map(e=>({id:e.id,top:e.getBoundingClientRect().top,margin:getComputedStyle(e).scrollMarginTop})),current:document.querySelector('.oi-route-nav [aria-current]')?.hash??null})""")
       fails.append({'key':key,'stage':k,'phase':phase,'state':state,'error':str(e)})

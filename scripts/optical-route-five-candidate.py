@@ -107,27 +107,27 @@ p=Path('styles/main.css');s=p.read_text();s+='''
 .home-page .process .oi-route-figure img{display:block;width:100%;height:auto;object-fit:contain}
 .home-page .process .oi-route-nav{
  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
- padding:8px;background:var(--glass-control-solid);border:1px solid var(--line);border-radius:16px
+ padding:8px;background:#142b50;border:1px solid #7694be;border-radius:16px
 }
 .home-page .process .oi-route-nav a{
  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
- min-width:0;min-height:48px;color:var(--ink);border:1px solid transparent;
+ min-width:0;min-height:48px;color:#f1f7ff;border:1px solid transparent;
  border-radius:10px;text-decoration:none;padding:6px 2px;font-variant-numeric:tabular-nums
 }
 .home-page .process .oi-route-nav a span{font-size:1.04rem;font-weight:650}
 .home-page .process .oi-route-nav a small{font-size:.72rem;line-height:1.2}
-.home-page .process .oi-route-nav a[aria-current=step]{background:var(--sheet);border-color:var(--blue);color:var(--blue)}
-.home-page .process .oi-route-nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.home-page .process .oi-route-nav a[aria-current=step]{background:#dcecff;border-color:#94c8ff;color:#10294d}
+.home-page .process .oi-route-nav a:focus-visible{outline:3px solid #baff52;outline-offset:2px}
 .home-page .process .oi-route-stages{list-style:none;padding:0;margin:0;display:grid;gap:0;min-width:0}
 .home-page .process .oi-route-stages li{
  display:grid;grid-template-columns:46px minmax(0,1fr);gap:clamp(12px,2vw,24px);
- border-top:1px solid var(--line);padding:clamp(18px,2.5vw,32px) 0;scroll-margin-top:16px
+ border-top:1px solid #7694be;padding:clamp(18px,2.5vw,32px) 0;scroll-margin-top:16px
 }
-.home-page .process .oi-route-stages li:last-child{border-bottom:1px solid var(--line)}
-.home-page .process .oi-route-stages li:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
-.home-page .process .route-number{font-variant-numeric:tabular-nums;color:var(--blue);font-size:1.08rem;font-weight:650}
-.home-page .process .oi-route-stages h3{margin:0;font-size:clamp(1.25rem,2vw,1.75rem);line-height:1.2}
-.home-page .process .oi-route-stages p{margin:9px 0 0;color:var(--quiet);line-height:1.55}
+.home-page .process .oi-route-stages li:last-child{border-bottom:1px solid #7694be}
+.home-page .process .oi-route-stages li:focus-visible{outline:3px solid #baff52;outline-offset:4px}
+.home-page .process .route-number{font-variant-numeric:tabular-nums;color:#c9e2ff;font-size:1.08rem;font-weight:650}
+.home-page .process .oi-route-stages h3{margin:0;font-size:clamp(1.25rem,2vw,1.75rem);line-height:1.2;color:#f1f7ff}
+.home-page .process .oi-route-stages p{margin:9px 0 0;color:#dceaff;line-height:1.55}
 @media(max-width:900px){
  .home-page .process .oi-route-shell{grid-template-columns:minmax(0,1fr);gap:16px}
  .home-page .process .oi-route-aside{display:contents}
@@ -143,7 +143,11 @@ p=Path('styles/main.css');s=p.read_text();s+='''
  .home-page .process .oi-route-stages li{grid-template-columns:34px minmax(0,1fr);gap:10px}
 }
 @media(forced-colors:active){
- .home-page .process .oi-route-nav a[aria-current=step]{outline:2px solid Highlight;outline-offset:-2px}
+ .home-page .process .oi-route-nav{background:Canvas;border-color:CanvasText}
+ .home-page .process .oi-route-nav a{color:LinkText}
+ .home-page .process .oi-route-nav a[aria-current=step]{background:Highlight;color:HighlightText;outline:2px solid Highlight;outline-offset:-2px}
+ .home-page .process :is(.route-number,.oi-route-stages h3,.oi-route-stages p){color:CanvasText}
+ .home-page .process .oi-route-stages li{border-color:CanvasText}
 }
 '''
 p.write_text(s)
