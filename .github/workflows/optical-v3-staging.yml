@@ -6,6 +6,7 @@ on:
       - 'scripts/assemble-optical-v3-staging.py'
       - '.github/workflows/optical-v3-staging.yml'
       - 'styles/optical-v3.css'
+      - 'test/optical-v3-staging-browser.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -63,6 +64,20 @@ jobs:
           node scripts/build-service-pages.mjs --check
           node test/site.test.mjs
           node test/security.mjs
+      - name: Install browser verification environment
+        run: |
+          "$RUNNER_TEMP/stage-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/stage-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Verify actual staging files and scripts
+        run: |
+          STAGE_ROOT="$RUNNER_TEMP/stage" STAGE_QA_OUT="$GITHUB_WORKSPACE/staging-browser" "$RUNNER_TEMP/stage-venv/bin/python" test/optical-v3-staging-browser.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v3-staging-browser
+          path: staging-browser/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify container deployment locally
         run: |
           cd "$RUNNER_TEMP/stage"
