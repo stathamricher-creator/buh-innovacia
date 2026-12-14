@@ -1,0 +1,58 @@
+name: Optical original Hallmark hero gate
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-hallmark-hero.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Fetch and verify exact original Hallmark skill
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/hallmark"
+          git -C "$RUNNER_TEMP/hallmark" remote add origin https://github.com/Nutlope/hallmark.git
+          git -C "$RUNNER_TEMP/hallmark" fetch --depth=1 origin 04977e15f3dfd6ee4b74c887dac3eb52665d6c92
+          git -C "$RUNNER_TEMP/hallmark" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/hallmark" rev-parse HEAD)" = 04977e15f3dfd6ee4b74c887dac3eb52665d6c92
+          test "$(git -C "$RUNNER_TEMP/hallmark" hash-object skills/hallmark/scripts/sloplint.mjs)" = a7a2cc80c5cc9404e929e53a7b5bd1d91effb092
+          test "$(git -C "$RUNNER_TEMP/hallmark" hash-object skills/hallmark/scripts/sloplint-render.mjs)" = 10f62daf83a3e14a9636bdf6d0a0fa8c5f5cdffa
+          npm install --prefix "$RUNNER_TEMP/hallmark-browser" --ignore-scripts --no-audit --no-fund puppeteer-core@24.34.0
+          test -x /usr/bin/google-chrome
+      - name: Execute original rendered hero audit without changing project
+        run: |
+          set -euo pipefail
+          mkdir hallmark-hero-review
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/server.log" 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          export HALLMARK_PUPPETEER="$RUNNER_TEMP/hallmark-browser" CHROME_PATH=/usr/bin/google-chrome
+          set +e
+          node "$RUNNER_TEMP/hallmark/skills/hallmark/scripts/sloplint.mjs" index.html styles --genre modern-minimal --render --stage hero --url http://127.0.0.1:8765/index.html --json > hallmark-hero-review/report.json 2>hallmark-hero-review/stderr.txt
+          code=$?
+          set -e
+          echo "$code" > hallmark-hero-review/exit-code.txt
+          git -C "$RUNNER_TEMP/hallmark" rev-parse HEAD > hallmark-hero-review/upstream.txt
+          git rev-parse HEAD > hallmark-hero-review/project.txt
+          if test -d .hallmark/shots; then cp -r .hallmark/shots hallmark-hero-review/; fi
+          test -s hallmark-hero-review/report.json
+          python3 -m json.tool hallmark-hero-review/report.json >/dev/null
+          find hallmark-hero-review -type f -print
+          exit "$code"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hallmark-original-hero
+          path: hallmark-hero-review/
+          if-no-files-found: warn
+          retention-days: 7
