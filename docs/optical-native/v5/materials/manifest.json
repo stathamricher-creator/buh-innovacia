@@ -1,0 +1,74 @@
+{
+  "input": {
+    "schema": 1,
+    "target": "materials",
+    "blender": "4.3.2",
+    "fonttools": "4.55.3",
+    "brotli": "1.1.0",
+    "pillow": "11.3.0",
+    "renderer_device": "CPU",
+    "outputs": "native-png-blend-review-webp",
+    "inputs": {
+      ".github/workflows/optical-native-v5.yml": "ab939495227cbe67cf07f272b04dd6a1b1228f312a28bccd568f25e62fe1bda4",
+      "media/golos-text-cyrillic-wght-normal.woff2": "17d048ca05cb1218af3c0d6dcdf882989e6d1cc5dcb598ea50eaf54850ff7229",
+      "scripts/install-render-blender.sh": "ab8bab5600781df0875bca4608de43c33f7046b1e86bc8f0861a3d507b02464f",
+      "scripts/optical-native-v5-cache.py": "27270a57ddfb933dafa38d03c832261054c800f7926c363e0901f9165340c66b",
+      "scripts/optical-physical-materials.py": "827e2425fe817c7ba596b216404f03e17c384c9be23e437b71cb4977d9df803d",
+      "scripts/render-optical-material-v5.py": "3e211766bca3728d61bcf557d3f55cd701c3bdca5da324e7fdd84c0be5c453f7",
+      "scripts/render-optics.py": "b088d1810418111a95cd5acc96d763aa9f69b3564c82e267e723afa84fbddfbf",
+      "scripts/validate-optical-native-v5.py": "bccb69535b161a95011f704dd178140672e7e76f66fbe4220d88028767acc675"
+    }
+  },
+  "fingerprint": "628a20379d48ba0dfa59b45421b59917c57cb9f19c8914317a60f2bca509b691",
+  "origin": {
+    "repository": "stathamricher-creator/buh-innovacia",
+    "head": "514cc1dd080da4cb2b30022722ceb1b91b6e38b9",
+    "run_id": "49230957435"
+  },
+  "outputs": {
+    "alpha-review.webp": {
+      "sha256": "4b8b5387ecdf0ec99e5d6b71640e434aeeb3834b3984d7e3e9663541c4539bfb",
+      "bytes": 71698
+    },
+    "dark-review.webp": {
+      "sha256": "9dcd4945d599fd80791d5206408d01ef32679994db01a5f31851d6c10a5b74e2",
+      "bytes": 55394
+    },
+    "light-review.webp": {
+      "sha256": "0dc052baa08b2a8dc9473c13e8fb1af878cb8dc99bbdc1722a24afbe609d902e",
+      "bytes": 38374
+    },
+    "material-alpha.blend": {
+      "sha256": "eda111324245e67e50af2f0ba36cbb25c9a3fc2e3ccf5b9766993a0ce73478c9",
+      "bytes": 777132
+    },
+    "material-alpha.png": {
+      "sha256": "94e62273c0b2bdff1713f021dfeb7a13c537cfdbdb5c285c07e515e7a44e242f",
+      "bytes": 2185825
+    },
+    "material-dark.blend": {
+      "sha256": "4c21f3f0a963c90db0f0f72f25e73a69ded095f268675f6bae5bdda3d3fbf06d",
+      "bytes": 777132
+    },
+    "material-dark.png": {
+      "sha256": "044d753c9ec55912bf8931c7eaa55b09e889f35f648acdd6d0a22771a8da7e42",
+      "bytes": 2910967
+    },
+    "material-light.blend": {
+      "sha256": "545c56f87621ff4fb2f7c5f177efc7f2f892c773271d9d303f84f1906558745e",
+      "bytes": 774420
+    },
+    "material-light.png": {
+      "sha256": "24ee4625885062e83d15c88ce1ec7aa6aabe0e5faa0eaa924145baa473eef795",
+      "bytes": 2768997
+    },
+    "settings.json": {
+      "sha256": "1b3d6928c6f962b913e373da72ffe3ab8b9170f87bbd95e589c2573ca967aac6",
+      "bytes": 1963
+    },
+    "validation.json": {
+      "sha256": "dc355e838a0a4eb01b4b9c79387d19402f6267755636cf7046a284412c8c72b5",
+      "bytes": 301
+    }
+  }
+}
