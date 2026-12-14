@@ -1,0 +1,86 @@
+name: Optical Intelligence 3 integrated staging build
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'scripts/assemble-optical-v3-staging.py'
+      - '.github/workflows/optical-v3-staging.yml'
+      - 'styles/optical-v3.css'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  staging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Fetch verified native art archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native"
+          while read -r source id digest run head name; do
+            metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id")"
+            jq -e --arg digest "sha256:$digest" --arg name "$name" --arg head "$head" --argjson run "$run" '.digest==$digest and .name==$name and .expired==false and .workflow_run.id==$run and .workflow_run.head_sha==$head and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id' <<< "$metadata"
+            zip="$RUNNER_TEMP/native/$source.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$zip"
+            printf '%s  %s\n' "$digest" "$zip" | sha256sum --check --strict
+          done <<'ASSETS'
+          accounting 16704956296 769c487bfb1d1e07e708f9f530b7c131cea8b24fafde3609b1dc65e6934105fc 49181257803 f053ded15866fbc263d0685273149ad53d7d92ee optical-v3-accounting
+          hr 16704835368 71bcf24f1911ea0ced8775abbe77554b6ba330f7c69f7afc881e655c0800503f 49181257803 f053ded15866fbc263d0685273149ad53d7d92ee optical-v3-hr
+          management 16704841677 ae2587252627aaa1946feee2e511f9a1f82bcb7254f48e3fbc3ff869818b1403 49181257803 f053ded15866fbc263d0685273149ad53d7d92ee optical-v3-management
+          restore 16704875975 9732acebb5d82e8ac9f0e3cf4cc3ae15dbe39e81b91640a35d620c16c00f5339 49181257803 f053ded15866fbc263d0685273149ad53d7d92ee optical-v3-restore
+          registration 16704502874 a3b5ff54f85f13373700d445040f7518c197e2cb78a374e3242bc29322cb1e91 49181257803 f053ded15866fbc263d0685273149ad53d7d92ee optical-v3-registration
+          refined-hero 16708051796 1a0bddbe19daec7930ca68dc6bc9bba010f5b2776a45afacc2f8654ea15bb214 49189523520 8a7d0a15038e644d22da85bb3a843dad7ca17cee optical-hero-refined-assembly
+          ASSETS
+      - name: Assemble isolated staging checkout
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stage"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/stage"
+          python3 -m venv "$RUNNER_TEMP/stage-venv"
+          "$RUNNER_TEMP/stage-venv/bin/pip" install Pillow==11.3.0
+          STAGE_ROOT="$RUNNER_TEMP/stage" NATIVE_ARCHIVES="$RUNNER_TEMP/native" "$RUNNER_TEMP/stage-venv/bin/python" scripts/assemble-optical-v3-staging.py
+          cd "$RUNNER_TEMP/stage"
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+      - name: Run existing canonical and security verification on integrated candidate
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stage"
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+      - name: Verify container deployment locally
+        run: |
+          cd "$RUNNER_TEMP/stage"
+          bash scripts/check-deployment.sh
+      - name: Package actual static staging site for review
+        if: always()
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          test -s "$stage/optical-stage-manifest.json"
+          mkdir -p staging-review
+          cp "$stage/optical-stage-manifest.json" staging-review/
+          cd "$stage"
+          tar -czf "$GITHUB_WORKSPACE/staging-review/optical-v3-site.tar.gz" -- *.html *.css *.js sitemap.xml media
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v3-integrated-staging
+          path: staging-review/
+          if-no-files-found: error
+          retention-days: 7
