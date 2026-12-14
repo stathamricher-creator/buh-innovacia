@@ -3,6 +3,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/oi3-finance-documents-384.webp',
+  'media/oi3-finance-documents-640.webp',
+  'media/oi3-finance-documents-960.webp',
+  'media/oi3-finance-cashflow-320.webp',
+  'media/oi3-finance-cashflow-480.webp',
+  'media/oi3-finance-cashflow-640.webp',
+  'media/oi3-finance-finale-320.webp',
+  'media/oi3-finance-finale-480.webp',
+  'media/oi3-finance-finale-640.webp',
   'media/oi3-finance-documents.webp',
   'media/oi3-finance-cashflow.webp',
   'media/oi3-finance-finale.webp',
@@ -103,7 +112,14 @@ export function stampAssets(html) {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
-  return staticSecurity(versions).replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
+  const responsive = versions.replace(/srcset="([^"]+)"/g, (tag, list) => {
+    const stamped = list.replace(/\.\/(media\/oi3-finance-[\w-]+\.webp)(?:\?v=[0-9a-f]{12})?(?=\s+\d+w)/g, (original, path) => {
+      if (!assets.has(path)) throw new Error('Unlisted responsive asset ' + path);
+      return './' + path + '?v=' + assetHash(path);
+    });
+    return 'srcset="' + stamped + '"';
+  });
+  return staticSecurity(responsive).replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
     (_, prefix, end) => `${prefix}?v=${assetHash('media/cover.jpg')}${end}`);
 }
 

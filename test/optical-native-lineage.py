@@ -25,13 +25,14 @@ for a in assets:
     with zipfile.ZipFile(vault/source['file']) as z:
         settings=json.loads(z.read('settings.json'))
         financial=a['source'].startswith('financial-v4-')
-        native_size=tuple(a['dimensions']) if financial else (1600,1600)
+        native_size=tuple(settings['native_dimensions']) if financial else (1600,1600)
         assert settings['engine']=='CYCLES' and tuple(settings['native_dimensions'] if financial else settings['resolution'])==native_size,settings
         if financial:assert settings['target']==a['source'].removeprefix('financial-v4-')
         native=z.read('scene.png');blend=z.read('scene.blend')
         with Image.open(io.BytesIO(native)) as im:
             im.load();assert im.mode=='RGBA' and im.size==native_size and im.getchannel('A').getextrema()==(0,255)
-            res=im if financial else im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS)
+            assert a['dimensions'][0]<=im.width and a['dimensions'][1]<=im.height
+            res=im if tuple(a['dimensions'])==im.size else im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS)
             output=io.BytesIO();res.save(output,format='WEBP',quality=94 if financial else 92,method=6,alpha_quality=100)
     actual=(ROOT/'media'/a['file']).read_bytes()
     assert len(actual)==a['bytes'] and sha(actual)==a['sha256'] and len(actual)<=240000,a

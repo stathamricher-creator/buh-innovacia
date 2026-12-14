@@ -150,6 +150,96 @@
       ],
       "sha256": "a913d1b6875b02530487186bd2c6f2c55eb31af875f83dd8afaa15f5c52fccbd",
       "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-documents-384.webp",
+      "bytes": 14278,
+      "dimensions": [
+        384,
+        192
+      ],
+      "sha256": "640d42f2780bad98f1a09294193014ced1b15b4fc2bb61330f76d3116c954f15",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-documents-640.webp",
+      "bytes": 25652,
+      "dimensions": [
+        640,
+        320
+      ],
+      "sha256": "2f1bab817bae5a3e8d6a0027849cec09c95c94a528cd94964804d14e56554806",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-documents-960.webp",
+      "bytes": 42578,
+      "dimensions": [
+        960,
+        480
+      ],
+      "sha256": "68c5c5f2915ad6efa4a440e2145bb69d6e4594498445ac19cb983a39b8d75385",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-cashflow-320.webp",
+      "bytes": 16780,
+      "dimensions": [
+        320,
+        206
+      ],
+      "sha256": "86b873d469b879d52882e0afb06579cf0070df73fe2615db76125475c7604bfc",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-cashflow-480.webp",
+      "bytes": 27258,
+      "dimensions": [
+        480,
+        309
+      ],
+      "sha256": "5a5dd75267b0519352d2104d909c3587eec83453c324a74dff6397f0e89efd34",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-cashflow-640.webp",
+      "bytes": 38242,
+      "dimensions": [
+        640,
+        411
+      ],
+      "sha256": "eb536bf18de660398227e5d7c34379163d7aba942f18df9b1b44e55ea0aca854",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-finale-320.webp",
+      "bytes": 13066,
+      "dimensions": [
+        320,
+        244
+      ],
+      "sha256": "ccceb4f496a81b1b912ce95db7ef95e58d3f1a3021e0c94bb05d7add3bbaefcb",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-finale-480.webp",
+      "bytes": 20558,
+      "dimensions": [
+        480,
+        365
+      ],
+      "sha256": "b5a02ca5e6040624f0ec70bde85d3dd0d108779e36a3929f92d0a62ff870092c",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-finale-640.webp",
+      "bytes": 29616,
+      "dimensions": [
+        640,
+        487
+      ],
+      "sha256": "02d3cd57985b2e6e5cc1f50cd720dcb172b85e4d4c1fb3fe79b8ec8819e52670",
+      "source": "financial-v4-finale"
     }
   ]
 }
