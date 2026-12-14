@@ -6,7 +6,7 @@ import bpy,sys,os,json,hashlib,importlib.util,math
 from pathlib import Path
 from bpy_extras.object_utils import world_to_camera_view
 args=sys.argv[sys.argv.index('--')+1:]
-target=args[0];assert target in ('accounting','management')
+target=args[0];assert target in ('accounting','management','restore','registration')
 start,end=map(int,args[1:]);assert 1<=start<=end<=36
 out=Path(os.environ['RENDER_DIR']);out.mkdir(parents=True,exist_ok=True)
 s=bpy.context.scene
