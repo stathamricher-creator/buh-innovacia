@@ -45,10 +45,21 @@ def setup(browser,url,w,h,theme,motion,js):
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
  return ctx,page,errors
+def ready_image(page,im):
+ # Native lazy loading is asynchronous even after scroll_into_view_if_needed.
+ # Do not call decode on an image whose source selection has not started yet.
+ im.scroll_into_view_if_needed()
+ im.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+ try:
+  page.wait_for_function("e=>e.complete&&e.naturalWidth>0&&!!e.currentSrc",arg=im.element_handle(),timeout=10000)
+  im.evaluate("e=>e.decode()")
+ except Exception as exc:
+  state=im.evaluate("""e=>({src:e.getAttribute('src'),currentSrc:e.currentSrc,complete:e.complete,w:e.naturalWidth,loading:e.loading,rect:e.getBoundingClientRect().toJSON(),resources:performance.getEntriesByName(e.currentSrc).map(r=>({name:r.name,bytes:r.encodedBodySize,duration:r.duration}))})""")
+  raise AssertionError(f'Native image failed actual load/decode: {state}; {exc}') from exc
 def capture(page,selector,path,errors,notes):
  el=page.locator(selector);el.scroll_into_view_if_needed()
  for im in el.locator('img.oi-finance-native,img.oi-finance-documents').all():
-  im.scroll_into_view_if_needed();im.evaluate('e=>e.decode()')
+  ready_image(page,im)
  assert not errors,errors
  el.screenshot(path=str(path),type='jpeg',quality=90)
  assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
@@ -70,7 +81,7 @@ try:
        if variant=='candidate':
         art=[]
         for selector,size,budget in (('.oi-finance-documents',(1280,640),95000),('.finance-orbit-art.oi-finance-native',(840,540),90000),('.delivery-art.oi-finance-native',(880,670),130000)):
-         im=page.locator(selector);assert im.count()==1;im.scroll_into_view_if_needed()
+         im=page.locator(selector);assert im.count()==1;ready_image(page,im)
          a=im.evaluate("""async e=>{await e.decode();let b=e.getBoundingClientRect(),r=performance.getEntriesByName(e.currentSrc)[0];return {source:e.currentSrc,w:e.naturalWidth,h:e.naturalHeight,x:b.x,right:b.right,width:b.width,height:b.height,bytes:r?.encodedBodySize??null,complete:e.complete,alt:e.alt,hidden:e.getAttribute('aria-hidden')}}""")
          assert (a['w'],a['h'])==size and a['complete'] and a['alt']=='' and a['hidden']=='true' and a['width']>80 and a['x']>=-1 and a['right']<=w+1 and a['bytes'] is not None and 0<a['bytes']<=budget,a
          art.append(a)
