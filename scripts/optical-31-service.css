@@ -1,0 +1,34 @@
+/* Optical 3.1 — calibrated native service film, with feathered boundaries.
+   Keep the full art inside the opaque 90% of the mask; no square video frame. */
+@media screen{
+ .service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){visibility:hidden;pointer-events:none}
+ .service-page .oi-motion-wrap .oi-cinema-film{
+  grid-area:1/1;place-self:center;display:block;width:min(94%,440px);height:auto;object-fit:contain;filter:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect
+ }
+ .service-page .oi-motion-wrap[data-cinema-state=playing] :is(.oi-cinema-film,.oi-cinema-frame){visibility:visible}
+ .service-page .oi-motion-wrap[data-cinema-state=playing]>picture>img{visibility:hidden}
+ .service-page .oi-motion-wrap[data-cinema-state=settled]:has(.oi-cinema-still)>picture>img{visibility:hidden}
+ .service-page .oi-motion-wrap[data-cinema-state=settled] .oi-cinema-still{visibility:visible}
+ .service-page .object-stage .oi-service-replay{
+  position:absolute;z-index:5;bottom:5%;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;min-width:44px;max-width:96%;padding:8px 15px;
+  color:var(--ink);background:var(--glass-control-solid);border:1px solid var(--glass-edge);
+  border-radius:999px;box-shadow:var(--oi-contact);font:inherit;font-size:.78rem;font-weight:650;
+  white-space:nowrap;cursor:pointer
+ }
+ .service-page .object-stage .oi-service-replay[hidden]{display:none}
+ .service-page .object-stage .oi-service-replay svg{width:15px;height:15px;flex-shrink:0;fill:currentColor}
+ .service-page .object-stage .oi-service-replay .oi-stop,.service-page .object-stage .oi-service-replay.is-playing .oi-play{display:none}
+ .service-page .object-stage .oi-service-replay.is-playing .oi-stop{display:block}
+ .service-page .object-stage .oi-service-replay:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+}
+@media screen and (max-width:480px){.service-page .oi-motion-wrap .oi-cinema-film{width:min(90%,320px)}}
+@media print,(prefers-reduced-motion:reduce),(forced-colors:active){
+ .service-page .object-stage .oi-service-replay,.service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){display:none!important}
+ .service-page .oi-motion-wrap>picture>img{visibility:visible!important}
+}

@@ -1,0 +1,118 @@
+name: Optical 3.1 — exact-head publication gates
+on:
+  # Manual audit only: the source-build workflow owns automatic acceptance.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Validate exact generated site without modifying it
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node --check folio.js
+          node --check theme.js
+          node --check site.js
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check efda95725162461bb067b8c1c62b9e8f57c0fd59 HEAD
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-service-assets.py
+          OUT="$RUNNER_TEMP/lineage.json" "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --exit-code
+  home:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Integrated hero
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-hero.py'
+      - name: Integrated financial scenes
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-finance.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: release31-home-${{ matrix.engine }}
+          path: |
+            hero31-review/
+            finance31-review/
+          if-no-files-found: warn
+          retention-days: 7
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: reference-v2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: efda95725162461bb067b8c1c62b9e8f57c0fd59
+          path: reference-v3
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual service playback and cleanup
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py'
+      - name: Independent paired page-wide theme feedback
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+          BASELINE2: ${{ github.workspace }}/reference-v2
+          BASELINE3: ${{ github.workspace }}/reference-v3
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-release-theme.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: release31-service-${{ matrix.target }}-${{ matrix.engine }}
+          path: |
+            service31-review/
+            release31-theme/
+          if-no-files-found: warn
+          retention-days: 7

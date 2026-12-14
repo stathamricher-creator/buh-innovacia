@@ -427,3 +427,240 @@
 @media(max-width:480px){.service-page .oi-motion-wrap .oi-motion-art{width:min(90%,320px)}}
 
 }
+
+/* Optical 3.1 — calibrated native service film, with feathered boundaries.
+   Keep the full art inside the opaque 90% of the mask; no square video frame. */
+@media screen{
+ .service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){visibility:hidden;pointer-events:none}
+ .service-page .oi-motion-wrap .oi-cinema-film{
+  grid-area:1/1;place-self:center;display:block;width:min(94%,440px);height:auto;object-fit:contain;filter:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect
+ }
+ .service-page .oi-motion-wrap[data-cinema-state=playing] :is(.oi-cinema-film,.oi-cinema-frame){visibility:visible}
+ .service-page .oi-motion-wrap[data-cinema-state=playing]>picture>img{visibility:hidden}
+ .service-page .oi-motion-wrap[data-cinema-state=settled]:has(.oi-cinema-still)>picture>img{visibility:hidden}
+ .service-page .oi-motion-wrap[data-cinema-state=settled] .oi-cinema-still{visibility:visible}
+ .service-page .object-stage .oi-service-replay{
+  position:absolute;z-index:5;bottom:5%;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;min-width:44px;max-width:96%;padding:8px 15px;
+  color:var(--ink);background:var(--glass-control-solid);border:1px solid var(--glass-edge);
+  border-radius:999px;box-shadow:var(--oi-contact);font:inherit;font-size:.78rem;font-weight:650;
+  white-space:nowrap;cursor:pointer
+ }
+ .service-page .object-stage .oi-service-replay[hidden]{display:none}
+ .service-page .object-stage .oi-service-replay svg{width:15px;height:15px;flex-shrink:0;fill:currentColor}
+ .service-page .object-stage .oi-service-replay .oi-stop,.service-page .object-stage .oi-service-replay.is-playing .oi-play{display:none}
+ .service-page .object-stage .oi-service-replay.is-playing .oi-stop{display:block}
+ .service-page .object-stage .oi-service-replay:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+}
+@media screen and (max-width:480px){.service-page .oi-motion-wrap .oi-cinema-film{width:min(90%,320px)}}
+@media print,(prefers-reduced-motion:reduce),(forced-colors:active){
+ .service-page .object-stage .oi-service-replay,.service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){display:none!important}
+ .service-page .oi-motion-wrap>picture>img{visibility:visible!important}
+}
+
+/* Commit theme tokens without running competing color/shadow transitions. */
+@media screen{
+ .service-page :is(.nav a,.icon-btn,.share-service,.btn,.copy-btn,.options label,.checklists label){transition-property:transform,translate,scale,opacity}
+ /* The header is over a flat service-page field. Preserve its authored optical
+    face, bevel and shadow without continuously sampling the entire backdrop.
+    This is a candidate requiring side-by-side visual acceptance. */
+ .service-page .topbar{
+  background:var(--glass-face),var(--glass-solid);
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+}
+@media screen and (forced-colors:active){
+ .service-page .topbar{background:Canvas!important;box-shadow:none!important}
+}
+
+/* Release optimization: cull only below-fold service sections with measured
+   intrinsic block size. Native auto visibility preserves search, focus and
+   anchor semantics; explicit focus/fragment targets render immediately. */
+@media screen {
+ @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 100px){
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-measure]{contain:layout style paint}
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{
+   content-visibility:auto;
+   contain-intrinsic-block-size:auto var(--oi-intrinsic-block);
+  }
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]:is(:target,:focus-within,:has(:target)){
+   content-visibility:visible;
+   contain-intrinsic-block-size:none;
+  }
+ }
+}
+@media print{
+ .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{content-visibility:visible;contain-intrinsic-block-size:none}
+}
+
+/* Separate invariant artwork from theme-dependent material paint.
+   Retain the original drop-shadow on art; promote only the visible scene.
+   Ambient contact uses a static radial gradient rather than a large dynamic
+   box-shadow blur. Existing bevel, rim and fill remain unchanged. */
+@media screen and (forced-colors:none){
+ .service-page .oi-motion-wrap .oi-motion-art{
+  transform:translateZ(0);backface-visibility:hidden;
+ }
+ /* WebKit profiles isolate the remaining large inset blur, not the
+    artwork or material colors. A 2px upper and 7px lower gradient
+    approximate the existing inset 0 2px 1px / 0 -3px 4px bevel.
+    Both use exactly the existing light/dark edge tokens.
+    The background/border stack keeps the original material rim and fill. */
+ .service-page .object-stage{
+  box-shadow:none;
+  background:
+   linear-gradient(to bottom,var(--oi-edge-light),transparent 4px) padding-box,
+   linear-gradient(to top,var(--oi-edge-dark),transparent 9px) padding-box,
+   var(--oi-stage-fill) padding-box,var(--oi-rim) border-box;
+ }
+ .service-page .object-stage::after{
+  content:"";display:block;position:absolute;inset:auto 3% -5%;height:13%;
+  border:0;border-radius:50%;transform:none;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 35%,#18396d26 0%,#18396d0d 47%,transparent 73%);
+ }
+ [data-theme=dark] .service-page .object-stage::after{
+  background:radial-gradient(ellipse at 50% 35%,#0007 0%,#0002 47%,transparent 73%);
+ }
+}
+@media screen and (forced-colors:active){
+ .service-page .oi-motion-wrap .oi-motion-art{transform:none;backface-visibility:visible}
+}
+@media screen and (forced-colors:none) and (prefers-reduced-transparency:reduce){
+ .service-page .object-stage{background:var(--sheet);box-shadow:none}
+ .service-page .object-stage::after{display:none}
+}
+@media screen and (forced-colors:none){
+ .economy .service-page .object-stage{background:var(--sheet);box-shadow:none}
+ .economy .service-page .object-stage::after{display:none}
+}
+
+/* WebKit paint-budget candidates: static contact lighting replaces remaining expensive
+   full-alpha blur and broad diagram shadow. Keep all original artwork,
+   final frames, videos, edge colors and text layout.
+   The contact plane is an approximation subject to visual comparison. */
+@media screen and (forced-colors:none){
+ .service-page .oi-motion-wrap{
+  position:relative;isolation:isolate;
+ }
+ .service-page .oi-motion-wrap .oi-motion-art{
+  filter:none;
+ }
+ .service-page .oi-motion-wrap::before{
+  content:"";position:absolute;inset:auto 15% 11%;height:18%;
+  pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,#003ab126 0%,#003ab111 40%,transparent 73%);
+ }
+ [data-theme=dark] .service-page .oi-motion-wrap::before{
+  background:radial-gradient(ellipse at center,#0006 0%,#0002 40%,transparent 73%);
+ }
+ .service-page .oi-motion-wrap[data-cinema-state=playing]::before{
+  opacity:0;
+ }
+ .service-page .service-map .scheme{
+  box-shadow:inset 0 1px var(--oi-edge-light);
+ }
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .oi-service-replay{
+  box-shadow:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+ }
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ .service-page .oi-motion-wrap::before{display:none}
+}
+@media screen{
+ .economy .service-page .oi-motion-wrap::before{display:none}
+}
+
+/* Unified service optical budget — no large runtime convolution.
+   Keep the authored glass faces, palette, 3D assets, typography, geometry,
+   accessible focus rings and interaction motion. All five pages use the same
+   bounded keylines and material lighting. Never apply to the home scene.
+   Local tokens avoid reintroducing a broad blur through a later hover rule. */
+@media screen and (forced-colors:none){
+ .service-page{
+  --depth:0 1px 0 var(--glass-under);
+  --rim:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--glass-edge);
+  --glass-shadow:0 1px 0 var(--glass-under);
+  --cta-shadow:inset 0 1px #cdeeff96,inset 0 -1px #002d9699;
+  --living-edge:inset 0 1px var(--living-key),inset 0 -1px var(--living-underside);
+  --living-contact:0 1px 0 var(--glass-under);
+  --living-contact-wide:0 1px 0 var(--glass-under);
+  --oi-bevel:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+  --oi-contact:0 1px 0 var(--glass-under);
+  --oi-stage-contact:0 1px 0 var(--glass-under);
+ }
+ .service-page .topbar{
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 1px 0 var(--glass-edge);
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn){
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--glass-edge);
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover{
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--blue);
+ }
+ .service-page .service-page-card:hover{
+  box-shadow:0 0 0 1px var(--glass-edge);
+ }
+ .service-page .topbar .brand .sign{
+  box-shadow:0 0 0 1px var(--oi-chrome-keyline);
+ }
+ .service-page :is(.service-neighbors .result-icon,.service-neighbors .optical-mini,.service-icon,.oi-micro){
+  filter:none;
+ }
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .object-stage .oi-service-replay{
+  box-shadow:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+ }
+ .service-page .service-map .scheme{
+  box-shadow:inset 0 1px var(--oi-edge-light);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+}
+
+/* Residual paint budget: even zero-radius multi-layer box shadows can force
+   costly WebKit paint. Use the existing borders, highlight pseudo-elements,
+   material faces and simple keylines instead. Preserve focus-visible outlines.
+   This applies uniformly to service pages only, not the home experience. */
+@media screen and (forced-colors:none){
+ .service-page{
+  --depth:none;
+  --rim:0 0 0 1px var(--glass-edge);
+  --glass-shadow:none;
+  --cta-shadow:none;
+  --living-edge:none;
+  --living-contact:none;
+  --living-contact-wide:none;
+  --oi-bevel:none;
+  --oi-contact:none;
+  --oi-stage-contact:none;
+ }
+ .service-page .topbar,
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):not(:focus-visible),
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover,
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .object-stage .oi-service-replay,
+ .service-page .service-map .scheme,
+ .service-page .service-neighbors .result-icon,
+ .service-page .service-neighbors .optical-mini,
+ .service-page .topbar .brand .sign,
+ .service-page .service-page-card:hover{
+  box-shadow:none;
+ }
+ .service-page .topbar{
+  outline:1px solid var(--glass-edge);outline-offset:-1px;
+ }
+ .service-page .topbar .brand .sign{
+  outline:1px solid var(--oi-chrome-keyline);outline-offset:-1px;
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover:not(:focus-visible){
+  outline:1px solid var(--blue);outline-offset:-1px;
+ }
+}

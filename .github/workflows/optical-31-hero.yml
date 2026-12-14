@@ -1,0 +1,273 @@
+name: Optical 3.1 build and interactive hero validation
+on:
+  push:
+    branches: [design/optical-3-1]
+    paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
+permissions:
+  contents: read
+concurrency:
+  group: optical31-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      head: ${{ steps.commit.outputs.head }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+      - name: Materialize generated fingerprints on development branch only
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/design/optical-3-1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-3-1" --jq .object.sha)" = "$GITHUB_SHA"
+          if ! git diff --quiet; then
+            git add -u -- '*.html' '*.css' '*.js'
+            git diff --cached --check
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Build 3.1 interactive hero and refresh canonical fingerprints"
+            git push origin HEAD:refs/heads/design/optical-3-1
+          fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-hero.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-31-hero-${{ matrix.engine }}
+          path: hero31-review/
+          if-no-files-found: warn
+          retention-days: 7
+  finance:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-finance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-31-finance-${{ matrix.engine }}
+          path: finance31-review/
+          if-no-files-found: warn
+          retention-days: 7
+  service-recovery:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: reference-v2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: efda95725162461bb067b8c1c62b9e8f57c0fd59
+          path: reference-v3
+          persist-credentials: false
+      - id: browser_setup
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - name: Actual service playback and cleanup
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py'
+      - name: Unchanged paired theme latency gate
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+          BASELINE2: ${{ github.workspace }}/reference-v2
+          BASELINE3: ${{ github.workspace }}/reference-v3
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-release-theme.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-31-recovery-${{ matrix.target }}-${{ matrix.engine }}
+          path: |
+            service31-review/
+            release31-theme/
+          if-no-files-found: warn
+          retention-days: 7
+  canonical-deployment:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Validate exact generated site without modifying it
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node --check folio.js
+          node --check theme.js
+          node --check site.js
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check efda95725162461bb067b8c1c62b9e8f57c0fd59 HEAD
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-service-assets.py
+          OUT="$RUNNER_TEMP/lineage.json" "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --exit-code
+  visual-comparison:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ba788f708d64ae916e893e8bba4b65ae5fbee4c5
+          path: reference-before
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - env:
+          TARGET: ${{ matrix.target }}
+          PREVIOUS: ${{ github.workspace }}/reference-before
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-visual.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical31-visual-${{ matrix.target }}
+          path: optical31-visual/
+          retention-days: 7
+          if-no-files-found: warn
+  theme-profile:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - env:
+          TARGET: ${{ matrix.target }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-theme-profile.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical31-theme-profile-${{ matrix.target }}
+          path: optical31-theme-profile/
+          if-no-files-found: warn
+          retention-days: 7

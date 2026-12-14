@@ -32,6 +32,14 @@
       showTheme();
     }
     if(activeTransition){activeTransition.skipTransition?.();activeTransition=null;apply();return}
+    // A whole-document snapshot is expensive on long service pages.
+    // Keep the immediate theme commit; the authored glass surfaces stay intact.
+    if(document.body.classList.contains('service-page')){
+      // Service controls already suppress theme-color transitions in CSS.
+      // Avoid two extra root class invalidations and MutationObserver sweeps.
+      apply();
+      return;
+    }
     if(canAnimate() && document.startViewTransition){
       try{
         const transition=document.startViewTransition(apply);
@@ -52,6 +60,48 @@
     root.classList.toggle('economy', navigator.connection.saveData === true);
   });
   showTheme();
+  // Below-fold rendering containment: preserve measured intrinsic block sizes,
+  // never hide content from the DOM or tab order. Unsupported engines do nothing.
+  if(document.body.classList.contains('service-page')&&CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')){
+    const sections=[...document.querySelectorAll('.service-page-main>:is(.service-map,.service-page-section),.service-page>.footer')];
+    let scheduled=0,printing=false;
+    const unprime=()=>{
+      cancelAnimationFrame(scheduled);scheduled=0;
+      for(const section of sections){section.removeAttribute('data-oi-deferred');section.removeAttribute('data-oi-measure');section.removeAttribute('data-oi-layout-checked');section.style.removeProperty('--oi-intrinsic-block')}
+    };
+    const prime=()=>{
+      scheduled=0;if(printing||document.hidden)return;
+      // Compare real contained geometry before culling.
+      const original=sections.map(section=>section.getBoundingClientRect().height);
+      for(const section of sections)section.setAttribute('data-oi-measure','');
+      const contained=sections.map(section=>{
+        const c=getComputedStyle(section),r=section.getBoundingClientRect();
+        const nonContent=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((sum,key)=>sum+(parseFloat(c[key])||0),0);
+        return {height:r.height,content:Math.max(1,r.height-nonContent)};
+      });
+      sections.forEach((section,i)=>{
+        section.removeAttribute('data-oi-measure');
+        // Multi-row steps/cases have already exhibited late wrap/height changes
+        // in more than one profile/viewport. Keep their native flow everywhere.
+        // The other sections still use the measured intrinsic-size gate.
+        const mismatch=section.id==='service-steps'||section.id==='service-cases';
+        const safe=!mismatch&&Math.abs(original[i]-contained[i].height)<=2&&contained[i].content>1;
+        section.dataset.oiLayoutChecked=safe?'deferred':'native';
+        if(!safe)return;
+        section.style.setProperty('--oi-intrinsic-block',contained[i].content.toFixed(2)+'px');
+        section.setAttribute('data-oi-deferred','');
+      });
+    };
+    const schedule=()=>{unprime();scheduled=requestAnimationFrame(prime)};
+    const initial=()=>{if(!scheduled)scheduled=requestAnimationFrame(prime)};
+    if(document.readyState==='complete')document.fonts.ready.then(initial);else window.addEventListener('load',()=>document.fonts.ready.then(initial),{once:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('beforeprint',()=>{printing=true;unprime()});
+    window.addEventListener('afterprint',()=>{printing=false;schedule()});
+    window.addEventListener('pagehide',unprime);
+    window.addEventListener('pageshow',initial);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!sections.some(s=>s.hasAttribute('data-oi-deferred')))initial()});
+  }
   // Motion has one owner per element. No animation modifies layout or hides
   // essential text; authored artwork enters once, controls respond to actions.
   const liveAnimations=new Map();
@@ -84,7 +134,7 @@
       motion.onfinish=settle;motion.oncancel=release;
     }catch{/* Final authored state is already visible. */}
   }
-  function stopMotion(){stopHero?.();for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
+  function stopMotion(){stopCashflow();stopHero?.();for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
   function cancelTargets(targets){for(const el of targets)liveAnimations.get(el)?.cancel()}
   function cancelWithin(scope){
     if(!scope)return;
@@ -348,8 +398,10 @@
     }else if(target.matches('.case-art')){
       animate(target,[{translate:'0 12px',rotate:'-5deg',scale:'.97'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:640});
       target.querySelectorAll('.case-face,.accent').forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],{duration:430,delay:i*65}));
-    }else if(target.matches('.oi-finance-native')){
-      lift(target,8,480);
+    }else if(target.matches('.oi-finance-native,.oi-finance-documents')){
+      animate(target,[{translate:'0 16px',rotate:'-2deg',scale:'.96',opacity:.86},
+        {translate:'0 -3px',rotate:'.4deg',scale:'1.01',opacity:1,offset:.72},
+        {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}],{duration:900,easing:EASE});
     }else if(target.matches('.studio-calendar,.finance-orbit-art')){
       // Animate inner groups so the authored parent rotation is preserved.
       const pieces=target.querySelectorAll('.studio-piece,.finance-piece');
@@ -378,7 +430,7 @@
         if(allowed())reveal(entry.target);
       }
     },{threshold:.18});
-    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art,.oi-finance-documents').forEach(el=>observer.observe(el));
   }
   // Explicit service navigation: one responsive acknowledgment, no scroll hijacking.
   document.getElementById('workGuide')?.addEventListener('workflowchange',event=>{
@@ -388,31 +440,93 @@
   });
   // New authored artworks use the same one-shot reveal and cancellation policy.
   const financialBoard=document.getElementById('clarityBoard');
+  // A finite optical reading cursor follows the *actual* selected cash-flow path.
+  // No invented coordinates or parallel financial state; only the marker is animated.
+  let cashReading=null;
+  function stopCashflow(){if(!cashReading)return;cancelAnimationFrame(cashReading.id);cashReading.marker.remove();cashReading=null}
+  function scanCashflow(panel){
+    stopCashflow();
+    const chart=panel?.querySelector('.clarity-chart'),path=chart?.querySelector('.clarity-line');
+    if(!path||!inView(chart)||!allowed())return;
+    let marker=chart.querySelector('.oi-cash-cursor');
+    if(!marker){
+      const ns='http://www.w3.org/2000/svg';
+      marker=document.createElementNS(ns,'g');
+      marker.setAttribute('class','oi-cash-cursor');marker.setAttribute('aria-hidden','true');
+      for(const [cls,r] of [['oi-cash-halo','12'],['oi-cash-core','4.5']]){
+        const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',r);circle.setAttribute('class',cls);marker.append(circle);
+      }
+      chart.append(marker);
+    }
+    const length=path.getTotalLength();if(!length)return;
+    // SVG presentation transforms avoid the WebKit stalled WAAPI compositor.
+    // Preserve 33 authored path samples, linear timing, and finite cleanup.
+    const samples=Array.from({length:33},(_,i)=>path.getPointAtLength(length*i/32));
+    marker.dataset.samples=String(samples.length);
+    marker.dataset.first=JSON.stringify([samples[0].x,samples[0].y]);
+    marker.dataset.last=JSON.stringify([samples[32].x,samples[32].y]);
+    const reading={marker,id:0,start:null};cashReading=reading;
+    function frame(now){
+      if(cashReading!==reading)return;
+      if(!allowed()||panel.hidden||!inView(chart)){stopCashflow();return}
+      if(reading.start===null)reading.start=now;
+      const t=Math.min(1,(now-reading.start)/1450);
+      if(t>=1){stopCashflow();return}
+      const u=t*32,i=Math.min(31,Math.floor(u)),f=u-i,a=samples[i],b=samples[i+1];
+      marker.setAttribute('transform','translate('+(a.x+(b.x-a.x)*f)+' '+(a.y+(b.y-a.y)*f)+')');
+      marker.style.opacity=String(Math.min(1,t*12,(1-t)*12));
+      marker.dataset.progress=t.toFixed(5);
+      reading.id=requestAnimationFrame(frame);
+    }
+    reading.id=requestAnimationFrame(frame);
+  }
+  if(financialBoard&&'IntersectionObserver' in window){
+    const firstReading=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
+      if(!inView(panel?.querySelector('.clarity-chart')))return;
+      firstReading.disconnect();scanCashflow(panel);
+    },{threshold:.18});firstReading.observe(financialBoard);
+  }
   financialBoard?.addEventListener('claritychange',()=>{
     const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
-    cancelWithin(financialBoard);
+    stopCashflow();cancelWithin(financialBoard);
     if(!panel||!allowed())return;
     // The full chart and totals are static authored artwork. Animate their
     // composited HTML/SVG surfaces, not stroke-dashoffset (which repaints the
     // path on each WebKit frame). All values stay readable while settling.
     animate(panel.querySelector('.clarity-chart'),[{opacity:.86},{opacity:1}],{duration:260,easing:EASE});
     animate(panel.querySelector('.clarity-totals'),[{opacity:.91,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0px)'}],{duration:220,easing:EASE});
+    scanCashflow(panel);
     const art=document.querySelector('.finance-orbit-art');
-    if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
+    if(inView(art))animate(art,[{translate:'0 0',rotate:'0deg',scale:'1'},
+      {translate:'0 -9px',rotate:'-1.6deg',scale:'1.035',offset:.43},
+      {translate:'0 0',rotate:'0deg',scale:'1'}],{duration:840,easing:EASE});
   });
   // One route owner: native anchors and reading position; no scroll interception.
   const process=document.getElementById('advantages');
   const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
   const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
-  let routeFrame=0,routeVisible=false,routeIndex=-1;
+  const routeFigure=process?.querySelector('.oi-route-figure');
+  let routeFrame=0,routeVisible=false,routeIndex=-1,requestedRoute=-1,routeDeadline=0,arrivedAt=null;
   function setRouteIndex(next){
     if(next<0||next>=routeLinks.length||next===routeIndex)return;
     routeLinks[routeIndex]?.removeAttribute('aria-current');
     routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
+    if(routeFigure)routeFigure.dataset.routeStep=String(next);
+  }
+  function clearRouteRequest(){requestedRoute=-1;arrivedAt=null;clearTimeout(routeDeadline);routeDeadline=0}
+  function requestRoute(next){
+    if(next<0||next>=routeLinks.length)return;
+    clearRouteRequest();requestedRoute=next;setRouteIndex(next);
+    // Keep an explicit anchor selection stable while native smooth scrolling
+    // passes other stages. Release when the destination actually arrives.
+    routeDeadline=setTimeout(()=>{clearRouteRequest();scheduleRoute()},2000);
+    scheduleRoute();
   }
   function syncRouteFragment(){
     const next=routeLinks.findIndex(a=>a.hash===location.hash);
-    if(next>=0)setRouteIndex(next);
+    if(next>=0)requestRoute(next);else clearRouteRequest();
     scheduleRoute();
   }
   function drawRoute(){
@@ -420,10 +534,21 @@
     if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
     // Native fragment alignment includes both root scroll padding and target margin.
     const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-    const margin=parseFloat(getComputedStyle(routeStages[0]).scrollMarginTop)||0;
-    const line=padding+margin+3;
+    const lineFor=stage=>padding+(parseFloat(getComputedStyle(stage).scrollMarginTop)||0);
+    if(requestedRoute>=0){
+      const target=routeStages[requestedRoute];
+      if(arrivedAt!==null){
+        if(Math.abs(scrollY-arrivedAt)<=16){setRouteIndex(requestedRoute);return}
+        clearRouteRequest();
+      }else{
+        if(Math.abs(target.getBoundingClientRect().top-lineFor(target))<=8){
+          arrivedAt=scrollY;clearTimeout(routeDeadline);routeDeadline=0;
+        }
+        setRouteIndex(requestedRoute);return;
+      }
+    }
     let next=0;
-    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
+    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=lineFor(stage)+8)next=i});
     setRouteIndex(next);
   }
   function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
@@ -438,10 +563,19 @@
     window.addEventListener('resize',scheduleRoute,{passive:true});
     // Native fragment selection must work before the asynchronous intersection callback,
     // including restored deep links and reduced-motion navigation.
+    routeLinks.forEach((a,i)=>a.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      requestRoute(i);
+    }));
+    const interruptRoute=()=>{if(requestedRoute>=0){clearRouteRequest();scheduleRoute()}};
+    for(const type of ['wheel','touchstart'])window.addEventListener(type,interruptRoute,{passive:true});
+    window.addEventListener('keydown',event=>{
+      if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key))interruptRoute();
+    });
     window.addEventListener('hashchange',syncRouteFragment);
     window.addEventListener('pageshow',syncRouteFragment);
     syncRouteFragment();
-    window.addEventListener('pagehide',resetRoute);
+    window.addEventListener('pagehide',()=>{clearRouteRequest();resetRoute();stopCashflow()});
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
@@ -451,7 +585,14 @@
     const sorted=report.classList.contains('sorted');
     const incoming=report.querySelectorAll(sorted?'.summary-print .balance':'.papers .loose');
     reportTargets=[...incoming];
-    incoming.forEach((row,i)=>lift(row,sorted?9:5,sorted?340:280,i*48));
+    incoming.forEach((row,i)=>animate(row,[
+      {translate:(sorted?(i%2?'16px':'-16px'):'0px')+' '+(sorted?18:8)+'px',rotate:sorted?(i%2?'1deg':'-1deg'):'0deg',scale:'.975',opacity:.78},
+      {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+    ],{duration:sorted?620:360,delay:i*85,fill:'backwards'}));
+    const documentArt=document.querySelector('.oi-finance-documents');
+    if(inView(documentArt))animate(documentArt,[{scale:'1',translate:'0 0',rotate:'0deg'},
+      {scale:'1.045',translate:'0 -6px',rotate:sorted?'1.5deg':'-1.5deg',offset:.42},
+      {scale:'1',translate:'0 0',rotate:'0deg'}],{duration:880});
     if(sorted){
       const total=report.querySelector('.total b');
       if(total)reportTargets.push(total);
@@ -465,6 +606,14 @@
       reportTargets=[row];
       animate(row,[{translate:'0 4px',scale:'.985'},{translate:'0 0',scale:'1'}],{duration:300,easing:EASE});
     }
+  });
+  const analysisLens=document.getElementById('analysisLens');
+  analysisLens?.addEventListener('toggle',()=>{
+    const optic=analysisLens.querySelector('.oi-analysis-optic img');
+    if(!analysisLens.open){cancelWithin(analysisLens);return}
+    if(inView(optic))animate(optic,[{rotate:'-14deg',scale:'.88',opacity:.82},
+      {rotate:'3deg',scale:'1.025',opacity:1,offset:.72},
+      {rotate:'0deg',scale:'1',opacity:1}],{duration:820,easing:EASE});
   });
   const quiz=document.getElementById('quiz');
   const options=quiz?.querySelector('.options');
@@ -509,7 +658,7 @@
     const scenes=new IntersectionObserver(entries=>{
       for(const entry of entries)if(!entry.isIntersecting){if(entry.target.classList.contains('hero-copy'))stopHero?.();cancelWithin(entry.target)}
     });
-    document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
+    document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,.oi-finance-documents,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
     if(!allowed())stopMotion();
