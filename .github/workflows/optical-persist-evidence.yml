@@ -1,0 +1,84 @@
+name: Optical Intelligence 3 persist design evidence and compact visual review
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-persist-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  context-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Authenticate full context archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713398460" | jq -e '.name=="optical-batch-01-context" and .expired==false and .digest=="sha256:b84ba6f2ddb0580fbf06e3ea0d0f03a6b51319ec733d658a2194336c02fc0798" and .workflow_run.id==49202248884 and .workflow_run.head_sha=="00f8d09c4020fb4c7c91b0d6376eb06200880246" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713398460/zip" > "$RUNNER_TEMP/context.zip"
+          echo "b84ba6f2ddb0580fbf06e3ea0d0f03a6b51319ec733d658a2194336c02fc0798  $RUNNER_TEMP/context.zip" | sha256sum --check --strict
+          mkdir -p compact-review
+          python3 - "$RUNNER_TEMP/context.zip" <<'PY'
+          import zipfile,sys,json
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              report=json.loads(z.read('report.json'))
+              assert len(report['results'])==408 and not report['failures']
+              Path('compact-review/report.json').write_bytes(z.read('report.json'))
+              for n in z.namelist():
+                  if n.endswith('-viewport.png') and 'index.html' in n:
+                      Path('compact-review',Path(n).name).write_bytes(z.read(n))
+              assert len(list(Path('compact-review').glob('*-viewport.png')))==24
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-context-compact-review
+          path: compact-review/
+          if-no-files-found: error
+          retention-days: 7
+  persist-uiux:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - name: Save exact original upstream outputs as non-runtime reference docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713310491" | jq -e '.name=="optical-uiux-persisted-master" and .expired==false and .digest=="sha256:95f0bc45190eb0126de47c587bd5e6f70eb8ed1c14375196876193daeae8efc4" and .workflow_run.id==49202180190 and .workflow_run.head_sha=="934a61bb21e97393731cc3917b485c79ff9e5e42" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713310491/zip" > "$RUNNER_TEMP/uiux.zip"
+          echo "95f0bc45190eb0126de47c587bd5e6f70eb8ed1c14375196876193daeae8efc4  $RUNNER_TEMP/uiux.zip" | sha256sum --check --strict
+          python3 - "$RUNNER_TEMP/uiux.zip" <<'PY'
+          import zipfile,sys,hashlib,json
+          from pathlib import Path
+          dest=Path('docs/optical-lab/uiux-original')
+          assert not dest.exists(),'do not overwrite persisted originals'
+          src='design-system/buhinnovacia-optical-intelligence/'
+          items={src+'MASTER.md':'MASTER.md',src+'pages/home.md':'pages/home.md',src+'pages/service.md':'pages/service.md',src+'pages/legal.md':'pages/legal.md',src+'tokens.json':'tokens.json','original-dtcg.json':'original-dtcg.json','original-tokens.css':'original-tokens.css'}
+          manifest={}
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for n,rel in items.items():
+                  data=z.read(n);assert data
+                  f=dest/rel;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(data)
+                  manifest[rel]=hashlib.sha256(data).hexdigest()
+          (dest/'provenance.json').write_text(json.dumps({'artifact':16713310491,'archive_sha256':'95f0bc45190eb0126de47c587bd5e6f70eb8ed1c14375196876193daeae8efc4','upstream_commit':'dc798091282c826f85948d65968ac75492e62b9d','files':manifest,'runtime':'none; DESIGN.md and styles/tokens.css are authoritative; original unreviewed suggestions are evidence only'},indent=2)+'\n')
+          (dest/'README.md').write_text('# Original generated reference only\n\nDo not load this CSS or remote fonts. The reviewed project overrides in ../../../DESIGN.md and ../uiux-reconciliation.md govern implementation. Legal personalization and testimonials rejected. Exact original outputs retained for audit.\n')
+          PY
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- docs/optical-lab/uiux-original
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preserve verified original UIUX master, overrides and token exports"
+          git push origin HEAD:refs/heads/design/optical-intelligence
