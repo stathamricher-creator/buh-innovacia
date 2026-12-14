@@ -506,8 +506,17 @@
  .service-page .oi-motion-wrap .oi-motion-art{
   transform:translateZ(0);backface-visibility:hidden;
  }
+ /* WebKit profiles isolate the remaining large inset blur, not the
+    artwork or material colors. A 2px upper and 7px lower gradient
+    approximate the existing inset 0 2px 1px / 0 -3px 4px bevel.
+    Both use exactly the existing light/dark edge tokens.
+    The background/border stack keeps the original material rim and fill. */
  .service-page .object-stage{
-  box-shadow:var(--oi-bevel);
+  box-shadow:none;
+  background:
+   linear-gradient(to bottom,var(--oi-edge-light),transparent 4px) padding-box,
+   linear-gradient(to top,var(--oi-edge-dark),transparent 9px) padding-box,
+   var(--oi-stage-fill) padding-box,var(--oi-rim) border-box;
  }
  .service-page .object-stage::after{
   content:"";display:block;position:absolute;inset:auto 3% -5%;height:13%;
@@ -520,4 +529,12 @@
 }
 @media screen and (forced-colors:active){
  .service-page .oi-motion-wrap .oi-motion-art{transform:none;backface-visibility:visible}
+}
+@media screen and (forced-colors:none) and (prefers-reduced-transparency:reduce){
+ .service-page .object-stage{background:var(--sheet);box-shadow:none}
+ .service-page .object-stage::after{display:none}
+}
+@media screen and (forced-colors:none){
+ .economy .service-page .object-stage{background:var(--sheet);box-shadow:none}
+ .economy .service-page .object-stage::after{display:none}
 }

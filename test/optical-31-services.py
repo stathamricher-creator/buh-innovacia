@@ -119,6 +119,21 @@ try:
     assert stage.locator('video,.oi-cinema-frame').count()==0
     assert pic.is_visible() or stage.locator('.oi-cinema-still:visible').count()==1
     capture(p,stage,out/(key+'-settled.png'),errors,diagnostics)
+    phase='settled theme switch'
+    # Native final artwork is transparent and shared across themes.
+    # Check DOM identity rather than merely existence after repaint.
+    if target!='management':
+     assert stage.locator('.oi-cinema-still').count()==1
+     p.evaluate("()=>window.__settledProof=document.querySelector('.oi-cinema-still')")
+     before_theme=p.evaluate("()=>document.documentElement.dataset.theme")
+     p.locator('#theme').click()
+     p.wait_for_function("before=>document.documentElement.dataset.theme!==before",arg=before_theme)
+     assert p.evaluate("()=>document.querySelector('.oi-cinema-still')===window.__settledProof")
+     assert wrap.get_attribute('data-cinema-state')=='settled' and stage.locator('video').count()==0
+     p.locator('#theme').click()
+     p.wait_for_function("before=>document.documentElement.dataset.theme===before",arg=before_theme)
+     assert p.evaluate("()=>document.querySelector('.oi-cinema-still')===window.__settledProof")
+     stage.scroll_into_view_if_needed()
     phase='replay/stop'
     button.click();p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='playing'",timeout=15000)
     button.click();assert stage.locator('video,.oi-cinema-frame').count()==0 and pic.is_visible()

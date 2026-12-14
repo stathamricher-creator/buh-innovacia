@@ -218,7 +218,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 360af68b3cc59a8ee438f19ebf186e6d03b5a921
+          ref: 78473672ccd01315e280dc779d8fc9049dd1df95
           path: reference-before
           persist-credentials: false
       - run: |

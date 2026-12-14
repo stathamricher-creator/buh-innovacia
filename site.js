@@ -241,7 +241,10 @@ if (copyServiceDraft) {
  document.addEventListener('visibilitychange',sync);
  new MutationObserver(()=>{
   const next=root.dataset.theme;
-  if(next!==theme){theme=next;if(active||settled)release()}
+  // A single authenticated RGBA final still is used by both film themes.
+  // Keep the decoded transparent still when the background changes.
+  // An active baked-background film must still be released immediately.
+  if(next!==theme){theme=next;if(active)release()}
   sync();
  }).observe(root,{attributes:true,attributeFilter:['class','data-theme']});
  mobile.addEventListener('change',()=>{if(band!==mobile.matches){band=mobile.matches;if(active||settled)release()}sync()});
