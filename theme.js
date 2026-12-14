@@ -440,16 +440,25 @@
   const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
   const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
   const routeFigure=process?.querySelector('.oi-route-figure');
-  let routeFrame=0,routeVisible=false,routeIndex=-1;
+  let routeFrame=0,routeVisible=false,routeIndex=-1,requestedRoute=-1,routeDeadline=0;
   function setRouteIndex(next){
     if(next<0||next>=routeLinks.length||next===routeIndex)return;
     routeLinks[routeIndex]?.removeAttribute('aria-current');
     routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
     if(routeFigure)routeFigure.dataset.routeStep=String(next);
   }
+  function clearRouteRequest(){requestedRoute=-1;clearTimeout(routeDeadline);routeDeadline=0}
+  function requestRoute(next){
+    if(next<0||next>=routeLinks.length)return;
+    clearRouteRequest();requestedRoute=next;setRouteIndex(next);
+    // Keep an explicit anchor selection stable while native smooth scrolling
+    // passes other stages. Release when the destination actually arrives.
+    routeDeadline=setTimeout(()=>{clearRouteRequest();scheduleRoute()},2000);
+    scheduleRoute();
+  }
   function syncRouteFragment(){
     const next=routeLinks.findIndex(a=>a.hash===location.hash);
-    if(next>=0)setRouteIndex(next);
+    if(next>=0)requestRoute(next);else clearRouteRequest();
     scheduleRoute();
   }
   function drawRoute(){
@@ -461,6 +470,10 @@
     const line=padding+margin+3;
     let next=0;
     routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
+    if(requestedRoute>=0){
+      if(Math.abs(routeStages[requestedRoute].getBoundingClientRect().top-line)<=5||next===requestedRoute){clearRouteRequest();}
+      else return;
+    }
     setRouteIndex(next);
   }
   function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
@@ -475,10 +488,19 @@
     window.addEventListener('resize',scheduleRoute,{passive:true});
     // Native fragment selection must work before the asynchronous intersection callback,
     // including restored deep links and reduced-motion navigation.
+    routeLinks.forEach((a,i)=>a.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      requestRoute(i);
+    }));
+    const interruptRoute=()=>{if(requestedRoute>=0){clearRouteRequest();scheduleRoute()}};
+    for(const type of ['wheel','touchstart'])window.addEventListener(type,interruptRoute,{passive:true});
+    window.addEventListener('keydown',event=>{
+      if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key))interruptRoute();
+    });
     window.addEventListener('hashchange',syncRouteFragment);
     window.addEventListener('pageshow',syncRouteFragment);
     syncRouteFragment();
-    window.addEventListener('pagehide',resetRoute);
+    window.addEventListener('pagehide',()=>{clearRouteRequest();resetRoute()});
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');

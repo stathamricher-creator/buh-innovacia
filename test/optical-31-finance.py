@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageStat,ImageChops
-import threading,os,json
+import threading,os,json,traceback
 class H(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 s=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=s.serve_forever,daemon=True).start()
@@ -19,11 +19,14 @@ try:
      key=f'{engine}-{w}-{theme}-{motion}';c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,color_scheme=theme,reduced_motion=motion,is_mobile=w<500,has_touch=w<500);p=c.new_page();errors=[]
      c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
      p.on('pageerror',lambda e:errors.append(str(e)))
+     phase='load'
      try:
       p.goto(base+'/index.html',wait_until='load');p.evaluate('()=>document.fonts.ready')
+      phase='report arithmetic'
       report=p.locator('#report');sort=p.locator('#sortPapers')
       sort.click();assert report.evaluate("e=>e.classList.contains('sorted')")
       assert '+35 500 ₽' in report.locator('.summary-print .total').inner_text()
+      phase='cashflow selection'
       board=p.locator('#clarityBoard');choice=board.locator('[data-clarity-pick=early]')
       choice.scroll_into_view_if_needed();chart=board.locator('[data-clarity-panel=gap] .clarity-chart');chart.scroll_into_view_if_needed()
       # Select via keyboard after scrolling the chart into view (on phone too).
@@ -33,6 +36,7 @@ try:
       assert '80 000 ₽' in current.locator('.clarity-totals').inner_text()
       trace=None
       if motion!='reduce':
+       phase='cashflow native animation'
        marker=current.locator('.oi-cash-cursor')
        p.wait_for_function("()=>document.querySelector('[data-clarity-panel=early] .oi-cash-cursor')?.getAnimations().length>0",timeout=6000)
        trace=marker.evaluate("""e=>{const a=e.getAnimations()[0];const frames=a.effect.getKeyframes();const path=e.parentElement.querySelector('.clarity-line');const x=path.getPointAtLength(0),y=path.getPointAtLength(path.getTotalLength());return {count:frames.length,start:frames[0].transform,end:frames.at(-1).transform,first:[x.x,x.y],last:[y.x,y.y]}}""")
@@ -41,15 +45,20 @@ try:
        p.wait_for_timeout(220);z=marker.evaluate('e=>getComputedStyle(e).transform');assert a!=z,(a,z)
        p.wait_for_function("()=>document.querySelector('[data-clarity-panel=early] .oi-cash-cursor').getAnimations().length===0",timeout=6000)
       else:assert current.locator('.oi-cash-cursor').count()==0
+      phase='native anchor navigation'
       route=p.locator('.oi-route-nav a[href="#route-decision"]')
       route.click()
       p.wait_for_function("()=>document.querySelector('.oi-route-figure').dataset.routeStep==='3'",timeout=6000)
+      assert route.get_attribute('aria-current')=='step',{'active':route.get_attribute('aria-current'),'hash':p.evaluate('()=>location.hash')}
+      # Verify actual destination, not just a transient aria-current state.
+      p.wait_for_function("""()=>{const el=document.querySelector('#route-decision');const y=el.getBoundingClientRect().top;const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;return location.hash==='#route-decision'&&Math.abs(y-pad-margin)<=6}""",timeout=6000)
       assert route.get_attribute('aria-current')=='step'
-      p.locator('.oi-route-figure').scroll_into_view_if_needed()
-      p.locator('.oi-route-figure').screenshot(path=str(out/(key+'-rail.png')))
+      assert p.locator('.oi-route-nav a[aria-current=step]').count()==1
+      # Preserve native scroll position while capturing proof of the selected state.
+      p.screenshot(path=str(out/(key+'-rail.png')))
       assert p.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1') and not errors,errors
       rows.append({'key':key,'trace':trace,'report':'35500','route':'decision'})
-     except Exception as e:fails.append({'key':key,'error':repr(e)})
+     except Exception as e:fails.append({'key':key,'phase':phase,'error':repr(e),'traceback':traceback.format_exc(),'hash':p.url})
      finally:c.close()
   b.close()
 finally:s.shutdown()
