@@ -10,15 +10,9 @@ base=f'http://127.0.0.1:{s.server_port}'
 target=os.environ['TARGET'];file={'acc':'buhgalterskoe-obsluzhivanie.html','hr':'kadrovoe-obsluzhivanie.html','reg':'registraciya-ooo-ip.html','restore':'vosstanovlenie-ucheta.html','management':'upravlencheskiy-uchet.html'}[target]
 variants={
  'actual':'',
- 'normal-text-wrap':'.service-page :is(h1,h2,h3,p){text-wrap:wrap!important}',
  'no-optical-paint':'.service-page *, .service-page *::before,.service-page *::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
- 'no-hero-image':'.service-page .oi-motion-wrap{visibility:hidden!important}',
- 'no-transitions':'.service-page *, .service-page *::before,.service-page *::after{transition:none!important}',
- 'art-filter-only':'.service-page .oi-motion-art{filter:none!important}',
  'box-shadows-only':'.service-page *, .service-page *::before,.service-page *::after{box-shadow:none!important}',
- 'stage-shadow-only':'.service-page .object-stage{box-shadow:none!important}',
- 'header-shadow-only':'.service-page .topbar,.service-page .topbar *,.service-page .topbar::before{box-shadow:none!important;filter:none!important}',
- 'static-shadow-tokens':'.service-page{--oi-bevel:inset 0 2px 1px #ffffff66,inset 0 -3px 4px #203c6026;--oi-contact:0 6px 12px -8px #18396d69;--oi-stage-contact:0 18px 34px -25px #18396d80}',
+ 'art-filter-only':'.service-page .oi-motion-art{filter:none!important}',
 }
 rows=[]
 probe="""()=>{window.__profile=null;document.addEventListener('click',function cb(e){if(!e.target.closest('#theme'))return;document.removeEventListener('click',cb,true);const start=performance.now(),before=document.documentElement.dataset.theme;requestAnimationFrame(()=>{const first=performance.now()-start;requestAnimationFrame(()=>{window.__profile={first,second:performance.now()-start,before,after:document.documentElement.dataset.theme}})})},true)}"""

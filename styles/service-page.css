@@ -544,35 +544,82 @@
    final frames, videos, edge colors and text layout.
    The contact plane is an approximation subject to visual comparison. */
 @media screen and (forced-colors:none){
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap{
+ .service-page .oi-motion-wrap{
   position:relative;isolation:isolate;
  }
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap .oi-motion-art{
+ .service-page .oi-motion-wrap .oi-motion-art{
   filter:none;
  }
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap::before{
+ .service-page .oi-motion-wrap::before{
   content:"";position:absolute;inset:auto 15% 11%;height:18%;
   pointer-events:none;z-index:-1;
   background:radial-gradient(ellipse at center,#003ab126 0%,#003ab111 40%,transparent 73%);
  }
- [data-theme=dark] .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap::before{
+ [data-theme=dark] .service-page .oi-motion-wrap::before{
   background:radial-gradient(ellipse at center,#0006 0%,#0002 40%,transparent 73%);
  }
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap[data-cinema-state=playing]::before{
+ .service-page .oi-motion-wrap[data-cinema-state=playing]::before{
   opacity:0;
  }
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .service-map .scheme{
+ .service-page .service-map .scheme{
   box-shadow:inset 0 1px var(--oi-edge-light);
  }
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .service-hero .btn-primary,
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .service-hero .btn-secondary,
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-service-replay{
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .oi-service-replay{
   box-shadow:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
  }
 }
 @media screen and (prefers-reduced-transparency:reduce){
- .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap::before{display:none}
+ .service-page .oi-motion-wrap::before{display:none}
 }
 @media screen{
- .economy .service-page:is([data-profile=restore],[data-profile=acc],[data-profile=hr],[data-profile=management]) .oi-motion-wrap::before{display:none}
+ .economy .service-page .oi-motion-wrap::before{display:none}
+}
+
+/* Unified service optical budget — no large runtime convolution.
+   Keep the authored glass faces, palette, 3D assets, typography, geometry,
+   accessible focus rings and interaction motion. All five pages use the same
+   bounded keylines and material lighting. Never apply to the home scene.
+   Local tokens avoid reintroducing a broad blur through a later hover rule. */
+@media screen and (forced-colors:none){
+ .service-page{
+  --depth:0 1px 0 var(--glass-under);
+  --rim:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--glass-edge);
+  --glass-shadow:0 1px 0 var(--glass-under);
+  --cta-shadow:inset 0 1px #cdeeff96,inset 0 -1px #002d9699;
+  --living-edge:inset 0 1px var(--living-key),inset 0 -1px var(--living-underside);
+  --living-contact:0 1px 0 var(--glass-under);
+  --living-contact-wide:0 1px 0 var(--glass-under);
+  --oi-bevel:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+  --oi-contact:0 1px 0 var(--glass-under);
+  --oi-stage-contact:0 1px 0 var(--glass-under);
+ }
+ .service-page .topbar{
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 1px 0 var(--glass-edge);
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn){
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--glass-edge);
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover{
+  box-shadow:inset 0 1px var(--glass-inner),inset 0 -1px var(--glass-under),0 0 0 1px var(--blue);
+ }
+ .service-page .service-page-card:hover{
+  box-shadow:0 0 0 1px var(--glass-edge);
+ }
+ .service-page .topbar .brand .sign{
+  box-shadow:0 0 0 1px var(--oi-chrome-keyline);
+ }
+ .service-page :is(.service-neighbors .result-icon,.service-neighbors .optical-mini,.service-icon,.oi-micro){
+  filter:none;
+ }
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .object-stage .oi-service-replay{
+  box-shadow:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+ }
+ .service-page .service-map .scheme{
+  box-shadow:inset 0 1px var(--oi-edge-light);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
 }
