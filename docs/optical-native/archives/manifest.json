@@ -960,6 +960,94 @@
           "bytes": 235
         }
       ]
+    },
+    {
+      "key": "optical-hero-v51-desktop",
+      "id": 16726766283,
+      "name": "optical-hero-v51-desktop",
+      "digest": "0b96d06f9c859cdcfbbea4b001b1f996d7749bab3539fba27ef545557a586404",
+      "run": 49232765855,
+      "head": "59d08eafe322468f8f83e378022fe7eab43a0db1",
+      "file": "optical-hero-v51-desktop.zip",
+      "bytes": 2408256,
+      "files": [
+        {
+          "name": "candidate.webp",
+          "bytes": 117784
+        },
+        {
+          "name": "dark-review.webp",
+          "bytes": 55652
+        },
+        {
+          "name": "light-review.webp",
+          "bytes": 53186
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 2070
+        },
+        {
+          "name": "scene.blend",
+          "bytes": 1367816
+        },
+        {
+          "name": "scene.png",
+          "bytes": 1953830
+        },
+        {
+          "name": "settings.json",
+          "bytes": 2293
+        },
+        {
+          "name": "validation.json",
+          "bytes": 300
+        }
+      ]
+    },
+    {
+      "key": "optical-hero-v51-mobile",
+      "id": 16725794939,
+      "name": "optical-hero-v51-mobile",
+      "digest": "81d753adc850950fbdd58a0ea3bd2a9ade1ad3421db9f63f894835ed797f50d3",
+      "run": 49232765855,
+      "head": "59d08eafe322468f8f83e378022fe7eab43a0db1",
+      "file": "optical-hero-v51-mobile.zip",
+      "bytes": 2715876,
+      "files": [
+        {
+          "name": "candidate.webp",
+          "bytes": 131434
+        },
+        {
+          "name": "dark-review.webp",
+          "bytes": 63096
+        },
+        {
+          "name": "light-review.webp",
+          "bytes": 60264
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 2069
+        },
+        {
+          "name": "scene.blend",
+          "bytes": 1367816
+        },
+        {
+          "name": "scene.png",
+          "bytes": 2223315
+        },
+        {
+          "name": "settings.json",
+          "bytes": 2292
+        },
+        {
+          "name": "validation.json",
+          "bytes": 299
+        }
+      ]
     }
   ]
 }
