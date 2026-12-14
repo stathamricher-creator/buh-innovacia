@@ -60,7 +60,22 @@ try:
          if variant=='instrument':assert ('mobile-' if width<=760 else 'desktop-') in data['image']['src'],data
         if width in (390,1440):
          page.screenshot(path=str(out/f'{key}-viewport.png'),animations='disabled')
-         if variant!='instrument':page.screenshot(path=str(out/f'{key}-full.png'),full_page=True,animations='disabled')
+         if variant!='instrument':
+          # WebKit's image encoder caps each physical dimension at 32767px.
+          # Preserve the complete page at the original DPR, with contiguous
+          # document clips when the full physical height exceeds the cap.
+          scroll_height=page.evaluate('()=>document.documentElement.scrollHeight')
+          if scroll_height*dpr<=32000:
+           page.screenshot(path=str(out/f'{key}-full.png'),full_page=True,animations='disabled')
+          else:
+           step=min(8000,int(30000/dpr))
+           captures=[]
+           for y in range(0,scroll_height,step):
+            h=min(step,scroll_height-y)
+            name=f'{key}-slice-{y:06d}.png'
+            page.screenshot(path=str(out/name),full_page=True,clip={'x':0,'y':y,'width':width,'height':h},animations='disabled')
+            captures.append({'file':name,'document_y':y,'height_css_px':h,'dpr':dpr})
+           data['full_page_slices']=captures
         results.append({'key':key,**data})
        except Exception as e:failures.append({'key':key,'error':str(e)})
        finally:ctx.close()
