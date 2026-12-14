@@ -59,6 +59,7 @@ with zipfile.ZipFile(ARCHIVE) as z:
      if not u.path:continue
      path=unquote(u.path)
      if path.startswith('./'):path=path[2:]
+     if path=='':path='index.html' # relative directory home link, not a missing file
      if path.startswith('/'):continue
      check(path in names,name+' local reference '+path)
      if path not in names:continue

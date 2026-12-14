@@ -2,7 +2,7 @@ name: Optical publication preflight — no deployment
 on:
   push:
     branches: [design/optical-intelligence]
-    paths: ['.github/workflows/optical-publication-preflight.yml']
+    paths: ['.github/workflows/optical-publication-preflight.yml','scripts/optical-publication-preflight.py']
   workflow_dispatch:
 permissions:
   contents: read
