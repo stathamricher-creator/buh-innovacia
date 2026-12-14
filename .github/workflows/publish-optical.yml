@@ -38,6 +38,7 @@ jobs:
           fi
           printf 'mode=%s\nurl=%s\n' "$mode" "$url" >> "$GITHUB_OUTPUT"
       - name: Package only public runtime resources
+        if: steps.config.outputs.mode == 'workflow'
         run: |
           set -euo pipefail
           grep -q 'data-oi-native-hero="true"' index.html
@@ -46,7 +47,8 @@ jobs:
           import hashlib,json,shutil
           out=Path('_site');out.mkdir()
           pages=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html','privacy.html','consent.html']
-          for n in pages+['robots.txt','sitemap.xml']:shutil.copy2(n,out/n)
+          for n in pages+['sitemap.xml']:shutil.copy2(n,out/n)
+          if Path('robots.txt').is_file():shutil.copy2('robots.txt',out/'robots.txt')
           for p in Path('.').iterdir():
               if p.is_file() and p.suffix in ('.js','.css','.woff','.woff2','.ico','.svg','.png','.webp'):shutil.copy2(p,out/p.name)
           for d in ('media','fonts'):
