@@ -19,12 +19,15 @@ def metrics(page,width):
     return page.evaluate("""width=>{
       const r=e=>{let b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right}};
       const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
-      const h=document.querySelector('h1'),headings=[...document.querySelectorAll('main h1,main h2,main h3')].filter(visible);
+      const h=document.querySelector('h1'),allHeadings=[...document.querySelectorAll('main h1,main h2,main h3')].filter(visible);
+      // Existing semantic headings duplicate the visible workflow summary; CSS intentionally clips them to 1px. Record, rather than misclassify, these exact elements.
+      const semanticOnly=e=>e.matches('.work-guide-panel h3')&&getComputedStyle(e).position==='absolute'&&getComputedStyle(e).clipPath==='inset(50%)'&&r(e).w<=1&&r(e).h<=1;
+      const headings=allHeadings.filter(e=>!semanticOnly(e));
       const hero=document.querySelector('.hero,.service-hero'),buttons=[...hero.querySelectorAll('.actions a,.actions button')].filter(visible);
       return {scrollWidth:document.documentElement.scrollWidth,heading:r(h),weight:getComputedStyle(h).fontWeight,
         font:getComputedStyle(h).fontFamily,leading:getComputedStyle(h).lineHeight,
         candidate:!!document.querySelector('link[href="styles/optical-v3.css"]')&&[...document.styleSheets].some(s=>s.href&&s.href.endsWith('/styles/optical-v3.css')),
-        buttons:buttons.map(r),headingOverflow:headings.filter(e=>e.scrollWidth>e.clientWidth+2||r(e).x< -1||r(e).right>width+1).map(e=>e.textContent.trim().slice(0,100))};
+        buttons:buttons.map(r),semanticHeadings:allHeadings.filter(semanticOnly).map(e=>e.id),headingOverflow:headings.filter(e=>e.scrollWidth>e.clientWidth+2||r(e).x< -1||r(e).right>width+1).map(e=>e.textContent.trim().slice(0,100))};
     }""",width)
 try:
     with sync_playwright() as pw:
