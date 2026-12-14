@@ -370,23 +370,7 @@
 /* Optical Intelligence 3: candidate production-context layer.
    Not yet included in canonical build. Keep content, semantics and JS unchanged.
    One material direction, two themes, static reflections, no new live blur. */
-:root{
- --oi-display-weight:670;--oi-section-weight:630;--oi-subtitle-weight:610;--oi-body-weight:445;
- --oi-heading-track:-.035em;--oi-section-track:-.027em;--oi-body-leading:1.62;
- --oi-rim:linear-gradient(145deg,#fff 0%,#d1e5fb 20%,#85a9d0 53%,#f0f7ff 82%,#b4cbe7 100%);
- --oi-control-face:linear-gradient(155deg,#fff 0%,#f1f7ff 43%,#d3e4f8 100%);
- --oi-edge-light:#fff;--oi-edge-dark:#41699548;--oi-bevel:inset 0 2px 1px var(--oi-edge-light),inset 0 -3px 4px var(--oi-edge-dark);
- --oi-contact:0 6px 12px -8px #18396d69;--oi-stage-contact:0 18px 34px -25px #18396d80;
- --oi-reading-paper:#f8fbff;--oi-reading-ink:#102644;--oi-reading-muted:#405674;
- --oi-stage-fill:radial-gradient(ellipse at 34% 4%,#e0efff,#f4f8ff 65%);
-}
-:root[data-theme=dark]{
- --oi-rim:linear-gradient(145deg,#c7e4ff 0%,#587daa 23%,#24466e 52%,#7299c6 83%,#23466d 100%);
- --oi-control-face:linear-gradient(155deg,#365780,#243f64 55%,#172e4d);
- --oi-edge-light:#c6e1ff66;--oi-edge-dark:#0008;--oi-contact:0 6px 12px -7px #000b;--oi-stage-contact:0 18px 34px -25px #000d;
- --oi-reading-paper:#142846;--oi-reading-ink:#f2f7ff;--oi-reading-muted:#c6d6ee;
- --oi-stage-fill:radial-gradient(ellipse at 34% 4%,#2b4a75,#142846 65%);
-}
+/* Shared Optical 3 semantic tokens are defined in styles/tokens.css. */
 @media screen{
  .home-page,.service-page{font-weight:var(--oi-body-weight)}
  .home-page .hero h1,.service-page .service-hero h1{font-weight:var(--oi-display-weight);letter-spacing:var(--oi-heading-track);line-height:1.065}

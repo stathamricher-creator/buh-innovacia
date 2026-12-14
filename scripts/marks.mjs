@@ -1,7 +1,9 @@
 // Artwork is inline so each moving layer is addressable without loading a second file.
 import { opticalDefs, opticalObject } from './ledger-art.mjs';
+import { compactServiceIcon } from './optical-micro-icons.mjs';
 
 export function mark(key,role) {
+  if (role==='tab') return compactServiceIcon(key,'tab');
   if (role==='page' && ['acc','hr','management','restore','reg'].includes(key)) {
     return `<picture class="oi-native-art"><source media="(max-width:480px) and (max-resolution:1.5dppx)" srcset="./media/oi3-${key}-384.webp"><img class="service-object" src="./media/oi3-${key}-896.webp" width="896" height="896" alt="" decoding="async" fetchpriority="high"></picture>`;
   }

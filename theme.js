@@ -316,7 +316,7 @@
       });
     });
     const rail=document.getElementById('workflowControl');
-    if(rail){
+    if(rail?.querySelector('.service-icon:not(.oi-micro)')){
       const miniature=new IntersectionObserver(entries=>{
         if(!entries.some(entry=>entry.isIntersecting))return;
         miniature.disconnect();
@@ -325,7 +325,7 @@
         img.decode().then(()=>{
           rail.querySelectorAll('[data-pick-workflow]').forEach(button=>{
             const pos=Object.keys(counts).indexOf(button.dataset.pickWorkflow);
-            if(pos>=0)button.querySelector('.service-icon')?.replaceChildren(tile(img.src,5,pos));
+            if(pos>=0)button.querySelector('.service-icon:not(.oi-micro)')?.replaceChildren(tile(img.src,5,pos));
           });
         }).catch(()=>{});
       },{rootMargin:'150px'});
