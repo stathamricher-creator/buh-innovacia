@@ -1,5 +1,5 @@
 {
-  "status": "STAGING ONLY; three native financial stills candidate; original hero remains; final review pending",
+  "status": "STAGING ONLY; native route candidate; final motion and release acceptance pending",
   "assets": [
     {
       "file": "oi3-acc-384.webp",
@@ -240,6 +240,26 @@
       ],
       "sha256": "02d3cd57985b2e6e5cc1f50cd720dcb172b85e4d4c1fb3fe79b8ec8819e52670",
       "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-lens.webp",
+      "bytes": 20632,
+      "dimensions": [
+        480,
+        480
+      ],
+      "sha256": "aca84e4d3d758934704b7ccb60639f51e3edb4fa3e98102409c824676629ffe4",
+      "source": "financial-v4-lens"
+    },
+    {
+      "file": "oi3-finance-route.webp",
+      "bytes": 17780,
+      "dimensions": [
+        640,
+        320
+      ],
+      "sha256": "6e965e3c9320a4603e76ceaf39605d8b590d519ee8207d0c4e2868b06ae9b8a4",
+      "source": "financial-v4-route"
     }
   ]
 }

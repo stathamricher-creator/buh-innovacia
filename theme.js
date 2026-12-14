@@ -400,78 +400,48 @@
     const art=document.querySelector('.finance-orbit-art');
     if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });
-  // Controls now use a static upper-left bevel. No pointermove-driven repaint.
-  // A finite path sample table replaces repeated SVG geometry calculations.
-  // The process signal follows reading progress, with native scrolling on iOS.
-  const path=document.querySelector('#track');
-  const signal=document.querySelector('.conduit .cursor');
-  const rings=document.querySelector('.coils');
-  const process=document.querySelector('.process');
-  const stages=Array.from(document.querySelectorAll('.process-steps li'));
-  let points=[],routeFrame=0,routeVisible=false,stageIndex=-1,previousPoint=-1;
-  const SAMPLE_COUNT=144;
+  // One route owner: native anchors and reading position; no scroll interception.
+  const process=document.getElementById('advantages');
+  const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
+  const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
+  let routeFrame=0,routeVisible=false,routeIndex=-1;
+  function setRouteIndex(next){
+    if(next<0||next>=routeLinks.length||next===routeIndex)return;
+    routeLinks[routeIndex]?.removeAttribute('aria-current');
+    routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
+  }
+  function syncRouteFragment(){
+    const next=routeLinks.findIndex(a=>a.hash===location.hash);
+    if(next>=0)setRouteIndex(next);
+    scheduleRoute();
+  }
   function drawRoute(){
     routeFrame=0;
-    if(!routeVisible||!points.length||!allowed())return;
-    const r=process.getBoundingClientRect();
-    const vh=innerHeight;
-    const progress=Math.max(0,Math.min(1,(vh*.78-r.top)/(Math.max(r.height,1)+vh*.30)));
-    const sample=progress*SAMPLE_COUNT;
-    const quantized=Math.round(sample*32)/32;
-    // Mobile stages are stacked: select the one currently crossing the reading line.
-    let index=Math.min(stages.length-1,Math.floor(progress*stages.length));
-    if(narrow.matches){
-      index=0;
-      const readingLine=vh*.52;
-      stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=readingLine)index=i});
-    }
-    if(quantized!==previousPoint){
-      const i=Math.floor(quantized),f=quantized-i;
-      const a=points[i],b=points[Math.min(SAMPLE_COUNT,i+1)];
-      const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
-      signal.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
-      previousPoint=quantized;
-    }
-    if(index!==stageIndex){
-      stages[stageIndex]?.classList.remove('lit-stage');
-      stages[index]?.classList.add('lit-stage');stageIndex=index;
-    }
+    if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
+    // Native fragment alignment includes both root scroll padding and target margin.
+    const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const margin=parseFloat(getComputedStyle(routeStages[0]).scrollMarginTop)||0;
+    const line=padding+margin+3;
+    let next=0;
+    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
+    setRouteIndex(next);
   }
-  function scheduleRoute(){if(!routeFrame&&routeVisible&&allowed())routeFrame=requestAnimationFrame(drawRoute)}
-  function resetRoute(){
-    if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0;
-    if(points.length){const p=points[Math.round(SAMPLE_COUNT*.5)];signal.setAttribute('transform','translate('+p.x+' '+p.y+')')}
-    previousPoint=-1;stages[stageIndex]?.classList.remove('lit-stage');stageIndex=-1;
-  }
-  function buildRoute(){
-    if(!path||!signal||!rings||!process||!stages.length)return;
-    try{
-      const length=path.getTotalLength();
-      if(!Number.isFinite(length)||length<=0)return;
-      points=Array.from({length:SAMPLE_COUNT+1},(_,i)=>path.getPointAtLength(length*i/SAMPLE_COUNT));
-      const count=narrow.matches?54:90;
-      const fragment=document.createDocumentFragment();
-      for(let i=0;i<=count;i++){
-        const t=i/count,p=points[Math.round(t*SAMPLE_COUNT)];
-        const ring=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-        ring.setAttribute('rx',18+16*Math.sin(13*t)**2);
-        ring.setAttribute('ry',38+17*Math.cos(21*t));
-        ring.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+48*Math.sin(15*t)+')');
-        fragment.append(ring);
-      }
-      rings.replaceChildren(fragment);resetRoute();scheduleRoute();
-    }catch{/* Static authored SVG path remains. */}
-  }
-  if(path&&signal&&rings&&process){
-    buildRoute();
+  function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
+  function resetRoute(){if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0}
+  if(process&&routeLinks.length===5&&routeStages.every(Boolean)){
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
       routeVisible=entry.isIntersecting;
-      if(routeVisible)scheduleRoute();else if(routeFrame){cancelAnimationFrame(routeFrame);routeFrame=0}
+      if(routeVisible)scheduleRoute();else resetRoute();
     }).observe(process);
-    else {routeVisible=true;scheduleRoute()}
+    else{routeVisible=true;scheduleRoute()}
     window.addEventListener('scroll',scheduleRoute,{passive:true});
     window.addEventListener('resize',scheduleRoute,{passive:true});
-    narrow.addEventListener?.('change',buildRoute);
+    // Native fragment selection must work before the asynchronous intersection callback,
+    // including restored deep links and reduced-motion navigation.
+    window.addEventListener('hashchange',syncRouteFragment);
+    window.addEventListener('pageshow',syncRouteFragment);
+    syncRouteFragment();
+    window.addEventListener('pagehide',resetRoute);
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
@@ -542,8 +512,8 @@
     document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
-    if(!allowed()){stopMotion();resetRoute()}
-    else scheduleRoute();
+    if(!allowed())stopMotion();
+    if(document.hidden)resetRoute();else scheduleRoute();
   };
   reduce.addEventListener?.('change',motionPreference);
   forced.addEventListener?.('change',motionPreference);

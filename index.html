@@ -76,7 +76,7 @@
     ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   root.classList.toggle('economy', navigator.connection?.saveData === true);
 })();
-</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=899e29cf5d04" crossorigin="anonymous" integrity="sha384-wQLAL1HWd/tXCTXKurs+Dt/pBdudXYjOhFCGsrsqDOr7C1XnyF8SWENCUaTcOBMt"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
+</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=c04f2a1274ba" crossorigin="anonymous" integrity="sha384-B9Co8m7R3i5qc5qPdNnr2Fte2EROKQvUxI2dqt4uZKmnJTYCksVtfjgonIil6qES"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
   <header class="topbar wrap">
     <a class="brand" href="#top"><img class="sign" src="./media/logo.webp?v=69ee213bf472" alt="" width="39" height="39"><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
     <nav class="nav" aria-label="Основное меню"><a href="#services">Услуги</a><a href="#advantages">Как работаем</a><a href="#about">О компании</a><a href="#faq">Вопросы</a><a href="#max">Контакты</a></nav>
@@ -479,6 +479,13 @@
         </div>
         <p id="reportAnatomyStatus" class="sr-only" role="status"></p>
       </section>
+      <details class="oi-analysis-lens" id="analysisLens">
+        <summary><span>Почему поступление учитывается один раз?</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+        <div class="oi-analysis-layer">
+          <div class="oi-analysis-optic" aria-hidden="true"><img src="./media/oi3-finance-lens.webp?v=aca84e4d3d75" width="480" height="480" alt="" loading="lazy" decoding="async"><span>1×</span></div>
+          <div><h4>Одна операция, два источника</h4><p>Акт подтверждает выполненную работу, а банковская выписка — движение денег. Это не два отдельных поступления. Чек подтверждает отдельный расход.</p><p>В учебном примере результат рассчитан по фактическому поступлению и расходу, а не по сумме документов.</p></div>
+        </div>
+      </details>
       <noscript><p>В выписке одно поступление. За день денег стало больше на 35 500 ₽.</p></noscript>
     </figure>
   </div>
@@ -608,77 +615,13 @@
 </section>
 <section class="wrap section-space process" id="advantages" aria-labelledby="advantagesTitle">
   <h2 id="advantagesTitle">Как проходит <em>работа</em></h2>
-  <div class="conduit" aria-hidden="true">
-    <svg viewBox="0 0 1000 216" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="note-blue" x2=".85" y2="1"><stop stop-color="#57c2ff"/><stop offset=".52" stop-color="#165af8"/><stop offset="1" stop-color="#122dac"/></linearGradient>
-        <linearGradient id="note-white" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#e4f2ff"/><stop offset="1" stop-color="#bedcff"/></linearGradient>
-        <linearGradient id="note-edge" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#163979"/><stop offset=".28" stop-color="#78b8f3"/><stop offset=".65" stop-color="#2555a4"/><stop offset="1" stop-color="#b2deff"/></linearGradient>
-        <linearGradient id="wire"><stop stop-color="#3d7aff"/><stop offset=".38" stop-color="#bbfaff"/><stop offset=".73" stop-color="#4795ff"/><stop offset="1" stop-color="#3f62fc"/></linearGradient>
-        <radialGradient id="pulse" cx=".28" cy=".2" r=".82"><stop stop-color="white"/><stop offset=".5" stop-color="#c1ff52"/><stop offset="1" stop-color="#83bf0c"/></radialGradient>
-      </defs>
-      <path id="track" d="M-50 128 C150 -70 260 271 477 103 S785 264 1050 72" fill="none" stroke="#aafaff" stroke-width="2"/>
-      <g class="coils" fill="none" stroke="url(#wire)" stroke-width="1.7"></g>
-      <g class="cursor" transform="translate(477 103)"><circle r="22" fill="url(#pulse)"/><circle r="29" stroke="#c1ff52" fill="none"/></g>
-    </svg>
+  <div class="oi-route-shell">
+    <div class="oi-route-aside">
+      <figure class="oi-route-figure" aria-hidden="true"><img src="./media/oi3-finance-route.webp?v=6e965e3c9320" width="640" height="320" alt="" loading="lazy" decoding="async"></figure>
+      <nav class="oi-route-nav" aria-label="Этапы работы"><a href="#route-request" aria-label="1. Запрос"><span>01</span><small>Запрос</small></a><a href="#route-documents" aria-label="2. Документы"><span>02</span><small>Документы</small></a><a href="#route-analysis" aria-label="3. Анализ"><span>03</span><small>Анализ</small></a><a href="#route-decision" aria-label="4. Решение"><span>04</span><small>Решение</small></a><a href="#route-support" aria-label="5. Сопровождение"><span>05</span><small>Сопровождение</small></a></nav>
+    </div>
+    <ol class="oi-route-stages" role="list"><li id="route-request" tabindex="-1"><span class="route-number" aria-hidden="true">01</span><div><h3>Запрос</h3><p>Вы рассказываете о компании, задаче и ближайших сроках.</p></div></li><li id="route-documents" tabindex="-1"><span class="route-number" aria-hidden="true">02</span><div><h3>Документы</h3><p>Уточняем, какие документы понадобятся, кто их передаст и как организовать обмен.</p></div></li><li id="route-analysis" tabindex="-1"><span class="route-number" aria-hidden="true">03</span><div><h3>Анализ</h3><p>Разбираем полученные сведения и определяем, какие участки учёта требуют внимания.</p></div></li><li id="route-decision" tabindex="-1"><span class="route-number" aria-hidden="true">04</span><div><h3>Решение</h3><p>Согласуем объём работ, сроки, ответственных и ожидаемый результат.</p></div></li><li id="route-support" tabindex="-1"><span class="route-number" aria-hidden="true">05</span><div><h3>Сопровождение</h3><p>Выполняем согласованные работы, сообщаем о результатах и решаем текущие вопросы.</p></div></li></ol>
   </div>
-  <ol class="process-steps" role="list">
-    <li><span class="step-index">1</span><h3>Знакомимся</h3><p>Вы рассказываете, чем занимается компания и&nbsp;какая задача сейчас важнее всего. Отмечаем ближайшие сроки.</p>
-      <svg class="phase" aria-hidden="true" viewBox="0 0 300 174">
-        <g class="part">
-          <path transform="translate(0 5)" fill="url(#note-edge)" d="M56 19H173Q192 19 192 38V72Q192 92 173 92H90L57 112V92Q36 92 36 73V38Q36 19 56 19"/><path fill="url(#note-blue)" stroke="#bce6ff" stroke-width="1.2" d="M56 19H173Q192 19 192 38V72Q192 92 173 92H90L57 112V92Q36 92 36 73V38Q36 19 56 19"/>
-          <path d="M59 44H145M59 62H112" stroke="white" stroke-width="7" stroke-linecap="round"/>
-        </g>
-        <g class="part">
-          <path transform="translate(0 5)" fill="url(#note-edge)" d="M167 74H248Q268 74 268 94V122Q268 140 250 140V156L222 140H167Q147 140 147 121V94Q147 74 167 74"/><path fill="url(#note-white)" stroke="#fff" stroke-width="1.2" d="M167 74H248Q268 74 268 94V122Q268 140 250 140V156L222 140H167Q147 140 147 121V94Q147 74 167 74"/>
-          <g fill="#093996"><circle cx="185" cy="106" r="6"/><circle cx="208" cy="106" r="6"/><circle cx="231" cy="106" r="6"/></g>
-        </g>
-        <g class="part" fill="#baff52"><circle cx="191" cy="26" r="15"/><path d="M184 26l5 5 9-11" fill="none" stroke="#07245d" stroke-width="4"/></g>
-      </svg>
-    </li>
-    <li><span class="step-index">2</span><h3>Согласуем план</h3><p>Определяем, какие участки учёта берём на&nbsp;себя, какие документы понадобятся и&nbsp;кто их&nbsp;передаст.</p>
-      <svg class="phase studio-calendar" aria-hidden="true" focusable="false" viewBox="0 0 300 210">
- <defs>
-  <linearGradient id="cal-body" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#f8fdff"/><stop offset=".45" stop-color="#e2f2ff"/><stop offset="1" stop-color="#9fc6eb"/></linearGradient>
-  <linearGradient id="cal-edge" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#123575"/><stop offset=".25" stop-color="#71b1ed"/><stop offset=".5" stop-color="#2855a2"/><stop offset="1" stop-color="#a8d7ff"/></linearGradient>
-  <linearGradient id="cal-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#7dc7ff"/><stop offset=".32" stop-color="#367ee1"/><stop offset="1" stop-color="#123879"/></linearGradient>
-  <linearGradient id="cal-metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#edfaff"/><stop offset=".35" stop-color="#8bbce6"/><stop offset=".7" stop-color="#ffffff"/><stop offset="1" stop-color="#4c79aa"/></linearGradient>
-  <linearGradient id="cal-lime" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#efffc0"/><stop offset=".35" stop-color="#c5ff5c"/><stop offset="1" stop-color="#80b82a"/></linearGradient>
-  <radialGradient id="cal-ground"><stop stop-color="#0b255c" stop-opacity=".35"/><stop offset="1" stop-color="#0b255c" stop-opacity="0"/></radialGradient>
- </defs>
- <ellipse cx="149" cy="181" rx="126" ry="20" fill="url(#cal-ground)"/>
- <g data-studio="dates" data-src="./media/studio-dates.webp?v=5d5d7e8af7a2" transform="translate(36 14) rotate(-8 104 83)">
-  <g class="part studio-piece">
-   <rect x="4" y="12" width="211" height="152" rx="21" fill="url(#cal-edge)" stroke="#315b97"/>
-   <rect x="0" y="4" width="211" height="152" rx="21" fill="url(#cal-body)" stroke="#d7efff" stroke-width="1.6"/>
-   <rect x="4" y="8" width="203" height="144" rx="17" fill="none" stroke="#fff" stroke-width="1.3"/>
-   <path d="M0 50V25Q0 4 21 4H190Q211 4 211 25V50Z" fill="url(#cal-blue)" stroke="#bbdfff" stroke-width="1.1"/>
-   <path d="M13 44H198" stroke="#e5f5ff" stroke-opacity=".7"/>
-   <path d="M48 5V24M162 5V24" stroke="#133b78" stroke-width="12" stroke-linecap="round"/>
-   <path d="M46 1V21M160 1V21" stroke="url(#cal-metal)" stroke-width="8" stroke-linecap="round"/>
-  </g>
-  <g class="part studio-piece studio-calendar-days">
-   <g fill="#244b80" font-size="12" font-weight="570" text-anchor="middle" class="studio-art-label"><text x="33" y="69">Пн</text><text x="69" y="69">Вт</text><text x="105" y="69">Ср</text><text x="141" y="69">Чт</text><text x="177" y="69">Пт</text></g>
-   <rect x="19" y="78" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="55" y="78" width="28" height="17" rx="4" fill="#a4d0ff" stroke="#eef8ff" stroke-width=".7"/><rect x="91" y="78" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="127" y="78" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="163" y="78" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="19" y="101" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="55" y="101" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="91" y="101" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="127" y="101" width="28" height="17" rx="4" fill="#c5ff66" stroke="#eef8ff" stroke-width=".7"/><rect x="163" y="101" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="19" y="124" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="55" y="124" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="91" y="124" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="127" y="124" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/><rect x="163" y="124" width="28" height="17" rx="4" fill="#c3d9ee" stroke="#eef8ff" stroke-width=".7"/>
-   <path d="M132 108l5 4 8-8" stroke="#214a37" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </g>
- </g>
- <g transform="translate(225 153)">
-  <g class="part studio-piece studio-seal" data-studio="seal" data-src="./media/studio-turn.webp?v=c60d00c8f57a">
-   <circle cy="5" r="32" fill="#446f23"/><circle r="32" fill="url(#cal-lime)" stroke="#efffc4" stroke-width="1.5"/>
-   <circle r="26" fill="none" stroke="#8ab83f" stroke-width="1.2"/><path d="M-14 0l9 9 18-21" fill="none" stroke="#163b4b" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
- </g>
-</svg>
-    </li>
-    <li><span class="step-index">3</span><h3>Приступаем к работе</h3><p>Договариваемся, как будем обмениваться документами, сообщать о&nbsp;результатах и&nbsp;решать текущие вопросы.</p>
-      <svg class="phase" aria-hidden="true" viewBox="0 0 300 174">
-        <g class="part" transform="translate(0 0)"><rect x="30" y="34" width="185" height="109" rx="15" fill="url(#note-edge)"/><rect x="30" y="28" width="185" height="109" rx="15" fill="url(#note-blue)" stroke="#bce6ff" stroke-width="1.3"/><path d="M48 54H133M48 73H91" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
-        <g class="part"><rect x="84" y="65" width="173" height="97" rx="14" fill="url(#note-edge)"/><rect x="84" y="59" width="173" height="97" rx="14" fill="url(#note-white)" stroke="#fff" stroke-width="1.3"/><path d="M106 137V115M129 137V102M152 137V112M175 137V94M198 137V83M221 137V78" stroke="#1651cc" stroke-width="12"/></g>
-        <g class="part"><path d="M195 38H269M244 12L270 38 244 64" stroke="#baff52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-      </svg>
-    </li>
-  </ol>
 </section>
 <section class="delivery-section wrap section-space" id="deliverables" aria-labelledby="deliveryTitle">
  <div class="delivery-heading"><h2 id="deliveryTitle">От задачи к результату</h2><p>Что получает бизнес по каждому направлению. Объём работ и&nbsp;ожидаемый результат согласуем заранее.</p></div>
@@ -914,4 +857,4 @@
 <label class="consent-check"><input type="checkbox" name="consent" required><span>Даю согласие на обработку персональных данных для ответа на заявку.</span></label>
 <p class="privacy-note">В описании задачи не указывайте паспортные данные, данные сотрудников и пароли.</p><p class="privacy-note"><a href="./consent.html" target="_blank" rel="noopener">Текст согласия</a> · <a href="./privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></p>
 <button class="btn btn-primary" type="submit">Отправить заявку</button><p class="form-status" id="formStatus" role="status" hidden></p></form></div></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=1efd809f3608" defer crossorigin="anonymous" integrity="sha384-XctIAWPRaxpzt+NsPsXHIWALkNj3ve4cgm8dtdUeAVlCtfLYzMMg24jSXwSTyUqd"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=d989dee2d6e1" defer crossorigin="anonymous" integrity="sha384-E7XdodHO1ypAThhv1unmRTBHXhFI5Gbyrha56KI9BaDVYf9EFA4NZogS6txtouMP"></script><script src="./interface.js?v=cb16be298258" defer crossorigin="anonymous" integrity="sha384-uiz+lSKIkSo39EqleIAoq/XyT9w3tb3pmA/X8OActFJ+sxeqevmHEuCxvqY1FueS"></script><script src="./chooser.js?v=3ca7824913a7" defer crossorigin="anonymous" integrity="sha384-GfGTQWgdl8wfQxedZN/PK3A+WyQS8kfNYNLY5o7cqbtuB2bgL2vUyd3qci35Ojzm"></script></body></html>
+<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=9df254e966e6" defer crossorigin="anonymous" integrity="sha384-IQRvfeT5rXMJvGsC0soOTu4cvVv44WyUJPubNWYTO0RKrbVhTrYJE/i+WvywIYhz"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=d989dee2d6e1" defer crossorigin="anonymous" integrity="sha384-E7XdodHO1ypAThhv1unmRTBHXhFI5Gbyrha56KI9BaDVYf9EFA4NZogS6txtouMP"></script><script src="./interface.js?v=cb16be298258" defer crossorigin="anonymous" integrity="sha384-uiz+lSKIkSo39EqleIAoq/XyT9w3tb3pmA/X8OActFJ+sxeqevmHEuCxvqY1FueS"></script><script src="./chooser.js?v=3ca7824913a7" defer crossorigin="anonymous" integrity="sha384-GfGTQWgdl8wfQxedZN/PK3A+WyQS8kfNYNLY5o7cqbtuB2bgL2vUyd3qci35Ojzm"></script></body></html>

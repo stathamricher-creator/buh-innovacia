@@ -2294,3 +2294,93 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media(forced-colors:active){
  .home-page .oi-finance-documents,.home-page .oi-finance-native{display:none}
 }
+
+/* A real optical aperture over live analytical text; native details owns state. */
+.home-page .report .oi-analysis-lens{
+ margin-top:14px;border:1px solid #7694be;border-radius:14px;
+ background:#102745;color:#edf5ff;overflow:hidden
+}
+.home-page .report .oi-analysis-lens summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:48px;padding:12px 14px;cursor:pointer;list-style:none;color:#edf5ff;font-weight:600
+}
+.home-page .report .oi-analysis-lens summary::-webkit-details-marker{display:none}
+.home-page .report .oi-analysis-lens summary::after{content:none;display:none}
+.home-page .report .oi-analysis-lens summary svg{flex:none}
+.home-page .report .oi-analysis-lens summary:focus-visible{outline:3px solid #baff52;outline-offset:-4px}
+.home-page .report .oi-analysis-lens[open] summary svg{rotate:45deg}
+.home-page .report .oi-analysis-layer{
+ display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr);
+ gap:14px;align-items:center;padding:4px 14px 16px
+}
+.home-page .report .oi-analysis-optic{
+ display:grid;place-items:center;isolation:isolate;aspect-ratio:1;min-width:0;
+ background:radial-gradient(circle,#244a7a,#102745 66%)
+}
+.home-page .report .oi-analysis-optic img,.home-page .report .oi-analysis-optic span{grid-area:1/1}
+.home-page .report .oi-analysis-optic img{width:100%;height:auto;display:block;position:relative;z-index:1;pointer-events:none}
+.home-page .report .oi-analysis-optic span{font-size:clamp(1.25rem,3vw,2rem);font-weight:650;color:#fff}
+.home-page .report .oi-analysis-layer h4{margin:0 0 6px;font-size:1rem;color:#f1f7ff}
+.home-page .report .oi-analysis-layer p{margin:8px 0 0;color:#dceaff;font-size:.95rem;line-height:1.55}
+@media(max-width:480px){
+ .home-page .report .oi-analysis-layer{grid-template-columns:minmax(0,1fr)}
+ .home-page .report .oi-analysis-optic{width:112px;justify-self:center}
+}
+@media(forced-colors:active){
+ .home-page .report .oi-analysis-lens{background:Canvas;color:CanvasText;border-color:CanvasText}
+ .home-page .report .oi-analysis-optic{display:none}
+ .home-page .report .oi-analysis-lens summary,.home-page .report .oi-analysis-layer h4,.home-page .report .oi-analysis-layer p{color:CanvasText}
+}
+
+/* One route rail, five actual anchor destinations, native optical still. */
+.home-page .process .oi-route-shell{
+ display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start;
+ gap:clamp(24px,5vw,72px);margin:clamp(24px,4vw,48px) clamp(18px,4.2vw,68px) 0
+}
+.home-page .process .oi-route-aside{position:sticky;top:118px;min-width:0}
+.home-page .process .oi-route-figure{margin:0 0 16px}
+.home-page .process .oi-route-figure img{display:block;width:100%;height:auto;object-fit:contain}
+.home-page .process .oi-route-nav{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+ padding:8px;background:#142b50;border:1px solid #7694be;border-radius:16px
+}
+.home-page .process .oi-route-nav a{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ min-width:0;min-height:48px;color:#f1f7ff;border:1px solid transparent;
+ border-radius:10px;text-decoration:none;padding:6px 2px;font-variant-numeric:tabular-nums
+}
+.home-page .process .oi-route-nav a span{font-size:1.04rem;font-weight:650}
+.home-page .process .oi-route-nav a small{font-size:.72rem;line-height:1.2}
+.home-page .process .oi-route-nav a[aria-current=step]{background:#dcecff;border-color:#94c8ff;color:#10294d}
+.home-page .process .oi-route-nav a:focus-visible{outline:3px solid #baff52;outline-offset:2px}
+.home-page .process .oi-route-stages{list-style:none;padding:0;margin:0;display:grid;gap:0;min-width:0}
+.home-page .process .oi-route-stages li{
+ display:grid;grid-template-columns:46px minmax(0,1fr);gap:clamp(12px,2vw,24px);
+ border-top:1px solid #7694be;padding:clamp(18px,2.5vw,32px) 0;scroll-margin-top:16px
+}
+.home-page .process .oi-route-stages li:last-child{border-bottom:1px solid #7694be}
+.home-page .process .oi-route-stages li:focus-visible{outline:3px solid #baff52;outline-offset:4px}
+.home-page .process .route-number{font-variant-numeric:tabular-nums;color:#c9e2ff;font-size:1.08rem;font-weight:650}
+.home-page .process .oi-route-stages h3{margin:0;font-size:clamp(1.25rem,2vw,1.75rem);line-height:1.2;color:#f1f7ff}
+.home-page .process .oi-route-stages p{margin:9px 0 0;color:#dceaff;line-height:1.55}
+@media(max-width:900px){
+ .home-page .process .oi-route-shell{grid-template-columns:minmax(0,1fr);gap:16px}
+ .home-page .process .oi-route-aside{display:contents}
+ .home-page .process .oi-route-figure{width:min(100%,520px);margin:0 auto}
+ .home-page .process .oi-route-nav{position:sticky;top:84px;z-index:2}
+ .home-page .process .oi-route-stages li{scroll-margin-top:76px}
+}
+@media(max-width:540px){
+ .home-page .process .oi-route-shell{margin-inline:12px}
+ .home-page .process .oi-route-nav{padding:5px;gap:3px}
+ .home-page .process .oi-route-nav a{min-height:44px;padding:3px 1px}
+ .home-page .process .oi-route-nav a small{display:none}
+ .home-page .process .oi-route-stages li{grid-template-columns:34px minmax(0,1fr);gap:10px}
+}
+@media(forced-colors:active){
+ .home-page .process .oi-route-nav{background:Canvas;border-color:CanvasText}
+ .home-page .process .oi-route-nav a{color:LinkText}
+ .home-page .process .oi-route-nav a[aria-current=step]{background:Highlight;color:HighlightText;outline:2px solid Highlight;outline-offset:-2px}
+ .home-page .process :is(.route-number,.oi-route-stages h3,.oi-route-stages p){color:CanvasText}
+ .home-page .process .oi-route-stages li{border-color:CanvasText}
+}

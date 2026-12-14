@@ -18,6 +18,8 @@ assets=json.loads((ROOT/'docs/optical-lab/release-candidate-assets.json').read_t
 assert {p.name for p in (ROOT/'media').glob('oi3-*.webp')}=={a['file'] for a in assets},'unregistered OI3 asset'
 prefix={'accounting':'optical-v3-accounting','hr':'optical-v3-hr','management':'optical-v3-management','restore':'optical-v3-restore','registration':'optical-v3-registration','refined-hero':'optical-hero-refined-assembly'}
 prefix.update({f'financial-v4-{k}':f'optical-financial-v4-{k}' for k in ('documents','cashflow','finale')})
+prefix['financial-v4-lens']='optical-financial-v4-lens'
+prefix['financial-v4-route']='optical-financial-v4-route'
 pages=[p for p in ROOT.glob('*.html')]
 rows=[]
 for a in assets:
