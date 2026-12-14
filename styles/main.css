@@ -2185,6 +2185,7 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .topbar .brand .sign{flex:none;object-fit:contain;filter:none}
  .topbar .nav a{position:relative;text-underline-offset:5px;text-decoration-thickness:1.5px}
  .topbar .nav a[aria-current]{text-decoration:underline}
+ .topbar .nav a[aria-current]::after{content:none}
  .topbar :is(a,button):focus-visible{outline:2px solid var(--oi-focus);outline-offset:3px}
  .home-page .workflow-tabs .oi-micro{width:var(--oi-icon-lg);height:var(--oi-icon-lg);flex:none;filter:none;transform:none}
  .home-page .workflow-tabs button:hover .oi-micro{transform:none}

@@ -4,16 +4,16 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 23 подтверждены; 75 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 26 подтверждены; 72 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
 | A01 | Частично | art-direction-01.md; 49162254570; 49202248884 408 static context checks pass | Inspect compact captures and collect required three moving hero frames; static inventory alone is insufficient. |
 | A02 | Подтверждён | 64ed89da: реальная карта иерархии 14 глав index + 5 service + 2 legal; просмотрен pinned HTML ef569812 | Финальная визуальная проверка относится к A06/K04. |
 | A03 | Подтверждён | hero-compositions.html; 49166151725; три собственных эскиза | Эскизы созданы; A04 проверяет сравнение. |
-| A04 | Частично | 49188574459 и 49195666258; сравнения hero | Проверить новый desktop/mobile instrument и исходные SVG. |
-| A05 | Частично | 584eeabf DESIGN.md, semantic tokens/roles and working instrument direction; corrected pilot 49201533865 | Choose final hero after contextual comparison; do not close on contract alone. |
-| A06 | Частично | 49202248884 context/native success, 408 checks without failures; corrected hero pilot both themes inspected | Inspect compact authenticated actual page captures, compare against 2.0 before visual acceptance. |
+| A04 | Подтверждён | 49205259007 success, artifact 16713709533 SHA256 a9586f026a2dfeea027179e34bdb9cbea0c207a5bb7ed94b35cc8928202b64f5 verified; 24 captures of orbit/assembly/studio across both engines, 1440/390 and both themes reviewed; geometry report 24 checks, 0 failures; comparison and SVG complexity documented in composition-decision.md | Chosen direction A05; final physical art and motion reviewed separately. |
+| A05 | Подтверждён | Selected studio-derived anchored instrument after all 24 SVG captures and 24 actual-page static baseline/candidate/instrument captures (49204054258 artifact 16713113385, verified digest); DESIGN.md, instrument-design-contract.md and composition-decision.md freeze palette, grid, scale, radius, density and accent count | Refine execution to surpass 2.0; C05/C07–C10 and A06 remain separate. |
+| A06 | Частично | 49204054258 authenticated compact context, 408 checks, 0 failures; 24 actual-page static viewport captures reviewed; 49226672866 service screenshots show art in WebKit desktop and both mobile engines but empty Chromium desktop stage at capture | Correct/verify actual eager first-view service art, collect both themes and engines with loaded art; final static composition and contrast. |
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
 | B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
 | B03 | Подтверждён | 49202063945 success; material archive 16713931240 SHA256 verified; actual Principled IOR 1.49/transmission 1/roughness .032 and Volume Absorption, 1920×1440 Cycles coupons viewed on both physical backgrounds | Apply accepted material to final scenes; HR full 49204814382. |
@@ -66,7 +66,7 @@
 | H02 | Частично | 284c228c candidate micro-label hierarchy and tabular digits, 96-context candidate | Visual review and integrate corrected identity. |
 | H03 | Частично | 49200895632 context check failed only WebKit 390 DPR3 screenshot 32767px limit; e2c2c394 lossless sliced capture fix, 00f8d09c uses corrected hero | Inspect full-page composition in rerun. |
 | H04 | Частично | Compact service icons now visible and integrated 9cd45cd5; 96/96 verified | Audit all functional icons, not only service family. |
-| H05 | Частично | 9cd45cd5 identity; duplicate indicator fixed in disposable candidate 49226138502; existing 96-context test passed, focused 24-context test failed because programmatic focus followed pointer click, all 24 CSS indicator checks reached focus assertion; keyboard-modality recovery dd030bc7 / 49226672866 running | Inspect keyboard recovery result and screenshots before integrating canonical CSS and verifying real current-state semantics. |
+| H05 | Подтверждён | 49226672866 success; artifact 16723785360 SHA256 91df07353b40cfac258732638876bd0a5acaffd02869c54a7cab0317a1d00838 verified; 96 identity and 24 actual navigation contexts pass, all actual current after click location, single underline, keyboard 2px solid focus; 24 header screenshots visually reviewed; exact tested CSS and six page SRI links integrated in this commit, generated CSS blob 4192b67f386f2aaa0a16483e4cf2047366339ea7 | Final full regression at release head; no brand redesign. |
 | I01 | Частично | 49190286169; 49197783349 | Полный диапазон размеров и landscape. |
 | I02 | Частично | 49199978923 mobile pilot запущен | Новый hero и 3D crop, CTA и poster. |
 | I03 | Частично | ef569812; responsive 384/896 | Бюджет декодирования всех новых сцен. |

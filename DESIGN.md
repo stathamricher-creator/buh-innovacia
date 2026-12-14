@@ -1,5 +1,5 @@
 # Бухинновации — Optical Intelligence 3.0
-Project-specific design contract (14.12.2026), governing home, service and legal pages. Working hero direction is subject to final comparative visual acceptance; no publication is authorized by this file.
+Project-specific design contract (14.12.2026), governing home, service and legal pages. Selected art direction: studio-derived anchored optical instrument (A04/A05 accepted). Final hero motion and visual superiority remain subject to comparative acceptance; no publication is authorized by this file.
 
 ## Intent
 A serious, premium financial service that makes accounting transparent. One recognizable instrument turns documents into a reliable report. The home page alternates meaningful financial demonstrations with calm reading and action zones. Services have distinct optical objects; legal pages remain plain and legible. Use real business copy and the supplied logo only. No fictional trust metrics, logos, case studies, client identities or prices.
@@ -18,3 +18,6 @@ Original UI/UX Pro Max dc798091282c826f85948d65968ac75492e62b9d: 49201200686 ini
 
 ## Evidence and gate
 See docs/optical-lab/instrument-design-contract.md, verified-implementation-contracts.md, evidence matrix and actual CI. Existing 2.0 baseline db3ac17f; integrated foundation ef569812. Verify exact final head, full browser matrix, optical contrast, motion, all original skill audits and paired performance. All 104 requirements must have documented actual acceptance before merge. PR #22 remains draft; no partial publish.
+
+## Selected composition — A04/A05
+The authenticated composition lab and actual-page static comparison are reviewed in `docs/optical-lab/composition-decision.md`. Choose the studio-derived instrument with a restrained document alignment movement, not the floating orbit or a repeat of the old stack. The current native prototype needs a taller ascending hierarchy and more expressive framing in desktop before replacement of the 19-layer Canvas. Selected direction is not approval of the current render as a production hero.
