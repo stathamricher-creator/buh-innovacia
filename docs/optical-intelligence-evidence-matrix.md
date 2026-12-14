@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 36 подтверждены; 62 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 37 подтверждены; 61 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | B06 | Подтверждён | 49202063945 actual aluminium coupon: metallic .96/roughness .31, anisotropy/tangent; broad satin highlights both physical backgrounds; SHA verified | Apply approved material and inspect final scenes. |
 | B07 | Подтверждён | b77be71e; native audit 16712192997: шесть одинаковых area lights в 7 .blend, документированы координаты, размеры, мощность и цвет | Контроль финальной визуальной композиции отдельно. |
 | B08 | Подтверждён | b77be71e; 7 native scenes: Cycles, transparent RGBA, AgX/exposure -.72, orthographic camera, 160/192 samples | Повторить контроль при изменении финальной геометрии. |
-| B09 | Частично | Native .blend, metadata, alpha и два фона в CI | Постоянное хранение финальных источников и карточки материалов. |
+| B09 | Подтверждён | 49230957435 artifact 16726098508 verified; 49234293775 success, permanent 8699f5da docs/optical-native/v5/materials/ holds all 11 exact native outputs including three .blend, three 1920×1440 PNG, light/dark/alpha WebP, settings and validation; manifest/provenance SHA and real cache restore pass. Material card physical-material-v5-acceptance.md, both physical backgrounds and alpha edges visually reviewed; alpha bounds [177,57,1742,1330]. | Future material revisions repeat native render/card/alpha review; final scene acceptance separate. |
 | C01 | Подтверждён | 49201533865 artifacts 16713400873/16713790025 SHA verified; actual light/dark images show documents, dominant ascending analysis plate and anchored clear check | Final visual superiority and browser integration separately C05/C07–C10. |
 | C02 | Подтверждён | 1006786e authored independent camera/blocking; corrected 1600² renders 49201533865, evaluated bounds and studio audit 49202248884 native success | Final camera and material change require regression review. |
 | C03 | Частично | Native v5 49230957435 desktop/mobile jobs success, four actual material roles applied, 1600²/192 samples, SHA-verified artifacts 16725202120 and 16725303879; both themes viewed, taller columns and material depth. Report title partly occluded by bars. 59d08eaf / 49232765855 corrects title on saved native sources, no redundant material render. | Inspect corrected native results and compare in actual page context before visual closure. |
