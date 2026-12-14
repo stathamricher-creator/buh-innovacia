@@ -43,6 +43,14 @@ try:
         if width==320:
          page.locator('#menu').click();assert page.locator('#menu').get_attribute('aria-expanded')=='true'
          page.keyboard.press('Escape')
+        # Legacy atlas replacement used to erase native compact art after
+        # IntersectionObserver/decode. Verify the actual vector children
+        # after service selection and two frames, not just outer geometry.
+        page.locator('#workflowSelect').scroll_into_view_if_needed()
+        page.wait_for_timeout(700)
+        native=page.evaluate("""()=>[...document.querySelectorAll('#workflowSelect svg.oi-micro')].map(e=>({key:e.dataset.oiIcon,rects:e.querySelectorAll('rect').length,paths:e.querySelectorAll('path').length,images:e.querySelectorAll('image').length,fill:getComputedStyle(e.querySelector('rect')).fill,opacity:getComputedStyle(e).opacity}))""")
+        assert len(native)==5 and all(i['rects']>=3 and i['paths']>=1 and i['images']==0 and i['fill'] not in ('none','rgba(0, 0, 0, 0)') and float(i['opacity'])>0 for i in native),native
+        data['native_glyphs_after_interaction']=native
         # Save viewport and icon screenshot AFTER separating runtime security
         # messages from browser screenshot implementation side effects.
        assert not errors,errors
