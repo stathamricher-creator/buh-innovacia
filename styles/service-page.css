@@ -497,3 +497,27 @@
 @media print{
  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{content-visibility:visible;contain-intrinsic-block-size:none}
 }
+
+/* Separate invariant artwork from theme-dependent material paint.
+   Retain the original drop-shadow on art; promote only the visible scene.
+   Ambient contact uses a static radial gradient rather than a large dynamic
+   box-shadow blur. Existing bevel, rim and fill remain unchanged. */
+@media screen and (forced-colors:none){
+ .service-page .oi-motion-wrap .oi-motion-art{
+  transform:translateZ(0);backface-visibility:hidden;
+ }
+ .service-page .object-stage{
+  box-shadow:var(--oi-bevel);
+ }
+ .service-page .object-stage::after{
+  content:"";display:block;position:absolute;inset:auto 3% -5%;height:13%;
+  border:0;border-radius:50%;transform:none;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 35%,#18396d26 0%,#18396d0d 47%,transparent 73%);
+ }
+ [data-theme=dark] .service-page .object-stage::after{
+  background:radial-gradient(ellipse at 50% 35%,#0007 0%,#0002 47%,transparent 73%);
+ }
+}
+@media screen and (forced-colors:active){
+ .service-page .oi-motion-wrap .oi-motion-art{transform:none;backface-visibility:visible}
+}

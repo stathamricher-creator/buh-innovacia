@@ -82,7 +82,8 @@
       sections.forEach((section,i)=>{
         section.removeAttribute('data-oi-measure');
         // HR desktop steps exhibited a 36px late geometry delta. Preserve native layout there.
-        const mismatch=section.id==='service-steps'&&document.body.dataset.profile==='hr'&&innerWidth>900;
+        const profile=document.body.dataset.profile;
+        const mismatch=innerWidth>900&&((section.id==='service-steps'&&profile==='hr')||(section.id==='service-cases'&&profile==='reg'));
         const safe=!mismatch&&Math.abs(original[i]-contained[i].height)<=2&&contained[i].content>1;
         section.dataset.oiLayoutChecked=safe?'deferred':'native';
         if(!safe)return;

@@ -14,6 +14,11 @@ variants={
  'no-optical-paint':'.service-page *, .service-page *::before,.service-page *::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
  'no-hero-image':'.service-page .oi-motion-wrap{visibility:hidden!important}',
  'no-transitions':'.service-page *, .service-page *::before,.service-page *::after{transition:none!important}',
+ 'art-filter-only':'.service-page .oi-motion-art{filter:none!important}',
+ 'box-shadows-only':'.service-page *, .service-page *::before,.service-page *::after{box-shadow:none!important}',
+ 'stage-shadow-only':'.service-page .object-stage{box-shadow:none!important}',
+ 'header-shadow-only':'.service-page .topbar,.service-page .topbar *,.service-page .topbar::before{box-shadow:none!important;filter:none!important}',
+ 'static-shadow-tokens':'.service-page{--oi-bevel:inset 0 2px 1px #ffffff66,inset 0 -3px 4px #203c6026;--oi-contact:0 6px 12px -8px #18396d69;--oi-stage-contact:0 18px 34px -25px #18396d80}',
 }
 rows=[]
 probe="""()=>{window.__profile=null;document.addEventListener('click',function cb(e){if(!e.target.closest('#theme'))return;document.removeEventListener('click',cb,true);const start=performance.now(),before=document.documentElement.dataset.theme;requestAnimationFrame(()=>{const first=performance.now()-start;requestAnimationFrame(()=>{window.__profile={first,second:performance.now()-start,before,after:document.documentElement.dataset.theme}})})},true)}"""
@@ -41,4 +46,4 @@ out=Path('optical31-theme-profile');out.mkdir(exist_ok=True)
 groups=[{'width':w,'variant':v,'median_first':statistics.median(r['first'] for r in rows if r['width']==w and r['variant']==v),'median_second':statistics.median(r['second'] for r in rows if r['width']==w and r['variant']==v)} for w in (390,1440) for v in variants]
 (out/'report.json').write_text(json.dumps({'diagnostic_only':True,'target':target,'groups':groups,'rows':rows},indent=2))
 print(json.dumps(groups))
-assert len(rows)==30
+assert len(rows)==2*3*len(variants)
