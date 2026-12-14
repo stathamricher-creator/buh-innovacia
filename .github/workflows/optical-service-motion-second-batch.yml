@@ -18,7 +18,19 @@ jobs:
         run: |
           bash scripts/install-render-blender.sh
           cd "$RUNNER_TEMP/blender-install"
-          grep -E '[[:space:]]\*?blender-4.3.2-linux-x64.tar.xz
+          grep -E '[[:space:]]\*?blender-4.3.2-linux-x64.tar.xz$' checksums > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-blender-4-3-2
+          path: |
+            ${{ runner.temp }}/blender-install/blender-4.3.2-linux-x64.tar.xz
+            ${{ runner.temp }}/blender-install/SHA256SUMS
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+  frames:
+    needs: blender
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
