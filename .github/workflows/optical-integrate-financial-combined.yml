@@ -1,0 +1,109 @@
+name: Optical integrate combined lens and route
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-financial-combined.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact combined acceptance patch and reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49255646114" | jq -e '.head_sha=="8bb81a6dfd70390e28d1d052f4e39aca9f069850" and .conclusion=="success" and .head_branch=="design/optical-intelligence"'
+          mkdir evidence
+          for row in '16736361365 c527c98265def383355b99297c7c562a254a002fd58bad1d7e2ef321f4f10b36' '16736106069 499094bbfc9776e70d02866cb98be2ea6a554b53d4c5fe83d509659995b34a09'; do
+            read -r id digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" '.digest==$d and .expired==false and .workflow_run.id==49255646114 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            for section in route lens; do
+              unzip -p "$RUNNER_TEMP/$id.zip" "$section/report.json" > "evidence/$id-$section.json"
+            done
+            unzip -p "$RUNNER_TEMP/$id.zip" candidate.patch > "$RUNNER_TEMP/$id.patch"
+            echo "05f920d56f81585166f70b60bb690b6909c7c31baaad752dc51b6f0639af3782  $RUNNER_TEMP/$id.patch" | sha256sum --check --strict
+          done
+          python3 - <<'PY'
+          import json,pathlib
+          for i,engine in [(16736361365,'chromium'),(16736106069,'webkit')]:
+              for section in ('route','lens'):
+                  d=json.loads(pathlib.Path(f'evidence/{i}-{section}.json').read_text())
+                  assert d['engine']==engine and len(d['results'])==18 and not d['failures']
+                  expected={f'{engine}-{w}-{t}-{m}-js{js}' for w in (320,390,1440) for t in ('light','dark') for m,js in [('reduce',True),('no-preference',True),('reduce',False)]}
+                  assert {r['key'] for r in d['results']}==expected
+                  for r in d['results']:
+                      if section=='route':
+                          assert [s['stage'] for s in r['records']]==['request','documents','analysis','decision','support']
+                          assert all(c['ratio']>=4.5 for c in r['rail_contrast'])
+                      else:
+                          assert len(r['facts'])==6 and r['control']['height']>=44 and r['art']['alt']==''
+          PY
+          git apply --check "$RUNNER_TEMP/16736361365.patch"
+          git apply "$RUNNER_TEMP/16736361365.patch"
+          git add -N media/oi3-finance-lens.webp media/oi3-finance-route.webp
+          python3 - <<'PY'
+          import subprocess
+          expected={'buhgalterskoe-obsluzhivanie.html','docs/optical-lab/release-candidate-assets.json','index.html','kadrovoe-obsluzhivanie.html','main.css','media/oi3-finance-lens.webp','media/oi3-finance-route.webp','registraciya-ooo-ip.html','scripts/refresh-assets.mjs','server.mjs','styles/main.css','test/optical-native-lineage.py','theme.js','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html'}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+      - name: Canonical builds, native lineage, security and deployment
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          OUT=evidence/lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Record acceptance and integrate only on unchanged branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import collections,re,os
+          from pathlib import Path
+          m=Path('docs/optical-intelligence-evidence-matrix.md');p=Path('docs/optical-intelligence-master-plan.md')
+          s=m.read_text();t=p.read_text()
+          rows={
+           'E03':'| E03 | Подтверждён | 49255646114 both engines 18/18 lens contexts; exact native 480px alpha-ring q94 (20632 bytes), central live DOM text and accessible native details, real touch/keyboard/no-JS; original financial facts unchanged. Duplicate indicator fixed, both-theme actual mobile/desktop screenshots reviewed. Exact authenticated combined patch integrated after canonical/security/native lineage/deployment checks. | Native optical still plus semantic disclosure, not full cinematic motion; E06/E07 final cross-scene checks separate. |',
+           'E04':'| E04 | Подтверждён | 49255646114 both engines 18/18 route contexts, all five actual anchor activations, 180 observations, current step only one state owner; native anchor behavior without JS, reduced motion and keyboard/touch. Dark-stage rail has resolved text contrast at least 12.08:1 in measured initial states. Both-theme screenshots reviewed after contrast and capture correction. Exact authenticated combined patch integrated after canonical/security/native lineage/deployment checks. | Full site final navigation/contrast and physical device regression remain separate. |'
+          }
+          for id,row in rows.items():
+              s,n=re.subn(r'^\| '+id+r' \| Частично \|.*$',lambda _:row,s,flags=re.M);assert n==1,id
+              t,n=re.subn(r'^- \[ \] '+id+r'\.', '- [x] '+id+'.',t,flags=re.M);assert n==1,id
+          counts=collections.Counter(re.findall(r'^\| [A-Z]\d\d \| (Подтверждён|Частично|Открыт) \|',s,re.M))
+          assert sum(counts.values())==104,counts
+          c=f"{counts['Подтверждён']} подтверждены; {counts['Частично']} частично; {counts['Открыт']} открыты"
+          s,n=re.subn(r'\d+ подтверждены; \d+ частично; \d+ открыты',c,s,count=1);assert n==1
+          m.write_text(s)
+          t=t.rstrip()+'\n\n- 14.12.2026 — E03/E04 combined package 49255646114 both browsers success: 36 lens + 36 route scenarios, 180 actual route activations. SHA-verified archives 16736361365/16736106069, identical patch 05f920d56f81585166f70b60bb690b6909c7c31baaad752dc51b6f0639af3782. All 16 full matrix screenshots reviewed; single disclosure marker, visible high-contrast rail and five distinct semantic stages. Contrast minimum 12.089 in measured initial rail states, not full WCAG certification. Integrated by '+os.environ['GITHUB_RUN_ID']+' after canonical and deployment checks. Matrix '+c+'; E06/E07 require separate full cross-scene data/state acceptance; main HOLD.\n'
+          p.write_text(t)
+          PY
+          git add -- buhgalterskoe-obsluzhivanie.html docs/optical-lab/release-candidate-assets.json index.html kadrovoe-obsluzhivanie.html main.css media/oi3-finance-lens.webp media/oi3-finance-route.webp registraciya-ooo-ip.html scripts/refresh-assets.mjs server.mjs styles/main.css test/optical-native-lineage.py theme.js upravlencheskiy-uchet.html vosstanovlenie-ucheta.html docs/optical-intelligence-evidence-matrix.md docs/optical-intelligence-master-plan.md
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept E03 E04: integrate tested lens and five-stage route"
+          git push origin HEAD:refs/heads/design/optical-intelligence
