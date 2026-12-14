@@ -1,0 +1,9 @@
+# Optical 3.1 — release handoff
+
+14.12.2026: resumed from the other project conversation, not from stale 3.0 automation. Current public main remains efda95725162461bb067b8c1c62b9e8f57c0fd59; 3.1 source head 099cb9303255d65dba1a8fa33d109326d0415d30 includes the integrated five service scenes, interactive Hero mode, financial animation and generated fingerprints. Prior hero run 49309483061 succeeded; this is not evidence that the combined newer head passes. Keep published 3.0 intact.
+
+This read-only release workflow validates exact combined head: original canonical, security, native lineage, media bytes, Docker deployment, two browser engines, all five service playback matrices, Hero and financial interactions. Independently compare actual theme feedback with exact 2.0 and published 3.0, three repetitions per browser/width/theme/target, preserve 200 ms absolute and previous relative allowance. No screenshot during timed measurements. No main writes or release claims from this workflow.
+
+Known outstanding gate: service theme latency. Older design branch recovery V2 run 49301827201 failed all four jobs despite no playback failures (desktop candidate 217–230 ms in WebKit, one mobile 205 ms). Its results are diagnostic, not acceptance of 3.1. Do not copy its experimental patch into current 3.1 without evidence. Current 3.1 service chapter also requires responsive seam review. Physical iPhone, manual screen reader, field INP and actual working-domain deployment remain unverified.
+
+Next: inspect exact-head results and screenshot artifacts, fix only failing runtime/gates, re-run on final head. Reconcile outstanding 104-point evidence, do not erase earlier failures. Create separate release PR only after applicable gates, preserve rollback main SHA and confirm live fingerprint after merge. No claim of full release from these changes.
