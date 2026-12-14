@@ -22,11 +22,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p sources
-          gh run watch 49199978923 --exit-status --interval 20
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49199978923/artifacts" > sources/hero-metadata.json
+          gh run watch 49201533865 --exit-status --interval 20
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49201533865/artifacts" > sources/hero-metadata.json
           for target in desktop mobile; do
             name="optical-hero-instrument-$target"
-            id=$(jq -er --arg name "$name" '.artifacts[] | select(.name==$name and .expired==false and .workflow_run.id==49199978923 and .workflow_run.head_sha=="658b1b45494f5d06574bcd50c27cb7e738e73f80" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id) | .id' sources/hero-metadata.json)
+            id=$(jq -er --arg name "$name" '.artifacts[] | select(.name==$name and .expired==false and .workflow_run.id==49201533865 and .workflow_run.head_sha=="1006786e2c439436d25ee10cd15dd06bb6819474" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id) | .id' sources/hero-metadata.json)
             digest=$(jq -er --arg name "$name" '.artifacts[] | select(.name==$name) | .digest | sub("^sha256:";"")' sources/hero-metadata.json)
             test -n "$digest"
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "sources/$target.zip"
