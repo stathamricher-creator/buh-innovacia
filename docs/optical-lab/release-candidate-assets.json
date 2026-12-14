@@ -1,0 +1,125 @@
+{
+  "status": "STAGING ONLY; hero retains 2.0 animation pending matching refined motion; five service native stills and reviewed CSS integrated",
+  "assets": [
+    {
+      "file": "oi3-acc-384.webp",
+      "bytes": 22584,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "7fa3f7c88011ae3b27390e6f6b94f476ce0ec4c365dc8301001552349a2631a7",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-acc-896.webp",
+      "bytes": 67402,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "25309b9ddd46f65b1417b4f4968c8bb38f5d5a38d75a27b9fbe08ac35bad6e9a",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-hr-384.webp",
+      "bytes": 18462,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "59b7927aed6f16bdbe09e256ae109c48bacc18bc327c43635d3caaaee61fc0e1",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-hr-896.webp",
+      "bytes": 51054,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "eb510e4428bd14458edf6819b3f5883b17572d72456e57301b4d3de84a76dc0d",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-management-384.webp",
+      "bytes": 21788,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "cf44c8f10f395f4e79dee96079b6c62349dabeec6e1e07f3a25a3978e5eb9d79",
+      "source": "management"
+    },
+    {
+      "file": "oi3-management-896.webp",
+      "bytes": 66852,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "cc7a57789b236487f63361b1a0225948d559cb09e83c18ecbf8a96556d5718f2",
+      "source": "management"
+    },
+    {
+      "file": "oi3-restore-384.webp",
+      "bytes": 19970,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "ddcc5520a9f507953cd635e5a33c9366f774ca9cd861005981d721ce64674eed",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-restore-896.webp",
+      "bytes": 55166,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "2309690bdd600f18f250ea51f4185de32bd8bf5722ec70f9b422bbe116bbe351",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-reg-384.webp",
+      "bytes": 20958,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "dc88b82f1afc7d7c277765cbafa652182eae95e3bc66a00df1e029300b4e98d1",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-reg-896.webp",
+      "bytes": 58770,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "347304a2d45844159f136328b30a4756758069916abac7cd2a4e54a55ce18900",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-hero-640.webp",
+      "bytes": 48716,
+      "dimensions": [
+        640,
+        640
+      ],
+      "sha256": "b72a307ce03e12ed7902aca099fb2bb425e5f53d82b2ff0b05407a2d36796757",
+      "source": "refined-hero"
+    },
+    {
+      "file": "oi3-hero-1200.webp",
+      "bytes": 106546,
+      "dimensions": [
+        1200,
+        1200
+      ],
+      "sha256": "f6c9bbec907497bc4f9b2c24ef1d2cce00735ebe7f98461ca18e5e960270d521",
+      "source": "refined-hero"
+    }
+  ]
+}
