@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" data-type="service"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Optical Intelligence — лаборатория оптики</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<style>
+:root{
+ --oi-reading:#f7fbff;--oi-text:#102644;--oi-muted:#405674;--oi-edge:#7896b8;--oi-focus:#0754bf;
+ --oi-key:#fff;--oi-rim:#d1e5fb;--oi-under:#7695b54d;--oi-contact:0 12px 30px -20px #163a7470;
+ --oi-command:linear-gradient(155deg,#fff,#e5f0ff);--oi-accent:#154c9e;--oi-on-accent:#fff;
+ --oi-display:#f5faffed;--oi-document:#fff;--oi-ambient:#dcecff;--oi-bg:#edf3fa;
+ --oi-filter:blur(12px) saturate(125%);--oi-press:120ms;--oi-ease:cubic-bezier(.2,.8,.2,1);
+}
+@media(prefers-color-scheme:dark){:root{
+ color-scheme:dark;--oi-reading:#132744;--oi-text:#f2f7ff;--oi-muted:#c6d6ee;--oi-edge:#7899bf;--oi-focus:#a9d8ff;
+ --oi-key:#b6d5f580;--oi-rim:#6585b8;--oi-under:#0009;--oi-contact:0 12px 30px -18px #000b;
+ --oi-command:linear-gradient(155deg,#29466e,#1b3355);--oi-accent:#b9d9ff;--oi-on-accent:#112744;
+ --oi-display:#15294bea;--oi-document:#172c48;--oi-ambient:#243f69;--oi-bg:#081229;
+}}
+*{box-sizing:border-box}body{margin:0;background:var(--oi-bg);color:var(--oi-text);font:440 16px/1.6 var(--sans,Arial,sans-serif)}
+main{max-width:1280px;padding:clamp(20px,5vw,64px);margin:auto}h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.04em;font-weight:640}h2{font-size:clamp(22px,3vw,34px);line-height:1.18;letter-spacing:-.025em;font-weight:615}header p,.intro,.muted{color:var(--oi-muted)}header p{max-width:65ch;margin-top:16px}
+fieldset{min-width:0;margin:32px 0;padding:16px;border:1px solid var(--oi-edge);border-radius:16px}legend{font-weight:550;padding:0 8px}.switches{display:flex;flex-wrap:wrap;gap:8px}.switches label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--oi-edge);border-radius:12px;background:var(--oi-reading);cursor:pointer}input{accent-color:var(--oi-accent)}
+:where(button,input,summary,a):focus-visible{outline:3px solid var(--oi-focus);outline-offset:3px}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px);align-items:start}
+.sample{min-width:0;display:grid;gap:16px}.surface{position:relative;isolation:isolate;border:1px solid var(--oi-edge);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:inset 0 1px 0 var(--oi-key),inset 0 -2px 3px var(--oi-under),var(--oi-contact);min-width:0}
+.command{background:var(--oi-reading);display:flex;flex-wrap:wrap;gap:12px}
+button,.action{font:550 16px/1.25 var(--sans,Arial,sans-serif);min-height:48px;min-width:44px;max-width:100%;padding:12px 18px;border:1px solid var(--oi-edge);border-radius:14px;color:var(--oi-text);background:var(--oi-command);box-shadow:inset 0 1px 0 var(--oi-key),inset 0 -2px 2px var(--oi-under);cursor:pointer;transition:transform var(--oi-press) var(--oi-ease);overflow-wrap:anywhere}
+button:active{transform:translateY(1px)}button[disabled]{opacity:.64;cursor:not-allowed}button.primary{background:var(--oi-accent);color:var(--oi-on-accent);border-color:var(--oi-accent)}button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--oi-rim)}
+.display{min-height:260px;overflow:hidden;background:var(--oi-ambient);display:flex;align-items:center;justify-content:center}
+.optics{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.optics .distorted{filter:url(#edge-refraction)}.display-read{width:100%;max-width:340px;padding:22px;border:1px solid var(--oi-edge);border-radius:18px;background:var(--oi-reading);box-shadow:var(--oi-contact);color:var(--oi-text)}
+.display-read strong{font-size:clamp(25px,4vw,36px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.display-read p{color:var(--oi-muted)}.mini-chart{display:flex;gap:9px;align-items:end;height:72px;margin-top:14px}.mini-chart span{flex:1;background:var(--oi-accent);border-radius:4px 4px 0 0;height:var(--h)}
+.document{background:var(--oi-document);color:var(--oi-text);border-radius:14px;box-shadow:0 5px 0 -2px var(--oi-rim),0 10px 0 -5px var(--oi-edge),var(--oi-contact)}.document dl{margin:16px 0 0;font-variant-numeric:tabular-nums}.document dl div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--oi-edge)}dd{margin:0;font-weight:550}
+.ambient{overflow:hidden;background:var(--oi-reading);min-height:230px}.ambient::before,.ambient::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:180px;height:180px;border:1px solid var(--oi-edge);border-radius:44px;transform:rotate(-25deg);background:linear-gradient(140deg,var(--oi-key),var(--oi-ambient));box-shadow:inset 0 2px 2px var(--oi-key),var(--oi-contact)}.ambient::before{right:-70px;bottom:-75px}.ambient::after{right:-100px;bottom:-30px;opacity:.5}.ambient p{max-width:30ch;margin-top:10px}
+main:has(#mode-backdrop:checked) .optics .distorted{filter:none}
+main:has(#mode-backdrop:checked) .display-read{background:var(--oi-display);-webkit-backdrop-filter:var(--oi-filter);backdrop-filter:var(--oi-filter)}
+main:has(#mode-solid:checked) .optics .distorted{filter:none}
+main:has(#mode-solid:checked) .display-read{background:var(--oi-reading);-webkit-backdrop-filter:none;backdrop-filter:none}
+main:has(#mode-solid:checked) .ambient::before,main:has(#mode-solid:checked) .ambient::after{display:none}
+@media(prefers-reduced-transparency:reduce){.optics .distorted{filter:none!important}.display-read{background:var(--oi-reading)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.ambient::before,.ambient::after{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+@media(forced-colors:active){.surface,.display-read,button,.switches label{border:1px solid ButtonText;box-shadow:none;background:Canvas;color:CanvasText}.optics,.ambient::before,.ambient::after{display:none}.display-read{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.mini-chart span{background:CanvasText}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><main><header><h1>Оптика, которая<br>сохраняет ясность</h1><p>Экспериментальная лаборатория четырёх материалов интерфейса. Оптическая деформация отделена от плоскости чтения. Не является опубликованным сайтом или утверждённой дизайн-системой.</p></header>
+<fieldset><legend>Сравнение технологии</legend><div class="switches"><label><input id="mode-edge" name="optics" type="radio" checked>Преломление грани</label><label><input id="mode-backdrop" name="optics" type="radio">Backdrop blur</label><label><input id="mode-solid" name="optics" type="radio">Непрозрачный режим</label></div></fieldset>
+<div class="stage">
+<section class="sample"><h2>01 / Command Glass</h2><p class="intro">Контактная грань, отдельная зона касания.</p><div class="surface command"><button class="primary" type="button">Подобрать услугу</button><button type="button">Подробнее</button><button type="button" disabled>Недоступно</button></div></section>
+<section class="sample"><h2>02 / Display Glass</h2><p class="intro">Локальная оптика вокруг контрастных данных.</p><div class="surface display">
+<svg class="optics" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="glass-ribbon"><stop stop-color="#88b4ed"/><stop offset=".5" stop-color="#e4f0ff"/><stop offset="1" stop-color="#3d6ba9"/></linearGradient><filter id="edge-refraction" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".025 .045" numOctaves="1" seed="12" result="edgeNoise"/><feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<g class="distorted" fill="none" stroke="url(#glass-ribbon)"><path d="M-50 160 Q140 -60 270 110 T480 120" stroke-width="36"/><path d="M-80 215 Q130 -5 280 160 T500 170" stroke-width="8"/><path d="M-20 240 Q155 55 310 210 T530 220" stroke-width="2"/></g></svg>
+<div class="display-read"><p>Демонстрационные данные</p><strong>120 000 ₽</strong><div class="mini-chart" aria-hidden="true"><span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:72%"></span><span style="--h:95%"></span></div><p>Иллюстрация структуры отчёта, не реальные показатели.</p></div></div></section>
+<section class="sample"><h2>03 / Document Glass</h2><p class="intro">Матовая плоскость и реальная толщина листа.</p><div class="surface document"><h3>Пример сводки</h3><dl><div><dt>Поступления</dt><dd>120 000 ₽</dd></div><div><dt>Расходы</dt><dd>80 000 ₽</dd></div><div><dt>Разница</dt><dd>40 000 ₽</dd></div></dl><p class="muted">Условный пример, не финансовый прогноз.</p></div></section>
+<section class="sample"><h2>04 / Ambient Glass</h2><p class="intro">Редкая декоративная оптика, без перекрытия контролов.</p><div class="surface ambient"><h3>Спокойный интерфейс</h3><p>Фоновая глубина не мешает чтению и не требует непрерывного движения.</p></div></section>
+</div></main></body></html>
