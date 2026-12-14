@@ -1,0 +1,44 @@
+name: Optical v5.1 corrected hero in actual page context
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v51-context.yml','test/optical-v51-context.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate exact corrected native images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for row in 'desktop 16726766283 0b96d06f9c859cdcfbbea4b001b1f996d7749bab3539fba27ef545557a586404' 'mobile 16725794939 81d753adc850950fbdd58a0ea3bd2a9ade1ad3421db9f63f894835ed797f50d3'; do
+            read -r target id digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --arg n "optical-hero-v51-$target" '.name==$n and .digest==$d and .expired==false and .workflow_run.id==49232765855 and .workflow_run.head_sha=="59d08eafe322468f8f83e378022fe7eab43a0db1" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$target.zip"
+            echo "$digest  $RUNNER_TEMP/$target.zip" | sha256sum --check --strict
+          done
+      - name: Install pinned browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Compare old poster and corrected native composition with identical page copy
+        run: |
+          V51_DESKTOP="$RUNNER_TEMP/desktop.zip" V51_MOBILE="$RUNNER_TEMP/mobile.zip" "$RUNNER_TEMP/qa/bin/python" test/optical-v51-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v51-context-review
+          path: .optical-v51-context/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
