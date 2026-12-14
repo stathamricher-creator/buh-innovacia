@@ -17,6 +17,7 @@ function startLegacyHero() {
   const initial={spread:.82,turn:-.12,chart:.34,seal:0,light:0};
   const settled={spread:0,turn:0,chart:1,seal:1,light:0};
   const state={...initial};
+  const camera={x:0,y:0};
   let materials;
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   function rect(c,x,y,w,h,r,fill){
@@ -147,10 +148,12 @@ function startLegacyHero() {
   // Match the approved Kinetic Ledger geometry and 19-sheet fan exactly.
   function sheetPose(i,spread,turn){
     const u=i/(COUNT-1);
-    const angle=-.58+turn+(1-u)*spread*2.85;
-    const c=Math.cos(angle),s=Math.sin(angle),tilt=.60-.045*spread;
-    return {x:400+Math.sin((u-.5)*5)*spread*50,
-      y:369+(9-i)*(7.8+9.4*spread),
+    const angle=-.58+turn+(1-u)*spread*2.85+camera.x*.085;
+    const c=Math.cos(angle),s=Math.sin(angle),tilt=.60-.045*spread+camera.y*.035;
+    // The pointer changes the projection of each real layer, not a flat image.
+    const depth=(u-.5)*2;
+    return {x:400+Math.sin((u-.5)*5)*spread*50+camera.x*depth*17,
+      y:369+(9-i)*(7.8+9.4*spread)+camera.y*depth*12,
       projection:{a:c,b:tilt*s,c:-s,d:tilt*c,ex:0,ey:7}};
   }
   function setSceneTransform(c,width,height){
@@ -183,7 +186,7 @@ function startLegacyHero() {
     stillLayer=null;stillKey='';
   }
   function paintCachedGeometry(s,dark){
-    const stationary=Math.abs(s.spread)<1e-6&&Math.abs(s.turn)<1e-6;
+    const stationary=Math.abs(s.spread)<1e-6&&Math.abs(s.turn)<1e-6&&camera.x===0&&camera.y===0;
     if(!stationary||canvas.width*canvas.height*4>5*1024*1024){
       paintGeometry(ctx,s,dark);return;
     }
@@ -206,7 +209,7 @@ function startLegacyHero() {
     if(!materials)return;
     const s=override||state;
     const dark=root.dataset.theme==='dark';
-    const key=[s.spread,s.turn,s.chart,s.seal,s.light].map(v=>v.toFixed(5)).join(':')+dark;
+    const key=[s.spread,s.turn,s.chart,s.seal,s.light,camera.x,camera.y].map(v=>v.toFixed(5)).join(':')+dark;
     if(!force&&key===lastFrame)return;
     lastFrame=key;
     setSceneTransform(ctx,canvas.width,canvas.height);
@@ -244,7 +247,8 @@ function startLegacyHero() {
   // if rebuilding at the new size is unavailable.
   scene.prepend(canvas);scene.classList.add('interactive');
   try{resize()}catch{/* Retain the first rendered frame. */}
-  let visible=false,paused=false,drag=null;
+  let visible=false,paused=false,drag=null,pageActive=true,cameraFrame=0;
+  let pendingCamera=null;
   const loop=gsap.timeline({paused:true,repeat:-1,onUpdate:()=>draw(),defaults:{ease:'power2.inOut'}})
     .to(state,{spread:1,turn:.09,chart:.34,duration:1.3})
     .to(state,{spread:0,turn:0,duration:2.15,ease:'power3.inOut'})
@@ -254,7 +258,9 @@ function startLegacyHero() {
     .to(state,{spread:initial.spread,turn:initial.turn,chart:initial.chart,seal:initial.seal,duration:2.2},'+=1.6');
   function sync(){
     const still=reduced.matches||dataSaver();
-    const run=!still&&!paused&&visible&&!document.hidden&&!drag?.active;
+    const run=!still&&!paused&&visible&&pageActive&&!document.hidden&&!drag?.active;
+    if(still){camera.x=0;camera.y=0;pendingCamera=null;}
+    scene.dataset.oiInteractiveState=still?'static':run?'playing':drag?.active?'scrubbing':'paused';
     loop.paused(!run);
     if(still)draw(settled);else if(visible&&!document.hidden)draw();
     button.hidden=still;
@@ -269,13 +275,34 @@ function startLegacyHero() {
   new ResizeObserver(scheduleResize).observe(scene);
   coarse.addEventListener('change',scheduleResize);
   button.onclick=()=>{paused=!paused;sync()};
+  button.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+  button.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||button.hidden)return;
+    e.preventDefault();paused=true;sync();
+    const step=e.key==='ArrowRight'?.6:-.6;
+    loop.time(gsap.utils.wrap(0,loop.duration(),loop.time()+step));
+  });
+  function updateCamera(x,y){
+    pendingCamera={x,y};if(cameraFrame)return;
+    cameraFrame=requestAnimationFrame(()=>{
+      cameraFrame=0;if(!pendingCamera)return;
+      const p=pendingCamera;pendingCamera=null;
+      if(!visible||!pageActive||document.hidden||reduced.matches||dataSaver()||drag)return;
+      camera.x=p.x;camera.y=p.y;draw();
+    });
+  }
   canvas.onpointerdown=e=>{
     if(button.hidden||!e.isPrimary||e.button!==0)return;
+    camera.x=0;camera.y=0;pendingCamera=null;
     drag={x:e.clientX,y:e.clientY,time:loop.time(),pointer:e.pointerId,active:e.pointerType==='mouse'};
     if(drag.active){try{canvas.setPointerCapture(e.pointerId)}catch{drag=null;return}sync()}
   };
   canvas.onpointermove=e=>{
-    if(!drag||drag.pointer!==e.pointerId)return;
+    if(!drag){
+      if(e.pointerType==='mouse'&&!paused){const b=canvas.getBoundingClientRect();if(b.width&&b.height)updateCamera(clamp((e.clientX-b.left)/b.width*2-1,-1,1),clamp((e.clientY-b.top)/b.height*2-1,-1,1));}
+      return;
+    }
+    if(drag.pointer!==e.pointerId)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!drag.active){
       if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
@@ -285,6 +312,7 @@ function startLegacyHero() {
     loop.time(gsap.utils.wrap(0,loop.duration(),drag.time+dx*loop.duration()/Math.max(1,canvas.clientWidth)));
   };
   function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;sync()}
+  canvas.onpointerleave=()=>{if(!drag)updateCamera(0,0)};
   canvas.onlostpointercapture=endDrag;
   canvas.onpointercancel=endDrag;
   canvas.onpointerup=endDrag;
@@ -292,18 +320,20 @@ function startLegacyHero() {
   reduced.addEventListener('change',sync);
   navigator.connection?.addEventListener?.('change',sync);
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-theme']});
-  window.addEventListener('pageshow',()=>{scheduleResize();sync()});
+  window.addEventListener('pagehide',()=>{pageActive=false;drag=null;pendingCamera=null;sync()});
+  window.addEventListener('pageshow',()=>{pageActive=true;scheduleResize();sync()});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
   sync();
+  return true;
 }
 
-// Candidate V8: a single native motion owner. Authored poster is always available.
+// Interactive ledger is primary; V8 physical art remains the static and motion fallback.
 (()=>{
  const scene=document.querySelector('[data-oi-native-hero]');
  if(!scene){startLegacyHero();return;}
  const stage=scene.querySelector('.oi-native-hero'),poster=stage.querySelector('img'),button=scene.querySelector('#replay');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let visible=false,played=false,active=null,token=0,timer=0,failed=false,ready=false,legacy=false;
+ let visible=false,played=false,active=null,token=0,timer=0,failed=false,ready=false,legacy=false,attemptedInteractive=false;
  const allowed=()=>!legacy&&ready&&visible&&!document.hidden&&!reduce.matches&&!document.documentElement.classList.contains('economy')&&navigator.connection?.saveData!==true;
  function stop(){
   if(legacy)return;
@@ -337,9 +367,19 @@ function startLegacyHero() {
    }},{once:true});
   stage.append(img);img.src=src;
  }
- function sync(){if(legacy)return;if(!allowed()){stop();return}if(!played)play()}
+ function sync(){
+  if(legacy)return;
+  if(!allowed()){stop();return}
+  if(!attemptedInteractive){
+   attemptedInteractive=true;
+   try{if(startLegacyHero()){
+    legacy=true;stage.hidden=true;stage.dataset.motionState='interactive';scene.dataset.oiHeroMode='interactive';return;
+   }}catch{/* Keep the authored V8 poster and fall back to its native motion. */}
+  }
+  if(!played)play();
+ }
  button.onclick=()=>{if(active&&stage.dataset.motionState==='playing'){stop();return}if(!allowed())return;stop();played=false;failed=false;play()};
- const release=async()=>{try{await poster.decode()}catch{return}requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;sync()}))};
+ const release=async()=>{try{await poster.decode()}catch{/* Canvas can still recover. */}requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;sync()}))};
  if(document.readyState==='complete')release();else window.addEventListener('load',release,{once:true});
  poster.addEventListener('load',sync);
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
