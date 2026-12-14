@@ -21,6 +21,11 @@ const assets = new Set([
   'media/oi3-acc-896.webp',
   'media/oi3-hr-384.webp',
   'media/oi3-hr-896.webp',
+  'media/oi3-management-384-q92.webp',
+  'media/oi3-management-384-poster.webp',
+  'media/oi3-management-640-q92.webp',
+  'media/oi3-management-896-q86.webp',
+  'media/oi3-management-896-poster.webp',
   'media/oi3-management-384.webp',
   'media/oi3-management-896.webp',
   'media/oi3-restore-384.webp',
@@ -110,7 +115,7 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });

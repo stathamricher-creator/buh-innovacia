@@ -49,7 +49,8 @@
         384
       ],
       "sha256": "cf44c8f10f395f4e79dee96079b6c62349dabeec6e1e07f3a25a3978e5eb9d79",
-      "source": "management"
+      "source": "management",
+      "retained_only": true
     },
     {
       "file": "oi3-management-896.webp",
@@ -59,7 +60,8 @@
         896
       ],
       "sha256": "cc7a57789b236487f63361b1a0225948d559cb09e83c18ecbf8a96556d5718f2",
-      "source": "management"
+      "source": "management",
+      "retained_only": true
     },
     {
       "file": "oi3-restore-384.webp",
@@ -260,6 +262,66 @@
       ],
       "sha256": "6e965e3c9320a4603e76ceaf39605d8b590d519ee8207d0c4e2868b06ae9b8a4",
       "source": "financial-v4-route"
+    },
+    {
+      "file": "oi3-management-384-q92.webp",
+      "bytes": 115944,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "99724c775af05b76a8b203aa2ea2a1632c5d7f45bad5023f161400367cc12e97",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-384-poster.webp",
+      "bytes": 13046,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "6841a66d9e61079bd8453323f5124df6eb205f90e0f8a95edd4a74eb42947c54",
+      "source": "management-motion-full",
+      "motion": false,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-640-q92.webp",
+      "bytes": 223264,
+      "dimensions": [
+        640,
+        640
+      ],
+      "sha256": "159bf8dd4140180e643c2102bad3b3d0e93dc555951b09fff69a0b7df5a5e8bd",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-896-q86.webp",
+      "bytes": 224998,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "18966bc2d5cdd7af8813a8946252b12b36a28daf70c1672460c3383c9c15b300",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 86
+    },
+    {
+      "file": "oi3-management-896-poster.webp",
+      "bytes": 34824,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "99af3a5c5f2c00475493d39d7a0b627d6367511812d636c4e0900badb31b3eb8",
+      "source": "management-motion-full",
+      "motion": false,
+      "quality": 92
     }
   ]
 }

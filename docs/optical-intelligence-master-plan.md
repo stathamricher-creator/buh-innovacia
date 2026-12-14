@@ -61,7 +61,7 @@
 Для каждого: эскиз → blocking → материал → кадр desktop/mobile → оптимизированный атлас → визуальная проверка → анимация → браузерные тесты. Единая камера, свет и визуальные пропорции; различимость без подписи, без копирования форм.
 - [ ] D01. Бухгалтерское обслуживание: стеклянная папка, упорядоченные листы, калькулятор; последовательная сборка документов.
 - [ ] D02. Кадровое обслуживание: досье, карточки сотрудников, статусы и отметки; выдвижение карточек без визуальной путаницы.
-- [ ] D03. Управленческий учёт: аналитическая плита с план-факт и объёмными столбцами; вырастание показателей из основания.
+- [x] D03. Управленческий учёт: аналитическая плита с план-факт и объёмными столбцами; вырастание показателей из основания.
 - [ ] D04. Восстановление учёта: несколько нарушенных слоёв собираются в единую структуру; понятный переход «до/после».
 - [ ] D05. Регистрация ИП/ООО: лист, подпись, печать; один точный момент подтверждения, без имитации реальных юридических документов.
 - [x] D06. Выработать единое семейство микроиконок, согласованное с крупными объектами; оптическая простота на 24/32/48 px.
@@ -342,3 +342,5 @@ E04 first full run 49248876185 failed both engines in JS-enabled contexts; hypot
 - 14.12.2026 — Owner approved integration-first split: ~70% integration, 20% targeted defect recovery, 10% additional validation; no scope growth and no quality waiver. All five service native sequences rendered (180/180 frames); restore/registration encoding reviews pending, hero 32/48 at latest confirmed check. Management 49263521512 Chromium reports repeated identical motion requests after reparenting a loaded img into picture. Fix candidate: retain poster picture unchanged; connected sibling in same grid cell before assigning src, reveal only on load, remove on reduced/offscreen, no duplicate request permitted; verify identical geometry within 2 CSS px and original motion pixel checks. No new render or lowered image quality. Main HOLD.
 
 - 14.12.2026 — management 49264158936 no duplicate motion request at previously failing playback gates, but poster vs moving image geometry differed by up to ~39 CSS px because legacy entrance animation and intrinsic grid sizing still affected the poster. Fix candidate: one explicit grid track, same authored poster and animated image size, separate class outside legacy service-object animation ownership, unchanged actual geometry gate <=2px. Capture-only WebKit CSP diagnostics recorded separately from live errors (no CSP weakening). All 228 native frames complete; final encoding reviews pending. Integration-first priority unchanged; main HOLD.
+
+- 14.12.2026 — management D03 accepted by 49265810715 after exact native archive/asset reproduction, canonical/security/Docker and integrated browser checks. Prior 56/56 contextual results 49264714652, both themes q86/q92 Retina settled visuals reviewed; exact source retained. No full hidden-tab or final performance pass. Main HOLD.

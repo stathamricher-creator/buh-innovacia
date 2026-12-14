@@ -23,6 +23,33 @@ prefix['financial-v4-route']='optical-financial-v4-route'
 pages=[p for p in ROOT.glob('*.html')]
 rows=[]
 for a in assets:
+    if a['source']=='management-motion-full':
+        source=source_by_name[a['source']]
+        with zipfile.ZipFile(vault/source['file']) as z:
+            v=json.loads(z.read('validation.json'));assert len(v['frames'])==36
+            frames=[]
+            for r in v['frames']:
+                raw=z.read(f"frame-{r['frame']:03d}.png");assert sha(raw)==r['sha256']
+                im=Image.open(io.BytesIO(raw));im.load();assert im.mode=='RGBA' and im.size==(896,896)
+                frames.append(im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS))
+            output=io.BytesIO()
+            if a['motion']:
+                durations=[round((f+1)*1000/24)-round(f*1000/24) for f in range(36)]
+                frames[0].save(output,format='WEBP',save_all=True,append_images=frames[1:],duration=durations,loop=1,quality=a['quality'],method=6,alpha_quality=100)
+            else:frames[-1].save(output,format='WEBP',quality=a['quality'],method=6,alpha_quality=100)
+        actual=(ROOT/'media'/a['file']).read_bytes()
+        assert output.getvalue()==actual and sha(actual)==a['sha256'] and len(actual)==a['bytes']<=240000
+        with Image.open(io.BytesIO(actual)) as im:
+            assert list(im.size)==a['dimensions']
+            if a['motion']:
+                duration=0
+                for i in range(im.n_frames):im.seek(i);im.load();duration+=im.info.get('duration',0)
+                assert duration==1500
+        assert './media/'+a['file']+'?v='+a['sha256'][:12] in (ROOT/'upravlencheskiy-uchet.html').read_text()
+        assert "'media/"+a['file']+"'" in (ROOT/'scripts/refresh-assets.mjs').read_text()
+        assert "'/media/"+a['file']+"'" in (ROOT/'server.mjs').read_text()
+        rows.append({**a,'archive':source['file'],'archive_sha256':source['digest'],'byte_reproduced':True})
+        continue
     source=source_by_name[prefix[a['source']]]
     with zipfile.ZipFile(vault/source['file']) as z:
         settings=json.loads(z.read('settings.json'))
@@ -45,7 +72,8 @@ for a in assets:
         text=p.read_text()
         found=re.findall(r'\./media/'+re.escape(a['file'])+r'(?:\?v=([0-9a-f]{12}))?',text)
         if found:assert all(v==ver for v in found),(p.name,a['file'],found);refs.append(p.name)
-    if a['source']!='refined-hero':assert refs,a['file']
+    if a.get('retained_only'):assert a['file'] in ('oi3-management-384.webp','oi3-management-896.webp') and not refs,a['file']
+    elif a['source']!='refined-hero':assert refs,a['file']
     assert "'media/"+a['file']+"'" in (ROOT/'scripts/refresh-assets.mjs').read_text()
     assert "'/media/"+a['file']+"'" in (ROOT/'server.mjs').read_text()
     rows.append({**a,'archive':source['file'],'archive_sha256':source['digest'],'render_run':source['run'],'render_head':source['head'],'original_png_sha256':sha(native),'original_blend_sha256':sha(blend),'cache_version':ver,'active_page_refs':refs,'byte_reproduced':True})
