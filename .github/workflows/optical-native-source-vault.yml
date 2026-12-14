@@ -2,7 +2,7 @@ name: Optical persistent native source vault
 on:
   push:
     branches: [design/optical-intelligence]
-    paths: ['.github/workflows/optical-native-source-vault.yml']
+    paths: ['.github/workflows/optical-native-source-vault.yml','scripts/archive-optical-native-sources.py','docs/optical-native/archive-inputs.json']
   workflow_dispatch:
 permissions:
   contents: write

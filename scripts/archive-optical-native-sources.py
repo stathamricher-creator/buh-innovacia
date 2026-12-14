@@ -10,10 +10,16 @@ root=Path('docs/optical-native/archives');root.mkdir(parents=True,exist_ok=True)
 records=json.loads(Path('docs/optical-native/archive-inputs.json').read_text())
 out=[]
 for x in records:
-    info=json.loads(subprocess.check_output(['gh','api',f"repos/{repo}/actions/artifacts/{x['id']}"]))
-    assert info['name']==x['name'] and info['digest']=='sha256:'+x['digest'] and not info['expired']
-    w=info['workflow_run'];assert w['id']==x['run'] and w['head_sha']==x['head'] and w['repository_id']==w['head_repository_id']
-    assert w['head_branch']=='design/optical-intelligence'
+    print('Authenticating',x['id'],x['name'],flush=True)
+    run=json.loads(subprocess.check_output(['gh','api',f"repos/{repo}/actions/runs/{x['run']}"]))
+    assert run['head_sha']==x['head'] and run['head_branch']=='design/optical-intelligence' and run['conclusion']=='success' and run['repository']['full_name']==repo and run['head_repository']['full_name']==repo,(x,run['head_sha'],run['conclusion'])
+    listing=json.loads(subprocess.check_output(['gh','api',f"repos/{repo}/actions/runs/{x['run']}/artifacts?per_page=100"]))
+    matches=[v for v in listing['artifacts'] if v['id']==x['id']]
+    assert len(matches)==1,(x,'missing or duplicate run artifact')
+    info=matches[0]
+    assert info['name']==x['name'] and info['digest']=='sha256:'+x['digest'] and not info['expired'],(x,info['name'],info['digest'],info['expired'])
+    w=info.get('workflow_run')
+    if w:assert w['id']==x['run'] and w['head_sha']==x['head'] and w['repository_id']==w['head_repository_id'] and w['head_branch']=='design/optical-intelligence',(x,w)
     dest=root/(x['key']+'.zip')
     if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest()!=x['digest']:
         with dest.open('wb') as f:subprocess.run(['gh','api',f"repos/{repo}/actions/artifacts/{x['id']}/zip"],stdout=f,check=True)
