@@ -1,0 +1,12 @@
+.home-page .hero-scene.oi-v8-candidate{isolation:isolate}
+.hero-scene .oi-native-hero{position:absolute;inset:0;display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr);place-items:center;isolation:isolate;pointer-events:none}
+.hero-scene .oi-native-hero:before{content:"";position:absolute;inset:4% 1% 7%;border-radius:50%;background:radial-gradient(ellipse at 50% 49%,#e0f3ff88 0%,#a5d6ff40 46%,#d4ebff6b 57%,transparent 73%);z-index:0}
+[data-theme=dark] .hero-scene .oi-native-hero:before{background:radial-gradient(ellipse at 50% 48%,#3066be50 0%,#19478440 42%,#5495e82c 58%,transparent 73%)}
+.hero-scene .oi-native-hero .oi-hero-art{grid-area:1/1;display:block;width:107%;height:107%;max-width:none;object-fit:contain;transform:translateY(-5%);position:relative;z-index:1}
+.hero-scene .oi-native-hero .oi-hero-moving{visibility:hidden}
+.hero-scene .oi-native-hero:is([data-motion-state=playing],[data-motion-state=settled]) .oi-hero-moving{visibility:visible}
+.hero-scene .oi-native-hero:is([data-motion-state=playing],[data-motion-state=settled]) .oi-hero-poster{visibility:hidden}
+.hero-scene .oi-aperture-ring{position:absolute;inset:4% 3% 6%;width:94%;height:90%;pointer-events:none;color:#3278d0;z-index:0}
+[data-theme=dark] .hero-scene .oi-aperture-ring{color:#8cbcf8}
+.oi-v8-candidate #replay{z-index:3}
+@media (max-width:480px){.hero-scene .oi-native-hero .oi-hero-art{width:100%;height:100%;transform:translateY(-2%)}}

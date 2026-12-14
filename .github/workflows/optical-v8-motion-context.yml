@@ -1,0 +1,52 @@
+name: Optical V8 complete cinematic actual-page comparison
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v8-motion-context.yml','test/optical-v8-motion-context.py','test/optical-v8-motion-controller.js','test/optical-v8-motion-controller.css']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: .published-baseline
+          persist-credentials: false
+      - name: Authenticate full native V8 render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740345140" | jq -e '.name=="optical-v8-full-cinematic-review" and .digest=="sha256:5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e" and .expired==false and .workflow_run.id==49258721691 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740345140/zip" > "$RUNNER_TEMP/v8.zip"
+          echo "5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e  $RUNNER_TEMP/v8.zip" | sha256sum --check --strict
+      - name: Install same browser and image tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Real moving V8, exact published baseline, reduced/no-JS and failure fallback
+        env:
+          ENGINE: ${{ matrix.engine }}
+          OUT: v8-motion-review
+        run: |
+          V8_ARCHIVE="$RUNNER_TEMP/v8.zip" BASELINE_ROOT="$PWD/.published-baseline" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-motion-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v8-motion-context-${{ matrix.engine }}
+          path: v8-motion-review/
+          retention-days: 7
+          if-no-files-found: warn
