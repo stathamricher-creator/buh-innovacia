@@ -23,6 +23,30 @@ prefix['financial-v4-route']='optical-financial-v4-route'
 pages=[p for p in ROOT.glob('*.html')]
 rows=[]
 for a in assets:
+    if a['source']=='hero-v8-full':
+        source=source_by_name[a['source']]
+        with zipfile.ZipFile(vault/source['file']) as z:
+            v=json.loads(z.read('validation.json'));assert len(v['frames'])==48
+            frames=[]
+            for r in v['frames']:
+                raw=z.read(f"frame-{r['frame']:03d}.png");assert sha(raw)==r['sha256']
+                im=Image.open(io.BytesIO(raw));im.load();assert im.mode=='RGBA' and im.size==(1024,1024)
+                frames.append(im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS))
+            output=io.BytesIO()
+            if a['motion']:
+                durations=[round((f+1)*1000/24)-round(f*1000/24) for f in range(48)]
+                frames[0].save(output,format='WEBP',save_all=True,append_images=frames[1:],duration=durations,loop=1,quality=92,method=6,alpha_quality=100)
+            else:frames[-1].save(output,format='WEBP',quality=94,method=6,alpha_quality=100)
+        actual=(ROOT/'media'/a['file']).read_bytes()
+        assert output.getvalue()==actual and sha(actual)==a['sha256'] and len(actual)==a['bytes'],a
+        # The existing 240 KB SERVICE budget is unchanged. Hero's existing
+        # initial/transport caps remain in site.test.mjs; final J03/J07 pending.
+        assert len(actual)<(1500000 if a['motion'] else 85000),a
+        assert './media/'+a['file']+'?v='+a['sha256'][:12] in (ROOT/'index.html').read_text()
+        assert "'media/"+a['file']+"'" in (ROOT/'scripts/refresh-assets.mjs').read_text()
+        assert "'/media/"+a['file']+"'" in (ROOT/'server.mjs').read_text()
+        rows.append({**a,'archive':source['file'],'archive_sha256':source['digest'],'byte_reproduced':True,'final_performance_pending':True})
+        continue
     if a['source']=='management-motion-full':
         source=source_by_name[a['source']]
         with zipfile.ZipFile(vault/source['file']) as z:
