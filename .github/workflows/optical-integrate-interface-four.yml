@@ -1,0 +1,120 @@
+name: Optical integrate four independently accepted interface requirements
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-interface-four.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact candidate and successful independent subsets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          for row in '16728575248 49236973336 e27a436a9dcf19c53b28fa59268ab5c0a1a5324e51b286a61d5981597909f0f8' '16728048046 49236973336 53aa9e22689f73c239038e9017610c8446cd515be3a393e6976d8cfaa4c1d415' '16728492288 49238413721 499dff923f6b1504b20de1ceb9d74b5437b6d3fbde204d2d11e089c46b19c042' '16727788406 49238413721 71832a3ed37ff32a9e34a47fcd0e25e23a54a36c98571527e94fea3d40e2e209'; do
+            read -r id run digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r and .workflow_run.repository_id==.workflow_run.head_repository_id and .workflow_run.head_branch=="design/optical-intelligence"'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -p "$RUNNER_TEMP/$id.zip" report.json > "evidence/$id.json"
+          done
+          for id in 16728575248 16728048046; do
+            unzip -p "$RUNNER_TEMP/$id.zip" candidate.patch > "$RUNNER_TEMP/$id.patch"
+            echo "d3da49194f66f9859b654704d826fe22c6d7f848d7fea27240140e145bc29207  $RUNNER_TEMP/$id.patch" | sha256sum --check --strict
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          for first,second,engine in [(16728575248,16727788406,'chromium'),(16728048046,16728492288,'webkit')]:
+              a=json.loads(pathlib.Path(f'evidence/{first}.json').read_text())
+              b=json.loads(pathlib.Path(f'evidence/{second}.json').read_text())
+              assert a['engine']==b['engine']==engine
+              assert len(a['results'])==28 and len(a['failures'])==8
+              assert all('waiting for locator("#theme")' in x['error'] and x['key'].endswith(('privacy.html','consent.html')) for x in a['failures'])
+              legal=[x for x in b['results'] if x.get('kind')=='legal']
+              assert len(legal)==8 and all(x['data']['overflow']<=1 and not x['data']['themeButton'] for x in legal)
+              assert not any('privacy.html' in x['key'] or 'consent.html' in x['key'] for x in b['failures'])
+              report=[v for x in a['results'] for phase in x.get('report') or [] for v in phase['contrast']]
+              assert len(report)==88 and min(v['ratio'] for v in report)>5.9
+              assert all(not v['images'] and v['bg'] is not None for v in report)
+              icons=[i for x in a['results'] for i in x.get('icons',[])]
+              assert len(icons)==360 and all(i['hidden']=='true' and i['label'] and i['w']>=12 and i['h']>=12 for i in icons)
+              ambient=[x['ambient'] for x in a['results'] if x.get('ambient')]
+              assert len(ambient)==4 and all(v['filter']=='none' and v['animation']=='none' and v['role'] is None and v['tabindex'] is None for v in ambient)
+              assert len([x for x in a['results'] if x.get('display')])==20
+              assert b['failures'],'command failures must remain explicit'
+          PY
+          git apply --check "$RUNNER_TEMP/16728575248.patch"
+          git apply "$RUNNER_TEMP/16728575248.patch"
+          python3 - <<'PY'
+          import subprocess
+          expected={'buhgalterskoe-obsluzhivanie.html','index.html','kadrovoe-obsluzhivanie.html','main.css','registraciya-ooo-ip.html','styles/main.css','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html'}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+      - name: Verify canonical source and deployment smoke
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Record only accepted requirements and push exact branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import collections,re,os
+          from pathlib import Path
+          m=Path('docs/optical-intelligence-evidence-matrix.md')
+          p=Path('docs/optical-intelligence-master-plan.md')
+          s=m.read_text()
+          assert '40 подтверждены; 60 частично; 4 открыты' in s
+          rows={
+          'F03':'| F03 | Подтверждён | 49236973336 exact candidate on both engines, 8 actual home contexts × before/after report, 176 measured text/background contrasts all on opaque non-gradient reading planes, minimum 5.915:1; native report captures reviewed in both themes. Exact candidate patch integrated after canonical/security/Docker checks. | Repeat contrast after future financial scene integration; not general accessibility certification. |',
+          'F04':'| F04 | Подтверждён | 49236973336: 8 actual ambient-panel contexts, no backdrop filter or animation, no role/tabindex, material rim/shadow present, real child CTA hit test passes; full-page and focused ambient screenshots reviewed in both themes/engines. Exact patch integrated. | Repeat full page inspection after new scenes. |',
+          'H03':'| H03 | Подтверждён | 49236973336 plus 49238413721 legal recovery: 64 actual page contexts across 8 public pages, two viewport classes/themes/engines; 80 full-page slices and 40 decoded native service display captures reviewed, no horizontal overflow in valid contexts. Legal keyboard return verified in 16 recovery contexts. Exact patch integrated; existing hero retained. | Composition of current page family accepted; final new hero superiority and motion still separate C05/C07–C10/K04. |',
+          'H04':'| H04 | Подтверждён | 49236973336 both engines: 720 visible functional icon observations, labelled controls, decorative SVG aria-hidden, square 24/28 viewBoxes and separate 36-unit solid service glyphs, actual size >=15px; theme, menu and modal interactions inspected. Canonical patch adds round line caps/joins and aria-hidden/focusable false for three controls; previous D06 24/32/48 glyph tests retained. | Re-audit new icons and all final states; mobile command actuation F01 separate. |'}
+          for k,v in rows.items():
+              s,n=re.subn(r'^\| '+k+r' \| Частично \|.*$',lambda _:v,s,flags=re.M);assert n==1,k
+          s=s.replace('40 подтверждены; 60 частично; 4 открыты','44 подтверждены; 56 частично; 4 открыты')
+          counts=collections.Counter(re.findall(r'^\| [A-Z]\d\d \| (Подтверждён|Частично|Открыт) \|',s,re.M))
+          assert counts=={'Подтверждён':44,'Частично':56,'Открыт':4},counts
+          m.write_text(s)
+          t=p.read_text()
+          for k in rows:
+              t,n=re.subn(r'^- \[ \] '+k+r'\.', '- [x] '+k+'.',t,flags=re.M);assert n==1,k
+          t=t.rstrip()+'\n\n- 14.12.2026 07:49 UTC — owner requests next five, then 50. Accepted four independently evidenced current-interface items F03/F04/H03/H04. Both original 49236973336 jobs had 28 valid contexts each and eight legal selector errors each; all 16 legal contexts successfully recovered 49238413721. Both recovery jobs still failed mobile command assertions, no F01 acceptance. Authenticated original artifacts 16728575248/16728048046, recovery 16728492288/16727788406 and identical candidate patch SHA256 d3da49194f66f9859b654704d826fe22c6d7f848d7fea27240140e145bc29207. Reviewed all 144 captures in four contact sheets, 80 full slices, 40 service detail, 16 report, 8 ambient. 176 report text contrasts min 5.915:1, 720 icon observations, eight ambient contexts pass. Exact eight-file candidate patch canonical/security/Docker checked and integrated by '+os.environ['GITHUB_RUN_ID']+'. F01 remains partial: Chromium mobile mouse simulation lacked active feedback in four contexts, WebKit one occluded center after keyboard focus; investigate actual touch, do not mask. V6 still pilot. Matrix 44 confirmed, 56 partial, 4 open. Main HOLD.\n'
+          p.write_text(t)
+          Path('docs/optical-lab/interface-four-acceptance.md').write_text('''# Current interface four-point acceptance
+          Scope F03/F04/H03/H04 only. Exact candidate patch SHA256 d3da49194f66f9859b654704d826fe22c6d7f848d7fea27240140e145bc29207, identical in both authenticated originals.
+          Original run 49236973336 both jobs failure: 28 valid contexts each, eight legal contexts per engine incorrectly searched for #theme. Artifacts 16728575248 SHA256 e27a436a9dcf19c53b28fa59268ab5c0a1a5324e51b286a61d5981597909f0f8, 16728048046 SHA256 53aa9e22689f73c239038e9017610c8446cd515be3a393e6976d8cfaa4c1d415. Legal recovery 49238413721 artifacts 16727788406 SHA256 71832a3ed37ff32a9e34a47fcd0e25e23a54a36c98571527e94fea3d40e2e209, 16728492288 SHA256 499dff923f6b1504b20de1ceb9d74b5437b6d3fbde204d2d11e089c46b19c042. All archives independently hashed, raw JSON read. All 16 actual legal contexts pass; legal pages intentionally follow theme preference without switch. No silent conversion of overall failed runs into PASS.
+          F03: 176 actual report text contrast observations before/after sort in 8 contexts, minimum 5.915119:1, opaque non-gradient reading backgrounds. Actual report detail screenshots inspected. F04: eight ambient panels have material rim, no backdrop filter or animation, no extra interactive role/tabindex, child CTA hit test passed. H03: full-page overview in 80 slices, 40 loaded service detail captures, 16 report and eight ambient captures reviewed (144 total), both themes and engines. Static current page family has clear service hero, alternating section density and calm legal reading planes; future hero/financial scene replacement needs independent review. H04: 720 visible functional SVG records with labelled controls, decorative SVG hidden, square viewBox, actual sizes >=15px. Solid 36-unit optical service glyphs remain distinct from round functional lines; three decorative controls corrected. New icons and final states need repeat audit.
+          F01 NOT accepted: remaining five mobile command-context failures in recovery retained; Chromium mobile mouse-down not proof of touch press state, WebKit occlusion after keyboard focus must be diagnosed. No form submission or external action. Physical iPhone unavailable. Main remains unchanged.
+          ''')
+          PY
+          git add -- buhgalterskoe-obsluzhivanie.html index.html kadrovoe-obsluzhivanie.html main.css registraciya-ooo-ip.html styles/main.css upravlencheskiy-uchet.html vosstanovlenie-ucheta.html docs/optical-intelligence-evidence-matrix.md docs/optical-intelligence-master-plan.md docs/optical-lab/interface-four-acceptance.md
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept F03 F04 H03 H04: integrate verified current interface and icon refinements"
+          git push origin HEAD:refs/heads/design/optical-intelligence

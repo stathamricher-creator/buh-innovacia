@@ -1,0 +1,41 @@
+name: Optical v8 cinematic keyframes in actual desktop context
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v8-context.yml','test/optical-v8-context.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate exact corrected native images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16735582330" | jq -e '.name=="optical-hero-v8-pilot" and .digest=="sha256:89d9fb5a42773019b287acaaff4e6b1de32e76207a9967e1ab40570bc655ad44" and .expired==false and .workflow_run.id==49256026793 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16735582330/zip" > "$RUNNER_TEMP/v8.zip"
+          echo "89d9fb5a42773019b287acaaff4e6b1de32e76207a9967e1ab40570bc655ad44  $RUNNER_TEMP/v8.zip" | sha256sum --check --strict
+      - name: Install pinned browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Compare old poster with three native keyframes in identical page context
+        run: |
+          V8_ARCHIVE="$RUNNER_TEMP/v8.zip" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v8-context-review
+          path: .optical-v8-context/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

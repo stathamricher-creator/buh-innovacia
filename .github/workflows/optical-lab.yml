@@ -1,0 +1,33 @@
+name: Optical lab composition review
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'docs/optical-lab/**'
+      - 'test/optical-lab.py'
+      - '.github/workflows/optical-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install browser test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Review Chromium and WebKit compositions
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-lab.py
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-lab-composition-review
+          path: .optical-review/
+          if-no-files-found: error
+          include-hidden-files: true

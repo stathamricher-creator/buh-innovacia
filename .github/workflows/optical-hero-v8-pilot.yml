@@ -1,0 +1,59 @@
+name: Optical desktop hero v8 luminous physical material pilot
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-hero-v8-pilot.yml','scripts/render-optical-hero-v8-pilot.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          bash scripts/install-render-blender.sh
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0 fonttools==4.55.3 brotli==1.1.0
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          import os
+          from fontTools.ttLib import TTFont
+          from pathlib import Path
+          font=TTFont('media/golos-text-cyrillic-wght-normal.woff2');font.flavor=None
+          assert all(ord(c) in font.getBestCmap() for c in 'УЧЁТОР')
+          font.save(Path(os.environ['RUNNER_TEMP'])/'golos.ttf')
+          PY
+      - name: Evaluate all 48 poses and render three native keyframes
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/v8" OI_FONT_TTF="$RUNNER_TEMP/golos.ttf"
+          unset DRAFT
+          blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hero-v8-pilot.py -- desktop
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          import os,hashlib,json
+          from pathlib import Path
+          from PIL import Image
+          p=Path(os.environ['RENDER_DIR']);s=json.loads((p/'settings.json').read_text())
+          assert len(s['evaluated_bounds'])==48 and s['engine']=='CYCLES'
+          rows=[]
+          for frame in (1,24,48):
+              f=p/f'frame-{frame:03d}.png'
+              with Image.open(f) as im:
+                  assert im.size==(1024,1024) and im.mode=='RGBA'
+                  a=im.getchannel('A');b=a.getbbox();assert b and a.getextrema()==(0,255) and min(b[0],b[1],1024-b[2],1024-b[3])>=12,b
+                  for theme,color in [('light','#edf3fa'),('dark','#081229')]:
+                      bg=Image.new('RGBA',im.size,color);bg.alpha_composite(im);bg.convert('RGB').save(p/f'{theme}-{frame:03d}.webp',quality=94,method=6)
+                  rows.append({'frame':frame,'bounds':b,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
+          assert len({r['sha256'] for r in rows})==3
+          (p/'validation.json').write_text(json.dumps({'frames':rows,'status':'technical pilot only; review composition before full render'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hero-v8-pilot
+          path: ${{ runner.temp }}/v8/
+          if-no-files-found: warn
+          retention-days: 7

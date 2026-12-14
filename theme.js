@@ -265,7 +265,7 @@
     return viewport;
   }
   async function loadObject(container,key){
-    const svg=container.querySelector('.service-icon,.service-object,.prop.folder');
+    const svg=container.querySelector('svg.service-icon,svg.service-object,svg.prop.folder');
     if(!svg||!counts[key])return;
     // Large service-page art alone needs the higher pixel density.
     // The landing and low-density displays retain lightweight atlases.
@@ -316,7 +316,7 @@
       });
     });
     const rail=document.getElementById('workflowControl');
-    if(rail){
+    if(rail?.querySelector('.service-icon:not(.oi-micro)')){
       const miniature=new IntersectionObserver(entries=>{
         if(!entries.some(entry=>entry.isIntersecting))return;
         miniature.disconnect();
@@ -325,7 +325,7 @@
         img.decode().then(()=>{
           rail.querySelectorAll('[data-pick-workflow]').forEach(button=>{
             const pos=Object.keys(counts).indexOf(button.dataset.pickWorkflow);
-            if(pos>=0)button.querySelector('.service-icon')?.replaceChildren(tile(img.src,5,pos));
+            if(pos>=0)button.querySelector('.service-icon:not(.oi-micro)')?.replaceChildren(tile(img.src,5,pos));
           });
         }).catch(()=>{});
       },{rootMargin:'150px'});
@@ -348,6 +348,8 @@
     }else if(target.matches('.case-art')){
       animate(target,[{translate:'0 12px',rotate:'-5deg',scale:'.97'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:640});
       target.querySelectorAll('.case-face,.accent').forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],{duration:430,delay:i*65}));
+    }else if(target.matches('.oi-finance-native')){
+      lift(target,8,480);
     }else if(target.matches('.studio-calendar,.finance-orbit-art')){
       // Animate inner groups so the authored parent rotation is preserved.
       const pieces=target.querySelectorAll('.studio-piece,.finance-piece');
@@ -398,78 +400,48 @@
     const art=document.querySelector('.finance-orbit-art');
     if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });
-  // Controls now use a static upper-left bevel. No pointermove-driven repaint.
-  // A finite path sample table replaces repeated SVG geometry calculations.
-  // The process signal follows reading progress, with native scrolling on iOS.
-  const path=document.querySelector('#track');
-  const signal=document.querySelector('.conduit .cursor');
-  const rings=document.querySelector('.coils');
-  const process=document.querySelector('.process');
-  const stages=Array.from(document.querySelectorAll('.process-steps li'));
-  let points=[],routeFrame=0,routeVisible=false,stageIndex=-1,previousPoint=-1;
-  const SAMPLE_COUNT=144;
+  // One route owner: native anchors and reading position; no scroll interception.
+  const process=document.getElementById('advantages');
+  const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
+  const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
+  let routeFrame=0,routeVisible=false,routeIndex=-1;
+  function setRouteIndex(next){
+    if(next<0||next>=routeLinks.length||next===routeIndex)return;
+    routeLinks[routeIndex]?.removeAttribute('aria-current');
+    routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
+  }
+  function syncRouteFragment(){
+    const next=routeLinks.findIndex(a=>a.hash===location.hash);
+    if(next>=0)setRouteIndex(next);
+    scheduleRoute();
+  }
   function drawRoute(){
     routeFrame=0;
-    if(!routeVisible||!points.length||!allowed())return;
-    const r=process.getBoundingClientRect();
-    const vh=innerHeight;
-    const progress=Math.max(0,Math.min(1,(vh*.78-r.top)/(Math.max(r.height,1)+vh*.30)));
-    const sample=progress*SAMPLE_COUNT;
-    const quantized=Math.round(sample*32)/32;
-    // Mobile stages are stacked: select the one currently crossing the reading line.
-    let index=Math.min(stages.length-1,Math.floor(progress*stages.length));
-    if(narrow.matches){
-      index=0;
-      const readingLine=vh*.52;
-      stages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=readingLine)index=i});
-    }
-    if(quantized!==previousPoint){
-      const i=Math.floor(quantized),f=quantized-i;
-      const a=points[i],b=points[Math.min(SAMPLE_COUNT,i+1)];
-      const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
-      signal.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
-      previousPoint=quantized;
-    }
-    if(index!==stageIndex){
-      stages[stageIndex]?.classList.remove('lit-stage');
-      stages[index]?.classList.add('lit-stage');stageIndex=index;
-    }
+    if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
+    // Native fragment alignment includes both root scroll padding and target margin.
+    const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const margin=parseFloat(getComputedStyle(routeStages[0]).scrollMarginTop)||0;
+    const line=padding+margin+3;
+    let next=0;
+    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
+    setRouteIndex(next);
   }
-  function scheduleRoute(){if(!routeFrame&&routeVisible&&allowed())routeFrame=requestAnimationFrame(drawRoute)}
-  function resetRoute(){
-    if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0;
-    if(points.length){const p=points[Math.round(SAMPLE_COUNT*.5)];signal.setAttribute('transform','translate('+p.x+' '+p.y+')')}
-    previousPoint=-1;stages[stageIndex]?.classList.remove('lit-stage');stageIndex=-1;
-  }
-  function buildRoute(){
-    if(!path||!signal||!rings||!process||!stages.length)return;
-    try{
-      const length=path.getTotalLength();
-      if(!Number.isFinite(length)||length<=0)return;
-      points=Array.from({length:SAMPLE_COUNT+1},(_,i)=>path.getPointAtLength(length*i/SAMPLE_COUNT));
-      const count=narrow.matches?54:90;
-      const fragment=document.createDocumentFragment();
-      for(let i=0;i<=count;i++){
-        const t=i/count,p=points[Math.round(t*SAMPLE_COUNT)];
-        const ring=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-        ring.setAttribute('rx',18+16*Math.sin(13*t)**2);
-        ring.setAttribute('ry',38+17*Math.cos(21*t));
-        ring.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+48*Math.sin(15*t)+')');
-        fragment.append(ring);
-      }
-      rings.replaceChildren(fragment);resetRoute();scheduleRoute();
-    }catch{/* Static authored SVG path remains. */}
-  }
-  if(path&&signal&&rings&&process){
-    buildRoute();
+  function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
+  function resetRoute(){if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0}
+  if(process&&routeLinks.length===5&&routeStages.every(Boolean)){
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
       routeVisible=entry.isIntersecting;
-      if(routeVisible)scheduleRoute();else if(routeFrame){cancelAnimationFrame(routeFrame);routeFrame=0}
+      if(routeVisible)scheduleRoute();else resetRoute();
     }).observe(process);
-    else {routeVisible=true;scheduleRoute()}
+    else{routeVisible=true;scheduleRoute()}
     window.addEventListener('scroll',scheduleRoute,{passive:true});
     window.addEventListener('resize',scheduleRoute,{passive:true});
-    narrow.addEventListener?.('change',buildRoute);
+    // Native fragment selection must work before the asynchronous intersection callback,
+    // including restored deep links and reduced-motion navigation.
+    window.addEventListener('hashchange',syncRouteFragment);
+    window.addEventListener('pageshow',syncRouteFragment);
+    syncRouteFragment();
+    window.addEventListener('pagehide',resetRoute);
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
@@ -540,8 +512,8 @@
     document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
-    if(!allowed()){stopMotion();resetRoute()}
-    else scheduleRoute();
+    if(!allowed())stopMotion();
+    if(document.hidden)resetRoute();else scheduleRoute();
   };
   reduce.addEventListener?.('change',motionPreference);
   forced.addEventListener?.('change',motionPreference);
@@ -619,4 +591,27 @@
     window.addEventListener('pageshow',queueShape);
     queueShape();
   }
+})();
+
+// OI command press lifecycle: one delegated owner, no pointer capture or input delay.
+(() => {
+  const selector='.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button,.clarity-options button';
+  let active=null, pointer=null;
+  function clear(){
+    active?.removeAttribute('data-oi-pressed');
+    active=null;pointer=null;
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary || event.button!==0) return;
+    const target=event.target instanceof Element ? event.target.closest(selector) : null;
+    clear();
+    if(!target || target.matches(':disabled,[aria-disabled="true"]')) return;
+    active=target;pointer=event.pointerId;active.setAttribute('data-oi-pressed','');
+  },{capture:true,passive:true});
+  for(const name of ['pointerup','pointercancel','lostpointercapture']){
+    window.addEventListener(name,event=>{if(event.pointerId===pointer)clear()},{capture:true,passive:true});
+  }
+  window.addEventListener('blur',clear);
+  window.addEventListener('pagehide',clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
 })();

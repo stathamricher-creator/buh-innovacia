@@ -1,0 +1,51 @@
+{
+  "LCP_ms": 2500,
+  "CLS": 0.1,
+  "interaction_proxy_ms": 200,
+  "relative_median_increase": 0.15,
+  "absolute_median_allowance_ms": 50,
+  "absolute_cls_allowance": 0.01,
+  "reference_commit": "67e270b6806b9773bba662bdc868af559c42fae1",
+  "reference_medians": {
+    "chromium-390-light": [
+      192,
+      0,
+      72
+    ],
+    "chromium-390-dark": [
+      148,
+      0,
+      72
+    ],
+    "chromium-1440-light": [
+      188,
+      0.01427942627957819,
+      56
+    ],
+    "chromium-1440-dark": [
+      184,
+      0.014289510459533607,
+      40
+    ],
+    "webkit-390-light": [
+      1306,
+      null,
+      320
+    ],
+    "webkit-390-dark": [
+      1107,
+      null,
+      176
+    ],
+    "webkit-1440-light": [
+      1097,
+      null,
+      192
+    ],
+    "webkit-1440-dark": [
+      1088,
+      null,
+      200
+    ]
+  }
+}

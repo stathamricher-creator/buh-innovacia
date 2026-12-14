@@ -1,0 +1,145 @@
+name: Optical Intelligence 3 HR full cinematic motion
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-hr-full-motion.yml','scripts/render-optical-hr-full-motion.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Authenticate visually reviewed HR native scene
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713497630" | jq -e '.name=="optical-service-motion-pilot-hr" and .expired==false and .digest=="sha256:012c7f9ab0f4981d8f90f65e1cf0b3f06560be4a38171963bc4a5184c9752770" and .workflow_run.id==49203976520 and .workflow_run.head_sha=="82d7cc069303dfc2c3c37d83a4c2e4eb63f723c2" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16713497630/zip" > "$RUNNER_TEMP/hr.zip"
+          echo "012c7f9ab0f4981d8f90f65e1cf0b3f06560be4a38171963bc4a5184c9752770  $RUNNER_TEMP/hr.zip" | sha256sum --check --strict
+          mkdir source
+          unzip -p "$RUNNER_TEMP/hr.zip" scene.blend > source/scene.blend
+          unzip -p "$RUNNER_TEMP/hr.zip" settings.json > source/settings.json
+          cd source
+          sha256sum scene.blend settings.json > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hr-full-authenticated-source
+          path: source/
+          if-no-files-found: error
+          retention-days: 7
+  frames:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        range: ['1 6','7 12','13 18','19 24','25 30','31 36']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hr-full-authenticated-source
+          path: native-source
+      - name: Verify native input and install pinned Blender
+        run: |
+          (cd native-source && sha256sum --check --strict SHA256SUMS)
+          bash scripts/install-render-blender.sh
+      - name: Render complete assigned native frames
+        env:
+          FRAME_RANGE: ${{ matrix.range }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/hr-frames"
+          mkdir -p "$RENDER_DIR"
+          read -r START END <<< "$FRAME_RANGE"
+          blender -b native-source/scene.blend -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hr-full-motion.py -- "$START" "$END" 2>&1 | tee "$RENDER_DIR/render.log"
+          mv "$RENDER_DIR/render.log" "$RENDER_DIR/render-$START.log"
+          test "$(find "$RENDER_DIR" -name 'frame-*.png' | wc -l)" -eq "$((END-START+1))"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hr-full-chunk-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/hr-frames/
+          retention-days: 7
+          if-no-files-found: error
+  review:
+    needs: frames
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: hr-full-chunk-*
+          path: frames
+          merge-multiple: true
+      - name: Validate full sequence and prepare transport comparison
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0
+          mkdir review
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,hashlib
+          p=Path('frames');out=Path('review')
+          chunks=[json.loads(n.read_text()) for n in sorted(p.glob('chunk-*.json'))]
+          assert len(chunks)==6
+          for key in ('source_sha256','material_script_sha256','changes','bounds'):
+              assert all(x[key]==chunks[0][key] for x in chunks),key
+          assert [x['frame_range'] for x in chunks]==[[1,6],[7,12],[13,18],[19,24],[25,30],[31,36]]
+          assert min(b['margin'] for b in chunks[0]['bounds'])>=.075
+          assert len(list(p.glob('frame-*.png')))==36
+          records=[];hashes=set()
+          for f in range(1,37):
+              n=p/f'frame-{f:03}.png';digest=hashlib.sha256(n.read_bytes()).hexdigest();hashes.add(digest)
+              im=Image.open(n);im.load();assert im.size==(896,896) and im.mode=='RGBA'
+              a=im.getchannel('A');box=a.getbbox();assert box and a.getextrema()==(0,255)
+              assert min(box[0],box[1],896-box[2],896-box[3])>=12,(f,box)
+              records.append({'frame':f,'sha256':digest,'bounds':box,'bytes':n.stat().st_size})
+              for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+                  canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                  d=p/theme;d.mkdir(exist_ok=True);canvas.convert('RGB').save(d/f'frame-{f:03}.png')
+                  if f in (1,9,18,27,36):canvas.convert('RGB').save(out/f'{theme}-{f:03}.webp',quality=94)
+          # An intentional hold is permitted in a cinematic sequence, but
+          # actual motion must change more than the three pilot keyframes.
+          assert len(hashes)>=18,len(hashes)
+          transports=[]
+          durations=[round((f+1)*1000/24)-round(f*1000/24) for f in range(36)]
+          for width in (384,640,896):
+              seq=[]
+              for f in range(1,37):
+                  with Image.open(p/f'frame-{f:03}.png') as im:seq.append(im.resize((width,width),Image.Resampling.LANCZOS))
+              dest=out/f'hr-motion-{width}.webp'
+              seq[0].save(dest,save_all=True,append_images=seq[1:],duration=durations,loop=1,quality=92,method=6,alpha_quality=100)
+              seq[-1].save(out/f'hr-poster-{width}.webp',quality=92,method=6,alpha_quality=100)
+              with Image.open(dest) as im:
+                  # Encoders may coalesce identical holds; inspect actual duration.
+                  count=im.n_frames;assert count>=18
+                  durations2=[]
+                  for i in range(count):
+                      im.seek(i);im.load();durations2.append(im.info.get('duration',0))
+                  assert sum(durations2)==1500,(width,durations2)
+              transports.append({'width':width,'bytes':dest.stat().st_size,'frames_encoded':count,'duration_ms':sum(durations2),'decoded_rgba_per_frame':width*width*4})
+          (out/'validation.json').write_text(json.dumps({'chunks':chunks,'frames':records,'unique_frames':len(hashes),'webp_transport':transports,'status':'full native render; browser and visual acceptance pending; no budget waiver'},indent=2))
+          PY
+          command -v ffmpeg
+          for theme in light dark; do
+            ffmpeg -hide_banner -loglevel error -framerate 24 -i "frames/$theme/frame-%03d.png" -frames:v 36 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "review/hr-$theme.mp4"
+          done
+          test -s frames/hr-physical-motion.blend
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hr-full-cinematic-review
+          path: review/
+          retention-days: 7
+          if-no-files-found: error

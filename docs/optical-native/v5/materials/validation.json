@@ -1,0 +1,15 @@
+{
+  "target": "materials",
+  "alpha_bounds": [
+    177,
+    57,
+    1742,
+    1330
+  ],
+  "native_sha256": "94e62273c0b2bdff1713f021dfeb7a13c537cfdbdb5c285c07e515e7a44e242f",
+  "size": [
+    1920,
+    1440
+  ],
+  "status": "technical verification only; actual visual review and acceptance separate"
+}

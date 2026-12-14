@@ -1,0 +1,66 @@
+name: Optical V8 canonical integration staging
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v8-canonical-staging.yml','scripts/optical-v8-canonical-staging.py','test/optical-v8-canonical-staging.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate full V8 sequence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740345140" | jq -e '.name=="optical-v8-full-cinematic-review" and .digest=="sha256:5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e" and .expired==false and .workflow_run.id==49258721691 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16740345140/zip" > "$RUNNER_TEMP/v8.zip"
+          echo "5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e  $RUNNER_TEMP/v8.zip" | sha256sum --check --strict
+      - name: Materialize canonical code and preserve exact original fallback
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          V8_ARCHIVE="$RUNNER_TEMP/v8.zip" "$RUNNER_TEMP/qa/bin/python" scripts/optical-v8-canonical-staging.py
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+          git diff --binary > hero-integration-evidence/canonical.patch
+      - name: Actual integrated hero fallback and replay in both engines
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          ENGINE="${{ matrix.engine }}" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-canonical-staging.py
+      - name: Isolated production-shaped deployment
+        run: bash scripts/check-deployment.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v8-canonical-staging-evidence-${{ matrix.engine }}
+          path: |
+            hero-integration-evidence/
+            hero-browser-evidence/
+            media/oi3-hero-v8-*.webp
+          retention-days: 7
+          if-no-files-found: warn

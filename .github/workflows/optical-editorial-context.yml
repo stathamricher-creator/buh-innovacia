@@ -1,0 +1,35 @@
+name: Optical Intelligence 3 editorial context
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'styles/optical-v3.css'
+      - 'test/optical-editorial-context.py'
+      - '.github/workflows/optical-editorial-context.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Compare editorial styles across actual pages
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-editorial-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-editorial-context-review
+          path: .optical-editorial-review/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

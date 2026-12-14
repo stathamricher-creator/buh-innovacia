@@ -1,0 +1,45 @@
+name: Optical Intelligence 3 Claude patch audit
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-claude-polish-audit.yml'
+      - 'test/optical-claude-polish-audit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch authenticated integrated staging artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16708017566" | jq -e '.name=="optical-v3-integrated-staging" and .expired==false and .digest=="sha256:01d8cc2339ad3c636b1137955c5b5cf68e2f2e229dbf8f29549b87e484c637a9" and .workflow_run.id==49191051578 and .workflow_run.head_sha=="99b12cfc74c05ca9fec5fd7a2fb0bc8f525b1bb0" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16708017566/zip" > "$RUNNER_TEMP/staging.zip"
+          echo "01d8cc2339ad3c636b1137955c5b5cf68e2f2e229dbf8f29549b87e484c637a9  $RUNNER_TEMP/staging.zip" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/staging"
+          unzip -p "$RUNNER_TEMP/staging.zip" optical-v3-site.tar.gz | tar -xz --no-same-owner --no-same-permissions -C "$RUNNER_TEMP/staging"
+          test -s "$RUNNER_TEMP/staging/index.html"
+      - name: Install Chromium and WebKit
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Audit isolated variants
+        run: |
+          STAGE_ROOT="$RUNNER_TEMP/staging" AUDIT_OUT="$GITHUB_WORKSPACE/claude-audit/report" "$RUNNER_TEMP/qa-venv/bin/python" test/optical-claude-polish-audit.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-claude-polish-audit
+          path: claude-audit/report/
+          if-no-files-found: error
+          retention-days: 7

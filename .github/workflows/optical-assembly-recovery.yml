@@ -1,0 +1,185 @@
+name: Optical Intelligence 3 Assembly recovery
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-assembly-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hero-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        concept: [assembly]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Render independent composition study
+        env:
+          CONCEPT: ${{ matrix.concept }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/hero-study"
+          mkdir -p "$RENDER_DIR"
+          cat > "$RENDER_DIR/study.py" <<'PY'
+          import bpy, sys, os, json, math
+          from pathlib import Path
+          from mathutils import Matrix
+          sys.argv = ['blender','--']
+          lib={'__name__':'studio'}
+          src=Path('scripts/render-optics.py').resolve()
+          exec(compile(src.read_text(),str(src),'exec'),lib)
+          s=lib['sc']; camera=lib['camera']; plate=lib['plate']; ring=lib['ring']; stroke=lib['stroke']; mat=lib['mat']
+          out=Path(os.environ['RENDER_DIR']); concept=os.environ['CONCEPT']
+          root=bpy.data.objects.new('Optical study '+concept,None)
+          s.collection.objects.link(root); lib['pivot']=root
+          glass=mat('Clear crystal',(.89,.96,1),.035,0,1,.12,1.49)
+          satin=mat('Frosted glass',(.77,.87,.96),.24,0,.82,.16,1.46)
+          paper=mat('Warm document',(.90,.88,.83),.62,0,0,.05)
+          ink=mat('Midnight print',(.012,.035,.075),.48,0,0,.04)
+          metal=mat('Satin silver',(.61,.67,.75),.29,.94,0,.12)
+          cobalt=mat('Sapphire ceramic',(.008,.045,.24),.22,.14,0,.28)
+          blue=mat('Blue crystal',(.075,.35,.82),.085,0,.68,.18)
+          def sheet(x,y,z,angle=0,scale=1):
+              # Parent group makes every printed line follow the page.
+              g=bpy.data.objects.new('Document',None); s.collection.objects.link(g);g.parent=root
+              lib['pivot']=g
+              plate(0,0,0,2.4*scale,3.15*scale,.13,.12,paper,.045)
+              for i in range(6):
+                  w=(1.42 if i==0 else 1.72-.11*(i%3))*scale
+                  plate(-.92*scale+w/2,(1.12-.33*i)*scale,.074,w,.095*scale if i==0 else .045*scale,.018,.009,ink,.006)
+              g.location=(x,y,z);g.rotation_euler.z=math.radians(angle);lib['pivot']=root
+          def report(x,y,z):
+              plate(x,y,z,3.25,2.75,.28,.22,cobalt,.10)
+              plate(x,y,z+.23,3.1,2.60,.14,.18,paper,.06)
+              for i,h in enumerate((.33,.60,.48,.94,1.29)):
+                  plate(x-1.10+i*.51,y-.82+h/2,z+.43,.33,h,.23,.08,blue,.06)
+              plate(x-.75,y+.94,z+.32,1.13,.09,.03,.025,ink,.012)
+              plate(x,y,z+.73,3.25,2.75,.24,.21,glass,.095)
+          def lens(x,y,z,r):
+              a=ring(z,r,.10,metal);a.location.x=x;a.location.y=y
+              b=ring(z+.10,r-.12,.105,glass);b.location.x=x;b.location.y=y
+          if concept=='orbit':
+              plate(0,0,-.8,5.75,4.55,.45,.43,cobalt,.20)
+              lens(0,0,-.38,1.96)
+              sheet(-1.65,.95,-.10,-14,.88)
+              sheet(1.48,.65,.16,16,.82)
+              report(.05,-.35,.76)
+              lens(.05,-.35,1.70,1.52)
+          elif concept=='assembly':
+              plate(0,0,-1.10,5.35,4.3,.42,.38,cobalt,.18)
+              sheet(-1.12,.57,-.53,-13,.92)
+              sheet(-.52,.40,-.12,-6,.92)
+              plate(.30,.16,.42,3.8,3.05,.34,.26,satin,.125)
+              report(.82,-.20,1.12)
+              lens(1.30,-.20,2.03,.86)
+          else:
+              plate(0,0,-.70,5.72,4.62,.45,.44,cobalt,.19)
+              sheet(-1.40,.20,-.12,-5,.94)
+              sheet(-1.15,.42,.15,3,.94)
+              report(1.02,-.05,.28)
+              plate(-1.20,.38,.55,2.62,3.35,.23,.19,glass,.09)
+              lens(1.00,-.05,1.33,1.04)
+          angles= (28,-24,-10) if concept!='clarity' else (24,-19,-7)
+          x,y,z=map(math.radians,angles)
+          root.rotation_euler=(Matrix.Rotation(z,3,'Z')@Matrix.Rotation(x,3,'X')@Matrix.Rotation(y,3,'Y')).to_euler()
+          # Fit evaluated silhouette (including bevels and nested documents) with consistent breathing room.
+          bpy.context.view_layer.update()
+          deps=bpy.context.evaluated_depsgraph_get(); points=[]
+          for obj in root.children_recursive:
+              if obj.type not in {'MESH','CURVE'}:continue
+              ev=obj.evaluated_get(deps); mesh=ev.to_mesh()
+              points.extend(ev.matrix_world @ v.co for v in mesh.vertices)
+              ev.to_mesh_clear()
+          lo=[min(p[i] for p in points) for i in range(3)]
+          hi=[max(p[i] for p in points) for i in range(3)]
+          root.location.x=-(hi[0]+lo[0])/2;root.location.y=-(hi[1]+lo[1])/2
+          camera.data.ortho_scale=max(hi[0]-lo[0],hi[1]-lo[1])*1.22
+          s.render.resolution_x=s.render.resolution_y=1600
+          s.render.resolution_percentage=100
+          s.render.film_transparent=True
+          s.cycles.samples=128;s.cycles.use_denoising=True
+          s.cycles.adaptive_threshold=.016
+          s.cycles.max_bounces=14;s.cycles.transmission_bounces=10
+          s.render.filepath=str(out/'hero.png')
+          bpy.ops.wm.save_as_mainfile(filepath=str(out/'hero.blend'))
+          bpy.ops.render.render(write_still=True)
+          (out/'settings.json').write_text(json.dumps({'concept':concept,'engine':s.render.engine,'blender':bpy.app.version_string,'samples_max':128,'resolution':[1600,1600],'status':'exploratory geometry/lighting; no gate acceptance; material parameters provisional'},indent=2))
+          PY
+          blender -b -t "$(nproc)" --python-exit-code 1 -P "$RENDER_DIR/study.py" 2>&1 | tee "$RENDER_DIR/render.log"
+      - name: Validate native PNG and create theme previews
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/image-venv"
+          "$RUNNER_TEMP/image-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/image-venv/bin/python" - "$RUNNER_TEMP/hero-study" <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import sys, json, hashlib
+          p=Path(sys.argv[1])
+          with Image.open(p/'hero.png') as im:
+              assert im.size==(1600,1600) and im.mode=='RGBA'
+              im.load()
+              a=im.getchannel('A'); box=a.getbbox()
+              assert box and a.getextrema()==(0,255)
+              assert 0<box[0]<box[2]<1600 and 0<box[1]<box[3]<1600,box
+              for name,bg in [('light','#edf3fa'),('dark','#081229')]:
+                  canvas=Image.new('RGBA',im.size,bg)
+                  canvas.alpha_composite(im)
+                  canvas.convert('RGB').save(p/(name+'.webp'),quality=94)
+              (p/'validation.json').write_text(json.dumps({'size':im.size,'alpha_bounds':box,'sha256':hashlib.sha256((p/'hero.png').read_bytes()).hexdigest(),'status':'technical only; visual approval pending'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hero-${{ matrix.concept }}
+          path: ${{ runner.temp }}/hero-study/
+          if-no-files-found: error
+          retention-days: 7
+  technical-gate:
+    needs: hero-study
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: optical-hero-*
+          path: review
+      - name: Verify recovered assembly study before visual review
+        run: |
+          set -euo pipefail
+          for concept in assembly; do
+            for file in hero.png hero.blend light.webp dark.webp settings.json validation.json; do
+              test -s "review/optical-hero-$concept/$file"
+            done
+          done
+          echo "Recovered assembly technical validation completed; prior orbit/clarity artifacts belong to run 49174438512 and cross-run visual review remains pending." >> "$GITHUB_STEP_SUMMARY"

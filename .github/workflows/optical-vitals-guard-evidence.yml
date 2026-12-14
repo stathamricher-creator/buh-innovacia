@@ -1,0 +1,61 @@
+name: Optical vitals guard acceptance and public field data check
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-vitals-guard-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Replay authenticated historical observations and assert gate rejects known slow WebKit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir guard-evidence
+          for row in '16725489068 49233810393 6a69f760a983a9d253d3a12f171fdb48208ce21b63ba9cd9c5c52ccebfb2bbf1' '16726901368 49233810393 1d8c0c0eca38331472d3f5b8014e2dfb6e02e055c905ad4fee16478ddd1990ef' '16726881952 49234592066 6c2e57a8b3a1a0a0f8ba5fe598bf79324ea4078395e9efa3e0981d074de446e9'; do
+            read -r id run digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r and .workflow_run.repository_id==.workflow_run.head_repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -p "$RUNNER_TEMP/$id.zip" lab-vitals.json > "guard-evidence/$id.json"
+          done
+          set +e
+          python3 test/optical-vitals-guard.py guard-evidence/16725489068.json guard-evidence/16726901368.json guard-evidence/16726881952.json --reference-replay --out guard-evidence/guard.json
+          code=$?
+          set -e
+          test "$code" -eq 2
+          jq -e '.contexts==24 and .release_gate=="FAIL" and any(.violations[]; .group=="webkit-390-light" and .metric=="lcp_ms" and .observed==7641) and any(.violations[]; .group=="webkit-390-light" and .metric=="max_observed_interaction_ms" and .observed==768)' guard-evidence/guard.json
+          python3 test/optical-vitals-guard.py guard-evidence/16725489068.json --out guard-evidence/chromium-positive-control.json
+      - name: Check public PageSpeed Insights field availability (no tracking or credentials)
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json,datetime
+          from pathlib import Path
+          url='https://stathamricher-creator.github.io/buh-innovacia/'
+          result={'checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'public_url':url,'source':'Google PageSpeed Insights v5; public field data only','strategies':{}}
+          for strategy in ('mobile','desktop'):
+              query='https://www.googleapis.com/pagespeedonline/v5/runPagespeed?'+urllib.parse.urlencode({'url':url,'strategy':strategy,'category':'performance'})
+              try:
+                  with urllib.request.urlopen(query,timeout=45) as r:d=json.load(r)
+                  result['strategies'][strategy]={'status':'response','page_field':d.get('loadingExperience'),'origin_field':d.get('originLoadingExperience')}
+              except Exception as e:
+                  result['strategies'][strategy]={'status':'unavailable','error':str(e)}
+          Path('guard-evidence/field.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-vitals-guard-evidence
+          path: guard-evidence/
+          if-no-files-found: error
+          retention-days: 7

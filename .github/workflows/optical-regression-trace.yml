@@ -1,0 +1,52 @@
+name: Optical performance regression diagnosis
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-regression-trace.yml','test/optical-regression-trace.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8aacb138725d94fc654d322469713d579ab9a5de
+          path: candidate-3
+          persist-credentials: false
+      - name: Verify the two immutable inputs
+        run: |
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          test "$(git -C candidate-3 rev-parse HEAD)" = 8aacb138725d94fc654d322469713d579ab9a5de
+      - name: Install same browser for both variants
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Profile both known regression contexts without changing the app
+        env:
+          PERF_ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa/bin/python" test/optical-regression-trace.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-regression-trace-${{ matrix.engine }}
+          path: trace-review/
+          if-no-files-found: error
+          retention-days: 7

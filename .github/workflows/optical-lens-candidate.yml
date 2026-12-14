@@ -1,0 +1,69 @@
+name: Optical analytical lens native disclosure
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-lens-candidate.yml','scripts/optical-lens-candidate.py','test/optical-lens-candidate.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Reproduce native asset and validate canonical candidate
+        run: |
+          set -euo pipefail
+          mkdir lens-review
+          "$RUNNER_TEMP/qa/bin/python" scripts/optical-lens-candidate.py
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          OUT=lens-review/native-lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          git add -N media/oi3-finance-lens.webp
+          git diff --check
+          git diff --binary > lens-review/candidate.patch
+          git rev-parse HEAD > lens-review/base.txt
+      - name: Fast diagnostic gate before full matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: lens-review/smoke
+          LENS_SMOKE: '1'
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-lens-candidate.py
+      - name: Real keyboard, touch and static lens matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: lens-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-lens-candidate.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-lens-${{ matrix.engine }}
+          path: lens-review/
+          if-no-files-found: warn
+          retention-days: 7

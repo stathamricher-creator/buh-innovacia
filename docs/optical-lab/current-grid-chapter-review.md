@@ -1,0 +1,9 @@
+# Current grid, chapter rhythm and accessibility review
+
+Exact runtime grid head b3d33b268576050a89a49e4545a9c51216cf0969, chapter recovery 8bc9ee7034782de86ae208c5c4241a64764cfa3d. No changes to main.
+
+- Run 49245317777: 192 grid contexts, 928 wraps, 1344 sections. Both theme and engine, six Taste widths plus 1280 and 1920. Maximum gutter difference 0.015625px. Chromium archive 16731480875 SHA256 d8b7cb1bde8eb6cac2403cbefc0f9c155aa794f05f49f26481aca7691425ad89; WebKit 16731990689 SHA256 077d023811fc55e2bad263e5b4e5da8c8d9fa1937253c2d4c194448d9c589735. 72 viewport shots reviewed; early Chromium service art blank before explicit decode.
+- Run 49246273038: both engines 52/52. Chromium 16732035947 SHA256 828054005f175ffd1bc18c9529cff4894163cf4d3b859d6687a103f9019b64ab; WebKit 16731344425 SHA256 2b85c1ab5450a1c31ba5c37842c72eebf3e1dc4a974c0d7a809cd5f88a6c67ce. 288 home chapter observations, 96 chapter captures, 40 service captures visually reviewed. Clear leading heading per chapter; service sequence and report/calendar distinct, compact mobile reading order; sections at 390 may legitimately extend beyond viewport. Header/hero visually consistent. Some graphics remain legacy and must be replaced by accepted native art; this is grid acceptance, not final visual approval. All 80 static images decoded. 20 384px selections at 390 DPR1, 60 896px selections. Chromium decode waits 0.3–11.9ms; WebKit 2–27ms; no network or device generalization.
+- Axe archive 16732060010 SHA256 56f4e4a6074f51a09e9a8b53703dc6605895aa18af3cc1fc3cbd86bf7f6d6dbd: 64 contexts, zero violations, 64 color-contrast incomplete, 2316 incomplete contrast nodes. Previous ARIA incomplete is absent. Manual contrast/zoom/screen reader remain. Do not treat as WCAG certification.
+
+S02 accepted. S16/I03/J04/S23/S10 remain partial; final 3.0 hero and motion are not accepted. The checked runtime is not a release candidate.

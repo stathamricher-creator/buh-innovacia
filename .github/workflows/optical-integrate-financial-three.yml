@@ -1,0 +1,116 @@
+name: Optical integrate three accepted native financial stills
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-financial-three.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact tested patch and browser reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49248348051" | jq -e '.head_sha=="1888bb20c35bf1630f2c1d770bb7d60bb4e41cb6" and .conclusion=="success" and .head_branch=="design/optical-intelligence"'
+          mkdir financial-evidence
+          for row in '16733155146 5db8a4ba81874bbd6a291dd357a85ee1e75b8574b5ec83211b46f22a20297136' '16733045824 07ac523585752e6cd67392945afda9cc7172091a3a4270ac4be8d53a75094e70'; do
+            read -r id digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" '.digest==$d and .expired==false and .workflow_run.id==49248348051 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -p "$RUNNER_TEMP/$id.zip" report.json > "financial-evidence/$id.json"
+            unzip -p "$RUNNER_TEMP/$id.zip" native-lineage.json > "financial-evidence/$id-lineage.json"
+            unzip -p "$RUNNER_TEMP/$id.zip" candidate.patch > "$RUNNER_TEMP/$id.patch"
+            echo "e9231923fc41308f127935c27e8dea41deaa6fa6519979d0b1df6de5ad3215c7  $RUNNER_TEMP/$id.patch" | sha256sum --check --strict
+          done
+          python3 - <<'PY'
+          import json,pathlib
+          for i,engine in [(16733155146,'chromium'),(16733045824,'webkit')]:
+              d=json.loads(pathlib.Path(f'financial-evidence/{i}.json').read_text())
+              assert d['engine']==engine and len(d['results'])==12 and not d['failures']
+              expected={f'{engine}-{w}-{t}-{m}-js{js}' for w in (390,1440) for t in ('light','dark') for m,js in [('reduce',True),('no-preference',True),('reduce',False)]}
+              assert {r['key'] for r in d['results']}==expected
+              for r in d['results']:
+                  assert r['before']['facts']==r['candidate']['facts']
+                  f=r['candidate']['facts'];assert f['totals']==[48000,-12500,35500]
+                  assert f['scenarios']['gap']['balances']==[40000,40000,-20000,-20000,80000,80000]
+                  assert len(f['links'])==5
+                  assert [(a['w'],a['h'],a['bytes']) for a in r['candidate']['art']]==[(1280,640,50414),(840,540,47276),(880,670,36986)]
+                  assert all(a['complete'] and a['alt']=='' and a['hidden']=='true' for a in r['candidate']['art'])
+              l=json.loads(pathlib.Path(f'financial-evidence/{i}-lineage.json').read_text())
+              assert len(l['assets'])==15 and l['archives_verified']==20 and all(a['byte_reproduced'] for a in l['assets'])
+          PY
+          git apply --check "$RUNNER_TEMP/16733155146.patch"
+          git apply "$RUNNER_TEMP/16733155146.patch"
+          git add -N media/oi3-finance-documents.webp media/oi3-finance-cashflow.webp media/oi3-finance-finale.webp
+          python3 - <<'PY'
+          import subprocess
+          expected={'buhgalterskoe-obsluzhivanie.html','docs/optical-lab/release-candidate-assets.json','index.html','kadrovoe-obsluzhivanie.html','main.css','media/oi3-finance-cashflow.webp','media/oi3-finance-documents.webp','media/oi3-finance-finale.webp','registraciya-ooo-ip.html','scripts/refresh-assets.mjs','server.mjs','styles/main.css','test/optical-native-lineage.py','theme.js','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html'}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+      - name: Canonical builds, native lineage and deployment smoke
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          OUT=financial-evidence/integrated-lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Record actual scope and integrate only on unchanged design head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import collections,re,os
+          from pathlib import Path
+          m=Path('docs/optical-intelligence-evidence-matrix.md');p=Path('docs/optical-intelligence-master-plan.md')
+          s=m.read_text();t=p.read_text()
+          rows={
+           'E01':'| E01 | Подтверждён | 49248348051 both engines success, 24 actual before/after contexts and native document image 1280×640/50414 bytes. Source arithmetic parsed directly from markup (act=bank 48000, expense −12500, result 35500); real sort, keyboard source selection, no-JS all three notes. SHA-verified archives 16733155146/16733045824, identical patch e9231923fc41308f127935c27e8dea41deaa6fa6519979d0b1df6de5ad3215c7. Actual chapter screenshots reviewed; image bridges source papers and report, no new financial claims. Exact patch integrated after canonical/security/lineage/Docker checks. | Full cinematic motion and final comparative QA remain G/K. |',
+           'E02':'| E02 | Подтверждён | 49248348051: all 24 paired contexts, all three original payment scenarios and six daily balances recomputed from actual DOM events, minimum and closing total verified; actual keyboard/touch switching and static no-JS panels. Native calendar/vault 840×540/47276 bytes replaces decorative duplicate amount, same common chart scale and risk text preserved. Both-theme desktop/mobile screenshots reviewed; exact authenticated candidate integrated after canonical/security/lineage/Docker checks. | Final animation, field metrics and release matrix separate. |',
+           'E05':'| E05 | Подтверждён | 49248348051 native final report 880×670/36986 bytes; both-engine and both-theme desktop/mobile contextual before/after reviewed, distinct larger single report with supporting papers versus E01 process. All five real outcome links and one MAX CTA preserved, no invented result; no-JS and reduced-motion states pass, exact patch integrated after canonical/security/lineage/Docker checks. | Native report has quieter blue seal and lower vertical silhouette than older green SVG; final polish and comparative motion/visual review K04/K05 remain, not a claim of overall release superiority. |'
+          }
+          for id,row in rows.items():
+              s,n=re.subn(r'^\| '+id+r' \| Частично \|.*$',lambda _:row,s,flags=re.M);assert n==1,id
+              t,n=re.subn(r'^- \[ \] '+id+r'\.', '- [x] '+id+'.',t,flags=re.M);assert n==1,id
+          counts=collections.Counter(re.findall(r'^\| [A-Z]\d\d \| (Подтверждён|Частично|Открыт) \|',s,re.M))
+          assert sum(counts.values())==104,counts
+          c=f"{counts['Подтверждён']} подтверждены; {counts['Частично']} частично; {counts['Открыт']} открыты"
+          s,n=re.subn(r'\d+ подтверждены; \d+ частично; \d+ открыты',c,s,count=1);assert n==1
+          m.write_text(s)
+          t=t.rstrip()+'\n\n- 14.12.2026 — E01/E02/E05 static financial scene integration. Initial 49247847298 Chromium failed due immediate decode on not-yet-loaded lazy images; WebKit passed. Recovery 49248348051 waits actual complete/naturalWidth/currentSrc, then decode; both engines 12/12. Both archives SHA-verified, 48 before/after screenshots reviewed, all 72 candidate image observations decoded. Three native WebP files total 134676 bytes, all financial numbers and links unchanged; all 15 native web assets byte-reproduced from 20 vault archives. Original screenshot sticky headers sometimes overlay a chapter capture; WebKit clean chapter captures also reviewed. Native final report quieter and less vertically prominent than legacy lime-seal art; accepted for distinct meaning/physical materials, final polish and superiority remain K04/K05. Exact patch integrated by '+os.environ['GITHUB_RUN_ID']+' after canonical and deployment checks. Matrix '+c+'; main HOLD. E03/E04/E06/E07 and final motion still open.\n'
+          p.write_text(t)
+          Path('docs/optical-lab/financial-three-acceptance.md').write_text('''# E01 / E02 / E05 static native financial acceptance
+          Tested head 1888bb20, recovery 49248348051, artifacts 16733155146 SHA256 5db8a4ba81874bbd6a291dd357a85ee1e75b8574b5ec83211b46f22a20297136 and 16733045824 SHA256 07ac523585752e6cd67392945afda9cc7172091a3a4270ac4be8d53a75094e70. Exact identical patch e9231923fc41308f127935c27e8dea41deaa6fa6519979d0b1df6de5ad3215c7. Original 49247847298 failure retained; no test removed.
+          24 engine/width/theme/motion/JS contexts, 48 actual chapter screenshots, 72 decoded art observations. Native 1280×640 documents 50414 bytes, 840×540 cashflow 47276, 880×670 finale 36986. All three are byte-identical q94 re-encodes from retained Cycles PNG originals; no upscale. The real report source arithmetic and all three calendar scenarios remain unchanged. Actual keyboard/touch choices and no-JS content verified. Five business outcome links and natural MAX CTA unchanged; no fake financial values.
+          Visual review: E01 adds a source-to-report optical bridge to empty copy area, E02 calendar makes scheduling concept clearer than previous duplicate illustrative amount, E05 single completed paper report is distinguished from E01 source flow and uses calmer physical paper/blue seal; older E05 green seal had stronger vertical emphasis. Final visual polish and motion comparison still required, not claiming overall release readiness. Sticky header may overlay the screenshot when full chapter capture follows scroll; all WebKit desktop chapter crops also checked. No physical iPhone or manual screen reader. No main changes.
+          ''')
+          PY
+          git add -- buhgalterskoe-obsluzhivanie.html docs/optical-lab/release-candidate-assets.json index.html kadrovoe-obsluzhivanie.html main.css media/oi3-finance-cashflow.webp media/oi3-finance-documents.webp media/oi3-finance-finale.webp registraciya-ooo-ip.html scripts/refresh-assets.mjs server.mjs styles/main.css test/optical-native-lineage.py theme.js upravlencheskiy-uchet.html vosstanovlenie-ucheta.html docs/optical-intelligence-evidence-matrix.md docs/optical-intelligence-master-plan.md docs/optical-lab/financial-three-acceptance.md
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept E01 E02 E05: integrate verified native financial stills"
+          git push origin HEAD:refs/heads/design/optical-intelligence

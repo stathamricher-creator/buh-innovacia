@@ -1,0 +1,43 @@
+name: Optical Intelligence 3 refined final-frame hero comparison
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'test/optical-refined-context.py'
+      - '.github/workflows/optical-refined-context.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch authenticated final native motion range
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16709662277" | jq -e '.name=="optical-refined-motion-chunk-f" and .expired==false and .workflow_run.id==49193308079 and .workflow_run.head_sha=="5496c2136df1549c667cf0d3edcaf579ae4c3b2d" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16709662277/zip" > "$RUNNER_TEMP/assembly.zip"
+          echo "9c0e0e2ab0775d3ce932e7303d2174476d4703ca58efc72ef9a3d12318363e96  $RUNNER_TEMP/assembly.zip" | sha256sum --check --strict
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Compare original hero with candidate in landing context
+        run: |
+          ASSEMBLY_ARCHIVE="$RUNNER_TEMP/assembly.zip" "$RUNNER_TEMP/qa-venv/bin/python" test/optical-refined-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-refined-context-review
+          path: .optical-refined-context/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

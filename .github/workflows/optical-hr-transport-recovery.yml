@@ -1,0 +1,121 @@
+name: Optical HR cinematic transport recovery
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-hr-transport-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install video encoder and verify dependencies
+        run: |
+          set -euxo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Authenticate exact six previously rendered chunks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir frames
+          while read -r idx id digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --arg n "hr-full-chunk-$idx" '.name==$n and .digest==$d and .expired==false and .workflow_run.id==49204814382 and .workflow_run.head_sha=="670385db2d42f8aac9cee5b3303d4433379ab18e" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/chunk-$idx.zip"
+            echo "$digest  $RUNNER_TEMP/chunk-$idx.zip" | sha256sum --check --strict
+            python3 - "$RUNNER_TEMP/chunk-$idx.zip" <<'PY'
+          import sys, zipfile, pathlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for item in z.infolist():
+                  p=pathlib.PurePosixPath(item.filename)
+                  assert len(p.parts)==1 and not p.is_absolute() and p.name not in ('.','..') and not item.is_dir(), p
+                  assert not (pathlib.Path('frames')/p.name).exists(), p
+                  with open(pathlib.Path('frames')/p.name,'wb') as f: f.write(z.read(item))
+          PY
+          done <<'CHUNKS'
+          0 16713973496 63605675deba5377bf83a691998c396cc9683664efe28a321dc1fa885a168f5a
+          1 16714770934 279f865b617bc8726a174b5593356945a1d9c6b54fcb0c183468a641d53c79ed
+          2 16713889634 663711f71f1645dc17f422d558229f740df15e2db1aa661b8bebf2a0e03b0704
+          3 16714526770 2f5c7fd6fa68c2fc23a01cc2c3e9a3232b3458089a5bd844ced7bc7c28283f74
+          4 16714317282 380fb860188d2ab69d706dbb2ba8877dc024191c68857c10894d17bf43e21ff3
+          5 16713957994 943993d7131533e817f927d0753e62aba25fed7c142007e7f6584715c2798764
+          CHUNKS
+          test "$(find frames -name 'frame-*.png' | wc -l)" -eq 36
+      - name: Validate full sequence and prepare transport comparison
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0
+          mkdir review
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,hashlib
+          p=Path('frames');out=Path('review')
+          chunks=[json.loads(n.read_text()) for n in sorted(p.glob('chunk-*.json'))]
+          assert len(chunks)==6
+          for key in ('source_sha256','material_script_sha256','changes','bounds'):
+              assert all(x[key]==chunks[0][key] for x in chunks),key
+          assert [x['frame_range'] for x in chunks]==[[1,6],[7,12],[13,18],[19,24],[25,30],[31,36]]
+          assert min(b['margin'] for b in chunks[0]['bounds'])>=.075
+          assert len(list(p.glob('frame-*.png')))==36
+          records=[];hashes=set()
+          for f in range(1,37):
+              n=p/f'frame-{f:03}.png';digest=hashlib.sha256(n.read_bytes()).hexdigest();hashes.add(digest)
+              im=Image.open(n);im.load();assert im.size==(896,896) and im.mode=='RGBA'
+              a=im.getchannel('A');box=a.getbbox();assert box and a.getextrema()==(0,255)
+              assert min(box[0],box[1],896-box[2],896-box[3])>=12,(f,box)
+              records.append({'frame':f,'sha256':digest,'bounds':box,'bytes':n.stat().st_size})
+              for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+                  canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                  d=p/theme;d.mkdir(exist_ok=True);canvas.convert('RGB').save(d/f'frame-{f:03}.png')
+                  if f in (1,9,18,27,36):canvas.convert('RGB').save(out/f'{theme}-{f:03}.webp',quality=94)
+          # An intentional hold is permitted in a cinematic sequence, but
+          # actual motion must change more than the three pilot keyframes.
+          assert len(hashes)>=18,len(hashes)
+          transports=[]
+          durations=[round((f+1)*1000/24)-round(f*1000/24) for f in range(36)]
+          for width in (384,640,896):
+              seq=[]
+              for f in range(1,37):
+                  with Image.open(p/f'frame-{f:03}.png') as im:seq.append(im.resize((width,width),Image.Resampling.LANCZOS))
+              dest=out/f'hr-motion-{width}.webp'
+              seq[0].save(dest,save_all=True,append_images=seq[1:],duration=durations,loop=1,quality=92,method=6,alpha_quality=100)
+              seq[-1].save(out/f'hr-poster-{width}.webp',quality=92,method=6,alpha_quality=100)
+              with Image.open(dest) as im:
+                  # Encoders may coalesce identical holds; inspect actual duration.
+                  count=im.n_frames;assert count>=18
+                  durations2=[]
+                  for i in range(count):
+                      im.seek(i);im.load();durations2.append(im.info.get('duration',0))
+                  assert sum(durations2)==1500,(width,durations2)
+              transports.append({'width':width,'bytes':dest.stat().st_size,'frames_encoded':count,'duration_ms':sum(durations2),'decoded_rgba_per_frame':width*width*4})
+          (out/'validation.json').write_text(json.dumps({'chunks':chunks,'frames':records,'unique_frames':len(hashes),'webp_transport':transports,'status':'full native render; browser and visual acceptance pending; no budget waiver'},indent=2))
+          PY
+          test -s review/validation.json
+          ffmpeg -version | sed -n '1p'
+          for theme in light dark; do
+            ffmpeg -hide_banner -loglevel error -framerate 24 -i "frames/$theme/frame-%03d.png" -frames:v 36 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "review/hr-$theme.mp4"
+          done
+          test -s frames/hr-physical-motion.blend
+          for theme in light dark; do
+            ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames,width,height -of json "review/hr-$theme.mp4" | jq -e '.streams[0] | .nb_read_frames=="36" and .width==896 and .height==896'
+          done
+          cp frames/hr-physical-motion.blend review/
+          (cd review && sha256sum * > "$RUNNER_TEMP/review.SHA256SUMS")
+          cp "$RUNNER_TEMP/review.SHA256SUMS" review/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hr-full-cinematic-recovered
+          path: review/
+          retention-days: 7
+          if-no-files-found: error

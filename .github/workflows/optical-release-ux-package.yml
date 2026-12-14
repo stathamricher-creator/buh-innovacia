@@ -1,0 +1,69 @@
+name: Optical release UX and real-window lifecycle package
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-release-ux-package.yml','test/optical-release-ux-package.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Integrated canonical, security, native lineage and Docker smoke
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          OUT="$RUNNER_TEMP/lineage.json" "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-release-current-lineage
+          path: ${{ runner.temp }}/lineage.json
+          retention-days: 7
+          if-no-files-found: error
+  ux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install same browser binaries and actual X window manager
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool
+      - name: Unified actual UX plus genuine OS visibility
+        env:
+          ENGINE: ${{ matrix.engine }}
+          OUT: ux-review
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'openbox >/tmp/oi-openbox.log 2>&1 & sleep 1; "$RUNNER_TEMP/qa/bin/python" test/optical-release-ux-package.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-release-ux-${{ matrix.engine }}
+          path: ux-review/
+          if-no-files-found: warn
+          retention-days: 7

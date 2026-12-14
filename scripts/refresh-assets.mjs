@@ -3,6 +3,44 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/oi3-finance-documents-384.webp',
+  'media/oi3-finance-documents-640.webp',
+  'media/oi3-finance-documents-960.webp',
+  'media/oi3-finance-cashflow-320.webp',
+  'media/oi3-finance-cashflow-480.webp',
+  'media/oi3-finance-cashflow-640.webp',
+  'media/oi3-finance-finale-320.webp',
+  'media/oi3-finance-finale-480.webp',
+  'media/oi3-finance-finale-640.webp',
+  'media/oi3-finance-lens.webp',
+  'media/oi3-finance-documents.webp',
+  'media/oi3-finance-cashflow.webp',
+  'media/oi3-finance-finale.webp',
+  'media/oi3-finance-route.webp',
+  'media/oi3-acc-384.webp',
+  'media/oi3-acc-896.webp',
+  'media/oi3-hr-384.webp',
+  'media/oi3-hr-896.webp',
+  'media/oi3-management-384-q92.webp',
+  'media/oi3-management-384-poster.webp',
+  'media/oi3-management-640-q92.webp',
+  'media/oi3-management-896-q86.webp',
+  'media/oi3-management-896-poster.webp',
+  'media/oi3-management-384.webp',
+  'media/oi3-management-896.webp',
+  'media/oi3-restore-384.webp',
+  'media/oi3-restore-896.webp',
+  'media/oi3-reg-384.webp',
+  'media/oi3-reg-896.webp',
+  'media/oi3-hero-v8-640.webp',
+  'media/oi3-hero-v8-640-poster.webp',
+  'media/oi3-hero-v8-896.webp',
+  'media/oi3-hero-v8-896-poster.webp',
+  'media/oi3-hero-v8-1024.webp',
+  'media/oi3-hero-v8-1024-poster.webp',
+  'media/oi3-hero-640.webp',
+  'media/oi3-hero-1200.webp',
+
   'media/retina-acc.webp',
   'media/retina-hr.webp',
   'media/retina-management.webp',
@@ -83,11 +121,18 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
-  return staticSecurity(versions).replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
+  const responsive = versions.replace(/srcset="([^"]+)"/g, (tag, list) => {
+    const stamped = list.replace(/\.\/(media\/oi3-(?:finance|hero-v8)-[\w-]+\.webp)(?:\?v=[0-9a-f]{12})?(?=\s+\d+w)/g, (original, path) => {
+      if (!assets.has(path)) throw new Error('Unlisted responsive asset ' + path);
+      return './' + path + '?v=' + assetHash(path);
+    });
+    return 'srcset="' + stamped + '"';
+  });
+  return staticSecurity(responsive).replace(/(<meta property="og:image" content="https?:\/\/[^"]+\/media\/cover\.jpg)(?:\?v=[0-9a-f]{12})?(")/,
     (_, prefix, end) => `${prefix}?v=${assetHash('media/cover.jpg')}${end}`);
 }
 

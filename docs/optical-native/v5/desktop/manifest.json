@@ -1,0 +1,58 @@
+{
+  "input": {
+    "schema": 1,
+    "target": "desktop",
+    "blender": "4.3.2",
+    "fonttools": "4.55.3",
+    "brotli": "1.1.0",
+    "pillow": "11.3.0",
+    "renderer_device": "CPU",
+    "outputs": "native-png-blend-review-webp",
+    "inputs": {
+      ".github/workflows/optical-native-v5.yml": "ab939495227cbe67cf07f272b04dd6a1b1228f312a28bccd568f25e62fe1bda4",
+      "media/golos-text-cyrillic-wght-normal.woff2": "17d048ca05cb1218af3c0d6dcdf882989e6d1cc5dcb598ea50eaf54850ff7229",
+      "scripts/install-render-blender.sh": "ab8bab5600781df0875bca4608de43c33f7046b1e86bc8f0861a3d507b02464f",
+      "scripts/optical-native-v5-cache.py": "27270a57ddfb933dafa38d03c832261054c800f7926c363e0901f9165340c66b",
+      "scripts/optical-physical-materials.py": "827e2425fe817c7ba596b216404f03e17c384c9be23e437b71cb4977d9df803d",
+      "scripts/render-optical-hero-v5.py": "8a813b68e5bc77657ab83eab6bfecb1edc7165aeb9d35fc3bc5b721d18a8f268",
+      "scripts/render-optics.py": "b088d1810418111a95cd5acc96d763aa9f69b3564c82e267e723afa84fbddfbf",
+      "scripts/validate-optical-native-v5.py": "bccb69535b161a95011f704dd178140672e7e76f66fbe4220d88028767acc675"
+    }
+  },
+  "fingerprint": "54297da1921d11b0bd6d675a42bd2aad4b677b59801355ef3d7ebfad3f2d6fde",
+  "origin": {
+    "repository": "stathamricher-creator/buh-innovacia",
+    "head": "514cc1dd080da4cb2b30022722ceb1b91b6e38b9",
+    "run_id": "49230957435"
+  },
+  "outputs": {
+    "candidate.webp": {
+      "sha256": "f1d939a955138e43dadd1ec58e226dc318464ac22b0bc2a5aa62ea2b555e6b54",
+      "bytes": 116532
+    },
+    "dark-review.webp": {
+      "sha256": "04f8fdc3b5862742d60d20da198ba48c8f542f5c02fea1705d56e40a6b0e5008",
+      "bytes": 54850
+    },
+    "light-review.webp": {
+      "sha256": "5f25248a589c690eff8ea4af0caaeabbe14a4386561292529625780647646683",
+      "bytes": 52464
+    },
+    "scene.blend": {
+      "sha256": "57d4862a269e672bce0137bf6d9ffc0fb463000890e2765f3f8fa1dcb8528a1a",
+      "bytes": 1367816
+    },
+    "scene.png": {
+      "sha256": "745ccb8a5125ff2887bc244d5a26992c9fd3cca013d43c45ed1098c7b044e33f",
+      "bytes": 1950081
+    },
+    "settings.json": {
+      "sha256": "0c1a64636c60e6964d79b272ec7e50dda884dddf552e932a9aa2f697aedd1190",
+      "bytes": 1705
+    },
+    "validation.json": {
+      "sha256": "0bba7b044279954b1008edd55b98c360bb628ea2f7703865d10e8cd0a6ebc49d",
+      "bytes": 300
+    }
+  }
+}

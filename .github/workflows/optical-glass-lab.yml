@@ -1,0 +1,35 @@
+name: Optical Intelligence 3 glass surface lab
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'docs/optical-lab/glass-surfaces.html'
+      - 'test/optical-glass-lab.py'
+      - '.github/workflows/optical-glass-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  glass:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Verify optical surfaces across browser modes
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-glass-lab.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-glass-lab-review
+          path: .optical-glass-review/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

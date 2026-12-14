@@ -1,0 +1,95 @@
+name: Optical parallel release — integrate accepted Hero V8
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-v8-verified.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate passed exact staging and original native sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hero-sources" "$RUNNER_TEMP/hero-zips" hero-integrate-report
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49286238677" | jq -e '.conclusion=="success" and .head_sha=="229a4013e88ebc81b223722c740ff3231ae69c30"'
+          while read -r id run digest kind; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            zip="$RUNNER_TEMP/hero-zips/$id.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$zip"
+            echo "$digest  $zip" | sha256sum --check --strict
+            if test "$kind" = frame; then unzip -q "$zip" -d "$RUNNER_TEMP/hero-sources"; fi
+            if test "$kind" = blend; then unzip -p "$zip" hero-v8-pilot.blend > "$RUNNER_TEMP/hero-sources/hero-v8-pilot.blend"; fi
+          done <<'ASSETS'
+          16751093117 49286238677 7482577f8817a5b7cd5de2030fe8df0da6122022a6485a3aa80ade6f6bb80cf5 evidence
+          16750663177 49286238677 987c92d67a8c64331d3677730ed5b64af5b8dc2813bbf6798aa318568e9f532d evidence
+          16740345140 49258721691 5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e review
+          16735582330 49256026793 89d9fb5a42773019b287acaaff4e6b1de32e76207a9967e1ab40570bc655ad44 blend
+          16738385252 49258721691 5134325f5dfff88a033bb9003bcace2bc4c195415487f011fbe931b85d52dbf1 frame
+          16737713443 49258721691 f0a9c6d922186e1d937997d2ca4e7c6a8ac661019e4def42616ec51c52abe3d7 frame
+          16738627285 49258721691 4d3affdb090a48b5f820e7c0497f02b2539a7c311a76730e03ae971b2548d4a4 frame
+          16738797738 49258721691 99e83e04b9680911923349ce65825d540b4b4014f0cf5e4ac39cd9a715fed4bb frame
+          16740335016 49258721691 614113ff2870c567f2498b3f5b0e402a1918cb58a87869d1bf19abdcf301d30a frame
+          16737983858 49258721691 288b21f26b9a75d2618c0f07deea542b8d1e337bf83bfdfe77867ac369c204f9 frame
+          ASSETS
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49258721691" --jq .head_sha > "$RUNNER_TEMP/native-head"
+      - name: Materialize exact reviewed canonical patch and retain all source frames
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          z="$RUNNER_TEMP/hero-zips"
+          unzip -p "$z/16751093117.zip" hero-integration-evidence/canonical.patch > "$RUNNER_TEMP/canonical.patch"
+          unzip -p "$z/16750663177.zip" hero-integration-evidence/canonical.patch > "$RUNNER_TEMP/canonical-webkit.patch"
+          cmp "$RUNNER_TEMP/canonical.patch" "$RUNNER_TEMP/canonical-webkit.patch"
+          git apply --check "$RUNNER_TEMP/canonical.patch"
+          git apply "$RUNNER_TEMP/canonical.patch"
+          unzip -q "$z/16751093117.zip" 'media/oi3-hero-v8-*.webp'
+          V8_SOURCES="$RUNNER_TEMP/hero-sources" V8_EVIDENCE="$z" V8_ARCHIVE="$z/16740345140.zip" NATIVE_HEAD="$(cat "$RUNNER_TEMP/native-head")" "$RUNNER_TEMP/qa/bin/python" scripts/optical-persist-v8-native.py
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs | tee hero-integrate-report/site-tests.txt
+          node test/security.mjs | tee hero-integrate-report/security.txt
+          OUT=hero-integrate-report/lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh 2>&1 | tee hero-integrate-report/deployment.txt
+          git diff --check
+      - name: Integrate verified runtime only into unchanged design branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/22" --jq .draft)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/22" --jq .base.sha)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          git add -- index.html folio.js styles/main.css main.css scripts/refresh-assets.mjs server.mjs test/site.test.mjs docs/optical-native/archives/hero-v8-full.zip docs/optical-native/archives/manifest.json docs/optical-lab/release-candidate-assets.json media/oi3-hero-v8-*.webp
+          git add -u -- '*.html' '*.css'
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Integrate verified Hero V8 with retained native sources and Canvas fallback"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/design/optical-intelligence
+          git rev-parse HEAD > hero-integrate-report/integrated-head.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-v8-integrated-native-proof
+          path: hero-integrate-report/
+          retention-days: 7
+          if-no-files-found: warn

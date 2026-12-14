@@ -1,0 +1,85 @@
+name: Optical Intelligence 3 five service motion pilots
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-service-motion-pilot.yml','scripts/render-optical-service-motion-pilot.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        target: [accounting, hr, management, restore, registration]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Render three native cinematic keyframes
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/service-motion"
+          mkdir -p "$RENDER_DIR"
+          blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-service-motion-pilot.py -- "$TARGET" 2>&1 | tee "$RENDER_DIR/render.log"
+      - name: Validate geometry safe area and rendered frames on both themes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/image"
+          "$RUNNER_TEMP/image/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/image/bin/python" - "$RUNNER_TEMP/service-motion" <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import sys,json,hashlib
+          p=Path(sys.argv[1]);settings=json.loads((p/'settings.json').read_text())
+          assert len(settings['bounds'])==36 and settings['min_margin']>=.075
+          assert (p/'scene.blend').stat().st_size>10000
+          hashes=set();records=[]
+          for frame in (1,18,36):
+              path=p/f'frame-{frame:03}.png'
+              h=hashlib.sha256(path.read_bytes()).hexdigest();hashes.add(h)
+              im=Image.open(path);im.load();assert im.size==(896,896) and im.mode=='RGBA'
+              a=im.getchannel('A');box=a.getbbox();assert box and a.getextrema()==(0,255)
+              assert min(box[0],box[1],896-box[2],896-box[3])>=12,box
+              for name,bg in [('light','#edf3fa'),('dark','#081229')]:
+                  canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                  canvas.convert('RGB').save(p/f'{name}-{frame:03}.webp',quality=94)
+              records.append({'frame':frame,'sha256':h,'alpha_bounds':box})
+          assert len(hashes)==3,'keyframes identical'
+          (p/'validation.json').write_text(json.dumps({'frames':records,'status':'technical pilot only; full motion and visual review pending'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-service-motion-pilot-${{ matrix.target }}
+          path: ${{ runner.temp }}/service-motion/
+          if-no-files-found: error
+          retention-days: 7

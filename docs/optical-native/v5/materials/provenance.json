@@ -1,0 +1,9 @@
+{
+  "id": 16726098508,
+  "name": "optical-native-v5-materials",
+  "target": "materials",
+  "digest": "8a9771adf837b7a957eb924107cb5cba0db5998e8fb36efd02fcc2e7ab10e6d2",
+  "source_run": 49230957435,
+  "source_head": "514cc1dd080da4cb2b30022722ceb1b91b6e38b9",
+  "status": "technical native output retained, not automatic visual approval"
+}

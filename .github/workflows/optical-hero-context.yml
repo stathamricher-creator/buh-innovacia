@@ -1,0 +1,43 @@
+name: Optical Intelligence 3 contextual hero comparison
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'test/optical-hero-context.py'
+      - '.github/workflows/optical-hero-context.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch authenticated existing Assembly poster
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16704767182" | jq -e '.name=="optical-v3-assembly" and .expired==false and .workflow_run.id==49181257803 and .workflow_run.head_sha=="f053ded15866fbc263d0685273149ad53d7d92ee" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16704767182/zip" > "$RUNNER_TEMP/assembly.zip"
+          echo "785078aa1af3e6ff2fe8cbc3c6ba15288a0424bba82809367946cd2798711321  $RUNNER_TEMP/assembly.zip" | sha256sum --check --strict
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Compare original hero with candidate in landing context
+        run: |
+          ASSEMBLY_ARCHIVE="$RUNNER_TEMP/assembly.zip" "$RUNNER_TEMP/qa-venv/bin/python" test/optical-hero-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hero-context-review
+          path: .optical-hero-context/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

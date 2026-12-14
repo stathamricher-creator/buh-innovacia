@@ -1,0 +1,15 @@
+{
+  "artifact": 16713310491,
+  "archive_sha256": "95f0bc45190eb0126de47c587bd5e6f70eb8ed1c14375196876193daeae8efc4",
+  "upstream_commit": "dc798091282c826f85948d65968ac75492e62b9d",
+  "files": {
+    "MASTER.md": "ca136e75758629eb5032c5b33cd747972b1c9fd49a640c08682d09cf1834d4b9",
+    "pages/home.md": "786a578ecd977e63478ba075c506959a3e81f3f782a9a50725768a98735f01bb",
+    "pages/service.md": "5df4ff3b6a17368ba50d62d81cbd8f8a23169ae1347d066fd949b1a142c5a37d",
+    "pages/legal.md": "27f3adb60fec55f8dd9562251f4d3dc958dc4b517fa0b61604feb0b507da21ba",
+    "tokens.json": "d4942b663f8d871ea5f5dc603bf6b7bc03a5e7ad0a4e482ad175f303ea08466d",
+    "original-dtcg.json": "d4942b663f8d871ea5f5dc603bf6b7bc03a5e7ad0a4e482ad175f303ea08466d",
+    "original-tokens.css": "ed3dc27ac5a624e45d96b4023b1551dc047610ee44b1f5ef6a15a9b985a4bddf"
+  },
+  "runtime": "none; DESIGN.md and styles/tokens.css are authoritative; original unreviewed suggestions are evidence only"
+}

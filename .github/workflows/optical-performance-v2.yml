@@ -1,0 +1,83 @@
+name: Optical Intelligence 3 paired performance v2
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-performance-v2.yml'
+      - 'test/optical-performance-v2.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ef56981212170747ddb507c22a3d2b470864e4c1
+          path: candidate-3
+          persist-credentials: false
+      - name: Verify pinned paired versions
+        run: |
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          test "$(git -C candidate-3 rev-parse HEAD)" = ef56981212170747ddb507c22a3d2b470864e4c1
+      - name: Install same browser environment for both versions
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Measure exact baseline and candidate sequentially on same runner
+        env:
+          PERF_ENGINES: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          baseline_status=0; candidate_status=0
+          SITE_ROOT=baseline-2 PERF_OUT=performance/baseline PERF_VARIANT=baseline SITE_COMMIT=db3ac17f91a7028d2d6d2e296a993584bd930f0a "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-v2.py || baseline_status=$?
+          SITE_ROOT=candidate-3 PERF_OUT=performance/candidate PERF_VARIANT=candidate SITE_COMMIT=ef56981212170747ddb507c22a3d2b470864e4c1 "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-v2.py || candidate_status=$?
+          printf "Baseline status: %s; candidate status: %s\n" "$baseline_status" "$candidate_status"
+          test "$baseline_status" -eq 0 && test "$candidate_status" -eq 0
+      - name: Compare all group metrics without discarding frames
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('performance')
+          a=json.loads((p/'baseline/performance.json').read_text())
+          b=json.loads((p/'candidate/performance.json').read_text())
+          def key(r):return (r['engine'],r['width'],r['theme'],r['scene'])
+          assert not a['failures'] and not b['failures']
+          aa={key(r):r for r in a['groups']};bb={key(r):r for r in b['groups']}
+          assert len(aa)==len(bb)==12 and aa.keys()==bb.keys()
+          assert {(r['engine'],r['browser_version']) for r in a['results']}=={(r['engine'],r['browser_version']) for r in b['results']}
+          rows=[]
+          for k in sorted(aa):
+              u,v=aa[k],bb[k]
+              metrics={}
+              for m in ('median_ms','p95_ms','long_frame_ratio'):
+                  x,y=u[m],v[m]
+                  metrics[m]={'baseline':x,'candidate':y,'absolute_delta':y-x,'relative_delta':(y-x)/x if x else None}
+              rows.append({'engine':k[0],'width':k[1],'theme':k[2],'scene':k[3],'metrics':metrics})
+          (p/'comparison.json').write_text(json.dumps({'status':'measurement complete; manual regression acceptance pending; no field FPS claims','candidate_commit':'ef56981212170747ddb507c22a3d2b470864e4c1','groups':rows,'limitations':['sequential runs on same CI runner, possible thermal and scheduling drift','localhost unthrottled','physical iPhone and field CWV unavailable']},indent=2))
+          print('24 independent contexts, 72 scenario traces, 12 matched groups; inspect raw and delta reports.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-paired-performance-${{ matrix.engine }}
+          path: performance/
+          if-no-files-found: error
+          retention-days: 7

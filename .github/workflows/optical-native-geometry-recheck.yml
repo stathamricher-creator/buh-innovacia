@@ -1,0 +1,65 @@
+name: Optical native geometry re-audit
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-native-geometry-recheck.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate native v6 pilot and existing scene originals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p sources native-geometry-review
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728226956" | jq -e '.name=="optical-hero-v6-pilot" and .digest=="sha256:bc980a63dddc6e443a3190e3d9c0b95fbb7f1a8e594726e7de3df94c1d90281f" and .workflow_run.id==49237858656 and .workflow_run.head_sha=="f8c58fd1843c2b79f3b2065605bf9f74651d33c2"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728226956/zip" > "$RUNNER_TEMP/v6.zip"
+          echo "bc980a63dddc6e443a3190e3d9c0b95fbb7f1a8e594726e7de3df94c1d90281f  $RUNNER_TEMP/v6.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/v6.zip" hero-v6-pilot.blend > sources/hero-v6.blend
+          python3 - <<'PY'
+          import json,hashlib,zipfile
+          from pathlib import Path
+          root=Path('docs/optical-native/archives')
+          a=json.loads((root/'manifest.json').read_text())['archives']
+          selected=[x for x in a if x['key'].startswith('optical-service-motion-pilot-') or x['key']=='optical-hero-v51-mobile']
+          assert len(selected)==6
+          for x in selected:
+              p=root/x['file'];assert hashlib.sha256(p.read_bytes()).hexdigest()==x['digest']
+              with zipfile.ZipFile(p) as z:
+                  b=z.read('scene.blend')
+                  (Path('sources')/(x['key']+'.blend')).write_bytes(b)
+          PY
+      - run: bash scripts/install-render-blender.sh
+      - name: Audit saved native geometry, retaining all intersection and manifold findings
+        run: |
+          set -euo pipefail
+          for file in sources/*.blend; do
+            export AUDIT_REPORT="$GITHUB_WORKSPACE/native-geometry-review/$(basename "$file" .blend).json"
+            blender -b "$file" -t "$(nproc)" --python-exit-code 1 -P scripts/audit-optical-native-scene.py
+          done
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('native-geometry-review')
+          reports=[json.loads(f.read_text()) for f in p.glob('*.json')]
+          assert len(reports)==7
+          out=[{'root':r['root'],'objects':len(r['objects']),'issues':r['geometry_issues'],'intersections':r['intersection_candidates'],'source_sha256':r['source_sha256']} for r in reports]
+          (p/'summary.json').write_text(json.dumps(out,indent=2))
+          print(json.dumps([{**v,'intersections':len(v['intersections'])} for v in out]))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-native-geometry-recheck
+          path: native-geometry-review/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,71 @@
+name: Optical native physical v5 acceptance
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-native-v5.yml','scripts/render-optical-material-v5.py','scripts/render-optical-hero-v5.py','scripts/optical-native-v5-cache.py','scripts/validate-optical-native-v5.py','scripts/render-optics.py','scripts/optical-physical-materials.py','scripts/install-render-blender.sh','media/golos-text-cyrillic-wght-normal.woff2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: [materials,desktop,mobile]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore only the exact previously accepted native inputs and outputs
+        id: reuse
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-v5"
+          if python3 scripts/optical-native-v5-cache.py restore "$TARGET" "$RUNNER_TEMP/native-v5"; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            test "$status" -eq 2
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install pinned Blender and encoder/font environment on cache miss
+        if: steps.reuse.outputs.hit != 'true'
+        run: |
+          bash scripts/install-render-blender.sh
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0 fonttools==4.55.3 brotli==1.1.0
+          "$RUNNER_TEMP/img/bin/python" - <<'PY'
+          import os
+          from fontTools.ttLib import TTFont
+          from pathlib import Path
+          font=TTFont('media/golos-text-cyrillic-wght-normal.woff2');font.flavor=None
+          assert all(ord(c) in font.getBestCmap() for c in 'УЧЁТОР')
+          font.save(Path(os.environ['RUNNER_TEMP'])/'golos.ttf')
+          PY
+      - name: Render physical coupon or new native hero at 192 samples
+        if: steps.reuse.outputs.hit != 'true'
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/native-v5" OI_FONT_TTF="$RUNNER_TEMP/golos.ttf"
+          unset DRAFT
+          if [ "$TARGET" = materials ]; then
+            blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-material-v5.py
+          else
+            blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hero-v5.py -- "$TARGET"
+          fi
+          "$RUNNER_TEMP/img/bin/python" scripts/validate-optical-native-v5.py "$TARGET" "$RENDER_DIR"
+          python3 scripts/optical-native-v5-cache.py seal "$TARGET" "$RENDER_DIR" --head "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+      - name: Test input invalidation and output integrity
+        run: python3 scripts/optical-native-v5-cache.py selftest "$TARGET" "$RUNNER_TEMP/native-v5"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-native-v5-${{ matrix.target }}
+          path: ${{ runner.temp }}/native-v5/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,73 @@
+name: Optical Intelligence 3 financial V4 native art pilots
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-financial-v4-pilots.yml','scripts/render-optical-financial-v4-pilots.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: [documents, cashflow, lens, route, finale]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned Blender 4.3.2 and image validation
+        run: |
+          bash scripts/install-render-blender.sh
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0
+      - name: Render actual native geometry for the assigned V4 slot
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/financial-v4"
+          mkdir -p "$RENDER_DIR"
+          blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-financial-v4-pilots.py -- "$TARGET" 2>&1 | tee "$RENDER_DIR/render.log"
+      - name: Verify native RGBA and prepare high-quality size comparisons
+        run: |
+          "$RUNNER_TEMP/img/bin/python" - "$RUNNER_TEMP/financial-v4" <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import sys,json,hashlib,math
+          p=Path(sys.argv[1]);settings=json.loads((p/'settings.json').read_text())
+          im=Image.open(p/'scene.png');im.load()
+          assert im.mode=='RGBA' and list(im.size)==settings['native_dimensions']
+          w,h=im.size;a=im.getchannel('A');box=a.getbbox()
+          assert box and a.getextrema()==(0,255)
+          assert min(box[0]/w,box[1]/h,1-box[2]/w,1-box[3]/h)>=.075,box
+          assert settings['min_margin']>=.08
+          assert (p/'scene.blend').stat().st_size>10000
+          if settings['target']=='lens':
+              # True open aperture, not a glass disk obscuring content.
+              pixels=a.load()
+              vals=[pixels[x,y] for y in range(h) for x in range(w) if ((x+.5-w/2)**2+(y+.5-h/2)**2)<(.35*w)**2]
+              assert vals and max(vals)==0,'lens center is not fully transparent'
+          for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+              canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+              canvas.convert('RGB').save(p/f'{theme}.png')
+          alternatives=[]
+          for q in (94,90,86):
+              dest=p/f'candidate-q{q}.webp'
+              im.save(dest,quality=q,method=6,alpha_quality=100)
+              with Image.open(dest) as dec:
+                  dec.load();assert dec.mode=='RGBA' and dec.size==im.size
+                  assert dec.getchannel('A').tobytes()==a.tobytes(),'alpha changed'
+              alternatives.append({'file':dest.name,'quality':q,'bytes':dest.stat().st_size,'proposed_budget_met':dest.stat().st_size<=settings['webp_budget_proposed'],'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()})
+          (p/'validation.json').write_text(json.dumps({'target':settings['target'],'native_sha256':hashlib.sha256((p/'scene.png').read_bytes()).hexdigest(),'alpha_bounds':box,'decoded_rgba_bytes':w*h*4,'alternatives':alternatives,'status':'technical pilot only; select by visual comparison and measured cost, no integration'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-financial-v4-${{ matrix.target }}
+          path: ${{ runner.temp }}/financial-v4/
+          if-no-files-found: error
+          retention-days: 7

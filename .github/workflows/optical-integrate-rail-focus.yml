@@ -1,0 +1,99 @@
+name: Optical integrate verified focus and control states
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-rail-focus.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact accepted candidate and verify complete state matrix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49244877616" | jq -e '.head_sha=="33232fbe881f613ebf4ac913b2435e41cdd63bcd" and .conclusion=="success" and .head_branch=="design/optical-intelligence"'
+          mkdir state-evidence
+          for row in '16731601013 4fb02982e0505609b8ec197951fa1d2986c7366baa4fa0cd64d2474cc8a5ade8' '16730973222 a687ed664233c8a66d5995afdb56291f20bd1e47f807d99d67c77d1cd27fc65c'; do
+            read -r id digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" '.digest==$d and .expired==false and .workflow_run.id==49244877616 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -p "$RUNNER_TEMP/$id.zip" report.json > "state-evidence/$id.json"
+            unzip -p "$RUNNER_TEMP/$id.zip" candidate.patch > "$RUNNER_TEMP/$id.patch"
+            echo "f8e35dc5632a448ae4ef53964f10514036ff2a14e68423fb10ed353f65f59938  $RUNNER_TEMP/$id.patch" | sha256sum --check --strict
+          done
+          python3 - <<'PY'
+          import json,pathlib
+          for i,engine in [(16731601013,'chromium'),(16730973222,'webkit')]:
+              d=json.loads(pathlib.Path(f'state-evidence/{i}.json').read_text())
+              assert d['engine']==engine and not d['failures'] and len(d['results'])==8
+              assert {r['key'] for r in d['results']}=={f'{engine}-{w}-{t}-{m}' for w in (390,1440) for t in ('light','dark') for m in ('reduce','no-preference')}
+              for r in d['results']:
+                  assert len(r['states'])==4 and r['field_focus']['outline']=='solid' and r['field_focus']['outlineWidth']=='3px'
+                  assert r['disabled_fixture']['disabled'] and r['disabled_fixture']['opacity']=='1'
+                  for s in r['states'].values():
+                      assert min(s['initial']['w'],s['initial']['h'])>=44 and s['focus']['outline']=='solid'
+                      down=[x for x in s['events'] if x['type']=='pointerdown'];up=[x for x in s['events'] if x['type']=='pointerup']
+                      assert len(down)==len(up)==1 and down[0]['trusted'] and up[0]['trusted'] and down[0]['pressed'] and not up[0]['pressed']
+                      assert down[0]['kind']==('touch' if '-390-' in r['key'] else 'mouse')
+          PY
+          git apply --check "$RUNNER_TEMP/16731601013.patch"
+          git apply "$RUNNER_TEMP/16731601013.patch"
+          python3 - <<'PY'
+          import subprocess
+          expected={'buhgalterskoe-obsluzhivanie.html','consent.html','index.html','interface.js','kadrovoe-obsluzhivanie.html','main.css','pages.css','privacy.html','registraciya-ooo-ip.html','styles/main.css','styles/pages.css','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html'}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+      - name: Canonical source and deployment checks
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Record verified G05 and commit only on unchanged design head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import collections,re,os
+          from pathlib import Path
+          m=Path('docs/optical-intelligence-evidence-matrix.md');p=Path('docs/optical-intelligence-master-plan.md')
+          s=m.read_text()
+          row='| G05 | Подтверждён | Corrected 49244877616 passed 8 Chromium + 8 WebKit contexts, 64 actual control observations across both themes, widths and motion preferences. Both downloaded archive SHA256 and identical exact patch f8e35dc5632a448ae4ef53964f10514036ff2a14e68423fb10ed353f65f59938 independently verified. Trusted pointer down/up, actual hover, keyboard focus, touch, theme, consultation disclosure, 3px field outline, disabled CSS fixture. Canonical and deployment checks on integrated patch passed. | Final new-scene controls, full form lifecycle S11, full navigation I04/S12 and physical device remain separate. |'
+          s,n=re.subn(r'^\| G05 \| Частично \|.*$',lambda _:row,s,flags=re.M);assert n==1
+          counts=collections.Counter(re.findall(r'^\| [A-Z]\d\d \| (Подтверждён|Частично|Открыт) \|',s,re.M))
+          assert sum(counts.values())==104,counts
+          c=f"{counts['Подтверждён']} подтверждены; {counts['Частично']} частично; {counts['Открыт']} открыты"
+          s,n=re.subn(r'\d+ подтверждены; \d+ частично; \d+ открыты',c,s,count=1);assert n==1
+          m.write_text(s)
+          t=p.read_text();t,n=re.subn(r'^- \[ \] G05\.', '- [x] G05.',t,flags=re.M);assert n==1
+          t=t.rstrip()+'\n\n- 14.12.2026 — G05: original 49244245592 failed on closed consultation disclosure. 33232fbe corrected test to activate actual summary before testing field, not forcing state. Recovery 49244877616 passed 16/16, 64 controls. Downloaded archives 16731601013/16730973222 SHA256 verified; identical patch reviewed and integrated after canonical/security/deployment checks by '+os.environ['GITHUB_RUN_ID']+'. Disabled fixture is CSS only, not form lifecycle. No physical iPhone. Matrix '+c+'; main HOLD.\n'
+          p.write_text(t)
+          PY
+          git add -- buhgalterskoe-obsluzhivanie.html consent.html index.html interface.js kadrovoe-obsluzhivanie.html main.css pages.css privacy.html registraciya-ooo-ip.html styles/main.css styles/pages.css upravlencheskiy-uchet.html vosstanovlenie-ucheta.html docs/optical-intelligence-evidence-matrix.md docs/optical-intelligence-master-plan.md
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept G05: integrate verified keyboard, hover and touch states"
+          git push origin HEAD:refs/heads/design/optical-intelligence

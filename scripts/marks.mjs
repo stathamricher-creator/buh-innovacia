@@ -1,7 +1,15 @@
 // Artwork is inline so each moving layer is addressable without loading a second file.
 import { opticalDefs, opticalObject } from './ledger-art.mjs';
+import { compactServiceIcon } from './optical-micro-icons.mjs';
 
 export function mark(key,role) {
+  if (role==='tab') return compactServiceIcon(key,'tab');
+  if (role==='page' && key==='management') {
+    return `<div class="oi-motion-wrap"><picture class="oi-native-art" data-motion384="./media/oi3-management-384-q92.webp" data-motion640="./media/oi3-management-640-q92.webp" data-motion896="./media/oi3-management-896-q86.webp"><source media="(max-width:480px) and (max-resolution:1.5dppx)" srcset="./media/oi3-management-384-poster.webp"><img class="oi-motion-art" src="./media/oi3-management-896-poster.webp" width="896" height="896" alt="" decoding="async" fetchpriority="high"></picture></div>`;
+  }
+  if (role==='page' && ['acc','hr','management','restore','reg'].includes(key)) {
+    return `<picture class="oi-native-art"><source media="(max-width:480px) and (max-resolution:1.5dppx)" srcset="./media/oi3-${key}-384.webp"><img class="service-object" src="./media/oi3-${key}-896.webp" width="896" height="896" alt="" decoding="async" fetchpriority="high"></picture>`;
+  }
   const id=role+'-'+key;
   const compact=role==='tab'||role==='row';
   const cls=compact?'service-icon':role==='page'?'service-object':'prop '+key;

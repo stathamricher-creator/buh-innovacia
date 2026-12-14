@@ -1,0 +1,15 @@
+{
+  "target": "desktop",
+  "alpha_bounds": [
+    132,
+    355,
+    1468,
+    1245
+  ],
+  "native_sha256": "745ccb8a5125ff2887bc244d5a26992c9fd3cca013d43c45ed1098c7b044e33f",
+  "size": [
+    1600,
+    1600
+  ],
+  "status": "technical verification only; actual visual review and acceptance separate"
+}

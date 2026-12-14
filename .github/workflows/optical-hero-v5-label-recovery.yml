@@ -1,0 +1,74 @@
+name: Optical native hero v5.1 readable title correction
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-hero-v5-label-recovery.yml','scripts/render-optical-hero-v5-label-recovery.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: desktop, artifact: 16725202120, digest: "5e472290813f4a66621b065f66fa2afeee5241ec188148012d4bebe5a4291ba0"}
+          - {target: mobile, artifact: 16725303879, digest: "0c9d6a93cc644ae34cdc52a45eeb6bab2e57baedbb35f2d594eb8e3136e1227e"}
+    env:
+      TARGET: ${{ matrix.target }}
+      ARTIFACT_ID: ${{ matrix.artifact }}
+      DIGEST: ${{ matrix.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate exact rendered v5 source and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" | jq -e --arg d "sha256:$DIGEST" --arg n "optical-native-v5-$TARGET" '.name==$n and .digest==$d and .expired==false and .workflow_run.id==49230957435 and .workflow_run.head_sha=="514cc1dd080da4cb2b30022722ceb1b91b6e38b9" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/source.zip" | sha256sum --check --strict
+          mkdir source
+          unzip -p "$RUNNER_TEMP/source.zip" scene.blend > source/scene.blend
+          unzip -p "$RUNNER_TEMP/source.zip" settings.json > source/settings.json
+          unzip -p "$RUNNER_TEMP/source.zip" manifest.json > source/manifest.json
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          m=json.loads(Path('source/manifest.json').read_text())
+          for n in ('scene.blend','settings.json'):
+              b=(Path('source')/n).read_bytes();assert hashlib.sha256(b).hexdigest()==m['outputs'][n]['sha256'] and len(b)==m['outputs'][n]['bytes']
+          PY
+      - name: Install same checksum-verified Blender and image encoder
+        run: |
+          bash scripts/install-render-blender.sh
+          python3 -m venv "$RUNNER_TEMP/img"
+          "$RUNNER_TEMP/img/bin/pip" install Pillow==11.3.0
+      - name: Render only corrected hero, not material coupon
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/hero-v51" SOURCE_SETTINGS="$GITHUB_WORKSPACE/source/settings.json"
+          mkdir -p "$RENDER_DIR"
+          blender -b source/scene.blend -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hero-v5-label-recovery.py
+          "$RUNNER_TEMP/img/bin/python" scripts/validate-optical-native-v5.py "$TARGET" "$RENDER_DIR"
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path(os.environ['RENDER_DIR'])
+          out={f.name:{'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'bytes':f.stat().st_size} for f in p.iterdir() if f.is_file()}
+          src={n:hashlib.sha256((Path('source')/n).read_bytes()).hexdigest() for n in ('scene.blend','settings.json','manifest.json')}
+          inputs={n:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in ('scripts/render-optical-hero-v5-label-recovery.py','scripts/validate-optical-native-v5.py','scripts/install-render-blender.sh','.github/workflows/optical-hero-v5-label-recovery.yml')}
+          (p/'manifest.json').write_text(json.dumps({'target':os.environ['TARGET'],'blender':'4.3.2','pillow':'11.3.0','source_archive_sha256':os.environ['DIGEST'],'source':src,'inputs':inputs,'outputs':out,'origin':{'repository':os.environ['GITHUB_REPOSITORY'],'head':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID']}},indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hero-v51-${{ matrix.target }}
+          path: ${{ runner.temp }}/hero-v51/
+          if-no-files-found: error
+          retention-days: 7

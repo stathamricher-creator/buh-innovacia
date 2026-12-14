@@ -1,0 +1,75 @@
+name: Optical 3.0 assemble complete private release preview
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-complete-release-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate exact completed source assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir packs
+          while read -r name id run digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "packs/$name.zip"
+            echo "$digest  packs/$name.zip" | sha256sum --check --strict
+          done <<'ASSETS'
+          hero 16740345140 49258721691 5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e
+          accounting 16740293532 49268010330 3a2f82e4d473b6f1910d956170b5f238ae381cdba5b0a8d246f73b00e7c0c386
+          hr 16742206379 49268010330 b659f18a4d7c8bf5aefa47875246f969cff639f341f91a9e5f8957746b1ff87c
+          restore 16742300574 49268010330 8144d84e84bedff85bd8dc07a70c01ccf9e58c4d5d78430278108c0389ff45a2
+          registration 16741382399 49268010330 1e60735f1792990df7c8ba085669115124010faa2da4e949027dd05f5a64a187
+          ASSETS
+      - name: Assemble complete static private preview
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          PACK_ROOT="$PWD/packs" "$RUNNER_TEMP/qa/bin/python" scripts/optical-assemble-release-preview.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-intelligence-3-complete-private-preview
+          path: release-preview/
+          retention-days: 7
+          if-no-files-found: error
+  smoke:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: optical-intelligence-3-complete-private-preview
+          path: release-preview
+      - name: Smoke actual complete archive in both themes and viewports
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          "$RUNNER_TEMP/qa/bin/python" test/optical-complete-release-preview.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-complete-preview-smoke-${{ matrix.engine }}
+          path: preview-smoke/
+          retention-days: 7

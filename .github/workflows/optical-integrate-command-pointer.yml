@@ -1,0 +1,105 @@
+name: Optical integrate accepted trusted pointer feedback
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-integrate-command-pointer.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact tested patch and all 32 valid contexts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          for row in '16729142190 49239715508 0a3a6751b886df26d22fda53f0d8c23c57008d1e83809083b7b2ab02c306ce73' '16728073749 49239715508 ab6247ad995d666adcf7639acbd0782246e04aba3f924641d88f24442cbb9500' '16727849758 49240312363 52c195413ecc628df417a4af5ca9cc3de8209a16fc4557aadd5c7bb4335e5616'; do
+            read -r id run digest <<< "$row"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r and .workflow_run.repository_id==.workflow_run.head_repository_id and .workflow_run.head_branch=="design/optical-intelligence"'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            echo "$digest  $RUNNER_TEMP/$id.zip" | sha256sum --check --strict
+            unzip -p "$RUNNER_TEMP/$id.zip" report.json > "evidence/$id.json"
+            unzip -p "$RUNNER_TEMP/$id.zip" candidate.patch > "$RUNNER_TEMP/$id.patch"
+            echo "c14469ed3b6d9c72346d9cbf65f5f0451a79498f8374b81a4c5da4333e4988e2  $RUNNER_TEMP/$id.patch" | sha256sum --check --strict
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          a,b,c=[json.loads(pathlib.Path(f'evidence/{i}.json').read_text()) for i in [16729142190,16728073749,16727849758]]
+          assert a['engine']=='webkit' and b['engine']==c['engine']=='chromium'
+          assert len(a['results'])==16 and not a['failures']
+          assert len(b['results'])==14 and len(b['failures'])==2
+          assert len(c['results'])==2 and not c['failures']
+          assert {x['key'] for x in b['failures']}=={x['key'] for x in c['results']}
+          assert all('center occluded before pointer' in x['error'] for x in b['failures'])
+          controls=[q for d in (a,b,c) for r in d['results'] for q in r['controls']]
+          assert len(controls)==104
+          for q in controls:
+              s=q['states']
+              assert s['focus']['focused'] and s['focus']['hit'] and s['initial']['w']>=44 and s['initial']['h']>=44
+              down=[e for e in s['events'] if e['type']=='pointerdown'];up=[e for e in s['events'] if e['type']=='pointerup']
+              assert len(down)==len(up)==1 and down[0]['trusted'] and up[0]['trusted'] and down[0]['pressed'] and not up[0]['pressed']
+          PY
+          git apply --check "$RUNNER_TEMP/16729142190.patch"
+          git apply "$RUNNER_TEMP/16729142190.patch"
+          python3 - <<'PY'
+          import subprocess
+          expected={'buhgalterskoe-obsluzhivanie.html','index.html','kadrovoe-obsluzhivanie.html','main.css','registraciya-ooo-ip.html','styles/main.css','theme.js','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html'}
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==expected
+          PY
+      - name: Verify canonical source and deployment smoke
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Record F01 and push only to verified design branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import collections,re,os
+          from pathlib import Path
+          m=Path('docs/optical-intelligence-evidence-matrix.md')
+          p=Path('docs/optical-intelligence-master-plan.md')
+          s=m.read_text()
+          assert '44 подтверждены; 56 частично; 4 открыты' in s
+          row='| F01 | Подтверждён | Exact pointer candidate 49239715508 WebKit 16/16, Chromium 14/16, two Chromium mobile contexts recovered in 49240312363 without competing programmatic scroll. All three authenticated archives and identical patch SHA verified; 32 valid contexts and 104 control observations, 44px minimum hit areas, actual keyboard focus/hit, trusted mouse/touch press and release; real theme toggle passes. CSS immediate rim and bounded scale, delegated pointer cleanup, exact patch integrated after canonical/security/Docker checks. | Repeat full final controls, gestures and physical iPhone QA; no broader accessibility or motion-lifecycle certification. |'
+          s,n=re.subn(r'^\| F01 \| Частично \|.*$',lambda _:row,s,flags=re.M);assert n==1
+          s=s.replace('44 подтверждены; 56 частично; 4 открыты','45 подтверждены; 55 частично; 4 открыты')
+          counts=collections.Counter(re.findall(r'^\| [A-Z]\d\d \| (Подтверждён|Частично|Открыт) \|',s,re.M))
+          assert counts=={'Подтверждён':45,'Частично':55,'Открыт':4},counts
+          m.write_text(s)
+          t=p.read_text();t,n=re.subn(r'^- \[ \] F01\.', '- [x] F01.',t,flags=re.M);assert n==1
+          t=t.rstrip()+'\n\n- 14.12.2026 07:49 UTC batch: F01 accepted and fifth closure reached. Native pointer candidate 49239715508 WebKit 16/16, Chromium 14/16; two missing Chromium mobile service button contexts recovered 49240312363 (no competing recenter after actual focused hit), original failure retained. Three archive digests and identical patch SHA256 c14469ed3b6d9c72346d9cbf65f5f0451a79498f8374b81a4c5da4333e4988e2 independently verified; 32 contexts and 104 observed actual controls. Press events trusted and cleanup on release observed, no fake :active; actual theme activation pass. Exact candidate patch integrated after canonical/security/Docker checks by '+os.environ['GITHUB_RUN_ID']+'. V6 pilot 49237858656 passed, three frames and 48 evaluated poses reviewed, no final hero superiority claim. Display/layout first run 49240009132 has 224 successful page contexts and 32 home failures due clipped semantic-only headings; targeted recovery pending. Matrix 45 confirmed, 55 partial, 4 open. Main HOLD remains.\n'
+          p.write_text(t)
+          Path('docs/optical-lab/command-pointer-acceptance.md').write_text('''# F01 current command glass acceptance
+          Exact candidate 3cb20c73, run 49239715508. WebKit artifact 16729142190 SHA256 0a3a6751b886df26d22fda53f0d8c23c57008d1e83809083b7b2ab02c306ce73, 16 contexts success; Chromium artifact 16728073749 SHA256 ab6247ad995d666adcf7639acbd0782246e04aba3f924641d88f24442cbb9500, 14 valid contexts and 2 mobile service failures after competing programmatic recenter. Exact same patch recovered both with actual focused geometry in 49240312363; artifact 16727849758 SHA256 52c195413ecc628df417a4af5ca9cc3de8209a16fc4557aadd5c7bb4335e5616. All archive hashes verified; identical patch SHA256 c14469ed3b6d9c72346d9cbf65f5f0451a79498f8374b81a4c5da4333e4988e2.
+          32 accepted engine/theme/width/motion/page contexts, 104 control observations. Actual keyboard focus ring and hit, minimum 44px command areas, real trusted mouse/touch pointerdown/up, immediate inset rim, pressed attribute removed on release. Recovery touch on both service buttons visible at y375/432 in both themes; press scale .985. A temporary click observer prevents only the tested link from navigating; actual theme activation separately verified. Shared delegated pointer lifecycle does not prevent default or capture pointer; releases on pointerup/cancel/lostpointercapture/blur/pagehide/hidden. Reduced motion/economy disable scale. Cancellation paths implemented, not all physically exercised. Final gesture, control states and device tests remain separate. No physical iPhone or final hero claim. No main changes.
+          ''')
+          PY
+          git add -- buhgalterskoe-obsluzhivanie.html index.html kadrovoe-obsluzhivanie.html main.css registraciya-ooo-ip.html styles/main.css theme.js upravlencheskiy-uchet.html vosstanovlenie-ucheta.html docs/optical-intelligence-evidence-matrix.md docs/optical-intelligence-master-plan.md docs/optical-lab/command-pointer-acceptance.md
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept F01: integrate verified command pointer feedback; 45 confirmed"
+          git push origin HEAD:refs/heads/design/optical-intelligence

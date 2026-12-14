@@ -1,0 +1,143 @@
+name: Optical Intelligence 3 refined motion
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-hero-motion-refined.yml'
+      - 'scripts/render-optical-hero-motion-refined.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {chunk: a, first: 1, last: 8}
+          - {chunk: b, first: 9, last: 16}
+          - {chunk: c, first: 17, last: 24}
+          - {chunk: d, first: 25, last: 32}
+          - {chunk: e, first: 33, last: 40}
+          - {chunk: f, first: 41, last: 48}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate native source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact=16708051796
+          digest=1a0bddbe19daec7930ca68dc6bc9bba010f5b2776a45afacc2f8654ea15bb214
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact")"
+          jq -e --arg digest "sha256:$digest" '.name=="optical-hero-refined-assembly" and .digest==$digest and .expired==false and .workflow_run.id==49189523520 and .workflow_run.head_sha=="8a7d0a15038e644d22da85bb3a843dad7ca17cee" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id' <<< "$metadata"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/assembly.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/assembly.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/assembly.zip" scene.blend > "$RUNNER_TEMP/assembly.blend"
+          test -s "$RUNNER_TEMP/assembly.blend"
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Render native animation range
+        env:
+          FIRST_FRAME: ${{ matrix.first }}
+          LAST_FRAME: ${{ matrix.last }}
+        run: |
+          set -euo pipefail
+          export MOTION_OUT="$RUNNER_TEMP/motion"
+          mkdir -p "$MOTION_OUT"
+          blender -b "$RUNNER_TEMP/assembly.blend" -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hero-motion-refined.py 2>&1 | tee "$MOTION_OUT/render.log"
+      - name: Verify native frame count and upload
+        run: |
+          set -euo pipefail
+          test "$(find "$RUNNER_TEMP/motion" -name 'frame-*.png' -type f | wc -l)" -eq 8
+          test -s "$RUNNER_TEMP/motion/motion-settings.json"
+          test -s "$RUNNER_TEMP/motion/camera-fit.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-refined-motion-chunk-${{ matrix.chunk }}
+          path: ${{ runner.temp }}/motion/
+          if-no-files-found: error
+          retention-days: 7
+  preview:
+    needs: frames
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: optical-refined-motion-chunk-*
+          path: review
+      - name: Validate frame sequence and compose light and dark previews
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/image-venv"
+          "$RUNNER_TEMP/image-venv/bin/pip" install Pillow==11.3.0 imageio-ffmpeg==0.6.0
+          "$RUNNER_TEMP/image-venv/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,hashlib
+          p=Path('review'); out=Path('preview');out.mkdir()
+          frames=sorted(p.glob('optical-refined-motion-chunk-*/frame-*.png'),key=lambda f:f.name)
+          assert [f.name for f in frames]==[f'frame-{i:03}.png' for i in range(1,49)]
+          records=[]
+          for frame in frames:
+              with Image.open(frame) as im:
+                  assert im.size==(768,768) and im.mode=='RGBA'
+                  a=im.getchannel('A');box=a.getbbox()
+                  assert box and a.getextrema()==(0,255)
+                  assert 12<=box[0]<box[2]<=756 and 12<=box[1]<box[3]<=756,(frame,box)
+                  for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+                      dest=out/theme;dest.mkdir(exist_ok=True)
+                      canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                      canvas.convert('RGB').save(dest/frame.name)
+                  records.append({'frame':frame.name,'bounds':box,'sha256':hashlib.sha256(frame.read_bytes()).hexdigest()})
+          fits=[json.loads(f.read_text()) for f in p.glob('optical-refined-motion-chunk-*/camera-fit.json')]
+          assert len(fits)==6 and all(f==fits[0] for f in fits), 'Inconsistent camera preflight'
+          assert fits[0]['frame_count']==48 and len(fits[0]['bounds'])==48
+          (out/'camera-fit.json').write_text(json.dumps(fits[0],indent=2))
+          assert len(set(r['sha256'] for r in records))>24
+          (out/'validation.json').write_text(json.dumps({'frames':records,'fps':24,'status':'technical only; visual approval pending'},indent=2))
+          PY
+          FFMPEG="$("$RUNNER_TEMP/image-venv/bin/python" -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          test -x "$FFMPEG"
+          for theme in light dark; do
+            "$FFMPEG" -hide_banner -loglevel error -framerate 24 -i "preview/$theme/frame-%03d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "preview/assembly-$theme.mp4"
+            test -s "preview/assembly-$theme.mp4"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-refined-motion-preview
+          path: |
+            preview/*.mp4
+            preview/validation.json
+            preview/camera-fit.json
+          if-no-files-found: error
+          retention-days: 7

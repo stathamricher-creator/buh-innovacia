@@ -1,0 +1,61 @@
+name: Optical legal and command acceptance recovery
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-interface-five-recovery.yml','test/optical-interface-five-recovery.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate exact candidate tested in both engines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728575248" | jq -e '.name=="optical-interface-five-chromium" and .digest=="sha256:e27a436a9dcf19c53b28fa59268ab5c0a1a5324e51b286a61d5981597909f0f8" and .workflow_run.id==49236973336 and .workflow_run.head_sha=="0d8bb0e4a50a0781c84a46636660a52a7167d241"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16728575248/zip" > "$RUNNER_TEMP/candidate.zip"
+          echo "e27a436a9dcf19c53b28fa59268ab5c0a1a5324e51b286a61d5981597909f0f8  $RUNNER_TEMP/candidate.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/candidate.zip" candidate.patch > "$RUNNER_TEMP/candidate.patch"
+          echo "d3da49194f66f9859b654704d826fe22c6d7f848d7fea27240140e145bc29207  $RUNNER_TEMP/candidate.patch" | sha256sum --check --strict
+          git apply --check "$RUNNER_TEMP/candidate.patch"
+          git apply "$RUNNER_TEMP/candidate.patch"
+          npm ci --ignore-scripts
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Recover actual legal controls and test all command classes
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: recovery-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-interface-five-recovery.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-interface-recovery-${{ matrix.engine }}
+          path: recovery-review/
+          if-no-files-found: warn
+          retention-days: 7

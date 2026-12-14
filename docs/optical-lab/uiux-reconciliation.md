@@ -1,0 +1,15 @@
+# UI/UX Pro Max reconciliation — original CLI evidence, not a second design system
+Upstream nextlevelbuilder/ui-ux-pro-max-skill dc798091282c826f85948d65968ac75492e62b9d; original search.py execution 49201200686 and narrowed 49201475198, artifact 16711684437 archive sha256 15ee6019506550c99a829846ff91fc048cda6f2a5dda0957ef257a2ff1ce25ae. Original output files design-narrowed.md, tokens-narrowed.json/css, search/*.json. Initial Enterprise Gateway/OLED/login recommendation rejected (wrong product and light-mode support). Narrowed "B2B accounting firm professional service landing" returns Trust & Authority + Conversion, Accessible & Ethical with light and dark support, navy corporate and blue CTA, actual professional services conversion pattern. Accept pattern and accessibility criteria; do not copy law-firm font pairing or introduce logo carousel, fake badges, pricing, cases or claims. Financial Trust IBM Plex Sans is relevant as a comparison; retain local variable Cyrillic Golos because H01 actual comparison is accepted and remote fonts would add unnecessary network and CSP cost. Color result relevant to B2B service, reconcile semantic roles to existing tokens, not raw overwrite. Chart guidance: accessible time-series, labels and table alternative; preserve exact calculations. UX focus-not-obscured AA is directly relevant to sticky topbar and mobile menu; use 44px project target, visible focus, reduced motion. Icons search initially empty; narrowed "account" returns user/profile glyph appropriate only for HR, not an accounting symbol. Apply contextual decorative/meaningful/interactive semantics and outline simplicity; do not import React or use profile icon for finance. Original library gives no verified relevant match for the rest of the finance-specific icon family; authored compact family independently.
+
+## Semantic mapping
+| Generated role | Canonical project role | Decision |
+|---|---|---|
+| primary #0F172A / foreground #020617 | --ink | Use existing contrast in both themes |
+| secondary #334155 / muted foreground #475569 | --quiet | Preserve current readable quiet role |
+| accent #0369A1 | --blue, --sapphire | Retain own trusted blue and existing CTA |
+| background #F8FAFC / card #FFFFFF | --paper / --sheet | Preserve actual light/dark palettes |
+| border #E2E8F0 | --glass-edge, --line | Use existing theme boundaries |
+| ring #0F172A | --oi-focus → --blue | Visible keyboard focus |
+| typography EB Garamond / Lato | --sans (Golos) | Reject unrelated serif law style; retain tested local font |
+| reduced motion and focus | Existing lifecycle; verified fallbacks | Maintain no-JS, touch, accessible state |
+Physical optical materials and optical CSS remain the defining visual signature. The original CLI is guidance rather than a mandate for a generic minimal UI. Exported candidate tokens are evidence, not runtime CSS. Shared material/typography declarations consolidated into styles/tokens.css by candidate script; requires canonical integration and regression test. Master and overrides will be persisted by original CLI after review, then this reconciliation kept as the project-specific override. No --force.

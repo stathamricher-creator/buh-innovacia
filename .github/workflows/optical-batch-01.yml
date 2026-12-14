@@ -1,0 +1,143 @@
+name: Optical Intelligence 3 batch 01 evidence
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-batch-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Collect exact native pilot archives and earlier service sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p sources
+          gh run watch 49201533865 --exit-status --interval 20
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49201533865/artifacts" > sources/hero-metadata.json
+          for target in desktop mobile; do
+            name="optical-hero-instrument-$target"
+            id=$(jq -er --arg name "$name" '.artifacts[] | select(.name==$name and .expired==false and .workflow_run.id==49201533865 and .workflow_run.head_sha=="1006786e2c439436d25ee10cd15dd06bb6819474" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id) | .id' sources/hero-metadata.json)
+            digest=$(jq -er --arg name "$name" '.artifacts[] | select(.name==$name) | .digest | sub("^sha256:";"")' sources/hero-metadata.json)
+            test -n "$digest"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "sources/$target.zip"
+            printf '%s  %s\n' "$digest" "sources/$target.zip" | sha256sum --check --strict
+          done
+          while read -r target id digest; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg name "optical-v3-$target" --arg digest "sha256:$digest" '.name==$name and .digest==$digest and .expired==false and .workflow_run.id==49181257803 and .workflow_run.head_sha=="f053ded15866fbc263d0685273149ad53d7d92ee" and .workflow_run.repository_id==.workflow_run.head_repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "sources/$target.zip"
+            printf '%s  %s\n' "$digest" "sources/$target.zip" | sha256sum --check --strict
+          done <<'ASSETS'
+          accounting 16704956296 769c487bfb1d1e07e708f9f530b7c131cea8b24fafde3609b1dc65e6934105fc
+          hr 16704835368 71bcf24f1911ea0ced8775abbe77554b6ba330f7c69f7afc881e655c0800503f
+          management 16704841677 ae2587252627aaa1946feee2e511f9a1f82bcb7254f48e3fbc3ff869818b1403
+          restore 16704875975 9732acebb5d82e8ac9f0e3cf4cc3ae15dbe39e81b91640a35d620c16c00f5339
+          registration 16704502874 a3b5ff54f85f13373700d445040f7518c197e2cb78a374e3242bc29322cb1e91
+          ASSETS
+          sha256sum scripts/render-optics.py scripts/render-optical-v3.py scripts/render-optical-hero-instrument.py scripts/audit-optical-native-scene.py > sources/render-inputs.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-batch-01-native-sources
+          path: sources/
+          retention-days: 7
+          if-no-files-found: error
+  native:
+    needs: sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: optical-batch-01-native-sources
+          path: sources
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Audit seven native Blender scenes without rerender
+        run: |
+          set -euo pipefail
+          mkdir -p native-report
+          for target in desktop mobile accounting hr management restore registration; do
+            unzip -p "sources/$target.zip" scene.blend > "$RUNNER_TEMP/scene.blend"
+            AUDIT_REPORT="$GITHUB_WORKSPACE/native-report/$target.json" blender -b "$RUNNER_TEMP/scene.blend" --python-exit-code 1 -P scripts/audit-optical-native-scene.py
+          done
+          cp sources/render-inputs.sha256 native-report/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-batch-01-native-audit
+          path: native-report/
+          if-no-files-found: error
+          retention-days: 7
+  context:
+    needs: sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ef56981212170747ddb507c22a3d2b470864e4c1
+          path: candidate-3
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: optical-batch-01-native-sources
+          path: sources
+      - name: Install pinned comparison environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Capture inventory and native responsive hero comparisons
+        run: |
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          test "$(git -C candidate-3 rev-parse HEAD)" = ef56981212170747ddb507c22a3d2b470864e4c1
+          BASELINE_ROOT=baseline-2 CANDIDATE_ROOT=candidate-3 DESKTOP_ARCHIVE=sources/desktop.zip MOBILE_ARCHIVE=sources/mobile.zip ART_REVIEW_OUT=art-review "$RUNNER_TEMP/qa-venv/bin/python" test/optical-instrument-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-batch-01-context
+          path: art-review/
+          if-no-files-found: error
+          retention-days: 7

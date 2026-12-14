@@ -1,0 +1,112 @@
+name: Optical chapter rhythm and native image readiness
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-chapter-rhythm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Capture actual chapter rhythm and decoded native art without CSS override
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          mkdir chapter-review
+          git rev-parse HEAD > chapter-review/head.txt
+          "$RUNNER_TEMP/qa/bin/python" - <<'PY'
+          import json,os,threading,io,math
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright
+          from PIL import Image,ImageDraw
+          class Handler(SimpleHTTPRequestHandler):
+              def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          engine=os.environ['ENGINE'];out=Path('chapter-review');rows=[];fails=[]
+          files=['buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html']
+          sizes=[(1440,900),(1024,768),(820,1180),(768,1024),(390,844),(320,740)]
+          def setup(browser,w,h,t,dpr=1):
+              ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,color_scheme=t,reduced_motion='reduce',is_mobile=w<500,has_touch=w<500)
+              ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+              page=ctx.new_page();errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
+              return ctx,page,errors
+          def shot(page,path,errors,notes):
+              assert not errors,errors
+              raw=page.screenshot(type='jpeg',quality=84)
+              Path(path).write_bytes(raw)
+              assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
+              notes.extend(errors);errors.clear()
+              return raw
+          try:
+              with sync_playwright() as pw:
+                  browser=getattr(pw,engine).launch()
+                  for w,h in sizes:
+                      for t in ('light','dark'):
+                          key=f'{engine}-{w}x{h}-{t}-home';ctx,page,errors=setup(browser,w,h,t);notes=[]
+                          try:
+                              page.goto(base+'/index.html',wait_until='load');page.evaluate('()=>document.fonts.ready')
+                              chapter=page.locator('main > section');assert chapter.count()>=12
+                              details=[]
+                              for i in range(chapter.count()):
+                                  el=chapter.nth(i);el.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+                                  page.wait_for_timeout(120)
+                                  v=el.evaluate("""e=>{let b=e.getBoundingClientRect(),h=e.querySelector('h1,h2'),r=h?.getBoundingClientRect();return {id:e.id||e.className,title:h?.textContent.trim(),top:b.top+scrollY,height:b.height,width:b.width,x:b.x,right:b.right,heading:r?{x:r.x,right:r.right,height:r.height,scroll:h.scrollWidth-h.clientWidth}:null}}""")
+                                  assert v['title'] and v['height']>0 and v['heading'] and v['heading']['x']>=-1 and v['heading']['right']<=w+1 and v['heading']['scroll']<=2,v
+                                  details.append(v)
+                                  if w in (390,1440):
+                                      shot(page,out/f'{key}-{i:02}.jpg',errors,notes)
+                              assert all(a['top']+a['height']<=b['top']+3 for a,b in zip(details,details[1:])),details
+                              assert not errors,errors
+                              rows.append({'key':key,'kind':'chapters','details':details,'capture_diagnostics':notes})
+                          except Exception as e:fails.append({'key':key,'error':str(e)})
+                          finally:ctx.close()
+                  for w,h,dpr in ((1280,800,1),(1920,1080,1),(390,844,1),(390,844,3)):
+                      for t in ('light','dark'):
+                          for file in files:
+                              key=f'{engine}-{w}x{h}-{dpr}x-{t}-{file}';ctx,page,errors=setup(browser,w,h,t,dpr);notes=[]
+                              try:
+                                  page.goto(base+'/'+file,wait_until='load')
+                                  img=page.locator('.object-stage picture img');assert img.count()==1
+                                  detail=img.evaluate("""async e=>{let before={complete:e.complete,naturalWidth:e.naturalWidth,at:performance.now()};await e.decode();let b=e.getBoundingClientRect();let resources=performance.getEntriesByName(e.currentSrc).map(r=>({transferSize:r.transferSize,encodedBodySize:r.encodedBodySize,duration:r.duration,startTime:r.startTime,responseEnd:r.responseEnd}));return {before,decodeWait:performance.now()-before.at,source:e.currentSrc,naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,complete:e.complete,priority:e.fetchPriority,loading:e.loading,box:{x:b.x,right:b.right,w:b.width,h:b.height},resources,dpr:devicePixelRatio}}""")
+                                  assert detail['complete'] and detail['naturalWidth']>0 and detail['box']['w']>0 and detail['box']['h']>0,detail
+                                  assert detail['source'].find('-384.webp' if w==390 and dpr==1 else '-896.webp')!=-1,detail
+                                  assert detail['box']['x']>=-1 and detail['box']['right']<=w+1,detail
+                                  assert detail['priority']=='high' and detail['loading']!='lazy',detail
+                                  page.evaluate('()=>document.fonts.ready')
+                                  if w in (1280,1920):shot(page,out/f'{key}.jpg',errors,notes)
+                                  assert not errors,errors
+                                  rows.append({'key':key,'kind':'image','detail':detail,'capture_diagnostics':notes})
+                              except Exception as e:fails.append({'key':key,'error':str(e)})
+                              finally:ctx.close()
+                  browser.close()
+          finally:server.shutdown();server.server_close()
+          (out/'report.json').write_text(json.dumps({'engine':engine,'results':rows,'failures':fails,'limits':['current runtime, no final new hero or motion','decode readiness is not field LCP','chapter screenshots require visual review']},ensure_ascii=False,indent=2))
+          assert len(rows)==52 and not fails,fails
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-chapter-rhythm-${{ matrix.engine }}
+          path: chapter-review/
+          if-no-files-found: warn
+          retention-days: 7

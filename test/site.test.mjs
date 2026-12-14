@@ -67,8 +67,9 @@ test('static HTML has working fragments and repository-relative resources', () =
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length);
   for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(anchor), anchor);
-  for (const [, path] of html.matchAll(/(?:href|src|srcset)="\.\/([^"]+)"/g)) {
-    assert.ok(existsSync(new URL(path, root)), path);
+  for (const [, key, value] of html.matchAll(/(href|src|srcset)="(\.\/[^"]+)"/g)) {
+    const paths = key === 'srcset' ? value.split(',').map(s=>s.trim().split(/\s+/)[0]) : [value];
+    for (const path of paths) assert.ok(existsSync(new URL(path, root)), path);
   }
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(code);
   for (const source of ['interface.js', 'theme.js', 'chooser.js', 'attribution.js', 'site.js']) new Script(read(source));
@@ -83,7 +84,11 @@ test('static HTML has working fragments and repository-relative resources', () =
 });
 
 test('interactive report keeps source documents, arithmetic and artwork budget in sync', () => {
-  const hero = html.match(/<figure class="hero-scene"[\s\S]*?<\/figure>/)[0];
+  const fullHero = html.match(/<figure class="hero-scene(?: [^"]*)?"[\s\S]*?<\/figure>/)[0];
+  const hero = fullHero.match(/<template id="oiLegacyHero">([\s\S]*?)<\/template>/)[1];
+  assert.match(fullHero, /data-oi-native-hero="true"/);
+  assert.match(fullHero, /class="oi-hero-art oi-hero-poster"/);
+  assert.equal((fullHero.match(/data-motion(?:640|896|1024)=/g)||[]).length,3);
   const report = html.match(/<figure class="report pane"[\s\S]*?<\/figure>/)[0];
   for (const sheet of ['bank', 'act', 'slip', 'memo']) assert.ok(report.includes('class="loose ' + sheet + '"'));
   assert.match(report, /id="sortPapers"[^>]+aria-controls="sceneResult"/);
@@ -100,6 +105,12 @@ test('interactive report keeps source documents, arithmetic and artwork budget i
   assert.match(hero, /<img [^>]*src="\.\/media\/report\.webp\?v=[0-9a-f]{12}"/);
   const bytes = file => readFileSync(new URL(file, root)).length;
   const initial = bytes('media/report.webp') + Buffer.byteLength(hero);
+  for (const w of [640,896,1024]) {
+    const poster=bytes('media/oi3-hero-v8-'+w+'-poster.webp');
+    const motion=bytes('media/oi3-hero-v8-'+w+'.webp');
+    assert.ok(poster+Buffer.byteLength(fullHero)<85000,'native poster initial budget');
+    assert.ok(motion+poster+Buffer.byteLength(fullHero)<1500000,'native motion and poster transport');
+  }
   assert.ok(initial < 85000, initial + ' bytes of initial artwork');
   const variants = [...hero.matchAll(/data-((?:dark-)?(?:webm|mp4))="\.\/(media\/[^"?]+)\?v=[0-9a-f]{12}"/g)];
   assert.equal(variants.length, 4);
@@ -462,6 +473,7 @@ test('each service has a distinct labelled example with a plain text explanation
 test('all five workflow panels describe steps and a result and link to their service', () => {
   const block = html.match(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/)[0];
   assert.match(block, /id="workflowControl"[^>]+hidden/);
+  assert.match(block, /id="workflowControl"[^>]+role="group"[^>]+aria-labelledby="workGuideTitle"/);
   assert.equal((block.match(/<article /g) ?? []).length, serviceCatalog.length);
   for (const { key, slug, workflow } of serviceCatalog) {
     assert.ok(block.includes(`data-pick-workflow="${key}"`));

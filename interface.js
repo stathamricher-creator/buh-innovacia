@@ -51,6 +51,23 @@ function syncService(){
   requestAnimationFrame(()=>goToService(key));
 }
 for (const tab of tabs) tab.addEventListener('click',e=>goToService(tab.dataset.pickWorkflow,e.detail===0));
+// Keyboard focus on the scrollable mobile rail must stay inside its own viewport.
+// No vertical scroll, no smooth animation, and never move the user's selection.
+controls.addEventListener('focusin',event=>{
+  const tab=event.target.closest?.('[data-pick-workflow]');
+  if(!tab||desktop.matches)return;
+  const rail=tab.parentElement;
+  const reveal=()=>{
+    if(document.activeElement!==tab||desktop.matches)return;
+    const r=rail.getBoundingClientRect(),b=tab.getBoundingClientRect();
+    const left=Math.max(0,r.left)+8,right=Math.min(innerWidth,r.right)-8;
+    if(b.left<left||b.right>right){
+      rail.scrollTo({left:rail.scrollLeft+(b.left+b.right-left-right)/2,behavior:'instant'});
+    }
+  };
+  reveal();requestAnimationFrame(reveal);
+});
+
 guide.classList.add('workflow-enhanced');
 controls.hidden=false;
 let pending=false;
@@ -98,6 +115,22 @@ let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.
   dialog.showModal();
   document.body.style.overflow='hidden';
 }}));close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{document.body.style.overflow='';previousFocus?.focus()});
+// Modal-only keyboard cycle: native dialog provides inert background; explicitly
+// wrap at its visible endpoints so Tab cannot fall into browser chrome.
+dialog.addEventListener('keydown',event=>{
+  if(!dialog.open||event.key!=='Tab'||event.defaultPrevented)return;
+  const targets=[...dialog.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')].filter(el=>{
+    if(el.tabIndex<0||el.matches(':disabled')||el.closest('[hidden],[inert]')||!el.getClientRects().length||getComputedStyle(el).visibility!=='visible')return false;
+    const collapsed=el.closest('details:not([open])');
+    return !collapsed||collapsed.querySelector(':scope > summary')?.contains(el);
+  });
+  const first=targets[0],last=targets.at(-1),active=document.activeElement;
+  if(!first)return;
+  if(!targets.includes(active)||(event.shiftKey?active===first:active===last)){
+    event.preventDefault();
+    (event.shiftKey?last:first).focus();
+  }
+});
 document.addEventListener('DOMContentLoaded', () => {
   const request = new URL(location.href);
   const service = request.searchParams.get('consult');

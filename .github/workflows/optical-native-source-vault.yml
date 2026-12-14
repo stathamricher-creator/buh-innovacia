@@ -1,0 +1,40 @@
+name: Optical persistent native source vault
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-native-source-vault.yml','scripts/archive-optical-native-sources.py','docs/optical-native/archive-inputs.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - name: Authenticate original native sources and preserve permanently
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/archive-optical-native-sources.py
+      - name: Confirm source archive excluded from static and Docker deployments
+        run: |
+          grep -Fx '  - docs/optical-native/' _config.yml
+          head -1 .dockerignore | grep -Fx '**'
+          test ! -e docs/optical-native/archives/index.html
+          git diff --check
+      - name: Commit only authenticated source archive to design branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- docs/optical-native/archives
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Archive authenticated native optical source and review originals"
+          git push origin HEAD:refs/heads/design/optical-intelligence

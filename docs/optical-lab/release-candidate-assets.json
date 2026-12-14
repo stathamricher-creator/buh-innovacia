@@ -1,0 +1,411 @@
+{
+  "status": "STAGING ONLY; native route candidate; final motion and release acceptance pending",
+  "assets": [
+    {
+      "file": "oi3-acc-384.webp",
+      "bytes": 22584,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "7fa3f7c88011ae3b27390e6f6b94f476ce0ec4c365dc8301001552349a2631a7",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-acc-896.webp",
+      "bytes": 67402,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "25309b9ddd46f65b1417b4f4968c8bb38f5d5a38d75a27b9fbe08ac35bad6e9a",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-hr-384.webp",
+      "bytes": 18462,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "59b7927aed6f16bdbe09e256ae109c48bacc18bc327c43635d3caaaee61fc0e1",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-hr-896.webp",
+      "bytes": 51054,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "eb510e4428bd14458edf6819b3f5883b17572d72456e57301b4d3de84a76dc0d",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-management-384.webp",
+      "bytes": 21788,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "cf44c8f10f395f4e79dee96079b6c62349dabeec6e1e07f3a25a3978e5eb9d79",
+      "source": "management",
+      "retained_only": true
+    },
+    {
+      "file": "oi3-management-896.webp",
+      "bytes": 66852,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "cc7a57789b236487f63361b1a0225948d559cb09e83c18ecbf8a96556d5718f2",
+      "source": "management",
+      "retained_only": true
+    },
+    {
+      "file": "oi3-restore-384.webp",
+      "bytes": 19970,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "ddcc5520a9f507953cd635e5a33c9366f774ca9cd861005981d721ce64674eed",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-restore-896.webp",
+      "bytes": 55166,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "2309690bdd600f18f250ea51f4185de32bd8bf5722ec70f9b422bbe116bbe351",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-reg-384.webp",
+      "bytes": 20958,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "dc88b82f1afc7d7c277765cbafa652182eae95e3bc66a00df1e029300b4e98d1",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-reg-896.webp",
+      "bytes": 58770,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "347304a2d45844159f136328b30a4756758069916abac7cd2a4e54a55ce18900",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-hero-640.webp",
+      "bytes": 48716,
+      "dimensions": [
+        640,
+        640
+      ],
+      "sha256": "b72a307ce03e12ed7902aca099fb2bb425e5f53d82b2ff0b05407a2d36796757",
+      "source": "refined-hero"
+    },
+    {
+      "file": "oi3-hero-1200.webp",
+      "bytes": 106546,
+      "dimensions": [
+        1200,
+        1200
+      ],
+      "sha256": "f6c9bbec907497bc4f9b2c24ef1d2cce00735ebe7f98461ca18e5e960270d521",
+      "source": "refined-hero"
+    },
+    {
+      "file": "oi3-finance-documents.webp",
+      "bytes": 50414,
+      "dimensions": [
+        1280,
+        640
+      ],
+      "sha256": "5666dc0198edc4071143d285df560b984b19cffe6a796aa137ba22f1c04ee595",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-cashflow.webp",
+      "bytes": 47276,
+      "dimensions": [
+        840,
+        540
+      ],
+      "sha256": "02fcf812f1d418b7f6e772afd4217bf653a240701d97d408c8ba582172c4322e",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-finale.webp",
+      "bytes": 36986,
+      "dimensions": [
+        880,
+        670
+      ],
+      "sha256": "a913d1b6875b02530487186bd2c6f2c55eb31af875f83dd8afaa15f5c52fccbd",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-documents-384.webp",
+      "bytes": 14278,
+      "dimensions": [
+        384,
+        192
+      ],
+      "sha256": "640d42f2780bad98f1a09294193014ced1b15b4fc2bb61330f76d3116c954f15",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-documents-640.webp",
+      "bytes": 25652,
+      "dimensions": [
+        640,
+        320
+      ],
+      "sha256": "2f1bab817bae5a3e8d6a0027849cec09c95c94a528cd94964804d14e56554806",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-documents-960.webp",
+      "bytes": 42578,
+      "dimensions": [
+        960,
+        480
+      ],
+      "sha256": "68c5c5f2915ad6efa4a440e2145bb69d6e4594498445ac19cb983a39b8d75385",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-cashflow-320.webp",
+      "bytes": 16780,
+      "dimensions": [
+        320,
+        206
+      ],
+      "sha256": "86b873d469b879d52882e0afb06579cf0070df73fe2615db76125475c7604bfc",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-cashflow-480.webp",
+      "bytes": 27258,
+      "dimensions": [
+        480,
+        309
+      ],
+      "sha256": "5a5dd75267b0519352d2104d909c3587eec83453c324a74dff6397f0e89efd34",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-cashflow-640.webp",
+      "bytes": 38242,
+      "dimensions": [
+        640,
+        411
+      ],
+      "sha256": "eb536bf18de660398227e5d7c34379163d7aba942f18df9b1b44e55ea0aca854",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-finale-320.webp",
+      "bytes": 13066,
+      "dimensions": [
+        320,
+        244
+      ],
+      "sha256": "ccceb4f496a81b1b912ce95db7ef95e58d3f1a3021e0c94bb05d7add3bbaefcb",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-finale-480.webp",
+      "bytes": 20558,
+      "dimensions": [
+        480,
+        365
+      ],
+      "sha256": "b5a02ca5e6040624f0ec70bde85d3dd0d108779e36a3929f92d0a62ff870092c",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-finale-640.webp",
+      "bytes": 29616,
+      "dimensions": [
+        640,
+        487
+      ],
+      "sha256": "02d3cd57985b2e6e5cc1f50cd720dcb172b85e4d4c1fb3fe79b8ec8819e52670",
+      "source": "financial-v4-finale"
+    },
+    {
+      "file": "oi3-finance-lens.webp",
+      "bytes": 20632,
+      "dimensions": [
+        480,
+        480
+      ],
+      "sha256": "aca84e4d3d758934704b7ccb60639f51e3edb4fa3e98102409c824676629ffe4",
+      "source": "financial-v4-lens"
+    },
+    {
+      "file": "oi3-finance-route.webp",
+      "bytes": 17780,
+      "dimensions": [
+        640,
+        320
+      ],
+      "sha256": "6e965e3c9320a4603e76ceaf39605d8b590d519ee8207d0c4e2868b06ae9b8a4",
+      "source": "financial-v4-route"
+    },
+    {
+      "file": "oi3-management-384-q92.webp",
+      "bytes": 115944,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "99724c775af05b76a8b203aa2ea2a1632c5d7f45bad5023f161400367cc12e97",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-384-poster.webp",
+      "bytes": 13046,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "6841a66d9e61079bd8453323f5124df6eb205f90e0f8a95edd4a74eb42947c54",
+      "source": "management-motion-full",
+      "motion": false,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-640-q92.webp",
+      "bytes": 223264,
+      "dimensions": [
+        640,
+        640
+      ],
+      "sha256": "159bf8dd4140180e643c2102bad3b3d0e93dc555951b09fff69a0b7df5a5e8bd",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 92
+    },
+    {
+      "file": "oi3-management-896-q86.webp",
+      "bytes": 224998,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "18966bc2d5cdd7af8813a8946252b12b36a28daf70c1672460c3383c9c15b300",
+      "source": "management-motion-full",
+      "motion": true,
+      "quality": 86
+    },
+    {
+      "file": "oi3-management-896-poster.webp",
+      "bytes": 34824,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "99af3a5c5f2c00475493d39d7a0b627d6367511812d636c4e0900badb31b3eb8",
+      "source": "management-motion-full",
+      "motion": false,
+      "quality": 92
+    },
+    {
+      "file": "oi3-hero-v8-640.webp",
+      "bytes": 793590,
+      "sha256": "b040247c365c3d2716f08f349f26084dfb4f51b396292cb790f8fb624d23788d",
+      "dimensions": [
+        640,
+        640
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-640-poster.webp",
+      "bytes": 42438,
+      "sha256": "6bd8bc3253ac3da6979708d80574da445edf7af2de5e9b6acaf3d1f61183b28a",
+      "dimensions": [
+        640,
+        640
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-896.webp",
+      "bytes": 1269438,
+      "sha256": "bddf38851bb607edbc2e38ee239d7b46142681ff820d8648e316e774b1c95714",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-896-poster.webp",
+      "bytes": 65792,
+      "sha256": "44f1ef9e47914b1a7384782bf978c7edd01ae3452ac5936d17b2552fe0a6a16a",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-1024.webp",
+      "bytes": 1379436,
+      "sha256": "98f940a1a84b5fecb8417408e0b053d5174a36fd1bb4ab2779373374ea2cc163",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-1024-poster.webp",
+      "bytes": 64718,
+      "sha256": "99474487f5a0a2159bbc9fde4cf6dd5ade734ec741871cf108b9e70a739dfde8",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
+    }
+  ]
+}

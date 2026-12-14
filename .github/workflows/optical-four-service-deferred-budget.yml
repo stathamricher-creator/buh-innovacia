@@ -1,0 +1,62 @@
+name: Optical four native service scenes deferred delivery budget gate
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-four-service-deferred-budget.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [accounting,hr,restore,registration]
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate exact existing q92-min packages; no rerender
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          while read -r target id digest; do
+            test "$target" = "$TARGET" || continue
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --arg d "sha256:$digest" '.digest==$d and .expired==false and .workflow_run.id==49268010330 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/package.zip"
+            echo "$digest  $RUNNER_TEMP/package.zip" | sha256sum --check --strict
+            mkdir service-candidate
+            unzip -q "$RUNNER_TEMP/package.zip" -d service-candidate
+          done <<'ASSETS'
+          accounting 16740293532 3a2f82e4d473b6f1910d956170b5f238ae381cdba5b0a8d246f73b00e7c0c386
+          hr 16742206379 b659f18a4d7c8bf5aefa47875246f969cff639f341f91a9e5f8957746b1ff87c
+          restore 16742300574 8144d84e84bedff85bd8dc07a70c01ccf9e58c4d5d78430278108c0389ff45a2
+          registration 16741382399 1e60735f1792990df7c8ba085669115124010faa2da4e949027dd05f5a64a187
+          ASSETS
+          test -s service-candidate/report.json
+      - name: Install same browser and image tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Paired actual service UI under paced delivery, preserve all failures
+        env:
+          TARGET: ${{ matrix.target }}
+          ENGINE: ${{ matrix.engine }}
+          PACK_DIR: service-candidate
+          OUT: budget-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-service-deferred-budget.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-service-deferred-${{ matrix.target }}-${{ matrix.engine }}
+          path: budget-review/
+          retention-days: 7
+          if-no-files-found: warn
