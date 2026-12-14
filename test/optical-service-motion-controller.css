@@ -1,0 +1,5 @@
+.service-page .object-stage>picture.oi-native-art{grid-area:1/1}
+.service-page .object-stage>img.oi-motion-image{grid-area:1/1;display:block;width:min(94%,440px);height:auto;max-height:100%;object-fit:contain;transform:none;visibility:hidden;pointer-events:none}
+.service-page .object-stage>picture.oi-native-art:is([data-motion-state=playing],[data-motion-state=settled]){visibility:hidden}
+.service-page .object-stage>picture.oi-native-art:is([data-motion-state=playing],[data-motion-state=settled])+img.oi-motion-image{visibility:visible}
+@media(max-width:480px){.service-page .object-stage>img.oi-motion-image{width:min(90%,320px)}}

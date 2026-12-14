@@ -3,13 +3,13 @@
 (()=>{
   const picture=document.querySelector('.object-stage picture.oi-native-art');
   if(!picture)return;
-  const poster=picture.querySelector('img'),original=[...picture.children];
+  const poster=picture.querySelector('img');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false,started=false,token=0,active=null,observer=null,stopTimer=0;
   const allowed=()=>visible&&!document.hidden&&!reduced.matches&&!document.documentElement.classList.contains('economy')&&navigator.connection?.saveData!==true;
   function stop(){
     ++token;clearTimeout(stopTimer);
-    if(active){picture.replaceChildren(...original);active.removeAttribute('src');active=null}
+    if(active){active.remove();active.removeAttribute('src');active=null}
     if(picture.dataset.motionState!=='idle')picture.dataset.motionState='poster';
   }
   function update(){
@@ -21,16 +21,18 @@
     if(!src)return;
     started=true;const id=++token;
     const img=new Image();
-    img.className='service-object';img.alt='';img.width=tier;img.height=tier;
+    img.className='service-object oi-motion-image';img.alt='';img.width=tier;img.height=tier;
     img.decoding='async';active=img;picture.dataset.motionState='loading';
     img.addEventListener('load',()=>{
       if(id!==token||!allowed()){img.removeAttribute('src');return}
-      picture.replaceChildren(img);picture.dataset.motionState='playing';
+      picture.dataset.motionState='playing';
       picture.dataset.motionTier=String(tier);
       stopTimer=setTimeout(()=>{if(id===token&&active===img){picture.dataset.motionState='settled'}},1600);
     },{once:true});
     img.addEventListener('error',()=>{if(id===token)stop()},{once:true});
-    img.src=src;
+    // Connect to its permanent DOM position before assigning src. Never move a
+    // loaded image into a picture, which triggers source selection and another request.
+    picture.after(img);img.src=src;
   }
   picture.dataset.motionState='idle';
   poster.addEventListener('load',update);

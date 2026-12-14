@@ -2,7 +2,7 @@ name: Optical management actual service cinematic candidate
 on:
   push:
     branches: [design/optical-intelligence]
-    paths: ['.github/workflows/optical-management-motion-context.yml','test/optical-management-motion-context.py','test/optical-service-motion-controller.js']
+    paths: ['.github/workflows/optical-management-motion-context.yml','test/optical-management-motion-context.py','test/optical-service-motion-controller.js','test/optical-service-motion-controller.css']
   workflow_dispatch:
 permissions:
   contents: read

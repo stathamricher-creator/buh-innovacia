@@ -32,6 +32,9 @@ with zipfile.ZipFile(archive) as z:
 script=(root/'test/optical-service-motion-controller.js').read_bytes()
 (assets/'controller.js').write_bytes(script)
 sri='sha384-'+base64.b64encode(hashlib.sha384(script).digest()).decode()
+css=(root/'test/optical-service-motion-controller.css').read_bytes()
+(assets/'controller.css').write_bytes(css)
+css_sri='sha384-'+base64.b64encode(hashlib.sha384(css).digest()).decode()
 html=(root/'upravlencheskiy-uchet.html').read_text()
 pattern=r'<picture class="oi-native-art">.*?</picture>'
 assert len(re.findall(pattern,html))==1
@@ -41,7 +44,7 @@ def document(reference=False):
  markup='<picture class="oi-native-art" '+ ' '.join(f'data-motion{w}="{u}"' for w,u in motion.items()) + '>'
  markup+=f'<source media="(max-width:480px) and (max-resolution:1.5dppx)" srcset="{posters[384]}"><img class="service-object" src="{posters[896]}" width="896" height="896" alt="" decoding="async" fetchpriority="high"></picture>'
  doc=re.sub(pattern,lambda _:markup,html)
- return doc.replace('</head>',f'<script src="./.oi-management-motion/controller.js" defer crossorigin="anonymous" integrity="{sri}"></script></head>',1)
+ return doc.replace('</head>',f'<link rel="stylesheet" href="./.oi-management-motion/controller.css" crossorigin="anonymous" integrity="{css_sri}"><script src="./.oi-management-motion/controller.js" defer crossorigin="anonymous" integrity="{sri}"></script></head>',1)
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
@@ -88,8 +91,12 @@ try:
        page.wait_for_function("()=>['playing','settled'].includes(document.querySelector('.oi-native-art').dataset.motionState)",timeout=8000)
        tier=int(picture.get_attribute('data-motion-tier'))
        assert len(requests)==1 and f'management-{tier}-q' in requests[0],requests
-       actual=im.evaluate("""e=>({src:e.currentSrc,w:e.getBoundingClientRect().width,dpr:devicePixelRatio,natural:e.naturalWidth})""")
+       moving=stage.locator('img.oi-motion-image');assert moving.count()==1 and moving.is_visible()
+       assert not im.is_visible() and im.count()==1
+       actual=moving.evaluate("""e=>({src:e.currentSrc,w:e.getBoundingClientRect().width,dpr:devicePixelRatio,natural:e.naturalWidth})""")
        assert actual['natural']==tier and tier>=min(actual['w']*dpr,896)-2,actual
+       original=im.bounding_box();animated=moving.bounding_box()
+       assert original and animated and all(abs(original[k]-animated[k])<=2 for k in ('x','y','width','height')),(original,animated)
        # Actual painted frames, not a mock state counter. Compare early/late stage pixels.
        a=out/f'{key}-early.png';b=out/f'{key}-late.png'
        capture(page,stage,a);page.wait_for_timeout(850);capture(page,stage,b)
@@ -99,7 +106,8 @@ try:
        phase='reduced motion switch'
        page.emulate_media(reduced_motion='reduce')
        page.wait_for_function("()=>document.querySelector('.oi-native-art').dataset.motionState==='poster'",timeout=5000)
-       assert 'poster.webp' in picture.locator('img').evaluate('e=>e.currentSrc')
+       assert 'poster.webp' in picture.locator('img').evaluate('e=>e.currentSrc') and im.is_visible()
+       assert stage.locator('.oi-motion-image').count()==0
        assert len(requests)==1,requests
        rows.append({'key':key,'requests':requests,'mode':'one-shot','tier':tier,'bytes':318206 if reference and tier==896 else sizes[tier],'pixel_mean_difference':delta,'actual':actual,'errors':errors.copy()})
       assert not errors,errors
