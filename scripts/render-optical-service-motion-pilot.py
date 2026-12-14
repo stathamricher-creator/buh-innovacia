@@ -62,9 +62,15 @@ def move(g,start,end_frame,offset=(0,0,0),angle=0,scale=(1,1,1)):
         for fc in g.animation_data.action.fcurves:
             for k in fc.keyframe_points:k.interpolation='BEZIER';k.handle_left_type=k.handle_right_type='AUTO_CLAMPED'
 def accounting():
-    chassis()
+    chassis(5.15,3.8)
+    # Distinct folder silhouette: an actual translucent, tabbed cover.
+    folder=group('Optical folder',-1.10,.35,-.52,-8)
+    slab(0,0,0,2.38,2.86,.18,cobalt,.18,.07)
+    slab(-.61,1.36,.015,1.10,.35,.19,cobalt,.12,.07)
+    slab(0,-.96,.14,2.25,.78,.18,glass,.15,.06)
+    end()
     for i in range(2):
-        g=group('Source document '+str(i),-1.10+i*.18,.36,-.31+i*.25,-8+i*5);doc(g,1.9,2.7);end()
+        g=group('Source document '+str(i),-1.10+i*.18,.36,-.31+i*.25,-8+i*5);doc(g,1.82,2.58);end()
         move(g,3+i*5,17+i*4,(-.22-i*.15,.22,.35),-6+i*3)
     g=group('Ledger register',1.14,-.07,-.15)
     slab(0,0,0,1.90,2.8,.30,cobalt,.22,.10)
@@ -91,16 +97,19 @@ def management():
     slab(0,0,.19,4.17,2.56,.12,paper,.16,.045)
     for yy in (-.75,-.34,.08):line(0,yy,.26,3.65,pale,.023)
     line(-.75,.87,.26,1.85,ink,.076);end()
-    for i,h in enumerate((.32,.68,1.08,1.62)):
-        # Parent origin at bar foot: grow up, not through the substrate.
-        g=group('Column '+str(i),-1.40+i*.88,-.18,.19)
-        slab(0,0,h/2,.61,.66,h,[pale,blue,blue,cobalt][i],.10,.075)
-        slab(0,0,h+.025,.53,.58,.05,glass,.08,.022);end()
-        move(g,4+i*4,17+i*4,scale=(1,1,.18))
+    # Distinct paired plan/fact series, separated by material and depth.
+    # Illustrative abstract values, not actual financial figures.
+    for i,(plan,fact) in enumerate(((.30,.42),(.66,.80),(1.05,.91),(1.40,1.66))):
+        for j,h in enumerate((plan,fact)):
+            g=group(('Plan ' if j==0 else 'Actual ')+str(i),-1.42+i*.90+j*.32,-.05-j*.23,.19)
+            slab(0,0,h/2,.25,.43,h,pale if j==0 else cobalt,.065,.045)
+            slab(0,0,h+.022,.21,.37,.045,glass,.05,.018);end()
+            move(g,4+i*4+j*2,17+i*4+j*2,scale=(1,1,.18))
 def restore():
     chassis(5.3,3.9)
-    # Separate before and after planes: left irregular paper stack, right
-    # ordered grid. No fictitious numbers and no blanket covering paper.
+    # Separate before and after planes. The large circular reconciliation
+    # loupe makes this recognizably restoration rather than a second calculator.
+    # Keep both ends of the transformation visible.
     for i in range(3):
         g=group('Unsorted '+str(i),-1.35+.13*i,.33-.08*i,-.37+.16*i,(-15,8,-4)[i])
         doc(g,1.65,2.35);end();move(g,3+3*i,17+3*i,(-.13,.14,.24),(-9,6,-5)[i])
@@ -111,15 +120,23 @@ def restore():
         slab(0,.75-i*.42,.27,1.65,.26,.075,pale if i<3 else blue,.07,.025)
         line(-.20,.75-i*.42,.318,.91,ink,.041)
     end();move(g,11,26,(.28,.05,.22),5)
-    move(seal(1.56,-1.25,-.40),24,33,(0,-.18,.30),10)
+    loupe=group('Reconciliation lens',.84,-.58,.22,-27)
+    ring(0,.61,.09,metal);circle(0,0,.005,.54,.11,.045,glass)
+    slab(.02,-.88,-.015,.19,.63,.17,cobalt,.09,.06)
+    end();move(loupe,15,30,(-.65,.60,.34),-14)
+    move(seal(1.80,-1.25,-.40),24,33,(0,-.18,.30),10)
 def registration():
     chassis()
-    g=group('Registration application',-.92,.21,-.33,-7);doc(g,2.45,3.0);end()
+    g=group('Registration application',-.92,.21,-.33,-7);doc(g,2.45,3.0)
+    # Abstract signature flourish: not a real legal signature.
+    for x,y,a in [(-.48,-1.04,18),(-.19,-1.04,-22),(.08,-1.01,12)]:
+        q=slab(x,y,.10,.39,.042,.026,blue,.018,.009);q.rotation_euler.z=math.radians(a)
+    end()
     move(g,3,17,(-.25,.10,.27),-7)
     g=group('Stamp handle',1.20,.45,-.30)
     circle(0,0,0,.63,.24,.08,metal);circle(0,0,.20,.56,.18,.065,cobalt)
     circle(0,0,.55,.25,.60,.075,cobalt);circle(0,0,.92,.48,.27,.09,blue)
-    end();move(g,10,25,(0,0,.65),7)
+    end();move(g,10,25,(0,0,.85),7)
     move(seal(.90,-1.25,-.40),22,33,(0,-.12,.27),-10)
 scenes={'accounting':accounting,'hr':hr,'management':management,'restore':restore,'registration':registration}
 scenes[target]()
