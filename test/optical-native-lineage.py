@@ -1,0 +1,47 @@
+"""D08: reproduce each current Optical 3 web image from its retained native original.
+No application files are changed; fail on unknown assets, mismatched source, bytes or dimensions.
+"""
+import json,hashlib,zipfile,io,os,re
+from pathlib import Path
+from PIL import Image,features
+ROOT=Path(__file__).resolve().parents[1]
+def sha(b):return hashlib.sha256(b).hexdigest()
+vault=ROOT/'docs/optical-native/archives'
+archive_manifest=json.loads((vault/'manifest.json').read_text())['archives']
+source_by_name={a['key']:a for a in archive_manifest}
+for a in archive_manifest:
+    b=(vault/a['file']).read_bytes()
+    assert len(b)==a['bytes'] and sha(b)==a['digest'],a['key']
+    with zipfile.ZipFile(io.BytesIO(b)) as z:
+        assert z.testzip() is None and any(n.endswith('.blend') for n in z.namelist()),a['key']
+assets=json.loads((ROOT/'docs/optical-lab/release-candidate-assets.json').read_text())['assets']
+assert {p.name for p in (ROOT/'media').glob('oi3-*.webp')}=={a['file'] for a in assets},'unregistered OI3 asset'
+prefix={'accounting':'optical-v3-accounting','hr':'optical-v3-hr','management':'optical-v3-management','restore':'optical-v3-restore','registration':'optical-v3-registration','refined-hero':'optical-hero-refined-assembly'}
+pages=[p for p in ROOT.glob('*.html')]
+rows=[]
+for a in assets:
+    source=source_by_name[prefix[a['source']]]
+    with zipfile.ZipFile(vault/source['file']) as z:
+        settings=json.loads(z.read('settings.json'))
+        assert settings['engine']=='CYCLES' and settings['resolution']==[1600,1600],settings
+        native=z.read('scene.png');blend=z.read('scene.blend')
+        with Image.open(io.BytesIO(native)) as im:
+            im.load();assert im.mode=='RGBA' and im.size==(1600,1600) and im.getchannel('A').getextrema()==(0,255)
+            res=im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS)
+            output=io.BytesIO();res.save(output,format='WEBP',quality=92,method=6,alpha_quality=100)
+    actual=(ROOT/'media'/a['file']).read_bytes()
+    assert len(actual)==a['bytes'] and sha(actual)==a['sha256'] and len(actual)<=240000,a
+    assert output.getvalue()==actual,('not byte-identical',a['file'],sha(output.getvalue()),sha(actual))
+    with Image.open(io.BytesIO(actual)) as im:assert im.mode=='RGBA' and list(im.size)==a['dimensions']
+    ver=a['sha256'][:12];refs=[]
+    for p in pages:
+        text=p.read_text()
+        found=re.findall(r'\./media/'+re.escape(a['file'])+r'(?:\?v=([0-9a-f]{12}))?',text)
+        if found:assert all(v==ver for v in found),(p.name,a['file'],found);refs.append(p.name)
+    if a['source']!='refined-hero':assert refs,a['file']
+    assert "'media/"+a['file']+"'" in (ROOT/'scripts/refresh-assets.mjs').read_text()
+    assert "'/media/"+a['file']+"'" in (ROOT/'server.mjs').read_text()
+    rows.append({**a,'archive':source['file'],'archive_sha256':source['digest'],'render_run':source['run'],'render_head':source['head'],'original_png_sha256':sha(native),'original_blend_sha256':sha(blend),'cache_version':ver,'active_page_refs':refs,'byte_reproduced':True})
+report={'status':'all current OI3 web assets reproduced from authenticated native sources; future motion integration remains separate','archives_verified':len(archive_manifest),'archive_bytes':sum(a['bytes'] for a in archive_manifest),'encoder':features.version('webp'),'assets':rows}
+output=Path(os.environ.get('OUT','native-lineage.json'));output.write_text(json.dumps(report,indent=2)+'\n')
+print(f"{len(rows)} exact web assets, {len(archive_manifest)} original archives verified")
