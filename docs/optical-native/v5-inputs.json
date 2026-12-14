@@ -1,0 +1,14 @@
+[
+  {
+    "id": 16725303879,
+    "name": "optical-native-v5-mobile",
+    "target": "mobile",
+    "digest": "0c9d6a93cc644ae34cdc52a45eeb6bab2e57baedbb35f2d594eb8e3136e1227e"
+  },
+  {
+    "id": 16725202120,
+    "name": "optical-native-v5-desktop",
+    "target": "desktop",
+    "digest": "5e472290813f4a66621b065f66fa2afeee5241ec188148012d4bebe5a4291ba0"
+  }
+]

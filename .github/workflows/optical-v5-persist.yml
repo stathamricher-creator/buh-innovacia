@@ -1,0 +1,35 @@
+name: Optical v5 persist and prove no-rerender cache
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-v5-persist.yml','docs/optical-native/v5-inputs.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  persist:
+    if: github.ref == 'refs/heads/design/optical-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - name: Authenticate native files and demonstrate exact cache HIT
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/persist-optical-native-v5.py
+      - name: Preserve exact sources only on current design branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-intelligence" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- docs/optical-native/v5
+          git diff --cached --quiet && exit 0
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preserve exact native v5 sources and verify content-addressed cache HIT"
+          git push origin HEAD:refs/heads/design/optical-intelligence
