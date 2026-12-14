@@ -1,0 +1,149 @@
+name: Publish verified Optical 3.0 and verify live delivery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-optical.yml','*.html','*.css','*.js','media/**','fonts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: read
+concurrency:
+  group: optical-public-pages
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.config.outputs.mode }}
+      url: ${{ steps.config.outputs.url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Confirm configured Pages source and public URL
+        id: config
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir delivery-report
+          gh api "repos/$GITHUB_REPOSITORY/pages" > delivery-report/pages.json
+          jq '{status,html_url,cname,build_type,source,https_enforced}' delivery-report/pages.json
+          mode="$(jq -er .build_type delivery-report/pages.json)"
+          url="$(jq -er .html_url delivery-report/pages.json)"
+          test "$mode" = workflow || test "$mode" = legacy
+          if test "$mode" = legacy; then
+            jq -e '.source.branch=="main" and .source.path=="/"' delivery-report/pages.json
+          fi
+          printf 'mode=%s\nurl=%s\n' "$mode" "$url" >> "$GITHUB_OUTPUT"
+      - name: Package only public runtime resources
+        run: |
+          set -euo pipefail
+          grep -q 'data-oi-native-hero="true"' index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil
+          out=Path('_site');out.mkdir()
+          pages=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html','privacy.html','consent.html']
+          for n in pages+['robots.txt','sitemap.xml']:shutil.copy2(n,out/n)
+          for p in Path('.').iterdir():
+              if p.is_file() and p.suffix in ('.js','.css','.woff','.woff2','.ico','.svg','.png','.webp'):shutil.copy2(p,out/p.name)
+          for d in ('media','fonts'):
+              for p in Path(d).rglob('*'):
+                  if p.is_file() and not p.is_symlink() and p.suffix.lower() in ('.webp','.avif','.png','.jpg','.jpeg','.svg','.ico','.gif','.webm','.mp4','.woff','.woff2','.ttf'):
+                      dst=out/p;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+          for n in pages:assert (out/n).is_file()
+          manifest={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file()}
+          Path('delivery-report/expected.json').write_text(json.dumps(manifest,indent=2))
+          print('Public runtime files:',len(manifest))
+          PY
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        if: steps.config.outputs.mode == 'workflow'
+        with:
+          path: _site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-delivery-config
+          path: delivery-report/
+          if-no-files-found: warn
+  legacy:
+    needs: inspect
+    if: needs.inspect.outputs.mode == 'legacy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Request rebuild of existing main-root publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+  deploy:
+    needs: inspect
+    if: needs.inspect.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+  live:
+    needs: [inspect,legacy,deploy]
+    if: always() && needs.inspect.result == 'success' && (needs.legacy.result == 'success' || needs.deploy.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Confirm public HTML and actual V8 asset bytes
+        env:
+          SITE_URL: ${{ needs.inspect.outputs.url }}
+        run: |
+          set -euo pipefail
+          mkdir live-report
+          python3 - <<'PY'
+          import hashlib,json,os,re,time,urllib.request,urllib.parse
+          from pathlib import Path
+          site=os.environ['SITE_URL'].rstrip('/')+'/'
+          assert urllib.parse.urlsplit(site).scheme=='https',site
+          pages=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html','privacy.html','consent.html']
+          def get(path):
+              req=urllib.request.Request(urllib.parse.urljoin(site,path)+'?release='+os.environ['GITHUB_SHA'][:12],headers={'Cache-Control':'no-cache','User-Agent':'OpticalReleaseVerifier/1.0'})
+              with urllib.request.urlopen(req,timeout=12) as res:return res.read()
+          expected=Path('index.html').read_bytes()
+          for attempt in range(12):
+              try:
+                  body=get('index.html')
+                  assert b'data-oi-native-hero="true"' in body
+                  assert body==expected,'public HTML differs from release head'
+                  break
+              except Exception as e:
+                  print('Delivery check',attempt+1,repr(e),flush=True)
+                  if attempt==11:raise
+                  time.sleep(10)
+          files=pages+['media/oi3-hero-v8-640-poster.webp','media/oi3-hero-v8-896.webp','media/oi3-hero-v8-1024.webp','folio.js','main.css']
+          rows=[]
+          for path in files:
+              b=get(path);e=Path(path).read_bytes()
+              assert b==e,path
+              rows.append({'file':path,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)})
+          Path('live-report/report.json').write_text(json.dumps({'url':site,'commit':os.environ['GITHUB_SHA'],'verified':rows},indent=2))
+          print('Live release confirmed:',site,len(rows),'exact files')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-public-delivery-verification
+          path: live-report/
+          if-no-files-found: warn
