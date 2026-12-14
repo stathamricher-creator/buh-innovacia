@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 14 подтверждены; 82 частично; 8 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 20 подтверждены; 76 частично; 8 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | A03 | Подтверждён | hero-compositions.html; 49166151725; три собственных эскиза | Эскизы созданы; A04 проверяет сравнение. |
 | A04 | Частично | 49188574459 и 49195666258; сравнения hero | Проверить новый desktop/mobile instrument и исходные SVG. |
 | A05 | Частично | 584eeabf DESIGN.md, semantic tokens/roles and working instrument direction; corrected pilot 49201533865 | Choose final hero after contextual comparison; do not close on contract alone. |
-| A06 | Частично | 49195666258; 49199978923 запущен | Макеты нового desktop/mobile и внутренней сцены в контексте. |
+| A06 | Частично | Corrected hero pilot both themes inspected; 49202248884 native audit success, contextual comparison running | Review actual full-page hero/service context, CTA/header and prior comparison. |
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
 | B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
 | B03 | Частично | 6188da5d native crystal with IOR1.49 and actual volume absorption node; 49202063945 rendering | Inspect real light/dark coupons and integrate approved material. |
@@ -23,22 +23,22 @@
 | B07 | Подтверждён | b77be71e; native audit 16712192997: шесть одинаковых area lights в 7 .blend, документированы координаты, размеры, мощность и цвет | Контроль финальной визуальной композиции отдельно. |
 | B08 | Подтверждён | b77be71e; 7 native scenes: Cycles, transparent RGBA, AgX/exposure -.72, orthographic camera, 160/192 samples | Повторить контроль при изменении финальной геометрии. |
 | B09 | Частично | Native .blend, metadata, alpha и два фона в CI | Постоянное хранение финальных источников и карточки материалов. |
-| C01 | Частично | 49195666258: предыдущий hero уступил 2.0; 0f1cda22 | Новый смысловой силуэт и визуальная приёмка. |
-| C02 | Частично | 0f1cda22; 49199978923 запущен | Сравнить новые ракурсы и композиции. |
+| C01 | Подтверждён | 49201533865 artifacts 16713400873/16713790025 SHA verified; actual light/dark images show documents, dominant ascending analysis plate and anchored clear check | Final visual superiority and browser integration separately C05/C07–C10. |
+| C02 | Подтверждён | 1006786e authored independent camera/blocking; corrected 1600² renders 49201533865, evaluated bounds and studio audit 49202248884 native success | Final camera and material change require regression review. |
 | C03 | Частично | 49199978923 обе сцены, выявлена перекрытая печать; 1006786e новая геометрия glyph/раздельные зоны | Проверить новые рендеры и материалы. |
-| C04 | Частично | 49199978923 обе сцены success; 1600², архивы SHA256 сверены, desktop и mobile геометрия различна | Сравнить в реальном контексте; исправить перекрытую печать. |
+| C04 | Подтверждён | 49201533865 actual desktop/mobile renders 1600², alpha desktop [97,414,1503,1186], mobile [97,196,1503,1404]; both themes viewed, seal clearly visible | Browser comparison C05/A06 and full motion remain open. |
 | C05 | Частично | 49188574459, 49195666258; 32/32, старый hero лучше | Повторить сравнение нового instrument. |
 | C06 | Подтверждён | 64ed89da: storyboard 48 кадров с пятью фазами, раздельные desktop/mobile, проверены ограничения прежнего и нового пилота | Реализация движения и приёмка отдельно C07–C10/G02–G07. |
 | C07 | Частично | Существующий Canvas и запечённое движение испытаны | Сравнить технологии и измеренную стоимость. |
 | C08 | Частично | 2.0 fallback сохранён; новый poster assets в ef569812 | Подключить принятый новый poster, проверить fallback. |
 | C09 | Частично | 2.0 lifecycle сохранён; новая сцена не подключена | Интеграция и проверки pause/DPR/resize. |
 | C10 | Частично | 49193308079 technical pass; 49195937107 три кадра | Полный новый рендер и браузерная проверка движения. |
-| D01 | Частично | ef569812; accounting native stills 384/896 | Индивидуальная последовательная сборка. |
-| D02 | Частично | ef569812; HR native stills 384/896 | Анимация карточек. |
-| D03 | Частично | ef569812; management native stills 384/896 | Анимация роста столбцов. |
-| D04 | Частично | ef569812; restore native stills 384/896 | Отличимый силуэт и до/после. |
-| D05 | Частично | ef569812; registration native stills 384/896 | Момент подтверждения и проверка. |
-| D06 | Частично | cb23e3fc native 5 SVG glyphs 36-unit grid at 24/32/48; 49201997454 96 checks pass but visual atlas substitution hides tabs; 186eaf95/19662fb0 fix and stronger test | 49202475995 verify actual visible vector children, visual screenshots, integrate after acceptance. |
+| D01 | Частично | 1469608b authored document/register/seal sequence; 49203038651 native pilot frames 1/18/36 in progress | Verify silhouette, calculator/document semantics, full 36-frame production motion and integration. |
+| D02 | Частично | 1469608b authored three staggered personnel cards and seal; 49203038651 native pilot in progress | Inspect cards, full motion and integration. |
+| D03 | Частично | 1469608b authored four anchored growing columns and analysis plane; 49203038651 native pilot in progress | Verify plan/fact semantics, full motion and integration. |
+| D04 | Частично | 1469608b authored distinct unsorted paper and restored ledger groups; 49203038651 native pilot in progress | Verify before/after story, full motion and integration. |
+| D05 | Частично | 1469608b authored application, stamp and closed verification glyph; 49203038651 native pilot in progress | Verify confirmation moment, signature semantics, full motion and integration. |
+| D06 | Подтверждён | 49202475995 actual 96/96, SHA verified artifact 16713570915; five native glyphs after interactions at 24/32/48, 12 screenshots inspected; integrated 9cd45cd5 via 49203112128 success | H04 separate functional icon audit. |
 | D07 | Частично | 49197783349; 72 контекста responsive picture | Проверить новые движения и мобильные карточки. |
 | D08 | Частично | ef569812; asset manifest, hashes и 12 web assets | Постоянно сохранить источники финальных движений. |
 | E01 | Частично | 49181257803 exploratory; существующий отчёт сохранён | Интеграция новой сцены; независимый патч Gemini ожидает проверки. |
@@ -52,7 +52,7 @@
 | F02 | Частично | ef569812; display glass | Визуальная приёмка финальных сцен. |
 | F03 | Частично | ef569812; document glass | Контраст реальных отчётов на худшем фоне. |
 | F04 | Частично | ef569812; ambient surfaces | Визуальная проверка полной страницы. |
-| F05 | Частично | 284c228c removes duplicate OI3 token declarations, source of truth tokens.css; 49201997454 canonical build passed | Corrected identity patch and visual acceptance, no competing runtime token CSS. |
+| F05 | Подтверждён | 9cd45cd5 integrates common OI material/typography declarations into styles/tokens.css (blob 89a847e6), both themes, shared rim/edge/contact/light roles; 96-context test + canonical/security pass | Individual surface/fallback and physical material visual acceptance separate F01–F04/F06–F07. |
 | F06 | Частично | 49189556338; edge/backdrop/solid lab | Измерить стоимость на настоящих поверхностях, а не screenshot latency. |
 | F07 | Частично | 284c228c scoped reduced-transparency/forced-colors fallback; initial runtime browser 96/96 | Verify actual fallback modes and canonical integration. |
 | G01 | Подтверждён | 64ed89da: таблица 11 классов движения по реальному theme.js/tokens и новому storyboard | Проверка новых движений и таймингов отдельно G02–G07. |
@@ -65,8 +65,8 @@
 | H01 | Подтверждён | ef569812; Golos, веса, tracking, leading; 49190286169 192/192 | Ревизия интегрирована; повторить в финальном QA. |
 | H02 | Частично | 284c228c candidate micro-label hierarchy and tabular digits, 96-context candidate | Visual review and integrate corrected identity. |
 | H03 | Частично | 49200895632 context check failed only WebKit 390 DPR3 screenshot 32767px limit; e2c2c394 lossless sliced capture fix, 00f8d09c uses corrected hero | Inspect full-page composition in rerun. |
-| H04 | Частично | cb23e3fc shared compact family; initial 96 checks passed but tabs blank due legacy JS atlas; 186eaf95 fix | Review corrected 49202475995 and canonical integration. |
-| H05 | Частично | 284c228c original logo preserved, chrome and navigation refined; 96-context candidate verified | Inspect final header and integrate approved identity patch. |
+| H04 | Частично | Compact service icons now visible and integrated 9cd45cd5; 96/96 verified | Audit all functional icons, not only service family. |
+| H05 | Частично | 9cd45cd5 integrated original logo setting and navigation; header screenshots 1440/390 both engines/themes reviewed | Resolve double active underline visible on desktop, then accept. |
 | I01 | Частично | 49190286169; 49197783349 | Полный диапазон размеров и landscape. |
 | I02 | Частично | 49199978923 mobile pilot запущен | Новый hero и 3D crop, CTA и poster. |
 | I03 | Частично | ef569812; responsive 384/896 | Бюджет декодирования всех новых сцен. |
@@ -100,7 +100,7 @@
 | S10 | Частично | 49189556338 contrast lab 13.10/7.50/8.21:1 | Полный контраст и touch geometry реального сайта. |
 | S11 | Частично | 49197783349 functional; 49196675013 failed | Матрица состояний всех контролов. |
 | S12 | Частично | Частичные браузерные тесты | Back, zoom, safe areas, Tab/Shift+Tab/Enter/Space/Escape. |
-| S13 | Частично | art-direction-01.md; Hallmark references частично | Оригинальный preflight и .hallmark/preflight.json. |
+| S13 | Подтверждён | bc7fc9ed .hallmark/preflight.json with exact pinned Hallmark sources and actual 9cd45cd5 project line references, DESIGN/AGENTS/brand/font/tokens/motion/structure | Retrospective preflight, not original sloplint PASS; S17/S18 remain open. |
 | S14 | Подтверждён | 584eeabf: DESIGN.md, рабочий custom direction, прочитанные Hallmark references, согласование upstream UIUX с существующими токенами и 3 page roles | Финальный выбор hero A05 и оригинальные Hallmark audits S17/S18 ещё открыты. |
 | S15 | Частично | optical-v3.css semantic variables | Полный аудит токенов, layout и focus. |
 | S16 | Частично | Hero baseline visual compare | Проверить 1280×800 и 1920 с финальным hero. |
