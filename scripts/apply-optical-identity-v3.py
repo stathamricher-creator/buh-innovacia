@@ -26,6 +26,17 @@ needle="import { opticalDefs, opticalObject } from './ledger-art.mjs';"
 assert p.count(needle)==1 and "if (role==='tab')" not in p
 write('scripts/marks.mjs',p.replace(needle,needle+"\nimport { compactServiceIcon } from './optical-micro-icons.mjs';").replace("export function mark(key,role) {","export function mark(key,role) {\n  if (role==='tab') return compactServiceIcon(key,'tab');",1))
 write('scripts/result-icons.mjs',"// Shared compact optical family for service results and navigation.\nexport { resultIcon } from './optical-micro-icons.mjs';")
+# Native compact SVGs have their own 36-unit grid. Never substitute 204-unit
+# legacy atlas layers into them. Legacy row and page artwork remain unchanged.
+js=read('theme.js')
+old="const rail=document.getElementById('workflowControl');\n    if(rail){"
+new="const rail=document.getElementById('workflowControl');\n    if(rail?.querySelector('.service-icon:not(.oi-micro)')){"
+assert js.count(old)==1
+js=js.replace(old,new,1)
+old="button.querySelector('.service-icon')?.replaceChildren(tile(img.src,5,pos))"
+new="button.querySelector('.service-icon:not(.oi-micro)')?.replaceChildren(tile(img.src,5,pos))"
+assert js.count(old)==1
+write('theme.js',js.replace(old,new,1))
 # Deliberately keep full-size row art and the original logo image. Refine the
 # optical logo setting and navigation, not the registered brand artwork.
 write('styles/main.css',read('styles/main.css')+'''
