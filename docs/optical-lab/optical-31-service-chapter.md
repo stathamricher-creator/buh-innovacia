@@ -1,0 +1,7 @@
+# Optical 3.1 — cinematic service chapter
+
+3.0 remains published, unchanged. 3.1 hero canonical head 8442012d249a7b26dad3a51a0bc1710993f0d7d3; run 49309483061 passed build + Chromium/WebKit, actual 16/16 contexts, keyboard and cinematic pointer pixel differences verified from artifacts 16762364064 and 16762019078. Mobile pointer event path was simulated, not physical iPhone.
+
+Service chapter: reuse 16 exact previously quality-qualified H264 encodes (all <=240000 bytes, SSIM >=.975, PSNR >=34), not rerender. Four service pages get a single controllable video owner with feathered edges, theme-specific and mobile/desktop backdrop selection; management retains its native animated WebP and gains the same replay/stop control. Static artwork remains as fallback, no requests in reduced-motion/no-JS, completed video is released and exact native transparent last still is shown. Existing CSP/SRI/allowlist/functional tests are not relaxed.
+
+Previous 49291365103 did NOT pass the page-wide theme latency gate and one HR playback repeat timed out. Restore light CRF17 did meet quality/size floors. New canonical playback tests run independently for each engine and service (15 contexts each). Responsive seams require screenshot review, theme latency remains a separate release blocker; no claim of finished 3.1 or physical-device performance. Do not merge main until owner-approved visible review and production checks.
