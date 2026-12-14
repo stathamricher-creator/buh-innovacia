@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 33 подтверждены; 65 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 34 подтверждены; 64 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -108,7 +108,7 @@
 | S18 | Открыт | Sloplint finish не подтверждён | Запустить полный финальный audit. |
 | S19 | Частично | 49195798698; 49200067063 | Полный baseline и повторные измерения. |
 | S20 | Частично | 2.0 vanilla JS и lifecycle сохранены | Проверить cleanup новой интерактивности. |
-| S21 | Частично | 49226339684 success both engines, 8 targeted paired contexts per engine; Chromium CDP archive 16723216369, WebKit Playwright interaction trace archive 16723071716; waterfall and DOM intrinsic RGBA estimates collected | Inspect authenticated raw reports and identify causes; WebKit interaction trace is not Web Inspector main-thread profile; decoded estimates not measured GPU allocation. |
+| S21 | Подтверждён | 49226339684 successful Chromium/WebKit paired trace jobs; SHA verified archives 16723216369/16723071716. All eight CDP and eight WebKit interaction traces inspected; renderer main thread explicitly isolated, >50ms tasks, script/layout/paint/raster/GC/decode and resource/DOM/canvas memory estimates compared, raw evidence and quantitative analysis in regression-trace-acceptance.md. Both previously identified desktop hero/mobile service regression contexts examined. | WebKit interaction trace not native CPU profile; causal attribution not established; targeted fix and repeated final-head guard J05/J07/S19 remain separate. |
 | S22 | Открыт | Нет завершённого лабораторного/field отчёта | Сопоставить доступные CWV и regression guard. |
 | S23 | Частично | 49226138502 accessibility job success; axe-core 4.10.3, 64 real page contexts, archive 16722364967 SHA256 0ce68e9d7b67c3d22c7a4dee37334a0bd6dfb57841c6fe9e7f1a32dc44b49b64 verified; 0 violations, 64 color-contrast incomplete, 8 aria-prohibited-attr incomplete for #workflowControl; canonical role=group correction + regression assertion in this commit | Re-run axe after semantic fix, review all unresolved contrast on real backgrounds; keyboard, zoom, form errors, physical screen reader limitations. |
 | S24 | Частично | 49197783349; 49198260735 passed; Claude review | Финальный diff, независимая проверка и повторный QA. |
