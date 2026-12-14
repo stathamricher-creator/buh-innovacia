@@ -1,0 +1,51 @@
+name: Optical Intelligence 3 shared identity and icon acceptance
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-identity-v3.yml','scripts/apply-optical-identity-v3.py','scripts/optical-micro-icons.mjs','test/optical-identity-v3.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Apply in disposable checkout and build canonical outputs
+        run: |
+          set -euo pipefail
+          python3 scripts/apply-optical-identity-v3.py
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+          mkdir -p identity-review
+          git diff --binary > identity-review/identity.patch
+          git diff --stat > identity-review/diff-stat.txt
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Browser acceptance
+        run: |
+          STAGE_ROOT="$GITHUB_WORKSPACE" IDENTITY_OUT="$GITHUB_WORKSPACE/identity-review" "$RUNNER_TEMP/qa/bin/python" test/optical-identity-v3.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-identity-v3-review
+          path: identity-review/
+          if-no-files-found: warn
+          retention-days: 7
