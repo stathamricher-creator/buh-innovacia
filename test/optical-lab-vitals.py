@@ -41,6 +41,7 @@ try:
      ctx.route('**/*',route)
      try:
       page.goto(base+'/index.html',wait_until='load');page.evaluate('()=>document.fonts.ready');page.wait_for_timeout(2000)
+      page.wait_for_function("()=>window.__labVitals.entries.some(e=>e.type==='largest-contentful-paint')",timeout=10000)
       initial=page.evaluate('()=>structuredClone(window.__labVitals)')
       assert page.evaluate('()=>document.visibilityState')=='visible'
       for selector,values in [('data-pick-workflow',['hr','management','restore','reg','acc']),('data-clarity-pick',['early','later','gap'])]:
@@ -71,7 +72,7 @@ for w in (390,1440):
   for k in ('lcp_ms','cls','max_observed_interaction_ms','max_observed_event_ms'):
    v=[r[k] for r in rr if r[k] is not None];group[k]={'median':statistics.median(v),'max':max(v),'available':len(v)} if v else None
   groups.append(group)
-report={'engine':engine,'commit':os.environ['SITE_COMMIT'],'conditions':'fresh localhost browser context, unthrottled CI runner, external requests blocked, eight scripted interactions, three repeats, no analytics','targets_field_p75':{'LCP_ms':2500,'CLS':.1,'INP_ms':200},'field_status':'not measured; no real user data accessed; lab interaction max not INP','results':rows,'groups':groups,'failures':fail}
+report={'engine':engine,'commit':os.environ['SITE_COMMIT'],'conditions':'fresh localhost browser context, unthrottled CI runner, external requests blocked, eight scripted interactions, three repeats, initial LCP observer wait up to 10 seconds after 2 seconds, no analytics','targets_field_p75':{'LCP_ms':2500,'CLS':.1,'INP_ms':200},'field_status':'not measured; no real user data accessed; lab interaction max not INP','results':rows,'groups':groups,'failures':fail}
 (out/'lab-vitals.json').write_text(json.dumps(report,indent=2))
 assert len(rows)==12 and len(groups)==4 and not fail,fail
 print(json.dumps(groups))

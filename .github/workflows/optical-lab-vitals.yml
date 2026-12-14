@@ -2,7 +2,7 @@ name: Optical lab Web Vitals evidence
 on:
   push:
     branches: [design/optical-intelligence]
-    paths: ['.github/workflows/optical-lab-vitals.yml','test/optical-lab-vitals.py']
+    paths: ['.github/workflows/optical-lab-vitals.yml','test/optical-lab-vitals.py','test/optical-vitals-guard.py','docs/optical-lab/vitals-budgets.json','index.html','styles/**','*.js','media/oi3-*.webp']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,8 @@ jobs:
           OUT: vitals-review
         run: |
           "$RUNNER_TEMP/qa/bin/python" test/optical-lab-vitals.py
+      - name: Enforce lab budgets and regression guard (not field INP)
+        run: python3 test/optical-vitals-guard.py vitals-review/lab-vitals.json --out vitals-review/guard.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
