@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 44 подтверждены; 56 частично; 4 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 45 подтверждены; 55 частично; 4 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -48,7 +48,7 @@
 | E05 | Частично | Gemini V4 five outcomes; native finale report 49205525528 artifact 16714528393 SHA verified, both backgrounds inspected, q94 36986 bytes | Distinguish from documents scene, reduce duplicate navigation, verify CTA and visual composition in context. |
 | E06 | Частично | Gemini V4 preserves static financial markup and reads values from DOM; no real browser tests | Validate all data, static route and accessible full reveal without JS/motion. |
 | E07 | Частично | Gemini V4 syntax and CSS/JS SHA verified, lifecycle registry; no actual browser tests | Integrate reviewed candidate, verify actual states, quick switching, keyboard/touch/visibility and no runtime security errors. |
-| F01 | Частично | ef569812; command glass и 72-case lab | Все контрольные состояния и hit areas. |
+| F01 | Подтверждён | Exact pointer candidate 49239715508 WebKit 16/16, Chromium 14/16, two Chromium mobile contexts recovered in 49240312363 without competing programmatic scroll. All three authenticated archives and identical patch SHA verified; 32 valid contexts and 104 control observations, 44px minimum hit areas, actual keyboard focus/hit, trusted mouse/touch press and release; real theme toggle passes. CSS immediate rim and bounded scale, delegated pointer cleanup, exact patch integrated after canonical/security/Docker checks. | Repeat full final controls, gestures and physical iPhone QA; no broader accessibility or motion-lifecycle certification. |
 | F02 | Частично | ef569812; display glass | Визуальная приёмка финальных сцен. |
 | F03 | Подтверждён | 49236973336 exact candidate on both engines, 8 actual home contexts × before/after report, 176 measured text/background contrasts all on opaque non-gradient reading planes, minimum 5.915:1; native report captures reviewed in both themes. Exact candidate patch integrated after canonical/security/Docker checks. | Repeat contrast after future financial scene integration; not general accessibility certification. |
 | F04 | Подтверждён | 49236973336: 8 actual ambient-panel contexts, no backdrop filter or animation, no role/tabindex, material rim/shadow present, real child CTA hit test passes; full-page and focused ambient screenshots reviewed in both themes/engines. Exact patch integrated. | Repeat full page inspection after new scenes. |

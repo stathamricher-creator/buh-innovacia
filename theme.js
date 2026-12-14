@@ -620,3 +620,26 @@
     queueShape();
   }
 })();
+
+// OI command press lifecycle: one delegated owner, no pointer capture or input delay.
+(() => {
+  const selector='.btn,.icon-btn,.share-service,.anatomy-options button,.workflow-tabs button,.clarity-options button';
+  let active=null, pointer=null;
+  function clear(){
+    active?.removeAttribute('data-oi-pressed');
+    active=null;pointer=null;
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary || event.button!==0) return;
+    const target=event.target instanceof Element ? event.target.closest(selector) : null;
+    clear();
+    if(!target || target.matches(':disabled,[aria-disabled="true"]')) return;
+    active=target;pointer=event.pointerId;active.setAttribute('data-oi-pressed','');
+  },{capture:true,passive:true});
+  for(const name of ['pointerup','pointercancel','lostpointercapture']){
+    window.addEventListener(name,event=>{if(event.pointerId===pointer)clear()},{capture:true,passive:true});
+  }
+  window.addEventListener('blur',clear);
+  window.addEventListener('pagehide',clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
+})();
