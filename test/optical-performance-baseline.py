@@ -31,8 +31,13 @@ observer="""() => {
 def measure(page,action=None,seconds=2.4):
     page.evaluate("""ms=>{window.__oiFrames={values:[],done:false};let t0=performance.now(),last=null;function tick(t){if(last!==null)window.__oiFrames.values.push(t-last);last=t;if(t-t0<ms)requestAnimationFrame(tick);else window.__oiFrames.done=true;}requestAnimationFrame(tick)}""",seconds*1000)
     if action:action()
-    page.wait_for_function('window.__oiFrames.done',timeout=15000)
-    return summarize(page.evaluate('window.__oiFrames.values'))
+    # Poll from the driver, without evaluating strings via page-side eval under CSP.
+    import time
+    deadline=time.monotonic()+15
+    while not page.evaluate('()=>window.__oiFrames.done'):
+        if time.monotonic()>deadline:raise TimeoutError('RAF sampling did not complete')
+        page.wait_for_timeout(50)
+    return summarize(page.evaluate('()=>window.__oiFrames.values'))
 def switch(page,selector,value):
     target=page.locator(f'[{selector}="{value}"]')
     target.click(timeout=10000)
