@@ -23,7 +23,8 @@ jobs:
           "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
           "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
       - name: Verify optical surfaces across browser modes
-        run: "$RUNNER_TEMP/qa-venv/bin/python" test/optical-glass-lab.py
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-glass-lab.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
