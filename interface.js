@@ -115,6 +115,22 @@ let previousFocus=null;document.querySelectorAll('[data-consult]').forEach(b=>b.
   dialog.showModal();
   document.body.style.overflow='hidden';
 }}));close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{document.body.style.overflow='';previousFocus?.focus()});
+// Modal-only keyboard cycle: native dialog provides inert background; explicitly
+// wrap at its visible endpoints so Tab cannot fall into browser chrome.
+dialog.addEventListener('keydown',event=>{
+  if(!dialog.open||event.key!=='Tab'||event.defaultPrevented)return;
+  const targets=[...dialog.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')].filter(el=>{
+    if(el.tabIndex<0||el.matches(':disabled')||el.closest('[hidden],[inert]')||!el.getClientRects().length||getComputedStyle(el).visibility!=='visible')return false;
+    const collapsed=el.closest('details:not([open])');
+    return !collapsed||collapsed.querySelector(':scope > summary')?.contains(el);
+  });
+  const first=targets[0],last=targets.at(-1),active=document.activeElement;
+  if(!first)return;
+  if(!targets.includes(active)||(event.shiftKey?active===first:active===last)){
+    event.preventDefault();
+    (event.shiftKey?last:first).focus();
+  }
+});
 document.addEventListener('DOMContentLoaded', () => {
   const request = new URL(location.href);
   const service = request.searchParams.get('consult');
