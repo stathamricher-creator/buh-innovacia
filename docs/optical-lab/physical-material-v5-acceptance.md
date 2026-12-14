@@ -1,0 +1,9 @@
+# Optical physical materials v5 — B04/B05 acceptance and B09 source card
+Render 49230957435, exact source 514cc1dd080da4cb2b30022722ceb1b91b6e38b9; native artifact 16726098508, SHA256 8a9771adf837b7a957eb924107cb5cba0db5998e8fb36efd02fcc2e7ab10e6d2. All internal output hashes and sizes checked. Blender 4.3.2, Cycles CPU, 192 samples, 1920×1440, adaptive threshold .012, max/transmission/glossy/diffuse bounces 16/12/10/4, AgX. Actual physical light and dark backdrops, separate transparent render; alpha extent [177,57,1742,1330], no clipping. Three independent saved native scenes with packed local Golos font; source scripts/render-optical-material-v5.py and scripts/optical-physical-materials.py.
+| Material | Roughness | IOR | Transmission | Metallic | Native detail |
+|---|---:|---:|---:|---:|---|
+| Crystal | .032 | 1.49 | 1 | 0 | Volume absorption, polished edge |
+| Satin | .27 | 1.46 | .84 | 0 | Soft diffusion, separate opaque reading plane |
+| Paper | .74 | 1.48 | 0 | 0 | Noise scale210, bump strength .12/distance .003, raised actual typography |
+| Aluminium | .31 | 1.48 | 0 | .96 | Anisotropy .48, tangent |
+Visual review: satin edges remain distinguishable on both physical backgrounds; the opaque label is visibly above the diffuse layer and readable. Paper has a legible dark ink ОТЧЁТ title, restrained rules and intentionally subtle same-material embossed УЧЁТ. Emboss is decorative, never the sole information channel. Both show physical contact and depth. Transparent review shows all four objects isolated without clipping; alpha bounds leave margins on all sides. These are material coupons, not final scene visual superiority or production approval. Preserve actual .blend/.png and metadata in docs/optical-native/v5/materials/ via authenticated persistence; B09 closes only after verified permanent storage.

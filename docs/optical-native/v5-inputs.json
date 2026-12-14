@@ -10,5 +10,11 @@
     "name": "optical-native-v5-desktop",
     "target": "desktop",
     "digest": "5e472290813f4a66621b065f66fa2afeee5241ec188148012d4bebe5a4291ba0"
+  },
+  {
+    "id": 16726098508,
+    "name": "optical-native-v5-materials",
+    "target": "materials",
+    "digest": "8a9771adf837b7a957eb924107cb5cba0db5998e8fb36efd02fcc2e7ab10e6d2"
   }
 ]

@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 34 подтверждены; 64 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 36 подтверждены; 62 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -17,8 +17,8 @@
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
 | B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
 | B03 | Подтверждён | 49202063945 success; material archive 16713931240 SHA256 verified; actual Principled IOR 1.49/transmission 1/roughness .032 and Volume Absorption, 1920×1440 Cycles coupons viewed on both physical backgrounds | Apply accepted material to final scenes; HR full 49204814382. |
-| B04 | Частично | 49202063945 native satin IOR 1.46/transmission .84/roughness .27, real light/dark coupons; thickness visible but buried lines too diffuse | Put essential print on opaque reading plane/visible surface and verify. |
-| B05 | Частично | 49202063945 native paper noise+bump and matte relief coupon, clear structured lines on both backgrounds | Verify real type/emboss detail and final application. |
+| B04 | Подтверждён | 49230957435 material job success; exact artifact 16726098508 SHA256 8a9771adf837b7a957eb924107cb5cba0db5998e8fb36efd02fcc2e7ab10e6d2 verified, 1920×1440 Cycles 192 samples. Actual satin IOR 1.46/transmission .84/roughness .27, visible thickness and diffusion on both physical backgrounds; essential УЧЁТ label is readable on opaque raised plane above satin, not beneath diffuse layer. Reviewed native light/dark/alpha images. | Apply same reading-plane rule in subsequent scenes; final contextual UI acceptance separate. |
+| B05 | Подтверждён | 49230957435 artifact 16726098508 SHA verified: physical paper noise+bump, roughness .74, zero transmission, actual local Golos typography with raised ink ОТЧЁТ and same-material УЧЁТ emboss (.022 extrusion), two restrained rules. Native light/dark/alpha images visually reviewed: primary ink legible, emboss intentionally subtle and decorative. Physical paper used on v5 hero in both variants. | Emboss must never carry essential content; final scene context and motion separate. |
 | B06 | Подтверждён | 49202063945 actual aluminium coupon: metallic .96/roughness .31, anisotropy/tangent; broad satin highlights both physical backgrounds; SHA verified | Apply approved material and inspect final scenes. |
 | B07 | Подтверждён | b77be71e; native audit 16712192997: шесть одинаковых area lights в 7 .blend, документированы координаты, размеры, мощность и цвет | Контроль финальной визуальной композиции отдельно. |
 | B08 | Подтверждён | b77be71e; 7 native scenes: Cycles, transparent RGBA, AgX/exposure -.72, orthographic camera, 160/192 samples | Повторить контроль при изменении финальной геометрии. |
