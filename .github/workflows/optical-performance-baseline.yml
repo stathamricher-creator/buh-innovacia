@@ -1,0 +1,47 @@
+name: Optical Intelligence 3 performance baseline
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - 'test/optical-performance-baseline.py'
+      - '.github/workflows/optical-performance-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - name: Verify published baseline commit
+        run: |
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa-venv"
+          "$RUNNER_TEMP/qa-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa-venv/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Measure exact 2.0 baseline
+        env:
+          SITE_ROOT: baseline-2
+          PERF_OUT: .optical-performance
+          PERF_VARIANT: baseline
+          SITE_COMMIT: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+        run: |
+          "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-performance-baseline-2
+          path: .optical-performance/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
