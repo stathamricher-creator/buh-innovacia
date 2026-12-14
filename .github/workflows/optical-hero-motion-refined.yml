@@ -15,13 +15,15 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 6
       matrix:
         include:
           - {chunk: a, first: 1, last: 8}
           - {chunk: b, first: 9, last: 16}
           - {chunk: c, first: 17, last: 24}
           - {chunk: d, first: 25, last: 32}
+          - {chunk: e, first: 33, last: 40}
+          - {chunk: f, first: 41, last: 48}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -77,6 +79,7 @@ jobs:
           set -euo pipefail
           test "$(find "$RUNNER_TEMP/motion" -name 'frame-*.png' -type f | wc -l)" -eq 8
           test -s "$RUNNER_TEMP/motion/motion-settings.json"
+          test -s "$RUNNER_TEMP/motion/camera-fit.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -103,26 +106,30 @@ jobs:
           import json,hashlib
           p=Path('review'); out=Path('preview');out.mkdir()
           frames=sorted(p.glob('optical-refined-motion-chunk-*/frame-*.png'),key=lambda f:f.name)
-          assert [f.name for f in frames]==[f'frame-{i:03}.png' for i in range(1,33)]
+          assert [f.name for f in frames]==[f'frame-{i:03}.png' for i in range(1,49)]
           records=[]
           for frame in frames:
               with Image.open(frame) as im:
                   assert im.size==(768,768) and im.mode=='RGBA'
                   a=im.getchannel('A');box=a.getbbox()
                   assert box and a.getextrema()==(0,255)
-                  assert 0<box[0]<box[2]<768 and 0<box[1]<box[3]<768,(frame,box)
+                  assert 12<=box[0]<box[2]<=756 and 12<=box[1]<box[3]<=756,(frame,box)
                   for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
                       dest=out/theme;dest.mkdir(exist_ok=True)
                       canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
                       canvas.convert('RGB').save(dest/frame.name)
                   records.append({'frame':frame.name,'bounds':box,'sha256':hashlib.sha256(frame.read_bytes()).hexdigest()})
-          assert len(set(r['sha256'] for r in records))>12
-          (out/'validation.json').write_text(json.dumps({'frames':records,'fps':16,'status':'technical only; visual approval pending'},indent=2))
+          fits=[json.loads(f.read_text()) for f in p.glob('optical-refined-motion-chunk-*/camera-fit.json')]
+          assert len(fits)==6 and all(f==fits[0] for f in fits), 'Inconsistent camera preflight'
+          assert fits[0]['frame_count']==48 and len(fits[0]['bounds'])==48
+          (out/'camera-fit.json').write_text(json.dumps(fits[0],indent=2))
+          assert len(set(r['sha256'] for r in records))>24
+          (out/'validation.json').write_text(json.dumps({'frames':records,'fps':24,'status':'technical only; visual approval pending'},indent=2))
           PY
           FFMPEG="$("$RUNNER_TEMP/image-venv/bin/python" -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
           test -x "$FFMPEG"
           for theme in light dark; do
-            "$FFMPEG" -hide_banner -loglevel error -framerate 16 -i "preview/$theme/frame-%03d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "preview/assembly-$theme.mp4"
+            "$FFMPEG" -hide_banner -loglevel error -framerate 24 -i "preview/$theme/frame-%03d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "preview/assembly-$theme.mp4"
             test -s "preview/assembly-$theme.mp4"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -131,5 +138,6 @@ jobs:
           path: |
             preview/*.mp4
             preview/validation.json
+            preview/camera-fit.json
           if-no-files-found: error
           retention-days: 7
