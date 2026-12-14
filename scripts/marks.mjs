@@ -9,7 +9,9 @@ export function mark(key,role) {
   // Only keep material definitions referenced by the generated geometry.
   const defs=opticalDefs(id).replace(/<(linearGradient|radialGradient) id="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g,
     (definition,tag,name)=>body.includes('url(#'+name+')')?definition:'');
-  return `<svg class="${cls}" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
+  const native = role==='page' && ['acc','hr','management','restore','reg'].includes(key)
+    ? `<picture class="oi-native-art"><source media="(max-width:480px) and (max-resolution:1.5dppx)" srcset="./media/oi3-${key}-384.webp"><img class="service-object" src="./media/oi3-${key}-896.webp" width="896" height="896" alt="" decoding="async" fetchpriority="high"></picture>` : '';
+  return `${native}<svg class="${cls}" viewBox="0 0 204 206" aria-hidden="true" focusable="false">
     <defs>${defs}</defs>
     ${body}
   </svg>`;

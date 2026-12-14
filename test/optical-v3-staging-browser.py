@@ -18,7 +18,7 @@ results=[];failures=[]
 try:
  with sync_playwright() as pw:
   for engine in ('chromium','webkit'):
-   browser=getattr(pw,engine).launch()
+   browser=getattr(pw,engine).launch(executable_path=os.getenv('OI_'+engine.upper()))
    for width,height,dpr in ((1440,900,1),(390,844,3),(320,740,1)):
     for theme in ('light','dark'):
      for filename in pages:

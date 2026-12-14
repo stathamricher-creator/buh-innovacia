@@ -1,5 +1,4 @@
-/* Optical Intelligence 3: candidate production-context layer.
-   Not yet included in canonical build. Keep content, semantics and JS unchanged.
+/* Optical Intelligence 3: shared home and service layer.
    One material direction, two themes, static reflections, no new live blur. */
 :root{
  --oi-display-weight:670;--oi-section-weight:630;--oi-subtitle-weight:610;--oi-body-weight:445;
@@ -19,39 +18,46 @@
  --oi-stage-fill:radial-gradient(ellipse at 34% 4%,#2b4a75,#142846 65%);
 }
 @media screen{
- .home-page,.service-page{font-weight:var(--oi-body-weight)}
- .home-page .hero h1,.service-page .service-hero h1{font-weight:var(--oi-display-weight);letter-spacing:var(--oi-heading-track);line-height:1.065}
- .home-page main h2,.service-page .service-page-section h2{font-weight:var(--oi-section-weight);letter-spacing:var(--oi-section-track);line-height:1.15;text-wrap:balance}
- .home-page main h3,.service-page :is(.service-page-card h3,.service-steps h3){font-weight:var(--oi-subtitle-weight);letter-spacing:-.018em;line-height:1.25}
- .home-page .hero .lead,.service-page .service-hero .lead{max-width:42ch;line-height:var(--oi-body-leading);text-wrap:pretty}
- .home-page :is(.demo-copy>p:not(.eyebrow),.chooser-intro,.delivery-heading p,.formats-heading p,.formats-spread p,.process-steps p),.service-page :is(.service-page-card p,.service-steps p,.related-heading p){line-height:var(--oi-body-leading)}
- .home-page :is(.clarity-balances dd,.clarity-totals strong,.step-index,.contact-phone strong),.service-page .service-contact strong{font-variant-numeric:tabular-nums}
- .home-page .hero .actions,.service-page .service-hero .actions{gap:12px}
- .home-page .hero .btn,.service-page .service-hero .btn{min-height:48px}
+ .home-page,body.service-page{font-weight:var(--oi-body-weight)}
+ .home-page .hero h1,body.service-page .service-hero h1{font-weight:var(--oi-display-weight);letter-spacing:var(--oi-heading-track);line-height:1.065}
+ .home-page main h2,body.service-page .service-page-section h2{font-weight:var(--oi-section-weight);letter-spacing:var(--oi-section-track);line-height:1.15;text-wrap:balance}
+ .home-page main h3,body.service-page :is(.service-page-card h3,.service-steps h3){font-weight:var(--oi-subtitle-weight);letter-spacing:-.018em;line-height:1.25}
+ .home-page .hero .lead,body.service-page .service-hero .lead{max-width:42ch;line-height:var(--oi-body-leading);text-wrap:pretty}
+ .home-page :is(.demo-copy>p:not(.eyebrow),.chooser-intro,.delivery-heading p,.formats-heading p,.formats-spread p,.process-steps p),body.service-page :is(.service-page-card p,.service-steps p,.related-heading p){line-height:var(--oi-body-leading)}
+ .home-page :is(.clarity-balances dd,.clarity-totals strong,.step-index,.contact-phone strong),body.service-page .service-contact strong{font-variant-numeric:tabular-nums}
+ .home-page .hero .actions,body.service-page .service-hero .actions{gap:12px}
+ .home-page .hero .btn,body.service-page .service-hero .btn{min-height:48px}
 }
 @media screen and (forced-colors:none){
  /* Command glass: solid reading color, polished rim, no live filter. */
- .home-page .hero .btn-secondary,.home-page .interactive #replay,.home-page .work-guide-actions .share-service,.service-page .service-hero .btn-secondary{
+ .home-page .hero .btn-secondary,.home-page .interactive #replay,.home-page .work-guide-actions .share-service,body.service-page .service-hero .btn-secondary{
   background:var(--oi-control-face);border:1px solid var(--glass-edge);box-shadow:var(--oi-bevel),var(--oi-contact);color:var(--ink)
  }
- .home-page .hero .btn-primary,.service-page .service-hero .btn-primary{box-shadow:var(--oi-bevel),var(--oi-contact)}
+ .home-page .hero .btn-primary,body.service-page .service-hero .btn-primary{box-shadow:var(--oi-bevel),var(--oi-contact)}
  /* Display glass: optical frame around existing artwork only. */
- .service-page .object-stage{border:2px solid transparent;background:var(--oi-stage-fill) padding-box,var(--oi-rim) border-box;box-shadow:var(--oi-bevel),var(--oi-stage-contact)}
+ body.service-page .object-stage{border:2px solid transparent;background:var(--oi-stage-fill) padding-box,var(--oi-rim) border-box;box-shadow:var(--oi-bevel),var(--oi-stage-contact)}
  .home-page .delivery-stage{border:2px solid transparent;background:var(--living-dark-stage) padding-box,var(--oi-rim) border-box;box-shadow:var(--oi-bevel),var(--oi-stage-contact)}
  /* Document glass: do not recolor the interactive report's evidence or data. */
  .home-page .demo .report{box-shadow:0 3px 0 -1px var(--studio-edge-light),0 6px 0 -2px var(--studio-blue),var(--oi-stage-contact)}
- .service-page .service-map .scheme{box-shadow:inset 0 1px var(--oi-edge-light),var(--oi-contact)}
+ body.service-page .service-map .scheme{box-shadow:inset 0 1px var(--oi-edge-light),var(--oi-contact)}
  /* Ambient glass: one quiet surface; no decorative motion or hit targets. */
  .home-page .formats-spread .format-specific{box-shadow:var(--oi-bevel),var(--oi-stage-contact)}
- .home-page .delivery-list .result-icon,.service-page .service-neighbors .result-icon{box-shadow:var(--oi-bevel),var(--oi-contact)}
+ .home-page .delivery-list .result-icon,body.service-page .service-neighbors .result-icon{box-shadow:var(--oi-bevel),var(--oi-contact)}
  .home-page .workflow-tabs button[aria-pressed=true]{outline:1px solid var(--blue);outline-offset:-2px}
 }
 @media screen and (max-width:480px){
- .home-page .hero h1,.service-page .service-hero h1{letter-spacing:-.03em}
- .home-page .hero .actions,.service-page .service-hero .actions{gap:9px}
- .home-page .hero .lead,.service-page .service-hero .lead{line-height:1.58}
+ .home-page .hero h1,body.service-page .service-hero h1{letter-spacing:-.03em}
+ .home-page .hero .actions,body.service-page .service-hero .actions{gap:9px}
+ .home-page .hero .lead,body.service-page .service-hero .lead{line-height:1.58}
 }
 @media screen and (prefers-reduced-transparency:reduce){
- .home-page .hero .btn-secondary,.home-page .interactive #replay,.home-page .work-guide-actions .share-service,.service-page .service-hero .btn-secondary{background:var(--glass-control-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .home-page .hero .btn-secondary,.home-page .interactive #replay,.home-page .work-guide-actions .share-service,body.service-page .service-hero .btn-secondary{background:var(--glass-control-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-.economy .home-page .hero .btn-secondary,.economy .service-page .service-hero .btn-secondary{background:var(--glass-control-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+.economy .home-page .hero .btn-secondary,.economy body.service-page .service-hero .btn-secondary{background:var(--glass-control-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+@media screen {
+ .oi-native-art {display:grid;place-items:center;min-width:0;width:100%;height:100%}
+ .oi-native-art.is-missing,.oi-native-art:not(.is-missing) + svg {display:none!important}
+ .home-page .finance-native {display:block;width:100%;height:auto;aspect-ratio:420/298;object-fit:contain}
+}
+@media print { .oi-native-art {display:none} }

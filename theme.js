@@ -1,6 +1,13 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  // Keep the addressable vector if an image cannot be fetched or decoded.
+  document.querySelectorAll('.oi-native-art img').forEach(image => {
+    const sync = () => image.parentElement.classList.toggle('is-missing', !image.naturalWidth);
+    image.addEventListener('load', sync);
+    image.addEventListener('error', sync);
+    if (image.complete) sync();
+  });
   const theme = document.getElementById('theme');
   const icon = document.getElementById('themeIcon');
   const color = document.querySelector('meta[name=theme-color]');

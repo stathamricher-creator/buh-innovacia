@@ -3,6 +3,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/oi3-acc-384.webp',
+  'media/oi3-acc-896.webp',
+  'media/oi3-hr-384.webp',
+  'media/oi3-hr-896.webp',
+  'media/oi3-management-384.webp',
+  'media/oi3-management-896.webp',
+  'media/oi3-restore-384.webp',
+  'media/oi3-restore-896.webp',
+  'media/oi3-reg-384.webp',
+  'media/oi3-reg-896.webp',
+  'media/oi3-cashflow-384.webp',
+  'media/oi3-cashflow-896.webp',
   'media/retina-acc.webp',
   'media/retina-hr.webp',
   'media/retina-management.webp',
