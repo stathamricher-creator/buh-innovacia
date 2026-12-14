@@ -1,0 +1,61 @@
+name: Optical five actual customer route stages
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-route-five-candidate.yml','scripts/optical-route-five-candidate.py','test/optical-route-five-candidate.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Reproduce native asset and validate canonical candidate
+        run: |
+          set -euo pipefail
+          mkdir route-review
+          "$RUNNER_TEMP/qa/bin/python" scripts/optical-route-five-candidate.py
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          OUT=route-review/native-lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          git add -N media/oi3-finance-route.webp
+          git diff --check
+          git diff --binary > route-review/candidate.patch
+          git rev-parse HEAD > route-review/base.txt
+      - name: Real keyboard, touch and static route matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: route-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-route-five-candidate.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-route-five-${{ matrix.engine }}
+          path: route-review/
+          if-no-files-found: warn
+          retention-days: 7
