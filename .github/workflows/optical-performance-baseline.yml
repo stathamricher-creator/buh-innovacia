@@ -48,6 +48,10 @@ jobs:
           SITE_COMMIT: ${{ github.sha }}
         run: |
           "$RUNNER_TEMP/qa-venv/bin/python" test/optical-performance-baseline.py
+      - name: Compare like-for-like traces
+        run: |
+          set -o pipefail
+          python3 test/compare-optical-performance.py .optical-performance/performance.json .optical-performance/candidate/performance.json | tee .optical-performance/comparison.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
