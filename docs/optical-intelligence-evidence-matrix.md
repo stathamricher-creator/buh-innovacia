@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 23 подтверждены; 73 частично; 8 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 23 подтверждены; 75 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -34,18 +34,18 @@
 | C09 | Частично | 2.0 lifecycle сохранён; новая сцена не подключена | Интеграция и проверки pause/DPR/resize. |
 | C10 | Частично | 49193308079 technical pass; 49195937107 три кадра | Полный новый рендер и браузерная проверка движения. |
 | D01 | Частично | 49203976520 revised optical folder, paper and calculator; both-theme native keyframes viewed and differentiated from restore | Full motion, native material integration and actual website acceptance. |
-| D02 | Частично | 49203976520 HR revised pilot approved for full motion, SHA verified; 49204814382 native 36-frame production render launched with approved crystal/aluminium | Review full motion and alpha transports, integrate and test lifecycle. |
+| D02 | Частично | HR native 36 frames from 49204814382; authenticated recovery 49225980102 success, archive 16723441154 SHA256 3aee5132af19e974ea55167f786c877783bd0a5b414f2a2498e53eaa119e2eeb verified locally; all 36 frame contact sheets in both themes inspected; 36 unique, alpha margin 79px, 30 coalesced WebP frames/1500ms, 384px 206996 bytes, 640px 394634, 896px 527258 | Motion is subtle; higher resolutions over 240KB target. Compare actual card context and alpha transport, integrate only after lifecycle/visual/budget acceptance. |
 | D03 | Частично | 49203976520 revised paired plan/fact series, native keyframes viewed | Review readability at target size and full motion/integration. |
 | D04 | Частично | 49203976520 revised distinct reconciliation loupe and before/after planes, native keyframes viewed | Full motion, material integration and site acceptance. |
 | D05 | Частично | 49203976520 revised application with abstract signature and deeper stamp motion, native keyframes viewed | Full motion, material integration and site acceptance. |
 | D06 | Подтверждён | 49202475995 actual 96/96, SHA verified artifact 16713570915; five native glyphs after interactions at 24/32/48, 12 screenshots inspected; integrated 9cd45cd5 via 49203112128 success | H04 separate functional icon audit. |
 | D07 | Частично | 49197783349; 72 контекста responsive picture | Проверить новые движения и мобильные карточки. |
 | D08 | Частично | ef569812; asset manifest, hashes и 12 web assets | Постоянно сохранить источники финальных движений. |
-| E01 | Частично | Gemini V4 exact attachment audit 1d8aea4b; new Blender slot and DOM evidence extraction, existing native exploratory scene | Rebase, keyboard/accessibility, authentic new art, CI and visual acceptance. |
-| E02 | Частично | Gemini V4 exact attachment audit 1d8aea4b; DOM-derived data, existing three scenarios preserved in proposed patch | Fail-closed parsing and comparable scale, real browser/financial tests and native art. |
-| E03 | Частично | Gemini V4 lens with keyboard full reveal and native lens slot | Actual alpha lens asset, one motion owner, AT/touch/strict CSP checks. |
-| E04 | Частично | Gemini V4 five labels; still maps to three phase cards and duplicates progress scheduling | One five-step owner and semantic anchors, no-JS route, keyboard/touch tests. |
-| E05 | Частично | Gemini V4 uses original five outcomes and native culmination slot | Native report art, reduce duplicate navigation, verify CTA and visual composition. |
+| E01 | Частично | Gemini V4 audit 1d8aea4b; native documents 49205525528 artifact 16714846279 SHA verified; both backgrounds inspected, q94 50414 bytes | Rebase, keyboard/accessibility, context: pale loose papers on light; check display/readability, integrate approved asset and test. |
+| E02 | Частично | Gemini V4 DOM data proposal; native cashflow 49205525528 artifact 16714113043 SHA verified, both backgrounds inspected, q94 47276 bytes | Fail-closed data, comparable scale, real browser/financial tests; calendar visual must not misrepresent values. |
+| E03 | Частично | Gemini V4 keyboard reveal proposal; native optical ring 49205525528 artifact 16713814134 SHA verified, both backgrounds inspected, q94 20632 bytes | Verify real alpha center over report, one motion owner, AT/touch/strict CSP checks. |
+| E04 | Частично | Gemini V4 five labels still map to three phase cards; native five-node route 49205525528 artifact 16714003356 SHA verified, both backgrounds inspected, q94 17780 bytes | One five-step owner and semantic anchors; light route connectors faint, check contrast and no-JS route, keyboard/touch tests. |
+| E05 | Частично | Gemini V4 five outcomes; native finale report 49205525528 artifact 16714528393 SHA verified, both backgrounds inspected, q94 36986 bytes | Distinguish from documents scene, reduce duplicate navigation, verify CTA and visual composition in context. |
 | E06 | Частично | Gemini V4 preserves static financial markup and reads values from DOM; no real browser tests | Validate all data, static route and accessible full reveal without JS/motion. |
 | E07 | Частично | Gemini V4 syntax and CSS/JS SHA verified, lifecycle registry; no actual browser tests | Integrate reviewed candidate, verify actual states, quick switching, keyboard/touch/visibility and no runtime security errors. |
 | F01 | Частично | ef569812; command glass и 72-case lab | Все контрольные состояния и hit areas. |
@@ -66,7 +66,7 @@
 | H02 | Частично | 284c228c candidate micro-label hierarchy and tabular digits, 96-context candidate | Visual review and integrate corrected identity. |
 | H03 | Частично | 49200895632 context check failed only WebKit 390 DPR3 screenshot 32767px limit; e2c2c394 lossless sliced capture fix, 00f8d09c uses corrected hero | Inspect full-page composition in rerun. |
 | H04 | Частично | Compact service icons now visible and integrated 9cd45cd5; 96/96 verified | Audit all functional icons, not only service family. |
-| H05 | Частично | 9cd45cd5 integrated original logo setting and navigation; header screenshots 1440/390 both engines/themes reviewed | Resolve double active underline visible on desktop, then accept. |
+| H05 | Частично | 9cd45cd5 identity; duplicate indicator fixed in disposable candidate 49226138502; existing 96-context test passed, focused 24-context test failed because programmatic focus followed pointer click, all 24 CSS indicator checks reached focus assertion; keyboard-modality recovery dd030bc7 / 49226672866 running | Inspect keyboard recovery result and screenshots before integrating canonical CSS and verifying real current-state semantics. |
 | I01 | Частично | 49190286169; 49197783349 | Полный диапазон размеров и landscape. |
 | I02 | Частично | 49199978923 mobile pilot запущен | Новый hero и 3D crop, CTA и poster. |
 | I03 | Частично | ef569812; responsive 384/896 | Бюджет декодирования всех новых сцен. |
@@ -108,9 +108,9 @@
 | S18 | Открыт | Sloplint finish не подтверждён | Запустить полный финальный audit. |
 | S19 | Частично | 49195798698; 49200067063 | Полный baseline и повторные измерения. |
 | S20 | Частично | 2.0 vanilla JS и lifecycle сохранены | Проверить cleanup новой интерактивности. |
-| S21 | Открыт | Подтверждённые DevTools trace отсутствуют | Trace, waterfall, decoded images при регрессии. |
+| S21 | Частично | 49226339684 success both engines, 8 targeted paired contexts per engine; Chromium CDP archive 16723216369, WebKit Playwright interaction trace archive 16723071716; waterfall and DOM intrinsic RGBA estimates collected | Inspect authenticated raw reports and identify causes; WebKit interaction trace is not Web Inspector main-thread profile; decoded estimates not measured GPU allocation. |
 | S22 | Открыт | Нет завершённого лабораторного/field отчёта | Сопоставить доступные CWV и regression guard. |
-| S23 | Открыт | Полный axe/pa11y аудит не подтверждён | Автоматический аудит и ручные проверки. |
+| S23 | Частично | 49226138502 accessibility job success; axe-core 4.10.3, 64 real page contexts, archive 16722364967 SHA256 0ce68e9d7b67c3d22c7a4dee37334a0bd6dfb57841c6fe9e7f1a32dc44b49b64 verified; 0 violations, 64 color-contrast incomplete, 8 aria-prohibited-attr incomplete for #workflowControl; canonical role=group correction + regression assertion in this commit | Re-run axe after semantic fix, review all unresolved contrast on real backgrounds; keyboard, zoom, form errors, physical screen reader limitations. |
 | S24 | Частично | 49197783349; 49198260735 passed; Claude review | Финальный diff, независимая проверка и повторный QA. |
 
 Источник полных формулировок: [master plan](optical-intelligence-master-plan.md). Обновлять вместе с журналом после фактических проверок.

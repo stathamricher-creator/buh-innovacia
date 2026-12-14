@@ -462,6 +462,7 @@ test('each service has a distinct labelled example with a plain text explanation
 test('all five workflow panels describe steps and a result and link to their service', () => {
   const block = html.match(/<!-- WORKFLOWS START -->[\s\S]*?<!-- WORKFLOWS END -->/)[0];
   assert.match(block, /id="workflowControl"[^>]+hidden/);
+  assert.match(block, /id="workflowControl"[^>]+role="group"[^>]+aria-labelledby="workGuideTitle"/);
   assert.equal((block.match(/<article /g) ?? []).length, serviceCatalog.length);
   for (const { key, slug, workflow } of serviceCatalog) {
     assert.ok(block.includes(`data-pick-workflow="${key}"`));

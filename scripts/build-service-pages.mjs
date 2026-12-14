@@ -98,7 +98,7 @@ const workflowStart = '<!-- WORKFLOWS START -->';
 const workflowEnd = '<!-- WORKFLOWS END -->';
 const index = readFileSync(new URL('index.html', root), 'utf8');
 const workflowBlock = `${workflowStart}
-  <div id="workflowControl" class="workflow-tabs" hidden aria-labelledby="workGuideTitle">
+  <div id="workflowControl" class="workflow-tabs" role="group" hidden aria-labelledby="workGuideTitle">
     <span id="workGuideTitle" class="sr-only">Выберите услугу</span>
     <div id="workflowSelect" class="workflow-select">
 ${options}
