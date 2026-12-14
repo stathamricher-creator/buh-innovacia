@@ -28,7 +28,8 @@ jobs:
           SITE_ROOT: .
           SITE_COMMIT: ${{ github.sha }}
           OUT: vitals-review
-        run: "$RUNNER_TEMP/qa/bin/python" test/optical-lab-vitals.py
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-lab-vitals.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
