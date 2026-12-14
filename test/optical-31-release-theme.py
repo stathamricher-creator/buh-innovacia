@@ -63,6 +63,26 @@ try:
        assert result['before']==theme and result['final']!=theme,result
        assert not errors,errors
        rows.append({'key':key,'width':w,'theme':theme,'repeat':repeat,'version':version,**result})
+       if version=='candidate' and repeat==2:
+        # Separate from timed repetitions: verify actual below-fold navigation,
+        # exact placeholder geometry and keyboard access. No CSS disabling
+        # during the timing probe.
+        sections=p.locator('.service-page-main>.service-page-section')
+        if p.evaluate("()=>CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')"):
+         assert sections.count()>0
+         measured=sections.evaluate_all("""els=>els.map(e=>({id:e.id,top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height,primed:e.hasAttribute('data-oi-deferred')}))""")
+         assert all(x['primed'] for x in measured),measured
+         # Compare real geometry after letting each section render.
+         for i,x in enumerate(measured):
+          sec=sections.nth(i);sec.scroll_into_view_if_needed()
+          p.wait_for_timeout(100)
+          actual=sec.evaluate("e=>({top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height})")
+          assert abs(actual['height']-x['height'])<=8 and abs(actual['top']-x['top'])<=20,(x,actual)
+         links=p.locator('.service-jump a[href="#service-contact"]')
+         if links.count():
+          links.first.click()
+          p.wait_for_function("()=>location.hash==='#service-contact'&&document.querySelector('#service-contact').getBoundingClientRect().bottom>0&&document.querySelector('#service-contact').getBoundingClientRect().top<innerHeight",timeout=6000)
+         rows[-1]['deferred_geometry']=measured
       except Exception as e:fails.append({'key':key,'error':repr(e),'errors':errors})
       finally:c.close()
   b.close()

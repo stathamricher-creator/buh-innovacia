@@ -59,6 +59,39 @@
     root.classList.toggle('economy', navigator.connection.saveData === true);
   });
   showTheme();
+  // Below-fold rendering containment: preserve measured intrinsic block sizes,
+  // never hide content from the DOM or tab order. Unsupported engines do nothing.
+  if(document.body.classList.contains('service-page')&&CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')){
+    const sections=[...document.querySelectorAll('.service-page-main>.service-page-section')];
+    let scheduled=0,printing=false;
+    const unprime=()=>{
+      cancelAnimationFrame(scheduled);scheduled=0;
+      for(const section of sections){section.removeAttribute('data-oi-deferred');section.style.removeProperty('--oi-intrinsic-block')}
+    };
+    const prime=()=>{
+      scheduled=0;if(printing||document.hidden)return;
+      // Read all geometry before writing; include exact responsive padding and borders.
+      const sizes=sections.map(section=>{
+        const c=getComputedStyle(section),r=section.getBoundingClientRect();
+        const nonContent=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((sum,key)=>sum+(parseFloat(c[key])||0),0);
+        return Math.max(1,r.height-nonContent);
+      });
+      sections.forEach((section,i)=>{
+        if(sizes[i]<=1)return;
+        section.style.setProperty('--oi-intrinsic-block',sizes[i].toFixed(2)+'px');
+        section.setAttribute('data-oi-deferred','');
+      });
+    };
+    const schedule=()=>{unprime();scheduled=requestAnimationFrame(prime)};
+    const initial=()=>{if(!scheduled)scheduled=requestAnimationFrame(prime)};
+    if(document.readyState==='complete')document.fonts.ready.then(initial);else window.addEventListener('load',()=>document.fonts.ready.then(initial),{once:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('beforeprint',()=>{printing=true;unprime()});
+    window.addEventListener('afterprint',()=>{printing=false;schedule()});
+    window.addEventListener('pagehide',unprime);
+    window.addEventListener('pageshow',initial);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!sections.some(s=>s.hasAttribute('data-oi-deferred')))initial()});
+  }
   // Motion has one owner per element. No animation modifies layout or hides
   // essential text; authored artwork enters once, controls respond to actions.
   const liveAnimations=new Map();

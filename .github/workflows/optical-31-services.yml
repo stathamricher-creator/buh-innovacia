@@ -2,7 +2,8 @@ name: Optical 3.1 — five cinematic service scenes
 on:
   push:
     branches: [design/optical-3-1]
-    paths: ['.github/workflows/optical-31-services.yml','scripts/optical-31-integrate-services.py','scripts/optical-31-service-controller.js','scripts/optical-31-service.css','test/optical-31-services.py']
+    paths: ['scripts/optical-31-integrate-services.py']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

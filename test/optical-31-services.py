@@ -72,9 +72,20 @@ try:
     p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='playing'",timeout=15000)
     assert stage.locator('video,.oi-cinema-frame').count()==1
     early=out/(key+'-early.png');late=out/(key+'-late.png')
-    capture(p,stage,early,errors,diagnostics);p.wait_for_timeout(420);capture(p,stage,late,errors,diagnostics)
-    with Image.open(early) as x,Image.open(late) as y:delta=sum(ImageStat.Stat(ImageChops.difference(x.convert('RGB'),y.convert('RGB'))).mean)/3
-    assert delta>.04,delta
+    capture(p,stage,early,errors,diagnostics)
+    # A two-frame sample can land on near-identical poses of the real film.
+    # Require the same pixel threshold across multiple distinct in-playback
+    # captures, never count a poster switch as evidence of motion.
+    deltas=[]
+    for sample in range(3):
+     p.wait_for_timeout(180)
+     if wrap.get_attribute('data-cinema-state')!='playing':break
+     late=out/(key+f'-motion-{sample}.png')
+     capture(p,stage,late,errors,diagnostics)
+     if wrap.get_attribute('data-cinema-state')!='playing':break
+     with Image.open(early) as x,Image.open(late) as y:deltas.append(sum(ImageStat.Stat(ImageChops.difference(x.convert('RGB'),y.convert('RGB'))).mean)/3)
+    delta=max(deltas,default=0)
+    assert delta>.04,{'pixel_deltas':deltas,'state':wrap.get_attribute('data-cinema-state')}
     phase='settled cleanup'
     p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='settled'",timeout=15000)
     assert stage.locator('video,.oi-cinema-frame').count()==0
@@ -89,7 +100,7 @@ try:
     assert pic.is_visible() and not button.is_visible()
     end=stage.bounding_box();assert abs(end['width']-geometry['width'])<=2 and abs(end['height']-geometry['height'])<=2
     assert len(set(requests))==1 and not errors,(requests,errors)
-    rows.append({'key':key,'mode':mode,'pixel_delta':delta,'requests':requests,'geometry':geometry,'capture_diagnostics':diagnostics})
+    rows.append({'key':key,'mode':mode,'pixel_delta':delta,'in_playback_deltas':deltas,'requests':requests,'geometry':geometry,'capture_diagnostics':diagnostics})
    except Exception as e:fails.append({'key':key,'phase':phase,'error':repr(e),'requests':requests,'errors':errors})
    finally:c.close()
   b.close()
