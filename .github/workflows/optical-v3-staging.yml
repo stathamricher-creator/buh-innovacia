@@ -1,5 +1,7 @@
 name: Optical Intelligence 3 integrated staging build
 on:
+  pull_request:
+    branches: [design/optical-intelligence]
   push:
     branches: [design/optical-intelligence]
     paths:
@@ -23,6 +25,7 @@ jobs:
         with:
           node-version: '24'
       - name: Fetch verified native art archives
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,7 +52,8 @@ jobs:
           git archive HEAD | tar -x -C "$RUNNER_TEMP/stage"
           python3 -m venv "$RUNNER_TEMP/stage-venv"
           "$RUNNER_TEMP/stage-venv/bin/pip" install Pillow==11.3.0
-          STAGE_ROOT="$RUNNER_TEMP/stage" NATIVE_ARCHIVES="$RUNNER_TEMP/native" "$RUNNER_TEMP/stage-venv/bin/python" scripts/assemble-optical-v3-staging.py
+          if test -d "$RUNNER_TEMP/native"; then export NATIVE_ARCHIVES="$RUNNER_TEMP/native"; fi
+          STAGE_ROOT="$RUNNER_TEMP/stage" "$RUNNER_TEMP/stage-venv/bin/python" scripts/assemble-optical-v3-staging.py
           cd "$RUNNER_TEMP/stage"
           npm ci --ignore-scripts
           npm run build:styles

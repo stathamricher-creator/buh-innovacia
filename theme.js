@@ -1,6 +1,13 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  // Keep the addressable vector if an image cannot be fetched or decoded.
+  document.querySelectorAll('.oi-native-art img').forEach(image => {
+    const sync = () => image.parentElement.classList.toggle('is-missing', !image.naturalWidth);
+    image.addEventListener('load', sync);
+    image.addEventListener('error', sync);
+    if (image.complete) sync();
+  });
   const theme = document.getElementById('theme');
   const icon = document.getElementById('themeIcon');
   const color = document.querySelector('meta[name=theme-color]');
@@ -211,7 +218,7 @@
     // WebKit can report an empty intersection for an internal SVG group.
     // Observe the HTML container with a layout box instead.
     document.querySelectorAll('.finance-object,.process-steps li,.delivery-stage').forEach(node=>{
-      if(node.querySelector('[data-studio]'))preload.observe(node);
+      if(!node.querySelector('.oi-native-art') && node.querySelector('[data-studio]'))preload.observe(node);
     });
   }
   // Each object is assembled from cropped Cycles passes. The diagram and
@@ -306,6 +313,8 @@
       }
     },{threshold:.28});
     document.querySelectorAll('.chapter-cover,.object-stage,.prep-layout>div:first-child').forEach(host=>{
+      // The native picture owns loading. Never decode a legacy atlas into an img.
+      if(host.querySelector('.oi-native-art'))return;
       const key=host.closest('[data-workflow]')?.dataset.workflow||document.body.dataset.profile||'hr';
       keys.set(host,key);
       prepare.observe(host);present.observe(host);
@@ -395,8 +404,8 @@
     // path on each WebKit frame). All values stay readable while settling.
     animate(panel.querySelector('.clarity-chart'),[{opacity:.86},{opacity:1}],{duration:260,easing:EASE});
     animate(panel.querySelector('.clarity-totals'),[{opacity:.91,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0px)'}],{duration:220,easing:EASE});
-    const art=document.querySelector('.finance-orbit-art');
-    if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
+    const art=document.querySelector('.finance-object .oi-native-art:not(.is-missing) img,.finance-orbit-art');
+    if(art){const bounds=art.getBoundingClientRect();if(bounds.bottom>0&&bounds.top<innerHeight){animate(art.matches('img')?art:art.querySelector('.finance-card'),[{translate:'0 0',scale:'1'},{translate:'0 -5px',scale:'1.025',offset:.42},{translate:'0 0',scale:'1'}],{duration:540})}}
   });
   // Controls now use a static upper-left bevel. No pointermove-driven repaint.
   // A finite path sample table replaces repeated SVG geometry calculations.

@@ -29,15 +29,33 @@ observer="""() => {
  }
 }"""
 def measure(page,action=None,seconds=2.4):
-    page.evaluate("""ms=>{window.__oiFrames={values:[],done:false};let t0=performance.now(),last=null;function tick(t){if(last!==null)window.__oiFrames.values.push(t-last);last=t;if(t-t0<ms)requestAnimationFrame(tick);else window.__oiFrames.done=true;}requestAnimationFrame(tick)}""",seconds*1000)
-    if action:action()
-    # Poll from the driver, without evaluating strings via page-side eval under CSP.
+    # Arm on the first frame. Record startup delay separately and never trim stalls.
     import time
-    deadline=time.monotonic()+15
-    while not page.evaluate('()=>window.__oiFrames.done'):
-        if time.monotonic()>deadline:raise TimeoutError('RAF sampling did not complete')
-        page.wait_for_timeout(50)
-    return summarize(page.evaluate('()=>window.__oiFrames.values'))
+    page.evaluate("""ms=>{
+        const state=window.__oiFrames={values:[],done:false,finished:false};
+        const armed=performance.now();
+        let last, first;
+        function tick(t){
+          if(last===undefined){first=t;state.startup_ms=performance.now()-armed}
+          else state.values.push(t-last);
+          last=t;
+          if(t-first>=ms && state.finished && state.values.length>=10) state.done=true;
+          else requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    }""",seconds*1000)
+    deadline=time.monotonic()+30
+    def wait_for(expression):
+        while not page.evaluate(expression):
+            if time.monotonic()>deadline:
+                raise TimeoutError(str(page.evaluate('()=>window.__oiFrames')))
+            page.wait_for_timeout(50)
+    wait_for('()=>window.__oiFrames.startup_ms!==undefined')
+    if action:action()
+    page.evaluate('()=>{window.__oiFrames.finished=true}')
+    wait_for('()=>window.__oiFrames.done')
+    state=page.evaluate('()=>window.__oiFrames')
+    return {**summarize(state['values']), 'startup_ms':state['startup_ms'], 'elapsed_ms':sum(state['values'])}
 def switch(page,selector,value):
     target=page.locator(f'[{selector}="{value}"]')
     target.click(timeout=10000)
@@ -45,11 +63,12 @@ def switch(page,selector,value):
 try:
     with sync_playwright() as pw:
         for engine in ('chromium','webkit'):
-            browser=getattr(pw,engine).launch()
+            browser=getattr(pw,engine).launch(executable_path=os.getenv('OI_'+engine.upper()))
             for width,height,dpr in ((1440,900,1),(390,844,3)):
                 for theme in ('light','dark'):
                     for rep in range(1,4):
                         key=f'{engine}-{width}-{theme}-{rep}'
+                        print(key,flush=True)
                         context=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=dpr,color_scheme=theme,reduced_motion='no-preference',is_mobile=(width==390),has_touch=(width==390))
                         page=context.new_page();errors=[];external=[]
                         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -90,7 +109,7 @@ for engine in ('chromium','webkit'):
    if len(rows)!=3:continue
    for scene in ('hero','services','finance'):
     groups.append({'engine':engine,'width':width,'theme':theme,'scene':scene,'repeats':3,**{k:statistics.median([r[scene][k] for r in rows]) for k in ('median_ms','p95_ms','long_frame_ratio')}})
-(out/'performance.json').write_text(json.dumps({'variant':variant,'commit':os.environ.get('SITE_COMMIT'),'index_sha256':hashlib.sha256((root/'index.html').read_bytes()).hexdigest(),'conditions':{'network':'localhost unthrottled; external blocked','cpu':'CI runner unthrottled','cache':'fresh context per repeat','motion':'no-preference','sampling':'2.4s RAF, sequential interactions; no discarded intervals'},'results':results,'groups':groups,'failures':failures,'limitations':['synthetic RAF, not physical FPS','LCP/layout shift/event entries when supported; not field CWV or INP','no physical iPhone','CI timing sensitive to runner load']},indent=2),encoding='utf-8')
+(out/'performance.json').write_text(json.dumps({'variant':variant,'commit':os.environ.get('SITE_COMMIT'),'index_sha256':hashlib.sha256((root/'index.html').read_bytes()).hexdigest(),'conditions':{'network':'localhost unthrottled; external blocked','cpu':'no artificial CPU throttling','cache':'fresh context per repeat','motion':'no-preference','sampling':'at least 2.4s from first RAF through interaction completion and 10 intervals; startup logged separately; no discarded intervals'},'results':results,'groups':groups,'failures':failures,'limitations':['synthetic RAF, not physical FPS','LCP/layout shift/event entries when supported; not field CWV or INP','no physical iPhone','CI timing sensitive to runner load']},indent=2),encoding='utf-8')
 if failures:raise SystemExit('\n'.join(failures))
 assert len(results)==24 and len(groups)==24
 print('24 independent runs, 72 scenario traces, raw measurements retained.')

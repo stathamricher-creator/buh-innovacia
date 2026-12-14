@@ -1,0 +1,124 @@
+{
+  "assets": [
+    {
+      "file": "oi3-acc-384.webp",
+      "bytes": 22584,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "7fa3f7c88011ae3b27390e6f6b94f476ce0ec4c365dc8301001552349a2631a7",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-acc-896.webp",
+      "bytes": 67408,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "2c8065e11c974d30e048fb3301a35f21b35b02870072f1d92b3404275564307b",
+      "source": "accounting"
+    },
+    {
+      "file": "oi3-hr-384.webp",
+      "bytes": 18462,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "59b7927aed6f16bdbe09e256ae109c48bacc18bc327c43635d3caaaee61fc0e1",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-hr-896.webp",
+      "bytes": 51048,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "b196a4a6c292295878be8f68dba7f5c5dda424f4ef65b36c1e09c996f9f5c5cd",
+      "source": "hr"
+    },
+    {
+      "file": "oi3-management-384.webp",
+      "bytes": 21788,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "cf44c8f10f395f4e79dee96079b6c62349dabeec6e1e07f3a25a3978e5eb9d79",
+      "source": "management"
+    },
+    {
+      "file": "oi3-management-896.webp",
+      "bytes": 66866,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "a56227f62044a5246486bff73b7cf3cc0fde6b3a501582a8b43eb6d0c0987ace",
+      "source": "management"
+    },
+    {
+      "file": "oi3-restore-384.webp",
+      "bytes": 19970,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "ddcc5520a9f507953cd635e5a33c9366f774ca9cd861005981d721ce64674eed",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-restore-896.webp",
+      "bytes": 55174,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "e810b4ca9ed068a8226d0f23edf666abd3da853103ac9c49a6196a5289df1dbe",
+      "source": "restore"
+    },
+    {
+      "file": "oi3-reg-384.webp",
+      "bytes": 20958,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "dc88b82f1afc7d7c277765cbafa652182eae95e3bc66a00df1e029300b4e98d1",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-reg-896.webp",
+      "bytes": 58762,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "16aa721638f719498a13cc0aa2c87f1f073e8e32284bc67cc174aeb35aa2ca68",
+      "source": "registration"
+    },
+    {
+      "file": "oi3-cashflow-384.webp",
+      "bytes": 23930,
+      "dimensions": [
+        384,
+        384
+      ],
+      "sha256": "445e93f509e7abef6c16c382dd8f12560dd8b77cdc99f9c2de2ae43b4b4754a1",
+      "source": "cashflow"
+    },
+    {
+      "file": "oi3-cashflow-896.webp",
+      "bytes": 78184,
+      "dimensions": [
+        896,
+        896
+      ],
+      "sha256": "bc893bb0dd916efb8ffbdde86128f9d9e0556edbfd931303af4ee306895bf3ff",
+      "source": "cashflow"
+    }
+  ]
+}
