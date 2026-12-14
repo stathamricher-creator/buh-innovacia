@@ -1,0 +1,51 @@
+name: Optical release freeze accounting Safari single-scene pilot
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-accounting-release-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit,chromium]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reuse authenticated existing accounting pack, no render or encode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16742928029" | jq -e '.name=="optical-packed-video-accounting" and .digest=="sha256:ae7b41a0f865716f82198e348844c5fe36a429486f47051a611c10bec2e96fcf" and .expired==false and .workflow_run.id==49273549315 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16742928029/zip" > "$RUNNER_TEMP/accounting.zip"
+          echo "ae7b41a0f865716f82198e348844c5fe36a429486f47051a611c10bec2e96fcf  $RUNNER_TEMP/accounting.zip" | sha256sum --check --strict
+          mkdir video-candidate
+          unzip -q "$RUNNER_TEMP/accounting.zip" -d video-candidate
+      - name: Install same browser tooling
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual accounting video, poster restoration and isolated theme cost
+        env:
+          TARGET: accounting
+          ENGINE: ${{ matrix.engine }}
+          PACK_DIR: video-candidate
+          OUT: accounting-release-review
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-accounting-release-pilot.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-accounting-release-pilot-${{ matrix.engine }}
+          path: accounting-release-review/
+          retention-days: 7
+          if-no-files-found: warn

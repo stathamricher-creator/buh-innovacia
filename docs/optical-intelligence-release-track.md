@@ -1,0 +1,14 @@
+# Optical Intelligence 3.0 — frozen design, integrated release track
+Owner approved 14.12.2026 11:32 UTC. This changes execution order, not the approved 104 requirements or release hold.
+- 45% integrate existing accepted visual assets; 25% resolve Safari; 20% grouped acceptance; 10% remaining visual polish and genuine defects. These are priorities, not measured staffing shares.
+- Freeze the chosen V8 visual direction and existing five native service scenes. No speculative new design revisions or full rerenders; targeted fixes only when existing gate identifies a defect.
+- One active design branch, PR22 draft. Prepare a complete integrated release candidate; published 2.0 remains untouched until mandatory criteria are accepted.
+- First solve the hardest accounting Safari path; reuse existing authenticated native frames, no parallel experimental transport redesign for every service. Scale only after actual quality, runtime and performance evidence. Keep old fallback.
+- Reuse evidence for requirements where the original criterion is actually covered; one combined exact-head acceptance matrix for final desktop/mobile, both engines and themes, touch/keyboard/no-JS, lifecycle, all business functionality, security/deployment, real page visuals and paired performance. Preserve failed reports and unsupported measurements.
+- The initial 240000 B target is not automatically waived. Use quality-preserving resolution tiers and compare bytes, visible quality and user metrics. Explicitly document any justified budget adjustment, never to hide a failure.
+- If an independent Codex developer is used, assign Safari and performance on a separate branch; merge only reviewed patches. No external worker has been launched.
+- Release remains HOLD: only approved full 3.0 after the existing acceptance and deployment gates.
+
+## Immediate implementation
+Accounting packed transport artifact 16742928029 verified SHA256 ae7b41a0f865716f82198e348844c5fe36a429486f47051a611c10bec2e96fcf. 384px CRF14/18 fails independent SSIM quality floor; do not lower it. Existing 640px CRF14: 166207 B, min SSIM .9766698 / PSNR 36.6794; 896px CRF18: 173621 B, min SSIM .9754257 / PSNR 36.8876, alpha MAE .05349/255. Both satisfy existing numerical gate and resource target. Select these exact two assets: minimum 640px even on DPR1, no loss of native detail for high-DPR users. Poster 384 still exists.
+Registration prior failure archive 16743364801 SHA verified: all four early/late capture pairs have actual nonzero pixel differences; generic WebP settled CSS also hides poster when video is removed. Correct separate terminal complete state, resource cleanup, timeout; preserve source and all quality gates. Single accounting pilot tests actual frames, restored poster, both themes, low/high DPR, reduced/no-JS, separate original and local-only theme baseline. Capture-only CSP diagnostics remain explicitly separate. This pilot is not final performance acceptance.
