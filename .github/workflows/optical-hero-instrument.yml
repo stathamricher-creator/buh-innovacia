@@ -1,0 +1,84 @@
+name: Optical Intelligence 3 optical instrument desktop and mobile
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-hero-instrument.yml'
+      - 'scripts/render-optical-hero-instrument.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        target: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Render independent exploratory scene
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/optical-v3"
+          mkdir -p "$RENDER_DIR"
+          blender -b -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-hero-instrument.py -- "$TARGET" 2>&1 | tee "$RENDER_DIR/render.log"
+      - name: Validate native render and encode two theme previews
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/image-venv"
+          "$RUNNER_TEMP/image-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/image-venv/bin/python" - "$RUNNER_TEMP/optical-v3" <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import sys, json, hashlib
+          p=Path(sys.argv[1])
+          with Image.open(p/'scene.png') as im:
+              assert im.size==(1600,1600) and im.mode=='RGBA'
+              im.load()
+              a=im.getchannel('A'); box=a.getbbox()
+              assert box and a.getextrema()==(0,255)
+              assert 0<box[0]<box[2]<1600 and 0<box[1]<box[3]<1600,box
+              for name,bg in [('light','#edf3fa'),('dark','#081229')]:
+                  canvas=Image.new('RGBA',im.size,bg)
+                  canvas.alpha_composite(im)
+                  canvas.convert('RGB').save(p/(name+'.webp'),quality=94)
+              (p/'validation.json').write_text(json.dumps({'size':im.size,'alpha_bounds':box,'sha256':hashlib.sha256((p/'scene.png').read_bytes()).hexdigest(),'status':'technical only; visual approval pending'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-hero-instrument-${{ matrix.target }}
+          path: ${{ runner.temp }}/optical-v3/
+          if-no-files-found: error
+          retention-days: 7
