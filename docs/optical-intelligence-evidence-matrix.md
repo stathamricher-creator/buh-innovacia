@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 49 подтверждены; 52 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 50 подтверждены; 51 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -59,7 +59,7 @@
 | G02 | Частично | 2.0 selective entrances; новое движение не подключено | Хореография ключевых моментов. |
 | G03 | Частично | theme.js; 2.0 lifecycle сохранён | Проверка отмены новых эффектов в WebKit. |
 | G04 | Частично | 2.0 report/calendar сохранены | Синхронизация новых сцен. |
-| G05 | Частично | 49197783349 базовые переключения | Полный hover/press/focus/touch аудит. |
+| G05 | Подтверждён | Corrected 49244877616 passed 8 Chromium + 8 WebKit contexts, 64 actual control observations across both themes, widths and motion preferences. Both downloaded archive SHA256 and identical exact patch f8e35dc5632a448ae4ef53964f10514036ff2a14e68423fb10ed353f65f59938 independently verified. Trusted pointer down/up, actual hover, keyboard focus, touch, theme, consultation disclosure, 3px field outline, disabled CSS fixture. Canonical and deployment checks on integrated patch passed. | Final new-scene controls, full form lifecycle S11, full navigation I04/S12 and physical device remain separate. |
 | G06 | Частично | Существующий pause/reduced-motion | Проверить новые сцены и скрытую вкладку. |
 | G07 | Частично | 49195937107 три keyframes | Покадровый браузерный тест всех новых сцен. |
 | H01 | Подтверждён | ef569812; Golos, веса, tracking, leading; 49190286169 192/192 | Ревизия интегрирована; повторить в финальном QA. |

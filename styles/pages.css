@@ -31,7 +31,7 @@ h1 {margin:0;font-size:clamp(1.85rem,5vw,3.75rem)}
 h2 {font-size:clamp(1.38rem,2.4vw,1.72rem);margin:38px 0 12px}
 a {color:var(--accent);text-underline-offset:.2em}
 button {border:1px solid var(--muted);background:var(--glass);color:inherit;cursor:pointer;font:inherit;min-height:44px;border-radius:var(--control);padding:var(--unit) var(--gap)}
-button:disabled {opacity:.55}
+button:disabled {background:var(--glass-control-solid);color:var(--quiet);cursor:not-allowed}
 :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 .notice {font-size:1rem;border-left:3px solid var(--accent);padding:14px 18px;background:var(--glass);color:var(--muted);margin:28px 0}
 .version {display:block;color:var(--muted);font-size:.91rem}

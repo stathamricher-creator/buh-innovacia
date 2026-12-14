@@ -51,6 +51,23 @@ function syncService(){
   requestAnimationFrame(()=>goToService(key));
 }
 for (const tab of tabs) tab.addEventListener('click',e=>goToService(tab.dataset.pickWorkflow,e.detail===0));
+// Keyboard focus on the scrollable mobile rail must stay inside its own viewport.
+// No vertical scroll, no smooth animation, and never move the user's selection.
+controls.addEventListener('focusin',event=>{
+  const tab=event.target.closest?.('[data-pick-workflow]');
+  if(!tab||desktop.matches)return;
+  const rail=tab.parentElement;
+  const reveal=()=>{
+    if(document.activeElement!==tab||desktop.matches)return;
+    const r=rail.getBoundingClientRect(),b=tab.getBoundingClientRect();
+    const left=Math.max(0,r.left)+8,right=Math.min(innerWidth,r.right)-8;
+    if(b.left<left||b.right>right){
+      rail.scrollTo({left:rail.scrollLeft+(b.left+b.right-left-right)/2,behavior:'instant'});
+    }
+  };
+  reveal();requestAnimationFrame(reveal);
+});
+
 guide.classList.add('workflow-enhanced');
 controls.hidden=false;
 let pending=false;
