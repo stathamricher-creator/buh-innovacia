@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 47 подтверждены; 53 частично; 4 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 48 подтверждены; 53 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | A05 | Подтверждён | Selected studio-derived anchored instrument after all 24 SVG captures and 24 actual-page static baseline/candidate/instrument captures (49204054258 artifact 16713113385, verified digest); DESIGN.md, instrument-design-contract.md and composition-decision.md freeze palette, grid, scale, radius, density and accent count | Refine execution to surpass 2.0; C05/C07–C10 and A06 remain separate. |
 | A06 | Подтверждён | Static chosen instrument context 49204054258 artifact 16713113385 verified, 24 actual-page static comparison captures/408 geometry checks; 49229120892 success, authenticated artifact 16724416685, 48 type/static screenshots reviewed, all 40 native service images decoded and visible with no SVG-child mutation. Exact guard/CSS patch integrated after canonical/security/Docker checks | Static mockup and one internal scene accepted; final hero visual superiority, height refinement and motion remain C05/C07–C10. |
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
-| B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
+| B02 | Частично | 49241608579 success, exact artifact 16728529058 SHA256 verified; seven native scenes, 196 evaluated mesh/curve objects, zero boundary/nonmanifold/degenerate/negative-volume flags in this audit, 104 surface intersection candidates. Cross-group document/report and seal/report intersections still present in hero and some services. | Fix unintended intersections, inspect native thickness/bevel/normal/contact semantics and animation frames; audit does not include font meshes or containment. |
 | B03 | Подтверждён | 49202063945 success; material archive 16713931240 SHA256 verified; actual Principled IOR 1.49/transmission 1/roughness .032 and Volume Absorption, 1920×1440 Cycles coupons viewed on both physical backgrounds | Apply accepted material to final scenes; HR full 49204814382. |
 | B04 | Подтверждён | 49230957435 material job success; exact artifact 16726098508 SHA256 8a9771adf837b7a957eb924107cb5cba0db5998e8fb36efd02fcc2e7ab10e6d2 verified, 1920×1440 Cycles 192 samples. Actual satin IOR 1.46/transmission .84/roughness .27, visible thickness and diffusion on both physical backgrounds; essential УЧЁТ label is readable on opaque raised plane above satin, not beneath diffuse layer. Reviewed native light/dark/alpha images. | Apply same reading-plane rule in subsequent scenes; final contextual UI acceptance separate. |
 | B05 | Подтверждён | 49230957435 artifact 16726098508 SHA verified: physical paper noise+bump, roughness .74, zero transmission, actual local Golos typography with raised ink ОТЧЁТ and same-material УЧЁТ emboss (.022 extrusion), two restrained rules. Native light/dark/alpha images visually reviewed: primary ink legible, emboss intentionally subtle and decorative. Physical paper used on v5 hero in both variants. | Emboss must never carry essential content; final scene context and motion separate. |
@@ -88,7 +88,7 @@
 | K06 | Подтверждён | PR 22 draft, base db3ac17f, rollback и no intermediate publish | PR создан; перед merge повторно проверить head/base. |
 | K07 | Частично | Preview и отчёты переданы; метрики не завершены | Финальный preview и результаты всех 104 пунктов. |
 | K08 | Открыт | Owner release hold cf535d0d | Только после всех 104: merge, main CI, Pages, домен. |
-| S01 | Частично | art-direction-01.md; upstream references SHA | Сверить полные references, аудит всех страниц. |
+| S01 | Подтверждён | Original Taste 2.5.1 tree 952435f63acece7d2fcb4b4d3c1786c1c43603e0, exact SKILL and complete layout-v4, sections, system, motion references match prior pinned blobs; read and documented service/other classification, applicable rules and project-specific conflicts. 64 exact baseline viewport images and 72 current layout/display captures SHA verified and visually reviewed, eight page-specific findings and work priorities in taste-service-audit.md. | Original CLI S06 and final layout/motion/visual acceptance remain separate; no claim of strict stock scaffold compliance. |
 | S02 | Частично | art-direction-01.md; 192-case editorial | Проверить всю сетку и размеры по Taste. |
 | S03 | Частично | Новые отдельные объекты, 2.0 fallback | Финальная семантическая композиция и static fallback всех сцен. |
 | S04 | Частично | 2.0 motion сохранён; native pilots | Финальная хореография, pause и нагрузка. |
@@ -104,7 +104,7 @@
 | S14 | Подтверждён | 584eeabf: DESIGN.md, рабочий custom direction, прочитанные Hallmark references, согласование upstream UIUX с существующими токенами и 3 page roles | Финальный выбор hero A05 и оригинальные Hallmark audits S17/S18 ещё открыты. |
 | S15 | Частично | optical-v3.css semantic variables | Полный аудит токенов, layout и focus. |
 | S16 | Частично | Hero baseline visual compare | Проверить 1280×800 и 1920 с финальным hero. |
-| S17 | Открыт | Sloplint hero stage не подтверждён | Запустить оригинальный sloplint и зафиксировать review. |
+| S17 | Частично | Original Hallmark pinned 04977e15, 49241608542 actual --render --stage hero ran and exited 1, artifact 16728829082 SHA verified, eight screenshots, 607 FAIL/720 REFLEX/69 WARN across six input files incl compiled CSS duplicate and file-origin rendering. Original report retained; not a pass. | Inspect HTTP-only candidate V6 rendered context, classify and fix genuine failures, document stamp/critique/log and explicit project overrides; no wholesale restyle. |
 | S18 | Открыт | Sloplint finish не подтверждён | Запустить полный финальный audit. |
 | S19 | Частично | 49195798698; 49200067063 | Полный baseline и повторные измерения. |
 | S20 | Частично | 2.0 vanilla JS и lifecycle сохранены | Проверить cleanup новой интерактивности. |
