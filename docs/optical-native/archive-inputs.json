@@ -142,5 +142,21 @@
     "digest": "1a0bddbe19daec7930ca68dc6bc9bba010f5b2776a45afacc2f8654ea15bb214",
     "run": 49189523520,
     "head": "8a7d0a15038e644d22da85bb3a843dad7ca17cee"
+  },
+  {
+    "key": "optical-hero-v51-desktop",
+    "id": 16726766283,
+    "name": "optical-hero-v51-desktop",
+    "digest": "0b96d06f9c859cdcfbbea4b001b1f996d7749bab3539fba27ef545557a586404",
+    "run": 49232765855,
+    "head": "59d08eafe322468f8f83e378022fe7eab43a0db1"
+  },
+  {
+    "key": "optical-hero-v51-mobile",
+    "id": 16725794939,
+    "name": "optical-hero-v51-mobile",
+    "digest": "81d753adc850950fbdd58a0ea3bd2a9ade1ad3421db9f63f894835ed797f50d3",
+    "run": 49232765855,
+    "head": "59d08eafe322468f8f83e378022fe7eab43a0db1"
   }
 ]
