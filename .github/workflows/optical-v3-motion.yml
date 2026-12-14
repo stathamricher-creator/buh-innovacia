@@ -1,0 +1,134 @@
+name: Optical Intelligence 3 motion pilot
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-v3-motion.yml'
+      - 'scripts/render-optical-v3-motion.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {chunk: a, first: 1, last: 8}
+          - {chunk: b, first: 9, last: 16}
+          - {chunk: c, first: 17, last: 24}
+          - {chunk: d, first: 25, last: 32}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Authenticate native source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact=16704767182
+          digest=785078aa1af3e6ff2fe8cbc3c6ba15288a0424bba82809367946cd2798711321
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact")"
+          jq -e --arg digest "sha256:$digest" '.name=="optical-v3-assembly" and .digest==$digest and .expired==false and .workflow_run.id==49181257803 and .workflow_run.head_sha=="f053ded15866fbc263d0685273149ad53d7d92ee" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id' <<< "$metadata"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/assembly.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/assembly.zip" | sha256sum --check --strict
+          unzip -p "$RUNNER_TEMP/assembly.zip" scene.blend > "$RUNNER_TEMP/assembly.blend"
+          test -s "$RUNNER_TEMP/assembly.blend"
+      - name: Install pinned Blender with official mirror fallback
+        run: |
+          set -euo pipefail
+          version=4.3.2
+          archive="blender-${version}-linux-x64.tar.xz"
+          dir="$RUNNER_TEMP/blender-install"
+          mkdir -p "$dir"
+          cd "$dir"
+          download() {
+            local name="$1" base
+            for base in https://download.blender.org/release/Blender4.3 https://mirror.blender.org/release/Blender4.3; do
+              if curl --fail --location --retry 2 --retry-all-errors --output "$name.tmp" "$base/$name"; then
+                mv "$name.tmp" "$name"
+                return 0
+              fi
+              rm -f "$name.tmp"
+            done
+            return 1
+          }
+          download "blender-${version}.sha256"
+          download "$archive"
+          grep -E "[[:space:]]\\*?$archive$" "blender-${version}.sha256" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$dir/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+      - name: Render native animation range
+        env:
+          FIRST_FRAME: ${{ matrix.first }}
+          LAST_FRAME: ${{ matrix.last }}
+        run: |
+          set -euo pipefail
+          export MOTION_OUT="$RUNNER_TEMP/motion"
+          mkdir -p "$MOTION_OUT"
+          blender -b "$RUNNER_TEMP/assembly.blend" -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-v3-motion.py 2>&1 | tee "$MOTION_OUT/render.log"
+      - name: Verify native frame count and upload
+        run: |
+          set -euo pipefail
+          test "$(find "$RUNNER_TEMP/motion" -name 'frame-*.png' -type f | wc -l)" -eq 8
+          test -s "$RUNNER_TEMP/motion/motion-settings.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-motion-chunk-${{ matrix.chunk }}
+          path: ${{ runner.temp }}/motion/
+          if-no-files-found: error
+          retention-days: 7
+  preview:
+    needs: frames
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: optical-motion-chunk-*
+          path: review
+      - name: Validate frame sequence and compose light and dark previews
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/image-venv"
+          "$RUNNER_TEMP/image-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/image-venv/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,hashlib
+          p=Path('review'); out=Path('preview');out.mkdir()
+          frames=sorted(p.glob('optical-motion-chunk-*/frame-*.png'),key=lambda f:f.name)
+          assert [f.name for f in frames]==[f'frame-{i:03}.png' for i in range(1,33)]
+          records=[]
+          for frame in frames:
+              with Image.open(frame) as im:
+                  assert im.size==(768,768) and im.mode=='RGBA'
+                  a=im.getchannel('A');box=a.getbbox()
+                  assert box and a.getextrema()==(0,255)
+                  assert 0<box[0]<box[2]<768 and 0<box[1]<box[3]<768,(frame,box)
+                  for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+                      dest=out/theme;dest.mkdir(exist_ok=True)
+                      canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                      canvas.convert('RGB').save(dest/frame.name)
+                  records.append({'frame':frame.name,'bounds':box,'sha256':hashlib.sha256(frame.read_bytes()).hexdigest()})
+          assert len(set(r['sha256'] for r in records))>12
+          (out/'validation.json').write_text(json.dumps({'frames':records,'fps':16,'status':'technical only; visual approval pending'},indent=2))
+          PY
+          command -v ffmpeg
+          for theme in light dark; do
+            ffmpeg -hide_banner -loglevel error -framerate 16 -i "preview/$theme/frame-%03d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "preview/assembly-$theme.mp4"
+            test -s "preview/assembly-$theme.mp4"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-assembly-motion-preview
+          path: |
+            preview/*.mp4
+            preview/validation.json
+          if-no-files-found: error
+          retention-days: 7
