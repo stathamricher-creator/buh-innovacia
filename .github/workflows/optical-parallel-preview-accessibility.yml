@@ -1,0 +1,98 @@
+name: Optical parallel complete-preview accessibility
+on:
+  push:
+    branches: [qa/optical-parallel-release]
+    paths: ['.github/workflows/optical-parallel-preview-accessibility.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Authenticate full preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16748385628/zip" > "$RUNNER_TEMP/preview.zip"
+          echo "c462d9b5e3b375989a294d9686b6d1ae67885a0e92fa739626ad5c726251d710  $RUNNER_TEMP/preview.zip" | sha256sum --check --strict
+          mkdir preview-site
+          unzip -q "$RUNNER_TEMP/preview.zip" -d preview-site
+      - name: Install original pinned axe engine and browsers
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/axe" accessibility-review
+          cd "$RUNNER_TEMP/axe"
+          npm pack axe-core@4.10.3 --ignore-scripts
+          tar -xzf axe-core-4.10.3.tgz package/axe.min.js package/package.json
+          sha256sum package/axe.min.js > "$GITHUB_WORKSPACE/accessibility-review/axe-sha256.txt"
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Audit all actual public pages, both themes and viewport classes
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/qa/bin/python" - <<'PY'
+          import os,json,threading,functools
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from playwright.sync_api import sync_playwright
+          class Handler(SimpleHTTPRequestHandler):
+            def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(Path('preview-site').resolve())))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          source=(Path(os.environ['RUNNER_TEMP'])/'axe/package/axe.min.js').read_text()
+          out=Path('accessibility-review')
+          files=['index.html','buhgalterskoe-obsluzhivanie.html','kadrovoe-obsluzhivanie.html','upravlencheskiy-uchet.html','vosstanovlenie-ucheta.html','registraciya-ooo-ip.html','privacy.html','consent.html']
+          results=[];failures=[]
+          try:
+            with sync_playwright() as pw:
+              for engine in (os.environ['ENGINE'],):
+                browser=getattr(pw,engine).launch()
+                for w,h in ((390,844),(1440,900)):
+                  for theme in ('light','dark'):
+                    for file in files:
+                      key=f'{engine}-{w}-{theme}-{file}'
+                      ctx=browser.new_context(viewport={'width':w,'height':h},color_scheme=theme,reduced_motion='reduce',is_mobile=w<500,has_touch=w<500)
+                      page=ctx.new_page()
+                      try:
+                        ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+                        page.goto(base+'/'+file,wait_until='load')
+                        page.evaluate('()=>document.fonts.ready')
+                        # DevTools evaluation is audit instrumentation, not a change to site CSP.
+                        page.evaluate(source)
+                        data=page.evaluate("""async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})""")
+                        assert data['testEngine']['version']=='4.10.3'
+                        (out/f'{key}.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+                        results.append({'key':key,'violations':[{'id':v['id'],'impact':v['impact'],'nodes':len(v['nodes'])} for v in data['violations']],'incomplete':[v['id'] for v in data['incomplete']],'passes':len(data['passes'])})
+                      except Exception as e:failures.append({'key':key,'error':str(e)})
+                      finally:ctx.close()
+                browser.close()
+          finally:server.shutdown()
+          (out/'summary.json').write_text(json.dumps({'results':results,'failures':failures,'limitations':['automated audit only; manual keyboard, screen reader and physical iPhone remain separate','authenticated full preview, not future canonical head']},indent=2))
+          assert len(results)==32 and not failures,failures
+          assert not any(r['violations'] for r in results),'Accessibility violations present; inspect evidence'
+          assert not any('aria-prohibited-attr' in r['incomplete'] for r in results),'Unresolved ARIA findings after role fix'
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-parallel-preview-axe-${{ matrix.engine }}
+          path: accessibility-review/
+          if-no-files-found: warn
+          retention-days: 7
