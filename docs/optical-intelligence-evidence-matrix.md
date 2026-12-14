@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 21 подтверждены; 75 частично; 8 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 23 подтверждены; 73 частично; 8 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -16,10 +16,10 @@
 | A06 | Частично | 49202248884 context/native success, 408 checks without failures; corrected hero pilot both themes inspected | Inspect compact authenticated actual page captures, compare against 2.0 before visual acceptance. |
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
 | B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
-| B03 | Частично | 6188da5d native crystal with IOR1.49 and actual volume absorption node; 49202063945 rendering | Inspect real light/dark coupons and integrate approved material. |
-| B04 | Частично | 6188da5d satin material roughness .27, transmission .84; 49202063945 rendering | Check thickness and print contrast on real backgrounds. |
-| B05 | Частично | 6188da5d paper noise/bump microstructure, embossed coupon; 49202063945 rendering | Visual inspection and final scene application. |
-| B06 | Частично | 6188da5d anisotropic aluminium with tangent; 49202063945 rendering | Compare actual highlight and adopt approved material. |
+| B03 | Подтверждён | 49202063945 success; material archive 16713931240 SHA256 verified; actual Principled IOR 1.49/transmission 1/roughness .032 and Volume Absorption, 1920×1440 Cycles coupons viewed on both physical backgrounds | Apply accepted material to final scenes; HR full 49204814382. |
+| B04 | Частично | 49202063945 native satin IOR 1.46/transmission .84/roughness .27, real light/dark coupons; thickness visible but buried lines too diffuse | Put essential print on opaque reading plane/visible surface and verify. |
+| B05 | Частично | 49202063945 native paper noise+bump and matte relief coupon, clear structured lines on both backgrounds | Verify real type/emboss detail and final application. |
+| B06 | Подтверждён | 49202063945 actual aluminium coupon: metallic .96/roughness .31, anisotropy/tangent; broad satin highlights both physical backgrounds; SHA verified | Apply approved material and inspect final scenes. |
 | B07 | Подтверждён | b77be71e; native audit 16712192997: шесть одинаковых area lights в 7 .blend, документированы координаты, размеры, мощность и цвет | Контроль финальной визуальной композиции отдельно. |
 | B08 | Подтверждён | b77be71e; 7 native scenes: Cycles, transparent RGBA, AgX/exposure -.72, orthographic camera, 160/192 samples | Повторить контроль при изменении финальной геометрии. |
 | B09 | Частично | Native .blend, metadata, alpha и два фона в CI | Постоянное хранение финальных источников и карточки материалов. |
@@ -33,21 +33,21 @@
 | C08 | Частично | 2.0 fallback сохранён; новый poster assets в ef569812 | Подключить принятый новый poster, проверить fallback. |
 | C09 | Частично | 2.0 lifecycle сохранён; новая сцена не подключена | Интеграция и проверки pause/DPR/resize. |
 | C10 | Частично | 49193308079 technical pass; 49195937107 три кадра | Полный новый рендер и браузерная проверка движения. |
-| D01 | Частично | 49203038651 all 5 native pilots pass; actual both-theme frames viewed; 82d7cc06 adds optical tabbed folder to distinguish accounting | Review revised 49203976520 and final motion. |
-| D02 | Частично | 49203038651 HR pilot distinct staggered cards, 3 native frames and camera margin verified; both themes viewed | Full 36-frame production motion and integration. |
-| D03 | Частично | 49203038651 growth pilot readable; 82d7cc06 adds differentiated plan/fact series | Review revised 49203976520 then full motion. |
-| D04 | Частично | 49203038651 pilot silhouette too similar to accounting; 82d7cc06 adds reconciliation lens | Review revised 49203976520 then before/after motion. |
-| D05 | Частично | 49203038651 original three frames verified; 82d7cc06 abstract signature and deeper stamp motion | Review revised pilot and confirmation choreography, then full motion. |
+| D01 | Частично | 49203976520 revised optical folder, paper and calculator; both-theme native keyframes viewed and differentiated from restore | Full motion, native material integration and actual website acceptance. |
+| D02 | Частично | 49203976520 HR revised pilot approved for full motion, SHA verified; 49204814382 native 36-frame production render launched with approved crystal/aluminium | Review full motion and alpha transports, integrate and test lifecycle. |
+| D03 | Частично | 49203976520 revised paired plan/fact series, native keyframes viewed | Review readability at target size and full motion/integration. |
+| D04 | Частично | 49203976520 revised distinct reconciliation loupe and before/after planes, native keyframes viewed | Full motion, material integration and site acceptance. |
+| D05 | Частично | 49203976520 revised application with abstract signature and deeper stamp motion, native keyframes viewed | Full motion, material integration and site acceptance. |
 | D06 | Подтверждён | 49202475995 actual 96/96, SHA verified artifact 16713570915; five native glyphs after interactions at 24/32/48, 12 screenshots inspected; integrated 9cd45cd5 via 49203112128 success | H04 separate functional icon audit. |
 | D07 | Частично | 49197783349; 72 контекста responsive picture | Проверить новые движения и мобильные карточки. |
 | D08 | Частично | ef569812; asset manifest, hashes и 12 web assets | Постоянно сохранить источники финальных движений. |
-| E01 | Частично | 49181257803 exploratory; существующий отчёт сохранён | Интеграция новой сцены; независимый патч Gemini ожидает проверки. |
-| E02 | Частично | 49181257803 exploratory; математика сохранена | Календарь, график мобильной карточки и все три сценария. |
-| E03 | Частично | 49181257803 exploratory | Линза и доступная клавиатурная альтернатива. |
-| E04 | Частично | 49181257803 exploratory | Различимые узлы, синхронизация маршрута. |
-| E05 | Частично | 49181257803 exploratory | Отдельная кульминация и CTA. |
-| E06 | Частично | 2.0 данные и семантика сохранены | No-JS и текстовые альтернативы новых сцен. |
-| E07 | Частично | 49197783349 базовые интерактивные проверки | Полный тест новых сцен, быстрые переключения и touch. |
+| E01 | Частично | Gemini V4 exact attachment audit 1d8aea4b; new Blender slot and DOM evidence extraction, existing native exploratory scene | Rebase, keyboard/accessibility, authentic new art, CI and visual acceptance. |
+| E02 | Частично | Gemini V4 exact attachment audit 1d8aea4b; DOM-derived data, existing three scenarios preserved in proposed patch | Fail-closed parsing and comparable scale, real browser/financial tests and native art. |
+| E03 | Частично | Gemini V4 lens with keyboard full reveal and native lens slot | Actual alpha lens asset, one motion owner, AT/touch/strict CSP checks. |
+| E04 | Частично | Gemini V4 five labels; still maps to three phase cards and duplicates progress scheduling | One five-step owner and semantic anchors, no-JS route, keyboard/touch tests. |
+| E05 | Частично | Gemini V4 uses original five outcomes and native culmination slot | Native report art, reduce duplicate navigation, verify CTA and visual composition. |
+| E06 | Частично | Gemini V4 preserves static financial markup and reads values from DOM; no real browser tests | Validate all data, static route and accessible full reveal without JS/motion. |
+| E07 | Частично | Gemini V4 syntax and CSS/JS SHA verified, lifecycle registry; no actual browser tests | Integrate reviewed candidate, verify actual states, quick switching, keyboard/touch/visibility and no runtime security errors. |
 | F01 | Частично | ef569812; command glass и 72-case lab | Все контрольные состояния и hit areas. |
 | F02 | Частично | ef569812; display glass | Визуальная приёмка финальных сцен. |
 | F03 | Частично | ef569812; document glass | Контраст реальных отчётов на худшем фоне. |
