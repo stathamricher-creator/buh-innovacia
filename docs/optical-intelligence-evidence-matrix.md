@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 60 подтверждены; 41 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 61 подтверждены; 41 частично; 2 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -93,7 +93,7 @@
 | S03 | Частично | Новые отдельные объекты, 2.0 fallback | Финальная семантическая композиция и static fallback всех сцен. |
 | S04 | Частично | 2.0 motion сохранён; native pilots | Финальная хореография, pause и нагрузка. |
 | S05 | Подтверждён | 49243376675 Chromium/WebKit success; SHA256-verified 16729358780 a799cffc84e02e6195c31de4dbcb05e803253269c64c479ec80ea852b14548fc and 16730496138 0379244021f60151755e3272cfd2d6ac4eef4cbf4362c0f32ca8b4c433de4d1d. 32 actual page contexts, 772 link observations, 48 hero CTA observations; unique page h1/title/description, service-specific leads and headings, Golos, consistent 16px home/12px service radii within roles, 48–52px controls; actual MAX dialog and local-only draft, empty validation and no network request. Existing server success guard preserved. | Re-audit final copy and new finance scenes; original full Taste CLI S06 separate; no external MAX delivery or legal/factual verification claimed. |
-| S06 | Открыт | Оригинальные Taste CLI не подтверждены | Запустить copy-lint, consistency, layout, shoot, perf. |
+| S06 | Подтверждён | Original pinned Taste five CLI commands executed on 683a99fe, run 49251460685; all five exact archives SHA-verified. Copy/shoot exit 0; consistency/layout/perf exit 1. Complete original failure inventory (504 consistency FAIL, 155 WARN, 237 layout findings, perf failures) classified and representative annotated crops + 56 actual chapter/theme/viewport tiles inspected. Durable original-tool provenance and review in docs/optical-lab/taste-original-cli-review.md. | Execution/review accepted, NOT original audit PASS. Genuine defects and final rerun remain S10/S11/S12/S15/S16/K04/K05/J03/J04/S19; no blanket waiver. |
 | S07 | Подтверждён | 49201475198 + 49202180190: оригинальный pinned CLI, релевантный B2B Service после одного уточнения, MASTER сохранён, sha архивов проверены | Применять проектное согласование DESIGN.md; S08 отдельно проверяет каноническую систему. |
 | S08 | Подтверждён | 49202180190 original CLI exports; 49204054258 persist-uiux success; fb5cc259 exact MASTER.md, home/service/legal and CSS/DTCG originals with provenance, DESIGN.md reviewed overrides and canonical tokens integrated 9cd45cd5 | Preserve originals as non-runtime reference; canonical styles/tokens.css and reviewed DESIGN.md authoritative. |
 | S09 | Подтверждён | 49201200686/49201475198: actual UX/typography/color/chart/icons domain searches, quick-reference и проверка релевантности; 6a8e22ce | Рекомендации и отклонения обоснованы; не выдавать пустой поиск за найденный финансовый icon. |
