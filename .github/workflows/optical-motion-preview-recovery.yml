@@ -1,0 +1,77 @@
+name: Optical Intelligence 3 motion preview recovery
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths:
+      - '.github/workflows/optical-motion-preview-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Verify and retrieve previously rendered frame archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          while read -r chunk id digest; do
+            metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id")"
+            jq -e --arg name "optical-motion-chunk-$chunk" --arg digest "sha256:$digest" '.name==$name and .digest==$digest and .expired==false and .workflow_run.id==49186532733 and .workflow_run.head_sha=="00376bbef5e8538c182f01dcc18b04eb34fc86ee" and .workflow_run.head_branch=="design/optical-intelligence" and .workflow_run.repository_id==.workflow_run.head_repository_id' <<< "$metadata"
+            zip="$RUNNER_TEMP/$chunk.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$zip"
+            printf '%s  %s\n' "$digest" "$zip" | sha256sum --check --strict
+            dest="review/optical-motion-chunk-$chunk"
+            mkdir -p "$dest"
+            unzip -j "$zip" 'frame-*.png' -d "$dest"
+          done <<'ARTIFACTS'
+          a 16706323887 ae2b921d87bf7e16ef295753a1367b1db3d0aba988d48ba4e30f955016bb9f7f
+          b 16706543512 880c482aff8ea9043cca7a0b5e8e4dfd52b089894b7332a630319ba7a71bd067
+          c 16707140495 fd7cb223a624740a3cd5ac8e63abc94166b03fc01b3ec95cd260119037305c4b
+          d 16706397047 b562176a84dc884007a29faf6058f3579642a9ddba7ba4e05cb874db2dc7e185
+          ARTIFACTS
+      - name: Validate frame sequence and compose light and dark previews
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/image-venv"
+          "$RUNNER_TEMP/image-venv/bin/pip" install Pillow==11.3.0 imageio-ffmpeg==0.6.0
+          "$RUNNER_TEMP/image-venv/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,hashlib
+          p=Path('review'); out=Path('preview');out.mkdir()
+          frames=sorted(p.glob('optical-motion-chunk-*/frame-*.png'),key=lambda f:f.name)
+          assert [f.name for f in frames]==[f'frame-{i:03}.png' for i in range(1,33)]
+          records=[]
+          for frame in frames:
+              with Image.open(frame) as im:
+                  assert im.size==(768,768) and im.mode=='RGBA'
+                  a=im.getchannel('A');box=a.getbbox()
+                  assert box and a.getextrema()==(0,255)
+                  assert 0<box[0]<box[2]<768 and 0<box[1]<box[3]<768,(frame,box)
+                  for theme,bg in [('light','#edf3fa'),('dark','#081229')]:
+                      dest=out/theme;dest.mkdir(exist_ok=True)
+                      canvas=Image.new('RGBA',im.size,bg);canvas.alpha_composite(im)
+                      canvas.convert('RGB').save(dest/frame.name)
+                  records.append({'frame':frame.name,'bounds':box,'sha256':hashlib.sha256(frame.read_bytes()).hexdigest()})
+          assert len(set(r['sha256'] for r in records))>12
+          (out/'validation.json').write_text(json.dumps({'frames':records,'fps':16,'status':'technical only; visual approval pending'},indent=2))
+          PY
+          FFMPEG="$("$RUNNER_TEMP/image-venv/bin/python" -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+          test -x "$FFMPEG"
+          for theme in light dark; do
+            "$FFMPEG" -hide_banner -loglevel error -framerate 16 -i "preview/$theme/frame-%03d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "preview/assembly-$theme.mp4"
+            test -s "preview/assembly-$theme.mp4"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-assembly-motion-preview-recovered
+          path: |
+            preview/*.mp4
+            preview/validation.json
+          if-no-files-found: error
+          retention-days: 7
