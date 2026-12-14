@@ -1,0 +1,62 @@
+name: Optical four services use canonical shared controller
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-four-service-canonical-context.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [accounting,hr,restore,registration]
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reuse authenticated same-quality package from existing run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49268010330" | jq -e '.head_sha=="e20b1531d9b7927ee1fc9d76e7d04df8bcd37f53" and .head_branch=="design/optical-intelligence"'
+          for attempt in $(seq 1 60); do
+            metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49268010330/artifacts?per_page=100" | jq -c --arg n "optical-service-package-$TARGET" '.artifacts[]|select(.name==$n and .expired==false and .workflow_run.id==49268010330 and .workflow_run.repository_id==.workflow_run.head_repository_id)')"
+            if test -n "$metadata"; then break; fi
+            sleep 10
+          done
+          test -n "$metadata"
+          id="$(jq -er .id <<< "$metadata")"
+          digest="$(jq -er '.digest|select(test("^sha256:[0-9a-f]{64}$"))|sub("^sha256:";"")' <<< "$metadata")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/package.zip"
+          echo "$digest  $RUNNER_TEMP/package.zip" | sha256sum --check --strict
+          mkdir service-candidate
+          unzip -q "$RUNNER_TEMP/package.zip" -d service-candidate
+          printf '%s\n' "$metadata" > service-candidate/source-artifact.json
+      - name: Actual pages with existing canonical motion controller, not a second copy
+        env:
+          TARGET: ${{ matrix.target }}
+          ENGINE: ${{ matrix.engine }}
+          PACK_DIR: service-candidate
+          OUT: service-review
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          "$RUNNER_TEMP/qa/bin/python" test/optical-four-service-canonical-context.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-service-canonical-${{ matrix.target }}-${{ matrix.engine }}
+          path: |
+            service-review/
+            service-candidate/source-artifact.json
+          retention-days: 7
+          if-no-files-found: warn

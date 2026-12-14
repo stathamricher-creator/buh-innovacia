@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 58 подтверждены; 43 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 59 подтверждены; 42 частично; 3 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -32,7 +32,7 @@
 | C07 | Частично | Существующий Canvas и запечённое движение испытаны | Сравнить технологии и измеренную стоимость. |
 | C08 | Частично | 2.0 fallback сохранён; новый poster assets в ef569812 | Подключить принятый новый poster, проверить fallback. |
 | C09 | Частично | 2.0 lifecycle сохранён; новая сцена не подключена | Интеграция и проверки pause/DPR/resize. |
-| C10 | Частично | 49193308079 technical pass; 49195937107 три кадра | Полный новый рендер и браузерная проверка движения. |
+| C10 | Подтверждён | Exact V8 48 native frames at 1024²/128 samples, verified review 49258721691. 49267400976 Chromium/WebKit 30/30 each: 12 actual moving candidate observations, 12 no-JS static cases, 12 reduced JS cases and 12 forced motion failure fallbacks; all 60 total incl 12 published baseline contexts. 390/1280/1440 both themes, decoded real motion, zero overflow, identical scene geometry across four V8 states for each engine/size/theme, first-screen CTA >=44px and desktop within viewport; screenshots reviewed, archive SHA verified. | Candidate-specific verification; repeat after final integration. C05/C07/C08/C09/J remain independent; baseline WebKit two static captures and transfer budget unresolved. |
 | D01 | Частично | 49203976520 revised optical folder, paper and calculator; both-theme native keyframes viewed and differentiated from restore | Full motion, native material integration and actual website acceptance. |
 | D02 | Частично | HR native 36 frames from 49204814382; authenticated recovery 49225980102 success, archive 16723441154 SHA256 3aee5132af19e974ea55167f786c877783bd0a5b414f2a2498e53eaa119e2eeb verified locally; all 36 frame contact sheets in both themes inspected; 36 unique, alpha margin 79px, 30 coalesced WebP frames/1500ms, 384px 206996 bytes, 640px 394634, 896px 527258 | Motion is subtle; higher resolutions over 240KB target. Compare actual card context and alpha transport, integrate only after lifecycle/visual/budget acceptance. |
 | D03 | Подтверждён | 36 native Cycles frames, authenticated review 49258475441 and 56/56 contextual scenarios 49264714652 (both engines); one actual 1.5s animation, 384/640/896 tiers 115944/223264/224998 B, no duplicate requests, visible movement, static fallback, correct geometry, both themes reviewed; exact native byte reproduction and integrated canonical browser matrix. | Full home/card system and final cross-scene lifecycle/performance remain D07/G/J/K. |
