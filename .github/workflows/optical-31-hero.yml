@@ -2,7 +2,7 @@ name: Optical 3.1 build and interactive hero validation
 on:
   push:
     branches: [design/optical-3-1]
-    paths: ['folio.js','index.html','styles/main.css','test/optical-31-hero.py','.github/workflows/optical-31-hero.yml']
+    paths: ['folio.js','theme.js','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
 jobs:
@@ -75,5 +75,33 @@ jobs:
         with:
           name: optical-31-hero-${{ matrix.engine }}
           path: hero31-review/
+          if-no-files-found: warn
+          retention-days: 7
+  finance:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-finance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-31-finance-${{ matrix.engine }}
+          path: finance31-review/
           if-no-files-found: warn
           retention-days: 7
