@@ -1,0 +1,49 @@
+name: Optical Intelligence 3 original UIUX skill audit
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-uiux-skill.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: nextlevelbuilder/ui-ux-pro-max-skill
+          ref: dc798091282c826f85948d65968ac75492e62b9d
+          path: upstream-uiux
+          persist-credentials: false
+      - name: Run original upstream design search and independent domain queries
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream-uiux rev-parse HEAD)" = dc798091282c826f85948d65968ac75492e62b9d
+          skill="$GITHUB_WORKSPACE/upstream-uiux/.claude/skills/ui-ux-pro-max"
+          mkdir -p uiux-report/search uiux-report/references
+          cp "$skill/SKILL.md" "$skill/references/quick-reference.md" uiux-report/references/
+          git -C upstream-uiux rev-parse HEAD > uiux-report/upstream-commit.txt
+          sha256sum "$skill/scripts/"*.py "$skill/data/"*.csv > uiux-report/upstream-inputs.sha256
+          python3 "$skill/scripts/search.py" "accounting professional financial services" --design-system -p "Buhinnovacia Optical Intelligence" --format markdown > uiux-report/design-candidate.md
+          python3 "$skill/scripts/search.py" "accounting professional financial services" --design-system --tokens dtcg -p "Buhinnovacia Optical Intelligence" > uiux-report/tokens-candidate.json
+          python3 "$skill/scripts/search.py" "accounting professional financial services" --design-system --tokens css -p "Buhinnovacia Optical Intelligence" > uiux-report/tokens-candidate.css
+          python3 "$skill/scripts/search.py" "keyboard focus not obscured" --domain ux --full --json > uiux-report/search/ux.json
+          python3 "$skill/scripts/search.py" "financial service readable editorial typography" --domain typography --full --json > uiux-report/search/typography.json
+          python3 "$skill/scripts/search.py" "accounting financial professional" --domain color --full --json > uiux-report/search/color.json
+          python3 "$skill/scripts/search.py" "cash flow time series accessible" --domain chart --full --json > uiux-report/search/chart.json
+          python3 "$skill/scripts/search.py" "financial accounting document verified icon" --domain icons --full --json > uiux-report/search/icons.json
+          python3 -m json.tool uiux-report/tokens-candidate.json > /dev/null
+          for p in uiux-report/search/*.json; do python3 -m json.tool "$p" > /dev/null; done
+          echo "Original CLI outputs captured for human relevance review; no automatic adoption or persistence of unverified recommendations."
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-uiux-original-search
+          path: uiux-report/
+          if-no-files-found: error
+          retention-days: 7
