@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/oi3-finance-documents.webp',
+  'media/oi3-finance-cashflow.webp',
+  'media/oi3-finance-finale.webp',
   'media/oi3-acc-384.webp',
   'media/oi3-acc-896.webp',
   'media/oi3-hr-384.webp',

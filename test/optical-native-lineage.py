@@ -17,18 +17,22 @@ for a in archive_manifest:
 assets=json.loads((ROOT/'docs/optical-lab/release-candidate-assets.json').read_text())['assets']
 assert {p.name for p in (ROOT/'media').glob('oi3-*.webp')}=={a['file'] for a in assets},'unregistered OI3 asset'
 prefix={'accounting':'optical-v3-accounting','hr':'optical-v3-hr','management':'optical-v3-management','restore':'optical-v3-restore','registration':'optical-v3-registration','refined-hero':'optical-hero-refined-assembly'}
+prefix.update({f'financial-v4-{k}':f'optical-financial-v4-{k}' for k in ('documents','cashflow','finale')})
 pages=[p for p in ROOT.glob('*.html')]
 rows=[]
 for a in assets:
     source=source_by_name[prefix[a['source']]]
     with zipfile.ZipFile(vault/source['file']) as z:
         settings=json.loads(z.read('settings.json'))
-        assert settings['engine']=='CYCLES' and settings['resolution']==[1600,1600],settings
+        financial=a['source'].startswith('financial-v4-')
+        native_size=tuple(a['dimensions']) if financial else (1600,1600)
+        assert settings['engine']=='CYCLES' and tuple(settings['native_dimensions'] if financial else settings['resolution'])==native_size,settings
+        if financial:assert settings['target']==a['source'].removeprefix('financial-v4-')
         native=z.read('scene.png');blend=z.read('scene.blend')
         with Image.open(io.BytesIO(native)) as im:
-            im.load();assert im.mode=='RGBA' and im.size==(1600,1600) and im.getchannel('A').getextrema()==(0,255)
-            res=im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS)
-            output=io.BytesIO();res.save(output,format='WEBP',quality=92,method=6,alpha_quality=100)
+            im.load();assert im.mode=='RGBA' and im.size==native_size and im.getchannel('A').getextrema()==(0,255)
+            res=im if financial else im.resize(tuple(a['dimensions']),Image.Resampling.LANCZOS)
+            output=io.BytesIO();res.save(output,format='WEBP',quality=94 if financial else 92,method=6,alpha_quality=100)
     actual=(ROOT/'media'/a['file']).read_bytes()
     assert len(actual)==a['bytes'] and sha(actual)==a['sha256'] and len(actual)<=240000,a
     assert output.getvalue()==actual,('not byte-identical',a['file'],sha(output.getvalue()),sha(actual))

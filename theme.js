@@ -348,6 +348,8 @@
     }else if(target.matches('.case-art')){
       animate(target,[{translate:'0 12px',rotate:'-5deg',scale:'.97'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:640});
       target.querySelectorAll('.case-face,.accent').forEach((el,i)=>animate(el,[{opacity:.45},{opacity:1}],{duration:430,delay:i*65}));
+    }else if(target.matches('.oi-finance-native')){
+      lift(target,8,480);
     }else if(target.matches('.studio-calendar,.finance-orbit-art')){
       // Animate inner groups so the authored parent rotation is preserved.
       const pieces=target.querySelectorAll('.studio-piece,.finance-piece');

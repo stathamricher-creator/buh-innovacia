@@ -1,5 +1,5 @@
 {
-  "status": "STAGING ONLY; hero retains 2.0 animation pending matching refined motion; five service native stills and reviewed CSS integrated",
+  "status": "STAGING ONLY; three native financial stills candidate; original hero remains; final review pending",
   "assets": [
     {
       "file": "oi3-acc-384.webp",
@@ -120,6 +120,36 @@
       ],
       "sha256": "f6c9bbec907497bc4f9b2c24ef1d2cce00735ebe7f98461ca18e5e960270d521",
       "source": "refined-hero"
+    },
+    {
+      "file": "oi3-finance-documents.webp",
+      "bytes": 50414,
+      "dimensions": [
+        1280,
+        640
+      ],
+      "sha256": "5666dc0198edc4071143d285df560b984b19cffe6a796aa137ba22f1c04ee595",
+      "source": "financial-v4-documents"
+    },
+    {
+      "file": "oi3-finance-cashflow.webp",
+      "bytes": 47276,
+      "dimensions": [
+        840,
+        540
+      ],
+      "sha256": "02fcf812f1d418b7f6e772afd4217bf653a240701d97d408c8ba582172c4322e",
+      "source": "financial-v4-cashflow"
+    },
+    {
+      "file": "oi3-finance-finale.webp",
+      "bytes": 36986,
+      "dimensions": [
+        880,
+        670
+      ],
+      "sha256": "a913d1b6875b02530487186bd2c6f2c55eb31af875f83dd8afaa15f5c52fccbd",
+      "source": "financial-v4-finale"
     }
   ]
 }

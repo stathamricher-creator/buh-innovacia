@@ -76,7 +76,7 @@
     ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   root.classList.toggle('economy', navigator.connection?.saveData === true);
 })();
-</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=a8fe9e7113e8" crossorigin="anonymous" integrity="sha384-gCCyh3fOTZw9+hYFrSp7ry0QknPK0AOvwv85vd80yMubmFBL5AYg4N0+Vg5DTVJZ"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
+</script><style>html{background:#f4f8ff}html[data-theme=dark]{background:#081229}</style><link rel="apple-touch-icon" href="./media/apple-touch-icon.png?v=16540eca44b1"><link rel="preload" href="./media/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./main.css?v=899e29cf5d04" crossorigin="anonymous" integrity="sha384-wQLAL1HWd/tXCTXKurs+Dt/pBdudXYjOhFCGsrsqDOr7C1XnyF8SWENCUaTcOBMt"><noscript><style>.chooser-intro,.scene-controls svg{display:none!important}button[data-consult],[data-copy],[data-copy-service],#menu,#theme{display:none!important}</style></noscript></head><body class="home-page"><a class="skip-main" href="#top">К основному содержимому</a><div class="header-wrap">
   <header class="topbar wrap">
     <a class="brand" href="#top"><img class="sign" src="./media/logo.webp?v=69ee213bf472" alt="" width="39" height="39"><span class="brand-name">Бух-инновация<span class="sr-only"> — главная</span></span></a>
     <nav class="nav" aria-label="Основное меню"><a href="#services">Услуги</a><a href="#advantages">Как работаем</a><a href="#about">О компании</a><a href="#faq">Вопросы</a><a href="#max">Контакты</a></nav>
@@ -441,6 +441,7 @@
       <h2 id="demoTitle">От документов<br> <em>к отчёту</em></h2>
       <p>Клиент подписал акт на&nbsp;48&nbsp;000&nbsp;₽ и&nbsp;перевёл эту сумму на&nbsp;счёт. В&nbsp;тот&nbsp;же день вы купили материалы на&nbsp;12&nbsp;500&nbsp;₽.</p>
       <p>В&nbsp;акте и&nbsp;выписке одна и&nbsp;та&nbsp;же сумма. Как учесть её один раз и&nbsp;понять, сколько денег прибавилось за&nbsp;день?</p>
+      <img class="oi-finance-documents" src="./media/oi3-finance-documents.webp?v=5666dc0198ed" width="1280" height="640" alt="" loading="lazy" decoding="async" aria-hidden="true">
     </div>
     <figure class="report pane" id="report" aria-labelledby="reportTitle">
       <figcaption class="report-top"><span class="sample">Пример</span><span class="loose memo">25 июня</span></figcaption>
@@ -489,43 +490,7 @@
    <p class="clarity-lead">Положительный итог недели не гарантирует, что в день платежа на счёте хватит денег.</p>
    <p>Платёжный календарь связывает даты поступлений и расходов. Сравните три условных сценария с одинаковыми суммами, но разными сроками.</p>
 <figure class="finance-object" aria-hidden="true">
- <svg class="finance-orbit-art" viewBox="0 0 420 268" focusable="false" aria-hidden="true">
-  <defs>
-   <linearGradient id="fin-body" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e6f7ff"/><stop offset=".28" stop-color="#9dceff"/><stop offset=".68" stop-color="#3c74c3"/><stop offset="1" stop-color="#12366e"/></linearGradient>
-   <linearGradient id="fin-edge" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#15346d"/><stop offset=".18" stop-color="#83c7f5"/><stop offset=".44" stop-color="#e8faff"/><stop offset=".67" stop-color="#2654a1"/><stop offset="1" stop-color="#9bcef6"/></linearGradient>
-   <linearGradient id="fin-screen" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#16396e"/><stop offset=".65" stop-color="#102c58"/><stop offset="1" stop-color="#0b1d3c"/></linearGradient>
-   <linearGradient id="fin-bar" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#d8f6ff"/><stop offset=".28" stop-color="#85c8ff"/><stop offset="1" stop-color="#3166c2"/></linearGradient>
-   <linearGradient id="fin-positive" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#f1ffc6"/><stop offset=".4" stop-color="#c2ff61"/><stop offset="1" stop-color="#7db32f"/></linearGradient>
-   <radialGradient id="fin-shadow"><stop stop-color="#0c2450" stop-opacity=".36"/><stop offset="1" stop-color="#0c2450" stop-opacity="0"/></radialGradient>
-  </defs>
-  <ellipse cx="211" cy="236" rx="174" ry="21" fill="url(#fin-shadow)"/>
-  <g class="finance-body" data-studio="board" data-src="./media/studio-board.webp?v=5ac479461e77" transform="translate(32 29) rotate(-8 158 98)">
-   <g class="finance-piece finance-shell">
-    <rect x="4" y="9" width="306" height="186" rx="22" fill="url(#fin-edge)" stroke="#23539b"/>
-    <rect width="306" height="186" rx="22" fill="url(#fin-body)" stroke="#e6faff" stroke-width="1.6"/>
-    <rect x="7" y="7" width="292" height="172" rx="17" fill="none" stroke="#e4f7ff" stroke-width="1.3"/>
-    <rect x="14" y="14" width="278" height="158" rx="13" fill="url(#fin-screen)" stroke="#7ab4ed" stroke-width=".9"/>
-    <text class="studio-art-label" x="31" y="39" fill="#ecf7ff" font-size="12.5" font-weight="600">Финансовый модуль</text>
-    <path d="M31 49H275M31 79H275M31 108H275M31 137H275" stroke="#b8d7ff" stroke-opacity=".23"/>
-   </g>
-   <g class="finance-piece finance-bars">
-    <g class="finance-bar" transform="translate(37 108)"><path d="M24 0l7 -4v32l-7 4Z" fill="#214d91" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#c6ebff"/><rect width="24" height="32" rx="3" fill="url(#fin-bar)" stroke="#c1eaff" stroke-width=".5"/></g><g class="finance-bar" transform="translate(76 87)"><path d="M24 0l7 -4v53l-7 4Z" fill="#214d91" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#c6ebff"/><rect width="24" height="53" rx="3" fill="url(#fin-bar)" stroke="#c1eaff" stroke-width=".5"/></g><g class="finance-bar" transform="translate(115 97)"><path d="M24 0l7 -4v43l-7 4Z" fill="#214d91" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#c6ebff"/><rect width="24" height="43" rx="3" fill="url(#fin-bar)" stroke="#c1eaff" stroke-width=".5"/></g><g class="finance-bar" transform="translate(154 64)"><path d="M24 0l7 -4v76l-7 4Z" fill="#214d91" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#c6ebff"/><rect width="24" height="76" rx="3" fill="url(#fin-bar)" stroke="#c1eaff" stroke-width=".5"/></g><g class="finance-bar" transform="translate(193 78)"><path d="M24 0l7 -4v62l-7 4Z" fill="#214d91" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#c6ebff"/><rect width="24" height="62" rx="3" fill="url(#fin-bar)" stroke="#c1eaff" stroke-width=".5"/></g><g class="finance-bar" transform="translate(232 46)"><path d="M24 0l7 -4v94l-7 4Z" fill="#6a9c2a" stroke="#afd5fa" stroke-width=".5"/><path d="M0 0l7 -4h24l-7 4Z" fill="#e9ffac"/><rect width="24" height="94" rx="3" fill="url(#fin-positive)" stroke="#c1eaff" stroke-width=".5"/></g>
-    <path d="M36 146H272" stroke="#b6d6f7" stroke-opacity=".85" stroke-width="1.2"/>
-   </g>
-  </g>
-  <g transform="translate(265 128) rotate(6 65 51)">
-   <g class="finance-piece finance-card">
-    <rect x="3" y="6" width="133" height="96" rx="15" fill="url(#fin-edge)"/>
-    <rect width="133" height="96" rx="15" fill="#eaf5ff" stroke="#ffffff" stroke-width="1.6"/>
-    <rect x="5" y="5" width="123" height="86" rx="11" fill="none" stroke="#b0d1ee"/>
-    <text class="studio-art-label" x="15" y="25" fill="#30557b" font-size="12" font-weight="580">Итог недели</text>
-    <text class="studio-art-label studio-art-number" x="15" y="47" fill="#102d59" font-size="22" font-weight="650">80 000 ₽</text>
-    <rect x="15" y="60" width="103" height="21" rx="6" fill="url(#fin-positive)" stroke="#a9d867"/>
-    <path d="M25 70l4 4 8-9" fill="none" stroke="#254b32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="studio-art-label" x="44" y="74" fill="#254b32" font-size="10" font-weight="600">Условный итог</text>
-   </g>
-  </g>
- </svg>
+ <img class="finance-orbit-art oi-finance-native" src="./media/oi3-finance-cashflow.webp?v=02fcf812f1d4" width="840" height="540" alt="" loading="lazy" decoding="async" aria-hidden="true">
 </figure>
    <a class="text-link clarity-service" href="./upravlencheskiy-uchet.html">Управленческий учёт <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
   </div>
@@ -719,24 +684,7 @@
  <div class="delivery-heading"><h2 id="deliveryTitle">От задачи к результату</h2><p>Что получает бизнес по каждому направлению. Объём работ и&nbsp;ожидаемый результат согласуем заранее.</p></div>
  <div class="delivery-layout">
   <div class="delivery-stage">
-   <svg class="delivery-art" viewBox="0 0 360 330" aria-hidden="true" focusable="false">
-    <defs>
-     <linearGradient id="delivery-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b9eaff"/><stop offset=".28" stop-color="#72b4ff"/><stop offset=".7" stop-color="#1b54bb"/><stop offset="1" stop-color="#143575"/></linearGradient>
-     <linearGradient id="delivery-paper" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#fff"/><stop offset=".56" stop-color="#e8f4ff"/><stop offset="1" stop-color="#b8d7f4"/></linearGradient>
-     <linearGradient id="delivery-edge" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#163979"/><stop offset=".25" stop-color="#a8d7ff"/><stop offset=".58" stop-color="#285cb0"/><stop offset="1" stop-color="#75b9f1"/></linearGradient>
-     <radialGradient id="delivery-shadow"><stop stop-color="#0b225a" stop-opacity=".48"/><stop offset="1" stop-color="#0b225a" stop-opacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="176" cy="286" rx="150" ry="25" fill="url(#delivery-shadow)"/>
-    <g class="leaf" transform="rotate(-13 151 153)"><rect x="57" y="55" width="189" height="210" rx="20" fill="url(#delivery-edge)"/><rect x="57" y="47" width="189" height="210" rx="20" fill="url(#delivery-blue)" stroke="#d4f2ff" stroke-width="1.4"/><rect x="68" y="58" width="167" height="188" rx="13" fill="none" stroke="#d3f0ff" opacity=".8"/><path d="M84 91H207M84 114H207M84 137H207M84 160H207M84 183H207M84 206H207" stroke="#c0e8ff" stroke-width="2" opacity=".7"/></g>
-    <g class="leaf" transform="rotate(12 205 145)"><rect x="113" y="45" width="179" height="211" rx="20" fill="url(#delivery-edge)"/><rect x="113" y="37" width="179" height="211" rx="20" fill="url(#delivery-blue)" stroke="#d4f2ff" stroke-width="1.4"/><rect x="125" y="49" width="155" height="187" rx="13" fill="none" stroke="#e0f6ff" opacity=".8"/><path d="M140 79H264M140 102H264M140 125H264M140 148H264M140 171H264M140 194H264" stroke="#d3efff" stroke-width="2" opacity=".75"/></g>
-    <g class="leaf" transform="rotate(-4 179 158)"><rect x="84" y="67" width="194" height="214" rx="20" fill="url(#delivery-edge)"/><rect x="84" y="59" width="194" height="214" rx="20" fill="url(#delivery-paper)" stroke="#fff" stroke-width="1.8"/><rect x="94" y="69" width="174" height="194" rx="12" fill="none" stroke="#fff" stroke-width="1.4"/>
-     <rect x="107" y="84" width="87" height="12" rx="5" fill="#163a75"/><rect x="107" y="102" width="53" height="6" rx="3" fill="#719bc8"/>
-     <path d="M107 133H254M107 158H254M107 183H254M107 208H254" stroke="#8eb1d4" stroke-width="1.4"/>
-     <g fill="#31598e"><rect x="107" y="122" width="50" height="5" rx="2"/><rect x="219" y="122" width="35" height="5" rx="2"/><rect x="107" y="147" width="63" height="5" rx="2"/><rect x="229" y="147" width="25" height="5" rx="2"/><rect x="107" y="172" width="45" height="5" rx="2"/><rect x="211" y="172" width="43" height="5" rx="2"/><rect x="107" y="197" width="59" height="5" rx="2"/><rect x="224" y="197" width="30" height="5" rx="2"/></g>
-     <rect x="106" y="225" width="148" height="25" rx="7" fill="#c1ff62" stroke="#86bc35"/><rect x="115" y="235" width="44" height="5" rx="2" fill="#244c32"/><rect x="208" y="235" width="37" height="5" rx="2" fill="#244c32"/>
-    </g>
-    <g class="leaf" data-studio="approval" data-src="./media/studio-turn.webp?v=c60d00c8f57a"><circle cx="279" cy="244" r="42" fill="#173775"/><circle cx="279" cy="238" r="41" fill="#baff52" stroke="#edffce" stroke-width="2"/><circle cx="279" cy="238" r="33" fill="none" stroke="#719e37"/><path d="m259 238 13 13 25-28" fill="none" stroke="#13365c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
-   </svg>
+   <img class="delivery-art oi-finance-native" src="./media/oi3-finance-finale.webp?v=a913d1b6875b" width="880" height="670" alt="" loading="lazy" decoding="async" aria-hidden="true">
    <p>Документы · отчёты · сверки</p>
   </div>
   <ul class="delivery-list" aria-label="Результаты по направлениям">
@@ -966,4 +914,4 @@
 <label class="consent-check"><input type="checkbox" name="consent" required><span>Даю согласие на обработку персональных данных для ответа на заявку.</span></label>
 <p class="privacy-note">В описании задачи не указывайте паспортные данные, данные сотрудников и пароли.</p><p class="privacy-note"><a href="./consent.html" target="_blank" rel="noopener">Текст согласия</a> · <a href="./privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></p>
 <button class="btn btn-primary" type="submit">Отправить заявку</button><p class="form-status" id="formStatus" role="status" hidden></p></form></div></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=7bbbaaf8e1a9" defer crossorigin="anonymous" integrity="sha384-0bNLNqbaivvfvFQOOwYjSv9LdPShnEC1XE3RlF17eERadjLa/C8poBjgR4SIxdGJ"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=d989dee2d6e1" defer crossorigin="anonymous" integrity="sha384-E7XdodHO1ypAThhv1unmRTBHXhFI5Gbyrha56KI9BaDVYf9EFA4NZogS6txtouMP"></script><script src="./interface.js?v=cb16be298258" defer crossorigin="anonymous" integrity="sha384-uiz+lSKIkSo39EqleIAoq/XyT9w3tb3pmA/X8OActFJ+sxeqevmHEuCxvqY1FueS"></script><script src="./chooser.js?v=3ca7824913a7" defer crossorigin="anonymous" integrity="sha384-GfGTQWgdl8wfQxedZN/PK3A+WyQS8kfNYNLY5o7cqbtuB2bgL2vUyd3qci35Ojzm"></script></body></html>
+<script src="./gsap.js?v=96c01b81f44a" defer crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script><script src="./scroll-trigger.js?v=a3c80b659767" defer crossorigin="anonymous" integrity="sha384-8OvHTRXcQvo7eXlNE8pVpVQi6sbtk0k0YBaRBLcOHxZFf16V/Jebonn0+GvHNNEy"></script><script src="./theme.js?v=1efd809f3608" defer crossorigin="anonymous" integrity="sha384-XctIAWPRaxpzt+NsPsXHIWALkNj3ve4cgm8dtdUeAVlCtfLYzMMg24jSXwSTyUqd"></script><script src="./attribution.js?v=b43a3a6dc4ed" defer crossorigin="anonymous" integrity="sha384-1GXvFtZwigFRz81YnZWW8HEYznZMGXiff6pLP50WQ+HNid+mghIoK13X5YaE/8XN"></script><script src="./site.js?v=1a865b104d3d" defer crossorigin="anonymous" integrity="sha384-stwzh9bZuMrdbi7EamsVNWNL7utdvOhBSPtUxjI8jG2w037EK0uPV4SOwvK98zM7"></script><script src="./folio.js?v=d989dee2d6e1" defer crossorigin="anonymous" integrity="sha384-E7XdodHO1ypAThhv1unmRTBHXhFI5Gbyrha56KI9BaDVYf9EFA4NZogS6txtouMP"></script><script src="./interface.js?v=cb16be298258" defer crossorigin="anonymous" integrity="sha384-uiz+lSKIkSo39EqleIAoq/XyT9w3tb3pmA/X8OActFJ+sxeqevmHEuCxvqY1FueS"></script><script src="./chooser.js?v=3ca7824913a7" defer crossorigin="anonymous" integrity="sha384-GfGTQWgdl8wfQxedZN/PK3A+WyQS8kfNYNLY5o7cqbtuB2bgL2vUyd3qci35Ojzm"></script></body></html>
