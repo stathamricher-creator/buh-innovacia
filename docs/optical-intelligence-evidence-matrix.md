@@ -4,11 +4,11 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 27 подтверждены; 71 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 28 подтверждены; 70 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
-| A01 | Частично | art-direction-01.md; 49162254570; 49202248884 408 static context checks pass | Inspect compact captures and collect required three moving hero frames; static inventory alone is insufficient. |
+| A01 | Подтверждён | Exact published db3ac17f; 49228563365 Chromium 4 contexts passed within failed mixed run, artifact 16724705976 SHA256 a4ffa7f491e305a75bfc4e007fe14eb87816598c889491c93da0503e7af4fd78 verified. WebKit recovery 49229031102 success, artifact 16723463616 SHA256 0075802e2ebe6ff096c9406db0d22c5a98e01982823654cd1d00606aa36bda25 verified. Eight contexts 390/1440 both themes/engines, 64 page viewport captures, 24 distinct canvas frame captures, 14 home chapters and seven other pages per context; no runtime CSP errors in successful contexts, 44 WebKit screenshot-only diagnostics retained; visual contact sheets reviewed. | Preserve reference baseline; final hero superiority C05 remains open. |
 | A02 | Подтверждён | 64ed89da: реальная карта иерархии 14 глав index + 5 service + 2 legal; просмотрен pinned HTML ef569812 | Финальная визуальная проверка относится к A06/K04. |
 | A03 | Подтверждён | hero-compositions.html; 49166151725; три собственных эскиза | Эскизы созданы; A04 проверяет сравнение. |
 | A04 | Подтверждён | 49205259007 success, artifact 16713709533 SHA256 a9586f026a2dfeea027179e34bdb9cbea0c207a5bb7ed94b35cc8928202b64f5 verified; 24 captures of orbit/assembly/studio across both engines, 1440/390 and both themes reviewed; geometry report 24 checks, 0 failures; comparison and SVG complexity documented in composition-decision.md | Chosen direction A05; final physical art and motion reviewed separately. |
