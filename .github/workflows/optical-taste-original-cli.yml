@@ -1,0 +1,92 @@
+name: Optical original Taste five CLI checks
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-taste-original-cli.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [copy,consistency,layout,shoot,perf]
+    env:
+      TOOL: ${{ matrix.tool }}
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Fetch and authenticate original Taste skill
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/taste"
+          git -C "$RUNNER_TEMP/taste" remote add origin https://github.com/Leonxlnx/taste-skill.git
+          git -C "$RUNNER_TEMP/taste" fetch --depth=1 origin 952435f63acece7d2fcb4b4d3c1786c1c43603e0
+          git -C "$RUNNER_TEMP/taste" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/taste" rev-parse HEAD)" = 952435f63acece7d2fcb4b4d3c1786c1c43603e0
+          cd "$RUNNER_TEMP/taste"
+          while read -r sha file; do test "$(git hash-object "$file")" = "$sha"; done <<'HASHES'
+          dfa8980d9353635f2fc22186856e624d51f2b2d1 skills/taste-skill/scripts/copy-lint.mjs
+          2ce037a05cc65d2b0088ad03026a7bf647355c71 skills/taste-skill/scripts/consistency.mjs
+          32c212663abc3ffd5e7a8f3e0ec52d9ad20a1be1 skills/taste-skill/assets/layout/check.mjs
+          40527cf87b60bf702d872034ba995a625d87822a skills/taste-skill/scripts/shoot.mjs
+          9f14faefc7c6075aa64c62a03b333382c46841d6 skills/taste-skill/scripts/perf.mjs
+          HASHES
+      - name: Run unmodified original CLI on static local checkout
+        run: |
+          set -euo pipefail
+          skill="$RUNNER_TEMP/taste/skills/taste-skill"
+          mkdir -p taste-review
+          git rev-parse HEAD > taste-review/project-head.txt
+          git -C "$RUNNER_TEMP/taste" rev-parse HEAD > taste-review/upstream-head.txt
+          "$CHROME_PATH" --version > taste-review/browser.txt
+          set +e
+          case "$TOOL" in
+            copy)
+              node "$skill/scripts/copy-lint.mjs" index.html buhgalterskoe-obsluzhivanie.html kadrovoe-obsluzhivanie.html upravlencheskiy-uchet.html vosstanovlenie-ucheta.html registraciya-ooo-ip.html privacy.html consent.html --kind service --year 2026 --json > taste-review/copy.json 2>taste-review/stderr.txt
+              ;;
+            consistency)
+              node "$skill/scripts/consistency.mjs" index.html --profile "$RUNNER_TEMP/chrome-consistency" --page service --category "бухгалтерия,учёт" --audience "ИП,ООО" --known-brand --primary "Написать в MAX" --widths 1440,1024,820,768,390,320 --out taste-review/consistency --json > taste-review/stdout.txt 2>taste-review/stderr.txt
+              ;;
+            layout)
+              node "$skill/assets/layout/check.mjs" --url index.html --profile "$RUNNER_TEMP/chrome-layout" --sizes 1440x900,1024x768,820x1180,768x1024,390x844,320x740 --shots taste-review/layout-shots --json > taste-review/layout.json 2>taste-review/stderr.txt
+              ;;
+            shoot)
+              for theme in light dark; do
+                for w in 1440 390; do
+                  opts=()
+                  if [ "$theme" = dark ]; then opts+=(--dark); fi
+                  node "$skill/scripts/shoot.mjs" --url index.html --w "$w" --out "taste-review/$theme-$w.png" --profile "$RUNNER_TEMP/chrome-$theme-$w" --tiles "taste-review/tiles-$theme" "${opts[@]}" >>taste-review/stdout.txt 2>>taste-review/stderr.txt
+                  code=$?
+                  echo "$theme-$w $code" >> taste-review/shoot-exits.txt
+                done
+              done
+              if grep -qv ' 0$' taste-review/shoot-exits.txt; then false; else true; fi
+              ;;
+            perf)
+              node "$skill/scripts/perf.mjs" index.html --profile "$RUNNER_TEMP/chrome-perf" --w 1440 --w 390 --runs 3 --json taste-review/perf.json > taste-review/stdout.txt 2>taste-review/stderr.txt
+              ;;
+          esac
+          code=$?
+          set -e
+          echo "$code" > taste-review/exit-code.txt
+          if [ "$TOOL" = shoot ]; then
+            test "$(wc -l < taste-review/shoot-exits.txt)" -eq 4
+            if grep -qv ' 0$' taste-review/shoot-exits.txt; then exit 1; fi
+          fi
+          exit "$code"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-taste-original-${{ matrix.tool }}
+          path: taste-review/
+          if-no-files-found: warn
+          retention-days: 7
