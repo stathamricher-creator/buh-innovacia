@@ -1,0 +1,964 @@
+{
+  "schema": 1,
+  "baseline": "db3ac17f91a7028d2d6d2e296a993584bd930f0a",
+  "snapshot": "53640771cf52764e3161aee1ec62df1356773657",
+  "status": "design only; exact pinned source inventory, not release acceptance",
+  "diff_count": 121,
+  "media_count": 78,
+  "files": [
+    {
+      "path": ".github/workflows/optical-assembly-recovery.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-batch-01.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-claude-polish-audit.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-editorial-context.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-financial-v4-pilots.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-five-acceptance.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-glass-lab.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-context.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-instrument.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-motion-contrast.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-motion-refined.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-refined.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hero-studies.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hr-full-motion.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-hr-transport-recovery.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-identity-v3.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-integrate-identity.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-lab.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-material-physical-v3.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-material-pilot.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-motion-preview-recovery.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-nav-accessibility.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-nav-keyboard-recovery.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-performance-baseline.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-performance-v2.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-persist-evidence.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-refined-context.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-regression-trace.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-release-candidate.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-service-motion-pilot.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-staging-performance.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-uiux-persist.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-uiux-skill.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-v3-motion.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-v3-scenes.yml",
+      "status": "added"
+    },
+    {
+      "path": ".github/workflows/optical-v3-staging.yml",
+      "status": "added"
+    },
+    {
+      "path": ".hallmark/preflight.json",
+      "status": "added"
+    },
+    {
+      "path": "DESIGN.md",
+      "status": "added"
+    },
+    {
+      "path": "buhgalterskoe-obsluzhivanie.html",
+      "status": "modified"
+    },
+    {
+      "path": "consent.html",
+      "status": "modified"
+    },
+    {
+      "path": "docs/optical-intelligence-evidence-matrix.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-intelligence-master-plan.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/art-direction-01.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/composition-decision.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/gemini-v4-intake.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/glass-surfaces.html",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/hero-compositions.html",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/instrument-design-contract.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/release-candidate-assets.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/service-pilot-review-02.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/studio-and-paired-performance-report.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/MASTER.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/README.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/original-dtcg.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/original-tokens.css",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/pages/home.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/pages/legal.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/pages/service.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/provenance.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-original/tokens.json",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/uiux-reconciliation.md",
+      "status": "added"
+    },
+    {
+      "path": "docs/optical-lab/verified-implementation-contracts.md",
+      "status": "added"
+    },
+    {
+      "path": "index.html",
+      "status": "modified"
+    },
+    {
+      "path": "kadrovoe-obsluzhivanie.html",
+      "status": "modified"
+    },
+    {
+      "path": "main.css",
+      "status": "modified"
+    },
+    {
+      "path": "media/oi3-acc-384.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-acc-896.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-hero-1200.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-hero-640.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-hr-384.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-hr-896.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-management-384.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-management-896.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-reg-384.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-reg-896.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-restore-384.webp",
+      "status": "added"
+    },
+    {
+      "path": "media/oi3-restore-896.webp",
+      "status": "added"
+    },
+    {
+      "path": "pages.css",
+      "status": "modified"
+    },
+    {
+      "path": "privacy.html",
+      "status": "modified"
+    },
+    {
+      "path": "registraciya-ooo-ip.html",
+      "status": "modified"
+    },
+    {
+      "path": "scripts/apply-optical-identity-v3.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/assemble-optical-v3-staging.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/audit-optical-native-scene.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/build-service-pages.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "scripts/marks.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "scripts/optical-micro-icons.mjs",
+      "status": "added"
+    },
+    {
+      "path": "scripts/optical-physical-materials.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/refresh-assets.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "scripts/render-optical-financial-v4-pilots.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-hero-instrument.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-hero-motion-contrast.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-hero-motion-refined.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-hero-refined.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-hr-full-motion.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-service-motion-pilot.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-v3-motion.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/render-optical-v3.py",
+      "status": "added"
+    },
+    {
+      "path": "scripts/result-icons.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "server.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "service-page.css",
+      "status": "modified"
+    },
+    {
+      "path": "styles/main.css",
+      "status": "modified"
+    },
+    {
+      "path": "styles/optical-v3.css",
+      "status": "added"
+    },
+    {
+      "path": "styles/service-page.css",
+      "status": "modified"
+    },
+    {
+      "path": "styles/tokens.css",
+      "status": "modified"
+    },
+    {
+      "path": "test/optical-claude-polish-audit.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-editorial-context.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-five-acceptance.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-glass-lab.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-hero-context.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-identity-v3.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-instrument-context.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-lab.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-performance-baseline.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-performance-v2.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-refined-context.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-regression-trace.py",
+      "status": "added"
+    },
+    {
+      "path": "test/optical-v3-staging-browser.py",
+      "status": "added"
+    },
+    {
+      "path": "test/site.test.mjs",
+      "status": "modified"
+    },
+    {
+      "path": "theme.js",
+      "status": "modified"
+    },
+    {
+      "path": "upravlencheskiy-uchet.html",
+      "status": "modified"
+    },
+    {
+      "path": "vosstanovlenie-ucheta.html",
+      "status": "modified"
+    }
+  ],
+  "media": [
+    {
+      "path": "media/acc-small.webp",
+      "git_blob": "42c18807833d5265439a835c12e0d55674055dbd",
+      "bytes": 14762
+    },
+    {
+      "path": "media/acc.webp",
+      "git_blob": "0d727645056129d11f05a45fc5deedf63fc45245",
+      "bytes": 71926
+    },
+    {
+      "path": "media/apple-touch-icon.png",
+      "git_blob": "638503e1ebe4a8fb6e68d317eb5e7a2330097fdb",
+      "bytes": 21209
+    },
+    {
+      "path": "media/badge.webp",
+      "git_blob": "14c2135b8fe58927e54124d599d0260921414eb0",
+      "bytes": 19190
+    },
+    {
+      "path": "media/bars-small.webp",
+      "git_blob": "e9df0628852f1e963ab8bf8bb03a3c9067fce808",
+      "bytes": 48084
+    },
+    {
+      "path": "media/bars.webp",
+      "git_blob": "f29c940d1877a2af93c10a6f5d5101a20976e277",
+      "bytes": 119954
+    },
+    {
+      "path": "media/check-small.webp",
+      "git_blob": "21862f0ccc3a90b78b9b13b3d8deb37fdee4b06c",
+      "bytes": 8066
+    },
+    {
+      "path": "media/check.webp",
+      "git_blob": "fc66e6f7a59d565eaecb35fbb9dd8c74a53568a7",
+      "bytes": 23440
+    },
+    {
+      "path": "media/cover.jpg",
+      "git_blob": "b1a2b69e003a5c14d8a152f3d57798d95c88aa63",
+      "bytes": 90381
+    },
+    {
+      "path": "media/crystal.webp",
+      "git_blob": "d0015c6a392b0bae12e85ed890f34bb028c24a3e",
+      "bytes": 40202
+    },
+    {
+      "path": "media/emblem.webp",
+      "git_blob": "82b9769be39187643d78ba86c2bea70de6fb76f9",
+      "bytes": 103288
+    },
+    {
+      "path": "media/folder.webp",
+      "git_blob": "fa111740cff5798672e1512d6dfde1d7e9134898",
+      "bytes": 57964
+    },
+    {
+      "path": "media/frames-dark.webp",
+      "git_blob": "7c688f6f6b353df90ad50b93cd2e745d544661b9",
+      "bytes": 338298
+    },
+    {
+      "path": "media/frames.webp",
+      "git_blob": "c30204ebe39cefaca194674a06784856937fb112",
+      "bytes": 303284
+    },
+    {
+      "path": "media/golos-OFL.txt",
+      "git_blob": "aef1b8ffad9bd46dc95f8428635ad8481524c854",
+      "bytes": 4392
+    },
+    {
+      "path": "media/golos-text-cyrillic-wght-normal.woff2",
+      "git_blob": "f8fef0ceeb28062a19b7466a4b31b026d2542560",
+      "bytes": 22032
+    },
+    {
+      "path": "media/golos-text-latin-wght-normal.woff2",
+      "git_blob": "2d554c89c2a85c817c76a78c9cdf9d1995a61533",
+      "bytes": 37916
+    },
+    {
+      "path": "media/hr-small.webp",
+      "git_blob": "ed584a5479ad64aef8ace40dc879590ed6b8a2f4",
+      "bytes": 12328
+    },
+    {
+      "path": "media/hr.webp",
+      "git_blob": "5660f17b4d0c155116a01329ccc2b0d41604d894",
+      "bytes": 59640
+    },
+    {
+      "path": "media/icon.png",
+      "git_blob": "4b98b2ac633536bda3840b0499be3a402a36c0ef",
+      "bytes": 8557
+    },
+    {
+      "path": "media/ledger-OFL.txt",
+      "git_blob": "d791f14514af73484beea79d0ef4b193466e37dc",
+      "bytes": 4725
+    },
+    {
+      "path": "media/ledger-italic.woff2",
+      "git_blob": "fe092b6131af280f9100d1d48da9367decf94f2a",
+      "bytes": 9972
+    },
+    {
+      "path": "media/ledger-sm.webp",
+      "git_blob": "59c9f76548336c305bdd97843f3f171e7230663c",
+      "bytes": 21408
+    },
+    {
+      "path": "media/ledger.webp",
+      "git_blob": "5f444e48a33439dd88231a120ebaff6cf25689d1",
+      "bytes": 37508
+    },
+    {
+      "path": "media/logo.webp",
+      "git_blob": "cc7eb10dcacc68a18b5e410346c16e557ce75df7",
+      "bytes": 7342
+    },
+    {
+      "path": "media/loupe-small.webp",
+      "git_blob": "9547718e76e15f7aec029add03259dc794118a52",
+      "bytes": 7854
+    },
+    {
+      "path": "media/loupe.webp",
+      "git_blob": "b38e508b9b1944f70ae668171394e170c130f618",
+      "bytes": 25040
+    },
+    {
+      "path": "media/management-small.webp",
+      "git_blob": "cb25fa8a92c7fa8b4a2ea58a7feac320c38dc5ab",
+      "bytes": 12386
+    },
+    {
+      "path": "media/management.webp",
+      "git_blob": "f6223482ce12ce61a725538842a7ff757c60451c",
+      "bytes": 59868
+    },
+    {
+      "path": "media/max-qr.svg",
+      "git_blob": "61be34b4e7880faa458edce7487d05c525c73be8",
+      "bytes": 1598
+    },
+    {
+      "path": "media/oi3-acc-384.webp",
+      "git_blob": "c777e12dc54c13ee81123e3cb613ddf83d3de47a",
+      "bytes": 22584,
+      "sha256": "7fa3f7c88011ae3b27390e6f6b94f476ce0ec4c365dc8301001552349a2631a7",
+      "dimensions": [
+        384,
+        384
+      ],
+      "source": "accounting"
+    },
+    {
+      "path": "media/oi3-acc-896.webp",
+      "git_blob": "538122af1fb24202f1e02a54445c4ff3fee78a44",
+      "bytes": 67402,
+      "sha256": "25309b9ddd46f65b1417b4f4968c8bb38f5d5a38d75a27b9fbe08ac35bad6e9a",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source": "accounting"
+    },
+    {
+      "path": "media/oi3-hero-1200.webp",
+      "git_blob": "2782e9a12453d100269ca5f6254c6d2ea42f5862",
+      "bytes": 106546,
+      "sha256": "f6c9bbec907497bc4f9b2c24ef1d2cce00735ebe7f98461ca18e5e960270d521",
+      "dimensions": [
+        1200,
+        1200
+      ],
+      "source": "refined-hero"
+    },
+    {
+      "path": "media/oi3-hero-640.webp",
+      "git_blob": "e14aae9b3b512f1eca16aba163af607e42fd45dc",
+      "bytes": 48716,
+      "sha256": "b72a307ce03e12ed7902aca099fb2bb425e5f53d82b2ff0b05407a2d36796757",
+      "dimensions": [
+        640,
+        640
+      ],
+      "source": "refined-hero"
+    },
+    {
+      "path": "media/oi3-hr-384.webp",
+      "git_blob": "37ca302935639e4a6882f3d69cfd09884f4292e4",
+      "bytes": 18462,
+      "sha256": "59b7927aed6f16bdbe09e256ae109c48bacc18bc327c43635d3caaaee61fc0e1",
+      "dimensions": [
+        384,
+        384
+      ],
+      "source": "hr"
+    },
+    {
+      "path": "media/oi3-hr-896.webp",
+      "git_blob": "5037355b6f470c34c100525e022f4049f29567d9",
+      "bytes": 51054,
+      "sha256": "eb510e4428bd14458edf6819b3f5883b17572d72456e57301b4d3de84a76dc0d",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source": "hr"
+    },
+    {
+      "path": "media/oi3-management-384.webp",
+      "git_blob": "9597d65bd1babe8508e60b3b342f44c396e94379",
+      "bytes": 21788,
+      "sha256": "cf44c8f10f395f4e79dee96079b6c62349dabeec6e1e07f3a25a3978e5eb9d79",
+      "dimensions": [
+        384,
+        384
+      ],
+      "source": "management"
+    },
+    {
+      "path": "media/oi3-management-896.webp",
+      "git_blob": "eef1e3fb9c94c3ba70795a2ecab007083a02c99f",
+      "bytes": 66852,
+      "sha256": "cc7a57789b236487f63361b1a0225948d559cb09e83c18ecbf8a96556d5718f2",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source": "management"
+    },
+    {
+      "path": "media/oi3-reg-384.webp",
+      "git_blob": "25e44bdb38e4fd5c0ee0f09dc97cb06df35ee2a8",
+      "bytes": 20958,
+      "sha256": "dc88b82f1afc7d7c277765cbafa652182eae95e3bc66a00df1e029300b4e98d1",
+      "dimensions": [
+        384,
+        384
+      ],
+      "source": "registration"
+    },
+    {
+      "path": "media/oi3-reg-896.webp",
+      "git_blob": "4eda19dc3be7a9c838c831de4e1f31ca52961841",
+      "bytes": 58770,
+      "sha256": "347304a2d45844159f136328b30a4756758069916abac7cd2a4e54a55ce18900",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source": "registration"
+    },
+    {
+      "path": "media/oi3-restore-384.webp",
+      "git_blob": "68456f6b38372cd8e71c74426c8a847b37dd472f",
+      "bytes": 19970,
+      "sha256": "ddcc5520a9f507953cd635e5a33c9366f774ca9cd861005981d721ce64674eed",
+      "dimensions": [
+        384,
+        384
+      ],
+      "source": "restore"
+    },
+    {
+      "path": "media/oi3-restore-896.webp",
+      "git_blob": "a7606d9ee7ecf3ea2229cb354779b6472a8a70f5",
+      "bytes": 55166,
+      "sha256": "2309690bdd600f18f250ea51f4185de32bd8bf5722ec70f9b422bbe116bbe351",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source": "restore"
+    },
+    {
+      "path": "media/orbit.webp",
+      "git_blob": "d1faa9032ec9a64e65c549b06f7e0389899ed53f",
+      "bytes": 40100
+    },
+    {
+      "path": "media/pen-sm.webp",
+      "git_blob": "7d684a502fd696d23513a7d31835cf08607314af",
+      "bytes": 7178
+    },
+    {
+      "path": "media/pen.webp",
+      "git_blob": "8305f93f0a4990b9439925fe082633b3ea455b13",
+      "bytes": 12126
+    },
+    {
+      "path": "media/prism-acc.webp",
+      "git_blob": "ae087a8c490a61cbd12a44598e27d7476425211e",
+      "bytes": 42272
+    },
+    {
+      "path": "media/prism-hero.webp",
+      "git_blob": "da88e8af68a3a7fbe570ce45d082148ea9a7a57d",
+      "bytes": 230996
+    },
+    {
+      "path": "media/prism-hr.webp",
+      "git_blob": "145d264a2ffd25e9449e04a3864d69e8c332e0ad",
+      "bytes": 75866
+    },
+    {
+      "path": "media/prism-management.webp",
+      "git_blob": "e77feff41c016cf7117f5538937cb3511f554289",
+      "bytes": 53220
+    },
+    {
+      "path": "media/prism-motion.webp",
+      "git_blob": "52f72dea45e562f5ab57a2235632250d1d076b68",
+      "bytes": 392236
+    },
+    {
+      "path": "media/prism-reg.webp",
+      "git_blob": "5af431ec04a51595ac8167a8fc3d36a95652fc20",
+      "bytes": 42072
+    },
+    {
+      "path": "media/prism-restore.webp",
+      "git_blob": "30618ae8014b57d944ea13ee3b3fb7ba8b32cc2d",
+      "bytes": 43932
+    },
+    {
+      "path": "media/prism-seal.webp",
+      "git_blob": "c2fbc044b7776240df5835063c52e7c5f32217ba",
+      "bytes": 31048
+    },
+    {
+      "path": "media/prism-tabs.webp",
+      "git_blob": "90c43384f6c006dd0a006e926e9ae623adc62734",
+      "bytes": 38672
+    },
+    {
+      "path": "media/reg-small.webp",
+      "git_blob": "740720d11ad5711aa7d51e2ed465ff7be3da0268",
+      "bytes": 12254
+    },
+    {
+      "path": "media/reg.webp",
+      "git_blob": "9de4c7502b25a16d07d7fa07f73ab7f3febeec3f",
+      "bytes": 61618
+    },
+    {
+      "path": "media/report-dark.mp4",
+      "git_blob": "49dbfb2e7aa13d6660d3c3b80dbd1c6595e842d7",
+      "bytes": 611277
+    },
+    {
+      "path": "media/report-dark.webm",
+      "git_blob": "448558ae96e9ee96a17722e90e3a48aa2abd9db0",
+      "bytes": 444921
+    },
+    {
+      "path": "media/report.mp4",
+      "git_blob": "f7068a845fd4cf7bb322fca4707d1e573662aa90",
+      "bytes": 600474
+    },
+    {
+      "path": "media/report.webm",
+      "git_blob": "0c8c3b88f7204ee67265dabcf289fc0aea0a2c8a",
+      "bytes": 392365
+    },
+    {
+      "path": "media/report.webp",
+      "git_blob": "024c044b25dc7739b4bbd06164752231e9a78735",
+      "bytes": 36102
+    },
+    {
+      "path": "media/restore-small.webp",
+      "git_blob": "133b4086d73a10eaeaea70ed1d4fa45a9891fce6",
+      "bytes": 12392
+    },
+    {
+      "path": "media/restore.webp",
+      "git_blob": "0b40ff52fecc74cecbf9405a46b38526158a4e9a",
+      "bytes": 54220
+    },
+    {
+      "path": "media/retina-acc.webp",
+      "git_blob": "8f41cfe3e0023c129db4b57496e5e9f577f20198",
+      "bytes": 80528
+    },
+    {
+      "path": "media/retina-hr.webp",
+      "git_blob": "c021561027cdf4ad8a1747e9ded76b768982ee93",
+      "bytes": 89112
+    },
+    {
+      "path": "media/retina-management.webp",
+      "git_blob": "a5adfe8766ebff6c5cb3adeb478347bf8ca0d360",
+      "bytes": 74438
+    },
+    {
+      "path": "media/retina-reg.webp",
+      "git_blob": "089a71fdef8ea0577858a683be1b824506bced4f",
+      "bytes": 72956
+    },
+    {
+      "path": "media/retina-restore.webp",
+      "git_blob": "b5fe7bd02d9d93b4ed910571a09daac30b3505e4",
+      "bytes": 70848
+    },
+    {
+      "path": "media/ruble-small.webp",
+      "git_blob": "f1ace5233d2998900dca370ae3f2854e5837dc83",
+      "bytes": 14302
+    },
+    {
+      "path": "media/ruble.webp",
+      "git_blob": "8656ff9fa3b0720fd2e5673d598b2a81eff0777a",
+      "bytes": 32050
+    },
+    {
+      "path": "media/seal-sm.webp",
+      "git_blob": "8fdd9548bb19c68d2487ce011455ab2ea3f4a2dd",
+      "bytes": 13352
+    },
+    {
+      "path": "media/seal.webp",
+      "git_blob": "f35a89d1c40f119a3979656681aaebc48fea4431",
+      "bytes": 23526
+    },
+    {
+      "path": "media/studio-board.webp",
+      "git_blob": "3db303a238ed3faf5baf0fc1a00a4cb05dd8f071",
+      "bytes": 83954
+    },
+    {
+      "path": "media/studio-dates.webp",
+      "git_blob": "ec52b0e11dc294d0a278b3b3e313fcdad2442ea3",
+      "bytes": 55138
+    },
+    {
+      "path": "media/studio-turn.webp",
+      "git_blob": "5335695fc8290074881346cef838a5227cfa9e78",
+      "bytes": 216340
+    },
+    {
+      "path": "media/trend-small.webp",
+      "git_blob": "91117872ce25f027d277bf3ab9270bc3a625a7a2",
+      "bytes": 26842
+    },
+    {
+      "path": "media/trend.webp",
+      "git_blob": "fd758351aadf554cd61e384335cd7eb286a1bb0a",
+      "bytes": 50310
+    },
+    {
+      "path": "media/turn.webp",
+      "git_blob": "3be448291d14ab26db200f12146834444f607796",
+      "bytes": 243582
+    }
+  ],
+  "limitations": [
+    "Git blob SHA is not a bare byte SHA256; new OI3 assets include existing authenticated SHA256 manifest",
+    "Snapshot excludes this inventory/documentation commit itself; refresh at final head",
+    "HR and financial native review artifacts not promoted to runtime",
+    "No production merge"
+  ]
+}
