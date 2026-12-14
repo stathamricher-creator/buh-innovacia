@@ -39,6 +39,21 @@ main:has(#mode-solid:checked) .ambient::before,main:has(#mode-solid:checked) .am
 @media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 @media(forced-colors:active){.surface,.display-read,button,.switches label{border:1px solid ButtonText;box-shadow:none;background:Canvas;color:CanvasText}.optics,.ambient::before,.ambient::after{display:none}.display-read{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.mini-chart span{background:CanvasText}}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+
+/* Revision 2: a thick polished rim, inset reading plane and restrained light.
+   All extra optics remain static and outside hit targets. */
+:root{--oi-bevel:linear-gradient(140deg,#ffffff 0%,#d1e5fb 19%,#8caed4 50%,#f0f7ff 80%,#a7c3e3 100%);--oi-bevel-shadow:#385e8e40;--oi-panel-glint:#ffffffd9;--oi-ambient-rim:#c8dff8;--oi-command-face:linear-gradient(160deg,#ffffff 0%,#f1f7ff 42%,#c9def6 100%)}
+@media(prefers-color-scheme:dark){:root{--oi-bevel:linear-gradient(140deg,#c7e4ff 0%,#587daa 23%,#24466e 52%,#7299c6 83%,#23466d 100%);--oi-bevel-shadow:#0009;--oi-panel-glint:#c3e4ff65;--oi-ambient-rim:#426a99;--oi-command-face:linear-gradient(160deg,#3b5d87,#243f64 55%,#142b4c)}}
+.surface{border-radius:26px;box-shadow:inset 0 1px 0 var(--oi-key),inset 0 -3px 4px var(--oi-under),0 4px 8px -5px var(--oi-bevel-shadow),var(--oi-contact)}
+.command button:not(.primary){background:var(--oi-command-face);border-color:var(--oi-edge);box-shadow:inset 0 2px 1px var(--oi-panel-glint),inset 0 -3px 3px var(--oi-under),0 3px 6px -4px var(--oi-bevel-shadow)}
+.command button.primary{box-shadow:inset 0 1px 0 var(--oi-panel-glint),inset 0 -3px 4px var(--oi-under),0 7px 12px -8px var(--oi-bevel-shadow)}
+.command button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--oi-rim)}
+.display{border:3px solid transparent;background:linear-gradient(var(--oi-ambient),var(--oi-ambient)) padding-box,var(--oi-bevel) border-box;min-height:278px;box-shadow:inset 0 0 0 1px var(--oi-panel-glint),inset 0 12px 24px -19px var(--oi-bevel-shadow),0 10px 24px -15px var(--oi-bevel-shadow)}
+.display::after{content:"";position:absolute;inset:5px;border:1px solid var(--oi-panel-glint);border-radius:20px;pointer-events:none}
+.display-read{border-radius:16px;box-shadow:inset 0 1px 0 var(--oi-panel-glint),0 8px 20px -12px var(--oi-bevel-shadow)}
+.document{border-radius:12px;box-shadow:0 4px 0 -1px var(--oi-ambient-rim),0 8px 0 -3px var(--oi-edge),0 14px 22px -13px var(--oi-bevel-shadow)}
+.ambient::before,.ambient::after{border:2px solid var(--oi-ambient-rim);box-shadow:inset 0 3px 1px var(--oi-panel-glint),inset 0 -6px 6px var(--oi-under),0 16px 22px -12px var(--oi-bevel-shadow)}
+@media(forced-colors:active){.surface,.display,.display-read,.command button:not(.primary),.command button.primary,.document{border:1px solid ButtonText;box-shadow:none;background:Canvas;color:CanvasText}.display::after{display:none}}
 </style></head>
 <body><main><header><h1>Оптика, которая<br>сохраняет ясность</h1><p>Экспериментальная лаборатория четырёх материалов интерфейса. Оптическая деформация отделена от плоскости чтения. Не является опубликованным сайтом или утверждённой дизайн-системой.</p></header>
 <fieldset><legend>Сравнение технологии</legend><div class="switches"><label><input id="mode-edge" name="optics" type="radio" checked>Преломление грани</label><label><input id="mode-backdrop" name="optics" type="radio">Backdrop blur</label><label><input id="mode-solid" name="optics" type="radio">Непрозрачный режим</label></div></fieldset>
