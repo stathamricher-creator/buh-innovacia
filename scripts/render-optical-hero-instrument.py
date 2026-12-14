@@ -78,8 +78,8 @@ def assembly():
     endgroup()
     # Mobile uses a staggered back-left sheet rather than shrinking desktop.
     sheet(-1.28 if mobile else -1.78,1.20 if mobile else .94,.10,11,1.76 if mobile else 1.98,2.25)
-    group('Report spine',.59 if mobile else .84,-.38,.05,0)
-    w=2.65 if mobile else 3.20
+    group('Report spine',.59 if mobile else .60,-.38,.05,0)
+    w=2.65 if mobile else 2.88
     slab(0,0,0,w,2.35,.27,cobalt,.23,.11)
     slab(0,0,.19,w-.14,2.21,.14,paper,.16,.06)
     line(-.38,.79,.27,w*.49,ink,.078)
@@ -91,12 +91,28 @@ def assembly():
         slab(x,-.20,.30+depth/2,bw,.56,depth,[pale,blue,blue,cobalt][i],.075,.075)
         slab(x,-.20,.31+depth,bw-.05,.49,.055,glass,.065,.022)
     endgroup()
-    # Verification is anchored to the front right chassis, never detached below.
-    group('Verification seal',1.45 if mobile else 2.25,-1.30,-.24,0)
+    # Reserve a separate verification zone: right of the narrower desktop
+    # report, front-left of the compact mobile report. The rim is seated on
+    # the chassis, not floating under or intersecting the analytics plane.
+    group('Verification seal',-1.42 if mobile else 2.60,-1.45 if mobile else -1.22,-.59,0)
     circle(0,0,0,.49,.22,.07,steel)
     circle(0,0,.15,.42,.18,.065,cobalt)
     ring(.27,.46,.035,glass)
-    stroke([(-.19,.01,.27),(-.055,-.13,.27),(.20,.17,.27)],.048,paper)
+    # Closed, beveled mesh glyph, rather than a swept curve with duplicated
+    # endpoint boundaries reported by the native geometry audit.
+    outline=[(-.24,.015),(-.19,.065),(-.055,-.075),(.17,.18),(.22,.135),(-.055,-.19)]
+    area=sum(x*y2-x2*y for (x,y),(x2,y2) in zip(outline,outline[1:]+outline[:1]))
+    if area<0:outline.reverse()
+    m=len(outline)
+    mesh=bpy.data.meshes.new('Verification glyph solid')
+    mesh.from_pydata([(x,y,z) for z in (.2375,.2725) for x,y in outline],[],
+        [tuple(reversed(range(m))),tuple(range(m,2*m))]+[(i,(i+1)%m,m+(i+1)%m,m+i) for i in range(m)])
+    mesh.update()
+    glyph=bpy.data.objects.new('Verification glyph solid',mesh)
+    s.collection.objects.link(glyph)
+    lib['finish'](glyph,paper,.007)
+    for mod in glyph.modifiers:
+        if mod.type=='BEVEL':mod.use_clamp_overlap=True
     endgroup()
 def accounting():
     base()
