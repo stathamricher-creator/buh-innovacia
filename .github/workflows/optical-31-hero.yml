@@ -2,7 +2,7 @@ name: Optical 3.1 build and interactive hero validation
 on:
   push:
     branches: [design/optical-3-1]
-    paths: ['folio.js','theme.js','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','.github/workflows/optical-31-hero.yml']
+    paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
 jobs:
@@ -103,5 +103,55 @@ jobs:
         with:
           name: optical-31-finance-${{ matrix.engine }}
           path: finance31-review/
+          if-no-files-found: warn
+          retention-days: 7
+  service-recovery:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit]
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: reference-v2
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: efda95725162461bb067b8c1c62b9e8f57c0fd59
+          path: reference-v3
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit
+      - name: Actual service playback and cleanup
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py'
+      - name: Unchanged paired theme latency gate
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+          TARGET: ${{ matrix.target }}
+          BASELINE2: ${{ github.workspace }}/reference-v2
+          BASELINE3: ${{ github.workspace }}/reference-v3
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-release-theme.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-31-recovery-${{ matrix.target }}-${{ matrix.engine }}
+          path: |
+            service31-review/
+            release31-theme/
           if-no-files-found: warn
           retention-days: 7

@@ -38,12 +38,16 @@ try:
       if motion!='reduce':
        phase='cashflow native animation'
        marker=current.locator('.oi-cash-cursor')
-       p.wait_for_function("()=>document.querySelector('[data-clarity-panel=early] .oi-cash-cursor')?.getAnimations().length>0",timeout=6000)
-       trace=marker.evaluate("""e=>{const a=e.getAnimations()[0];const frames=a.effect.getKeyframes();const path=e.parentElement.querySelector('.clarity-line');const x=path.getPointAtLength(0),y=path.getPointAtLength(path.getTotalLength());return {count:frames.length,start:frames[0].transform,end:frames.at(-1).transform,first:[x.x,x.y],last:[y.x,y.y]}}""")
-       assert trace['count']==33 and trace['start']!=trace['end'],trace
-       p.wait_for_timeout(220);a=marker.evaluate('e=>getComputedStyle(e).transform')
-       p.wait_for_timeout(220);z=marker.evaluate('e=>getComputedStyle(e).transform');assert a!=z,(a,z)
-       p.wait_for_function("()=>document.querySelector('[data-clarity-panel=early] .oi-cash-cursor').getAnimations().length===0",timeout=6000)
+       p.wait_for_function("()=>Number(document.querySelector('[data-clarity-panel=early] .oi-cash-cursor')?.dataset.progress)>0",timeout=6000)
+       trace=marker.evaluate("""e=>{const path=e.parentElement.querySelector('.clarity-line');const x=path.getPointAtLength(0),y=path.getPointAtLength(path.getTotalLength());return {count:Number(e.dataset.samples),start:JSON.parse(e.dataset.first),end:JSON.parse(e.dataset.last),first:[x.x,x.y],last:[y.x,y.y]}}""")
+       assert trace['count']==33 and trace['start']==trace['first'] and trace['end']==trace['last'] and trace['start']!=trace['end'],trace
+       # Require actual SVG transform, CTM position and progress to advance.
+       probe="e=>({transform:e.getAttribute('transform'),x:e.getCTM().e,y:e.getCTM().f,progress:Number(e.dataset.progress)})"
+       a=marker.evaluate(probe)
+       p.wait_for_function("""a=>{const e=document.querySelector('[data-clarity-panel=early] .oi-cash-cursor');if(!e)return false;const m=e.getCTM();return Number(e.dataset.progress)>a.progress+.04&&Math.hypot(m.e-a.x,m.f-a.y)>.2}""",arg=a,timeout=1400)
+       z=marker.evaluate(probe);assert a['transform']!=z['transform'],(a,z)
+       trace['observed']=[a,z]
+       p.wait_for_function("()=>!document.querySelector('[data-clarity-panel=early] .oi-cash-cursor')",timeout=6000)
       else:assert current.locator('.oi-cash-cursor').count()==0
       phase='native anchor navigation'
       route=p.locator('.oi-route-nav a[href="#route-decision"]')
@@ -52,6 +56,8 @@ try:
       assert route.get_attribute('aria-current')=='step',{'active':route.get_attribute('aria-current'),'hash':p.evaluate('()=>location.hash')}
       # Verify actual destination, not just a transient aria-current state.
       p.wait_for_function("""()=>{const el=document.querySelector('#route-decision');const y=el.getBoundingClientRect().top;const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;return location.hash==='#route-decision'&&Math.abs(y-pad-margin)<=6}""",timeout=6000)
+      assert route.get_attribute('aria-current')=='step'
+      p.wait_for_timeout(250)
       assert route.get_attribute('aria-current')=='step'
       assert p.locator('.oi-route-nav a[aria-current=step]').count()==1
       # Preserve native scroll position while capturing proof of the selected state.

@@ -462,3 +462,6 @@
  .service-page .object-stage .oi-service-replay,.service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){display:none!important}
  .service-page .oi-motion-wrap>picture>img{visibility:visible!important}
 }
+
+/* Commit theme tokens without running competing color/shadow transitions. */
+html.oi-theme-commit .service-page :is(.nav a,.icon-btn,.share-service,.btn,.copy-btn,.options label,.checklists label){transition:none!important}

@@ -31,7 +31,7 @@
  }
  function play(){
   if(!allowed()||active)return;
-  attempted=true;release();const id=++token;
+  attempted=true;release();delete wrap.dataset.presentedTime;const id=++token;
   if(template){
    const film=template.content.querySelector('video').cloneNode(true);
    const dark=root.dataset.theme==='dark';
@@ -42,12 +42,29 @@
    settled=new Image();settled.className='oi-motion-art oi-cinema-still';settled.alt='';settled.width=settled.height=896;settled.decoding='async';
    wrap.append(settled,film);settled.src=film.dataset.motionPoster;
    label('loading');
+   let lastPresented=-1,completionQueued=false;
+   const complete=()=>{
+    if(id!==token||active!==film||completionQueued)return;
+    completionQueued=true;
+    // Do not turn a stalled film into a successful completion. Only a genuine
+    // ended event or a presented final frame at the decoded duration qualifies.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id===token&&active===film)release(true,'settled')}));
+   };
+   const onFrame=(_now,meta)=>{
+    if(id!==token||active!==film||!allowed())return;
+    if(wrap.dataset.cinemaState!=='playing')label('playing');
+    lastPresented=meta.mediaTime;
+    wrap.dataset.presentedTime=String(lastPresented);
+    if(Number.isFinite(film.duration)&&lastPresented>=film.duration-1/24-.004&&film.currentTime>=film.duration-.05){complete();return}
+    frameId=film.requestVideoFrameCallback(onFrame);
+   };
    const reveal=()=>{if(id===token&&active===film&&allowed())label('playing')};
    film.addEventListener('playing',()=>{
     if(id!==token||!allowed())return;
-    if(film.requestVideoFrameCallback)frameId=film.requestVideoFrameCallback(reveal);else requestAnimationFrame(()=>requestAnimationFrame(reveal));
+    if(film.requestVideoFrameCallback)frameId=film.requestVideoFrameCallback(onFrame);else requestAnimationFrame(()=>requestAnimationFrame(reveal));
    },{once:true});
-   film.addEventListener('ended',()=>{if(id===token)release(true,'settled')},{once:true});
+   film.addEventListener('ended',complete,{once:true});
+   film.addEventListener('timeupdate',()=>{if(Number.isFinite(film.duration)&&film.currentTime>=film.duration-.01&&lastPresented>=film.duration-1/24-.004)complete()});
    film.addEventListener('error',()=>{if(id===token)release(false,'error')},{once:true});
    film.src=src;film.play().catch(()=>{if(id===token)release(false,'error')});
    timer=setTimeout(()=>{if(id===token)release(false,'timeout')},12000);

@@ -32,6 +32,13 @@
       showTheme();
     }
     if(activeTransition){activeTransition.skipTransition?.();activeTransition=null;apply();return}
+    // A whole-document snapshot is expensive on long service pages.
+    // Keep the immediate theme commit; the authored glass surfaces stay intact.
+    if(document.body.classList.contains('service-page')){
+      root.classList.add('oi-theme-commit');apply();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('oi-theme-commit')));
+      return;
+    }
     if(canAnimate() && document.startViewTransition){
       try{
         const transition=document.startViewTransition(apply);
@@ -84,7 +91,7 @@
       motion.onfinish=settle;motion.oncancel=release;
     }catch{/* Final authored state is already visible. */}
   }
-  function stopMotion(){stopHero?.();for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
+  function stopMotion(){stopCashflow();stopHero?.();for(const motion of liveAnimations.values())motion.cancel();liveAnimations.clear()}
   function cancelTargets(targets){for(const el of targets)liveAnimations.get(el)?.cancel()}
   function cancelWithin(scope){
     if(!scope)return;
@@ -392,7 +399,10 @@
   const financialBoard=document.getElementById('clarityBoard');
   // A finite optical reading cursor follows the *actual* selected cash-flow path.
   // No invented coordinates or parallel financial state; only the marker is animated.
+  let cashReading=null;
+  function stopCashflow(){if(!cashReading)return;cancelAnimationFrame(cashReading.id);cashReading.marker.remove();cashReading=null}
   function scanCashflow(panel){
+    stopCashflow();
     const chart=panel?.querySelector('.clarity-chart'),path=chart?.querySelector('.clarity-line');
     if(!path||!inView(chart)||!allowed())return;
     let marker=chart.querySelector('.oi-cash-cursor');
@@ -406,11 +416,26 @@
       chart.append(marker);
     }
     const length=path.getTotalLength();if(!length)return;
-    const frames=Array.from({length:33},(_,i)=>{
-      const t=i/32,p=path.getPointAtLength(length*t);
-      return {offset:t,transform:'translate('+p.x+'px,'+p.y+'px)',opacity:Math.min(1,t*12,(1-t)*12)};
-    });
-    animate(marker,frames,{duration:1450,easing:'linear'});
+    // SVG presentation transforms avoid the WebKit stalled WAAPI compositor.
+    // Preserve 33 authored path samples, linear timing, and finite cleanup.
+    const samples=Array.from({length:33},(_,i)=>path.getPointAtLength(length*i/32));
+    marker.dataset.samples=String(samples.length);
+    marker.dataset.first=JSON.stringify([samples[0].x,samples[0].y]);
+    marker.dataset.last=JSON.stringify([samples[32].x,samples[32].y]);
+    const reading={marker,id:0,start:null};cashReading=reading;
+    function frame(now){
+      if(cashReading!==reading)return;
+      if(!allowed()||panel.hidden||!inView(chart)){stopCashflow();return}
+      if(reading.start===null)reading.start=now;
+      const t=Math.min(1,(now-reading.start)/1450);
+      if(t>=1){stopCashflow();return}
+      const u=t*32,i=Math.min(31,Math.floor(u)),f=u-i,a=samples[i],b=samples[i+1];
+      marker.setAttribute('transform','translate('+(a.x+(b.x-a.x)*f)+' '+(a.y+(b.y-a.y)*f)+')');
+      marker.style.opacity=String(Math.min(1,t*12,(1-t)*12));
+      marker.dataset.progress=t.toFixed(5);
+      reading.id=requestAnimationFrame(frame);
+    }
+    reading.id=requestAnimationFrame(frame);
   }
   if(financialBoard&&'IntersectionObserver' in window){
     const firstReading=new IntersectionObserver(([entry])=>{
@@ -422,7 +447,7 @@
   }
   financialBoard?.addEventListener('claritychange',()=>{
     const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
-    cancelWithin(financialBoard);
+    stopCashflow();cancelWithin(financialBoard);
     if(!panel||!allowed())return;
     // The full chart and totals are static authored artwork. Animate their
     // composited HTML/SVG surfaces, not stroke-dashoffset (which repaints the
@@ -440,14 +465,14 @@
   const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
   const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
   const routeFigure=process?.querySelector('.oi-route-figure');
-  let routeFrame=0,routeVisible=false,routeIndex=-1,requestedRoute=-1,routeDeadline=0;
+  let routeFrame=0,routeVisible=false,routeIndex=-1,requestedRoute=-1,routeDeadline=0,arrivedAt=null;
   function setRouteIndex(next){
     if(next<0||next>=routeLinks.length||next===routeIndex)return;
     routeLinks[routeIndex]?.removeAttribute('aria-current');
     routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
     if(routeFigure)routeFigure.dataset.routeStep=String(next);
   }
-  function clearRouteRequest(){requestedRoute=-1;clearTimeout(routeDeadline);routeDeadline=0}
+  function clearRouteRequest(){requestedRoute=-1;arrivedAt=null;clearTimeout(routeDeadline);routeDeadline=0}
   function requestRoute(next){
     if(next<0||next>=routeLinks.length)return;
     clearRouteRequest();requestedRoute=next;setRouteIndex(next);
@@ -466,14 +491,21 @@
     if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
     // Native fragment alignment includes both root scroll padding and target margin.
     const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-    const margin=parseFloat(getComputedStyle(routeStages[0]).scrollMarginTop)||0;
-    const line=padding+margin+3;
-    let next=0;
-    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
+    const lineFor=stage=>padding+(parseFloat(getComputedStyle(stage).scrollMarginTop)||0);
     if(requestedRoute>=0){
-      if(Math.abs(routeStages[requestedRoute].getBoundingClientRect().top-line)<=5||next===requestedRoute){clearRouteRequest();}
-      else return;
+      const target=routeStages[requestedRoute];
+      if(arrivedAt!==null){
+        if(Math.abs(scrollY-arrivedAt)<=16){setRouteIndex(requestedRoute);return}
+        clearRouteRequest();
+      }else{
+        if(Math.abs(target.getBoundingClientRect().top-lineFor(target))<=8){
+          arrivedAt=scrollY;clearTimeout(routeDeadline);routeDeadline=0;
+        }
+        setRouteIndex(requestedRoute);return;
+      }
     }
+    let next=0;
+    routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=lineFor(stage)+8)next=i});
     setRouteIndex(next);
   }
   function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
@@ -500,7 +532,7 @@
     window.addEventListener('hashchange',syncRouteFragment);
     window.addEventListener('pageshow',syncRouteFragment);
     syncRouteFragment();
-    window.addEventListener('pagehide',()=>{clearRouteRequest();resetRoute()});
+    window.addEventListener('pagehide',()=>{clearRouteRequest();resetRoute();stopCashflow()});
   }
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
