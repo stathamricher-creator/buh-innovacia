@@ -68,7 +68,12 @@ try:
       except Exception as e:raise AssertionError(f'theme: {e}') from e
       page.wait_for_function("(t)=>document.documentElement.dataset.theme!==t",arg=theme)
       page.locator('.hero [data-consult]').first.click()
-      draft=page.locator('#consultDraft');assert draft.is_visible(),'consult draft not visible'
+      dialog=page.locator('#consultDialog');assert dialog.is_visible() and dialog.evaluate('e=>e.open'), 'consult dialog not open'
+      prep=dialog.locator('#consultMessage');summary=prep.locator('summary')
+      assert summary.is_visible(), 'consult draft disclosure not visible'
+      if not prep.evaluate('e=>e.open'):activate(page,summary,mobile)
+      assert prep.evaluate('e=>e.open'), 'consult draft disclosure did not open'
+      draft=prep.locator('#consultDraft');assert draft.is_visible() and draft.input_value().strip(), 'consult draft missing or empty'
       draft.focus();page.keyboard.press('Tab');page.keyboard.press('Shift+Tab')
       f=inspect(draft);assert draft.evaluate("e=>e.matches(':focus-visible')") and f['outline']=='solid' and float(f['outlineWidth'].replace('px',''))>=2,f
       page.keyboard.press('Escape')
