@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 37 подтверждены; 61 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 38 подтверждены; 61 частично; 5 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -77,7 +77,7 @@
 | J03 | Частично | ef569812 asset manifest; новые WebP <240KB | Сравнить bytes, decoded memory и качество всех финальных ассетов. |
 | J04 | Частично | 2.0 loading и SHA сохранены | Проверить waterfall новых сцен. |
 | J05 | Частично | 2.0 lifecycle; 49200067063 запущен | Профиль узких мест и финальное сравнение. |
-| J06 | Открыт | Полевых CWV нет; CI RAF не физический FPS | Лабораторный отчёт и полевые данные при наличии. |
+| J06 | Подтверждён | Lab measurement/report scope: exact runtime 67e270b6, 49233810393 Chromium 12/12, WebKit 11/12; missing sample recovery 49234592066 success, three SHA-verified archives 16725489068/16726901368/16726881952. Full 24 valid contexts, three nominal repeats per viewport/theme/engine; lab-vitals-acceptance.md records targets, results and unavailable metrics. Chromium LCP 144–212ms/CLS 0–.01429; WebKit LCP 976–7641ms, observed interaction max up to 768ms; recovery uses longer observation window, not homogeneous repeat. | Lab documentation accepted, NOT performance budget pass. Field p75 unmeasured, WebKit CLS unsupported; investigate slow WebKit, repeat on final head, S22/J07 stay open/partial. |
 | J07 | Частично | 49200067063 измерения полные; WebKit mobile services p95 77→101 ms dark, desktop light hero long frames 18.8→34.7% | Профиль причин и повторное сравнение, не считать pass. |
 | J08 | Подтверждён | Native v5 content-addressed render pipeline 514cc1dd: explicit target and all transitive scripts, workflow, pinned Blender 4.3.2 and Pillow/font dependency versions, local font SHA, source and output hashes. 49230957435 desktop/mobile real render jobs pass. 49233028244 success, afc39557 persist exact authenticated originals; two real cache HITs restored byte-identical outputs without Blender installation; every transitive input mutation changes fingerprint; tampered/missing output rejects reuse. Earlier HR recovery reuses authenticated source frames. | Material target cache to be sealed after its original render finishes; register future scene inputs before reuse. No visual acceptance inferred from cache. |
 | K01 | Подтверждён | Architecture and exact immutable snapshot 53640771: architecture.md and architecture-inventory.json, actual GitHub compare baseline db3ac17f, 121 changed paths, 78 media versions, 12 OI3 SHA256/dimensions, live 104-item matrix and canonical source/build/security/runtime ownership | Refresh inventory at final head and attach release QA separately K07/K08. |
