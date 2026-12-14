@@ -45,6 +45,14 @@ jobs:
           git diff --check
           git diff --binary > route-review/candidate.patch
           git rev-parse HEAD > route-review/base.txt
+      - name: Fast diagnostic gate before full matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+          OUT: route-review/smoke
+          ROUTE_SMOKE: '1'
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-route-five-candidate.py
       - name: Real keyboard, touch and static route matrix
         env:
           ENGINE: ${{ matrix.engine }}

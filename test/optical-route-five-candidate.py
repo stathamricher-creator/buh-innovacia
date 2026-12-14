@@ -10,6 +10,7 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 keys=['request','documents','analysis','decision','support'];rows=[];fails=[]
+smoke=os.environ.get('ROUTE_SMOKE')=='1'
 try:
  with sync_playwright() as pw:
   browser=getattr(pw,engine).launch()
@@ -17,11 +18,13 @@ try:
    for theme in ('light','dark'):
     for motion,js in (('reduce',True),('no-preference',True),('reduce',False)):
      key=f'{engine}-{w}-{theme}-{motion}-js{js}'
+     if smoke and (w,theme,motion,js) not in ((320,'light','reduce',True),(1440,'dark','no-preference',True)):continue
      ctx=browser.new_context(viewport={'width':w,'height':h},color_scheme=theme,reduced_motion=motion,java_script_enabled=js,is_mobile=w<500,has_touch=w<500)
      ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
      page=ctx.new_page();errors=[];notes=[]
      page.on('pageerror',lambda e:errors.append(str(e)))
      page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
+     phase='navigation';k=None
      try:
       page.goto(base+'/index.html#advantages',wait_until='load');page.evaluate('()=>document.fonts.ready')
       route=page.locator('#advantages');nav=route.locator('.oi-route-nav');stages=route.locator('.oi-route-stages li')
@@ -39,11 +42,11 @@ try:
        assert box['width']>=44 and box['height']>=44,box
        if w<500:a.tap()
        else:a.focus();a.press('Enter')
-       page.wait_for_function("(k)=>location.hash==='#route-'+k",arg=k)
+       phase='native fragment';page.wait_for_function("(k)=>location.hash==='#route-'+k",arg=k,timeout=5000)
        target=route.locator('#route-'+k)
-       page.wait_for_function("""e=>{let b=e.getBoundingClientRect();return b.top>=0&&b.top<innerHeight*.5}""",arg=target.element_handle())
+       phase='target geometry';page.wait_for_function("""e=>{let b=e.getBoundingClientRect();return b.top>=0&&b.top<innerHeight*.5}""",arg=target.element_handle(),timeout=5000)
        if js:
-        page.wait_for_function("(k)=>document.querySelector('.oi-route-nav a[aria-current=step]')?.hash==='#route-'+k",arg=k)
+        phase='reading progress';page.wait_for_function("(k)=>document.querySelector('.oi-route-nav a[aria-current=step]')?.hash==='#route-'+k",arg=k,timeout=5000)
         assert nav.locator('[aria-current=step]').count()==1
        else:assert nav.locator('[aria-current]').count()==0
        records.append({'stage':k,'target':target.bounding_box(),'control':box,'current':a.get_attribute('aria-current')})
@@ -54,9 +57,11 @@ try:
        assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
        notes.extend(errors);errors.clear()
       rows.append({'key':key,'records':records,'capture_diagnostics':notes})
-     except Exception as e:fails.append({'key':key,'error':str(e)})
+     except Exception as e:
+      state=page.evaluate("""()=>({hash:location.hash,scroll:scrollY,rootPadding:getComputedStyle(document.documentElement).scrollPaddingTop,stages:[...document.querySelectorAll('.oi-route-stages li')].map(e=>({id:e.id,top:e.getBoundingClientRect().top,margin:getComputedStyle(e).scrollMarginTop})),current:document.querySelector('.oi-route-nav [aria-current]')?.hash??null})""")
+      fails.append({'key':key,'stage':k,'phase':phase,'state':state,'error':str(e)})
      finally:ctx.close()
   browser.close()
 finally:server.shutdown();server.server_close()
 (out/'report.json').write_text(json.dumps({'engine':engine,'results':rows,'failures':fails,'limits':['browser touch emulation only','native still; final full scene audit separate']},ensure_ascii=False,indent=2))
-assert len(rows)==18 and not fails,fails
+assert len(rows)==(2 if smoke else 18) and not fails,fails

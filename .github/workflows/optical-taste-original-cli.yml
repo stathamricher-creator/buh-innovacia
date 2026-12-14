@@ -1,4 +1,4 @@
-name: Optical original Taste five CLI checks
+name: Optical original Taste five CLI checks (current integrated head)
 on:
   push:
     branches: [design/optical-intelligence]

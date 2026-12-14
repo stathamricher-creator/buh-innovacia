@@ -57,7 +57,10 @@ s=s[:a]+'''  // One route owner: native anchors and reading position; no scroll 
   function drawRoute(){
     routeFrame=0;
     if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
-    const line=Math.max(180,innerHeight*.28);
+    // Native fragment alignment includes both root scroll padding and target margin.
+    const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const margin=parseFloat(getComputedStyle(routeStages[0]).scrollMarginTop)||0;
+    const line=padding+margin+3;
     let next=0;
     routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
     if(next===routeIndex)return;
@@ -107,7 +110,7 @@ p=Path('styles/main.css');s=p.read_text();s+='''
 .home-page .process .oi-route-stages{list-style:none;padding:0;margin:0;display:grid;gap:0;min-width:0}
 .home-page .process .oi-route-stages li{
  display:grid;grid-template-columns:46px minmax(0,1fr);gap:clamp(12px,2vw,24px);
- border-top:1px solid var(--line);padding:clamp(18px,2.5vw,32px) 0;scroll-margin-top:150px
+ border-top:1px solid var(--line);padding:clamp(18px,2.5vw,32px) 0;scroll-margin-top:16px
 }
 .home-page .process .oi-route-stages li:last-child{border-bottom:1px solid var(--line)}
 .home-page .process .oi-route-stages li:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
@@ -119,7 +122,7 @@ p=Path('styles/main.css');s=p.read_text();s+='''
  .home-page .process .oi-route-aside{display:contents}
  .home-page .process .oi-route-figure{width:min(100%,520px);margin:0 auto}
  .home-page .process .oi-route-nav{position:sticky;top:84px;z-index:2}
- .home-page .process .oi-route-stages li{scroll-margin-top:164px}
+ .home-page .process .oi-route-stages li{scroll-margin-top:76px}
 }
 @media(max-width:540px){
  .home-page .process .oi-route-shell{margin-inline:12px}
