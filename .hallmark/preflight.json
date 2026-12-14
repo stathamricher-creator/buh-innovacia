@@ -1,0 +1,49 @@
+{
+  "scanned": "2026-12-14",
+  "projectCommit": "9cd45cd563f0a4b20300dfe5c9eb825d37a194de",
+  "genre": "modern-minimal B2B service, custom optical direction",
+  "findings": {
+    "fonts": "Golos variable Cyrillic/Latin, styles/main.css:1–12; styles/tokens.css:6; DESIGN.md:7–8",
+    "palette": "styles/tokens.css:3–25 and 94–115, existing semantic blue/ink/paper/sheet, two themes, optical roles",
+    "motion": "theme.js:63–64 shared EASE/TIME; existing local GSAP and native WAAPI/lifecycle; no extra framework",
+    "spacing": "styles/tokens.css:7–8, 8px unit and capped responsive gutter",
+    "framework": "package.json:1–13 vanilla static HTML/CSS/ESM, lightningcss 1.33.0 canonical build",
+    "brand": "index.html:81, scripts/service-page-template.html:46 original supplied logo.webp and accessible name; inspected actual light/dark desktop/mobile header screenshots, artifact 16713570915",
+    "structure": "index plus five service pages plus privacy/consent; verified implementation contracts and real templates; eight-page browser reports",
+    "rules": "DESIGN.md:1–21 and AGENTS.md:1–34 read at exact project commit; visual quality and business functionality preserved"
+  },
+  "preserve": [
+    "original logo and name",
+    "Russian business facts and contacts",
+    "existing page roles, links, forms, selectors and calculation logic",
+    "SEO/CSP/SRI",
+    "local Golos and semantic two-theme palette",
+    "existing hero until approved successor",
+    "no publication before 104-point acceptance"
+  ],
+  "introduce": [
+    "one optical instrument narrative",
+    "independent native desktop/mobile hero",
+    "purposeful cinematic service scenes",
+    "shared compact icons and optical token roles",
+    "measured accessible focus, contrast and motion states"
+  ],
+  "upstream": {
+    "repository": "Nutlope/hallmark",
+    "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "files": {
+      "SKILL.md": "d27771723e827baa5e2b34d01492783a42df9174",
+      "references/flow.md": "8912ffb3c136e7c432ba98eccec902d4acbf06e7",
+      "references/redesign.md": "17f73ad18744e24173b3748fcfa0ca412202889f",
+      "references/brand-truth.md": "read relevant source",
+      "references/direction.md": "b7fc330d79b93fb35e63979da14438057b63da3e",
+      "references/craft.md": "8f7d1101b33845302b5a3b9015752166df1c54a2"
+    }
+  },
+  "limitations": [
+    "Project brand is supplied by its owner and existing repo; no external brand scraping or guessed logo.",
+    "Original source guidance reviewed; original sloplint execution is separately required S17/S18, no PASS claimed.",
+    "Actual skill preflight is documented retrospectively for current head; does not imply it preceded every earlier change.",
+    "Full 104-point release hold applies."
+  ]
+}
