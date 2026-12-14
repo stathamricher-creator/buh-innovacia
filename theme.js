@@ -265,7 +265,7 @@
     return viewport;
   }
   async function loadObject(container,key){
-    const svg=container.querySelector('.service-icon,.service-object,.prop.folder');
+    const svg=container.querySelector('svg.service-icon,svg.service-object,svg.prop.folder');
     if(!svg||!counts[key])return;
     // Large service-page art alone needs the higher pixel density.
     // The landing and low-density displays retain lightweight atlases.

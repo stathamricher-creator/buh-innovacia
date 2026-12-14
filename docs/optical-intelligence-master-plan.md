@@ -29,7 +29,7 @@
 - [x] A03. Подготовить три собственных эскиза hero: финансовая орбита, exploded-view, абстрактная студийная плоскость. Не выдавать референсы за готовый дизайн.
 - [x] A04. Сравнить эскизы по читаемости, фирменности, статической композиции, мобильному кадрированию и стоимости исполнения.
 - [x] A05. Выбрать одно направление по результатам визуального сравнения; зафиксировать цвет, сетку, масштаб, радиусы, плотность и количество акцентных объектов.
-- [ ] A06. Сделать полноразмерный статичный макет выбранного hero и одной внутренней сцены в обеих темах; проверить заголовок, CTA, воздух, положение навигации.
+- [x] A06. Сделать полноразмерный статичный макет выбранного hero и одной внутренней сцены в обеих темах; проверить заголовок, CTA, воздух, положение навигации.
 **Gate A:** один согласованный визуальный язык, четыре ключевых снимка, аргументированный выбор. До gate B не начинать массовый рендер.
 
 ## B. Material Lab — студия материалов
@@ -86,7 +86,7 @@
 - [ ] F04. Ambient Glass: редкие фоновые слои для композиции, без влияния на взаимодействие.
 - [x] F05. Создать общие CSS-токены границ, толщины, контактных теней и света; светлая/тёмная тема; оптическая согласованность с Blender.
 - [ ] F06. Прототипировать физически выразительное локальное преломление на значимых поверхностях. Измерить цену SVG displacement/backdrop-filter и альтернатив (включая запечённые карты и шейдеры); сначала оптимизировать полную оптику, облегчённый вариант WebKit/mobile использовать только при подтверждённой необходимости.
-- [ ] F07. Реализовать reduced-transparency, forced-colors и fallback без фильтров; не анимировать blur и большие тени.
+- [x] F07. Реализовать reduced-transparency, forced-colors и fallback без фильтров; не анимировать blur и большие тени.
 **Gate F:** четыре осмысленных типа стекла, ограниченное число сложных эффектов, отличимые активные состояния, нет потери читаемости.
 
 ## G. Motion System — кино и интерактивность
@@ -101,7 +101,7 @@
 
 ## H. Editorial Identity — композиция, шрифт, айдентика
 - [x] H01. Сохранить Golos как основу до доказанного преимущества альтернативы; пересмотреть размеры, line-height, tracking и насыщенность по смысловой иерархии.
-- [ ] H02. Объединить заголовки, подзаголовки, микролейблы, цифры и подписи; использовать табличные цифры там, где это улучшает чтение.
+- [x] H02. Объединить заголовки, подзаголовки, микролейблы, цифры и подписи; использовать табличные цифры там, где это улучшает чтение.
 - [ ] H03. Разработать композицию страниц: большой выразительный объект, текст и спокойный фон; чередовать плотность и воздух.
 - [ ] H04. Привести все сервисные и функциональные иконки к общему семейству; проверить на малых размерах.
 - [x] H05. Усилить индивидуальность логотипа и навигации без необоснованного изменения бренда; избежать лишних панелей и декоративных бейджей.
@@ -278,3 +278,5 @@ ID задачи; проверенный SHA проекта и источника
 - 14.12.2026 06:35 UTC — owner requests five closures. Previous head bc06f73d Verify 49227912048 and lab 49227906966 success. New five-point workflow 53640771 / 49228563365 runs exact 2.0 baseline three distinct moving frames (A01), candidate native SVG/IMG ownership correction and solid fallback, real type/service/fallback acceptance (A06/H02/F07); no closure until artifacts reviewed. K01 closed at current immutable snapshot: architecture and exact compare/media inventory 121 changed paths, 78 media blobs, 12 authenticated OI3 SHA256 and dimensions, clear canonical boundaries, active/pending assets, security/deploy constraints. Matrix 27 confirmed, 71 partial, 6 open. Refresh final inventory in K07; no main changes.
 
 - 14.12.2026 06:35 UTC batch, A01 accepted after exact published baseline recovery. Original mixed run 49228563365 failure retained; authenticated 16724705976 contains four successful Chromium contexts and WebKit images, but WebKit screenshot instrumentation CSP diagnostics caused the latter records to fail. WebKit-only recovery bf77ffc0 / 49229031102 success, 16723463616 SHA256 verified; four contexts, three distinct canvas hashes per context, all eight public pages captured, 44 capture-only diagnostics, zero runtime errors. Total accepted exact-baseline evidence across the two archives: 8 engine/viewport/theme contexts, 64 viewport images and 24 moving hero captures, visually reviewed contact sheets. The independent automated run 72bf7fba / 49229120892 also passed baseline job; candidate job still running, do not duplicate it. A01 is closed, no C05 superiority claimed. Matrix 28 confirmed, 70 partial, 6 open. Main HOLD unchanged.
+
+- 14.12.2026 06:35 UTC batch completed five closures K01/A01/A06/H02/F07. A06/H02/F07: corrected mixed run 49229120892 both jobs success, archive 16724416685 SHA256 932b0f86e5909807fad5c0d39c28fb2e93ecdb72d21cbd0803e47b55518ee181 independently verified, patch SHA256 896c9833532d126d2ef1dcc0104dee5579d45c4ef772665e0e2e3fed4ce47a05. Reviewed all 48 static page and 48 fallback viewport captures, eight amount closeups. 40 native service image records decoded; no legacy children or mutation; no runtime CSP errors, 52 capture-only diagnostics retained. 40 supported fallback cases passed; eight WebKit reduced-transparency contexts unsupported, not passed. A06 selected native static hero from prior contextual 49204054258 plus corrected service page captures, not final superiority. Exact nine-file patch verified and integrated by run 49230081485 after canonical/security/Docker smoke. Matrix 31 confirmed, 67 partial, 6 open. No main changes. Next C03/B04/B05 physical material and E01–E07 native integration.

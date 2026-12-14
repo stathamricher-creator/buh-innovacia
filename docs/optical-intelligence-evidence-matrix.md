@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 28 подтверждены; 70 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 31 подтверждены; 67 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | A03 | Подтверждён | hero-compositions.html; 49166151725; три собственных эскиза | Эскизы созданы; A04 проверяет сравнение. |
 | A04 | Подтверждён | 49205259007 success, artifact 16713709533 SHA256 a9586f026a2dfeea027179e34bdb9cbea0c207a5bb7ed94b35cc8928202b64f5 verified; 24 captures of orbit/assembly/studio across both engines, 1440/390 and both themes reviewed; geometry report 24 checks, 0 failures; comparison and SVG complexity documented in composition-decision.md | Chosen direction A05; final physical art and motion reviewed separately. |
 | A05 | Подтверждён | Selected studio-derived anchored instrument after all 24 SVG captures and 24 actual-page static baseline/candidate/instrument captures (49204054258 artifact 16713113385, verified digest); DESIGN.md, instrument-design-contract.md and composition-decision.md freeze palette, grid, scale, radius, density and accent count | Refine execution to surpass 2.0; C05/C07–C10 and A06 remain separate. |
-| A06 | Частично | 49204054258 authenticated compact context, 408 checks, 0 failures; 24 actual-page static viewport captures reviewed; 49226672866 service screenshots show art in WebKit desktop and both mobile engines but empty Chromium desktop stage at capture | Correct/verify actual eager first-view service art, collect both themes and engines with loaded art; final static composition and contrast. |
+| A06 | Подтверждён | Static chosen instrument context 49204054258 artifact 16713113385 verified, 24 actual-page static comparison captures/408 geometry checks; 49229120892 success, authenticated artifact 16724416685, 48 type/static screenshots reviewed, all 40 native service images decoded and visible with no SVG-child mutation. Exact guard/CSS patch integrated after canonical/security/Docker checks | Static mockup and one internal scene accepted; final hero visual superiority, height refinement and motion remain C05/C07–C10. |
 | B01 | Подтверждён | 64ed89da: прочитаны render-optics/prism, installer, pack-prism, assembly, tokens, workflows; pinned blob IDs и цепочка входов | Контроль геометрии/материалов и кэша отдельно B02–B09/J08. |
 | B02 | Частично | native audit 16712192997: 5 curve objects с 64 boundary edges, BVH candidates 60; 1006786e заменяет hero glyph закрытым mesh | Проверить исправление и service curves, разделить intended contacts и defects. |
 | B03 | Подтверждён | 49202063945 success; material archive 16713931240 SHA256 verified; actual Principled IOR 1.49/transmission 1/roughness .032 and Volume Absorption, 1920×1440 Cycles coupons viewed on both physical backgrounds | Apply accepted material to final scenes; HR full 49204814382. |
@@ -54,7 +54,7 @@
 | F04 | Частично | ef569812; ambient surfaces | Визуальная проверка полной страницы. |
 | F05 | Подтверждён | 9cd45cd5 integrates common OI material/typography declarations into styles/tokens.css (blob 89a847e6), both themes, shared rim/edge/contact/light roles; 96-context test + canonical/security pass | Individual surface/fallback and physical material visual acceptance separate F01–F04/F06–F07. |
 | F06 | Частично | 49189556338; edge/backdrop/solid lab | Измерить стоимость на настоящих поверхностях, а не screenshot latency. |
-| F07 | Частично | 284c228c scoped reduced-transparency/forced-colors fallback; initial runtime browser 96/96 | Verify actual fallback modes and canonical integration. |
+| F07 | Подтверждён | 49229120892 artifact 16724416685 verified; 48 fallback contexts inspected; 40 supported cases pass no backdrop filters (Chromium reduced-transparency 8, forced colors 16, economy 16 across engines), WebKit reduced-transparency emulation unavailable in eight contexts, explicitly unsupported. Exact CSS implements solid reading plane, feature-query fallback, forced-colors/filterless, removes legacy filter and large service-card shadow transitions, integrated after canonical checks | Repeat final motion/contrast tests; physical OS transparency on iPhone not claimed. |
 | G01 | Подтверждён | 64ed89da: таблица 11 классов движения по реальному theme.js/tokens и новому storyboard | Проверка новых движений и таймингов отдельно G02–G07. |
 | G02 | Частично | 2.0 selective entrances; новое движение не подключено | Хореография ключевых моментов. |
 | G03 | Частично | theme.js; 2.0 lifecycle сохранён | Проверка отмены новых эффектов в WebKit. |
@@ -63,7 +63,7 @@
 | G06 | Частично | Существующий pause/reduced-motion | Проверить новые сцены и скрытую вкладку. |
 | G07 | Частично | 49195937107 три keyframes | Покадровый браузерный тест всех новых сцен. |
 | H01 | Подтверждён | ef569812; Golos, веса, tracking, leading; 49190286169 192/192 | Ревизия интегрирована; повторить в финальном QA. |
-| H02 | Частично | 284c228c candidate micro-label hierarchy and tabular digits, 96-context candidate | Visual review and integrate corrected identity. |
+| H02 | Подтверждён | 49229120892 artifact 16724416685 SHA verified; 48 actual home/service contexts both engines, themes, 390/1440; heading weight 670, lead ratio >=1.55, heading bounds and CTA geometry, visible type roles and tabular numeric metrics; eight actual financial amount crops reviewed, no horizontal overflow or failures. Shared identity previously integrated 9cd45cd5; exact corrective patch accepted | Repeat at release head after new scene integration; retain existing financial values. |
 | H03 | Частично | 49200895632 context check failed only WebKit 390 DPR3 screenshot 32767px limit; e2c2c394 lossless sliced capture fix, 00f8d09c uses corrected hero | Inspect full-page composition in rerun. |
 | H04 | Частично | Compact service icons now visible and integrated 9cd45cd5; 96/96 verified | Audit all functional icons, not only service family. |
 | H05 | Подтверждён | 49226672866 success; artifact 16723785360 SHA256 91df07353b40cfac258732638876bd0a5acaffd02869c54a7cab0317a1d00838 verified; 96 identity and 24 actual navigation contexts pass, all actual current after click location, single underline, keyboard 2px solid focus; 24 header screenshots visually reviewed; exact tested CSS and six page SRI links integrated in this commit, generated CSS blob 4192b67f386f2aaa0a16483e4cf2047366339ea7 | Final full regression at release head; no brand redesign. |
