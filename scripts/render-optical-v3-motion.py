@@ -18,7 +18,7 @@ assert len(docs)==2
 direct=[o for o in root.children if o not in docs]
 system=[o for o in direct if .20<o.location.z<.40]
 report=[o for o in direct if .70<o.location.z<1.40]
-seal=[o for o in direct if o.location.z>=1.40]
+seal=[o for o in direct if o.location.z>=1.40 or (o.type=="CURVE" and o.name.startswith("OI3 Ivory"))]
 assert len(system)==1 and len(report)>=8 and len(seal)>=3,(len(system),len(report),len(seal))
 def motion(objects,offset,start,end,rotation=0):
     for o in objects:
