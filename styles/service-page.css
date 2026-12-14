@@ -623,3 +623,44 @@
   -webkit-backdrop-filter:none;backdrop-filter:none;
  }
 }
+
+/* Residual paint budget: even zero-radius multi-layer box shadows can force
+   costly WebKit paint. Use the existing borders, highlight pseudo-elements,
+   material faces and simple keylines instead. Preserve focus-visible outlines.
+   This applies uniformly to service pages only, not the home experience. */
+@media screen and (forced-colors:none){
+ .service-page{
+  --depth:none;
+  --rim:0 0 0 1px var(--glass-edge);
+  --glass-shadow:none;
+  --cta-shadow:none;
+  --living-edge:none;
+  --living-contact:none;
+  --living-contact-wide:none;
+  --oi-bevel:none;
+  --oi-contact:none;
+  --oi-stage-contact:none;
+ }
+ .service-page .topbar,
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):not(:focus-visible),
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover,
+ .service-page .service-hero .btn-primary,
+ .service-page .service-hero .btn-secondary,
+ .service-page .object-stage .oi-service-replay,
+ .service-page .service-map .scheme,
+ .service-page .service-neighbors .result-icon,
+ .service-page .service-neighbors .optical-mini,
+ .service-page .topbar .brand .sign,
+ .service-page .service-page-card:hover{
+  box-shadow:none;
+ }
+ .service-page .topbar{
+  outline:1px solid var(--glass-edge);outline-offset:-1px;
+ }
+ .service-page .topbar .brand .sign{
+  outline:1px solid var(--oi-chrome-keyline);outline-offset:-1px;
+ }
+ .service-page :is(.icon-btn,.share-service,.btn-secondary,.copy-btn):hover:not(:focus-visible){
+  outline:1px solid var(--blue);outline-offset:-1px;
+ }
+}
