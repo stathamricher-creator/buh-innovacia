@@ -66,7 +66,7 @@ css=Path('test/optical-v8-motion-controller.css').read_text()
 # After one-shot ends, restore its identical last-frame poster and release moving image.
 css=css.replace(':is([data-motion-state=playing],[data-motion-state=settled])','[data-motion-state=playing]')
 css+='\n.hero-scene .oi-native-hero[hidden]{display:none!important}\n'
-p=Path('styles/main.css');p.write_text(p.read_text().rstrip()+'\n\n'+css+'\n')
+p=Path('styles/main.css');p.write_text((p.read_text().rstrip()+'\n\n'+css).rstrip()+'\n')
 patch('scripts/refresh-assets.mjs',"  'media/oi3-hero-640.webp',","".join("  'media/"+n+"',\n" for n in names)+"  'media/oi3-hero-640.webp',")
 patch('scripts/refresh-assets.mjs','motion384|motion640|motion896','motion384|motion640|motion896|motion1024')
 patch('scripts/refresh-assets.mjs','media\\/oi3-finance-[\\w-]+\\.webp','media\\/oi3-(?:finance|hero-v8)-[\\w-]+\\.webp')

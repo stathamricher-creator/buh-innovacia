@@ -47,10 +47,14 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+          result=0
           for engine in chromium webkit; do
-            ENGINE="$engine" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-canonical-staging.py
-            mv hero-browser-evidence "hero-integration-evidence/$engine"
+            ENGINE="$engine" "$RUNNER_TEMP/qa/bin/python" test/optical-v8-canonical-staging.py || result=1
+            if test -d hero-browser-evidence; then
+              mv hero-browser-evidence "hero-integration-evidence/$engine"
+            fi
           done
+          exit "$result"
       - name: Isolated production-shaped deployment
         run: bash scripts/check-deployment.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
