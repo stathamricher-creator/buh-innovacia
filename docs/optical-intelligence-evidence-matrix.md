@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 31 подтверждены; 67 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 32 подтверждены; 66 частично; 6 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -40,7 +40,7 @@
 | D05 | Частично | 49203976520 revised application with abstract signature and deeper stamp motion, native keyframes viewed | Full motion, material integration and site acceptance. |
 | D06 | Подтверждён | 49202475995 actual 96/96, SHA verified artifact 16713570915; five native glyphs after interactions at 24/32/48, 12 screenshots inspected; integrated 9cd45cd5 via 49203112128 success | H04 separate functional icon audit. |
 | D07 | Частично | 49197783349; 72 контекста responsive picture | Проверить новые движения и мобильные карточки. |
-| D08 | Частично | ef569812; asset manifest, hashes и 12 web assets | Постоянно сохранить источники финальных движений. |
+| D08 | Подтверждён | 49231863346 success, persistent authenticated source vault 9adf4249: 18 original archives, 57,137,136 bytes, native .blend and original PNG/keyframes/metadata, excluded from Pages/Docker. 49232162398 success, artifact 16725756446 SHA256 d925f38246f6dcc943196966e28a36effd1596226dea1df6f4d0513840ecfbc0 verified; all 12 current OI3 web assets reproduced byte-for-byte from exact archive sources with Pillow 11.3.0/libwebp 1.5.0, dimensions, hashes, 10 live service page cache references and allowlist checked; 2 hero stills retained but not active. | Update source vault/asset registry for every later accepted motion; final motion visual and integration gates separate. |
 | E01 | Частично | Gemini V4 audit 1d8aea4b; native documents 49205525528 artifact 16714846279 SHA verified; both backgrounds inspected, q94 50414 bytes | Rebase, keyboard/accessibility, context: pale loose papers on light; check display/readability, integrate approved asset and test. |
 | E02 | Частично | Gemini V4 DOM data proposal; native cashflow 49205525528 artifact 16714113043 SHA verified, both backgrounds inspected, q94 47276 bytes | Fail-closed data, comparable scale, real browser/financial tests; calendar visual must not misrepresent values. |
 | E03 | Частично | Gemini V4 keyboard reveal proposal; native optical ring 49205525528 artifact 16713814134 SHA verified, both backgrounds inspected, q94 20632 bytes | Verify real alpha center over report, one motion owner, AT/touch/strict CSP checks. |
