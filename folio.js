@@ -325,10 +325,16 @@ function startLegacyHero({manual=false}={}) {
  const stage=scene.querySelector('.oi-native-hero'),poster=stage.querySelector('img'),button=scene.querySelector('#replay');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const mode=scene.querySelector('#heroMode');let disposeLegacy=null,modeState='cinema',resizeId=0;
+ let pointerFrame=0,gesture=null,pointerPose=null;
  let visible=false,played=false,active=null,token=0,timer=0,failed=false,ready=false,legacy=false;
  const reduced=()=>reduce.matches||document.documentElement.classList.contains('economy')||navigator.connection?.saveData===true;
  const allowed=()=>!legacy&&ready&&visible&&!document.hidden&&!reduced();
  function modeLabel(){if(!mode)return;mode.hidden=reduced()||!ready;mode.setAttribute('aria-pressed',String(modeState==='interactive'));mode.textContent=modeState==='interactive'?'К 3D-сцене':'Управлять документами';scene.dataset.heroMode=modeState;}
+ function resetPose(){
+  cancelAnimationFrame(pointerFrame);pointerFrame=0;pointerPose=null;gesture=null;
+  for(const name of ['--oi-tilt-x','--oi-tilt-y','--oi-shift-x','--oi-shift-y'])stage.style.removeProperty(name);
+  delete stage.dataset.responding;
+ }
  function stop(){
   if(legacy)return;
   ++token;clearTimeout(timer);
@@ -363,7 +369,7 @@ function startLegacyHero({manual=false}={}) {
  function nativeButton(){if(active){stop();return}if(!allowed())return;stop();played=false;failed=false;play()}
  function enterInteractive(manual=true){
   if(legacy||reduced())return false;
-  stop();
+  stop();resetPose();
   try{disposeLegacy=startLegacyHero({manual})}catch{disposeLegacy=null}
   if(!disposeLegacy){modeLabel();return false}
   legacy=true;modeState='interactive';stage.hidden=true;stage.dataset.motionState='legacy';modeLabel();return true;
@@ -376,7 +382,7 @@ function startLegacyHero({manual=false}={}) {
  function sync(){
   if(legacy&&reduced()){enterCinema(false);return}
   modeLabel();if(legacy)return;
-  if(!allowed()){if(active)stop();else button.hidden=reduced();return}
+  if(!allowed()){resetPose();if(active)stop();else button.hidden=reduced();return}
   if(!played)play();
  }
  button.onclick=nativeButton;
@@ -387,6 +393,41 @@ function startLegacyHero({manual=false}={}) {
    if(active.width!==tier){stop();played=false;sync()}
   }
  })}
+ function steer(e){
+  if(!allowed()||e.target.closest('button'))return;
+  const r=scene.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const clamp=(n)=>Math.max(-1,Math.min(1,n));
+  pointerPose=[clamp((e.clientX-r.left-r.width/2)/(r.width/2)),clamp((e.clientY-r.top-r.height/2)/(r.height/2))];
+  if(pointerFrame)return;
+  pointerFrame=requestAnimationFrame(()=>{
+   pointerFrame=0;if(!pointerPose||!allowed())return;
+   const [x,y]=pointerPose;
+   stage.dataset.responding='true';
+   stage.style.setProperty('--oi-tilt-x',(-y*5).toFixed(2)+'deg');
+   stage.style.setProperty('--oi-tilt-y',(x*7).toFixed(2)+'deg');
+   stage.style.setProperty('--oi-shift-x',(x*9).toFixed(2)+'px');
+   stage.style.setProperty('--oi-shift-y',(y*7).toFixed(2)+'px');
+  });
+ }
+ scene.addEventListener('pointerdown',e=>{
+  if(!allowed()||!e.isPrimary||e.target.closest('button'))return;
+  if(e.pointerType==='touch')gesture={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
+  else steer(e);
+ },{passive:true});
+ scene.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'){steer(e);return}
+  if(!gesture||gesture.id!==e.pointerId)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.horizontal){
+   if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){resetPose();return}
+   if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
+   gesture.horizontal=true;
+   try{scene.setPointerCapture(e.pointerId)}catch{}
+  }
+  steer(e);
+ },{passive:true});
+ for(const type of ['pointerleave','pointerup','pointercancel','lostpointercapture'])scene.addEventListener(type,resetPose,{passive:true});
  const release=async()=>{try{await poster.decode()}catch{return}requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;sync()}))};
  if(document.readyState==='complete')release();else window.addEventListener('load',release,{once:true});
  poster.addEventListener('load',sync);
@@ -395,6 +436,6 @@ function startLegacyHero({manual=false}={}) {
  navigator.connection?.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  window.addEventListener('resize',sizeChanged,{passive:true});window.addEventListener('orientationchange',sizeChanged,{passive:true});
- window.addEventListener('pagehide',()=>{cancelAnimationFrame(resizeId);stop()});window.addEventListener('pageshow',sync);
+ window.addEventListener('pagehide',()=>{cancelAnimationFrame(resizeId);resetPose();stop()});window.addEventListener('pageshow',sync);
  stop();modeLabel();
 })();

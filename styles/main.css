@@ -2424,3 +2424,32 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
  .home-page .hero-scene .oi-hero-mode,.home-page .hero-scene .oi-hero-mode-hint{display:none!important}
 }
+
+/* 3.1: responsive cinematic depth; one transform update per input frame.
+   The original native pixels are preserved and the page retains vertical scrolling. */
+.home-page .hero-scene[data-hero-mode=cinema]{touch-action:pan-y}
+.home-page .hero-scene[data-hero-mode=cinema] .oi-native-hero{
+ --oi-tilt-x:0deg;--oi-tilt-y:0deg;--oi-shift-x:0px;--oi-shift-y:0px;
+}
+.home-page .hero-scene[data-hero-mode=cinema] .oi-hero-art{
+ transform:perspective(1000px) translate3d(var(--oi-shift-x),calc(-5% + var(--oi-shift-y)),0)
+ rotateX(var(--oi-tilt-x)) rotateY(var(--oi-tilt-y));
+ transition:transform 360ms cubic-bezier(.16,1,.3,1)
+}
+.home-page .hero-scene[data-hero-mode=cinema] .oi-aperture-ring{
+ transform:translate3d(calc(var(--oi-shift-x) * -.5),calc(var(--oi-shift-y) * -.5),0);
+ transition:transform 360ms cubic-bezier(.16,1,.3,1)
+}
+.home-page .hero-scene .oi-native-hero[data-responding] :is(.oi-hero-art,.oi-aperture-ring){
+ transition-duration:90ms
+}
+@media(max-width:480px){
+ .home-page .hero-scene[data-hero-mode=cinema] .oi-hero-art{
+  transform:perspective(1000px) translate3d(var(--oi-shift-x),calc(-2% + var(--oi-shift-y)),0)
+  rotateX(var(--oi-tilt-x)) rotateY(var(--oi-tilt-y))
+ }
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .home-page .hero-scene[data-hero-mode=cinema] :is(.oi-hero-art,.oi-aperture-ring){transition:none!important}
+ .home-page .hero-scene[data-hero-mode=cinema] .oi-aperture-ring{transform:none}
+}

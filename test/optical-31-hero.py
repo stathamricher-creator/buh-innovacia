@@ -25,6 +25,23 @@ try:
       if motion=='reduce':assert not mode.is_visible() and canvas.count()==0 and stage.is_visible()
       else:
        mode.wait_for(state='visible');p.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.motionState==='settled'",timeout=15000)
+       # Native cinematic scene must respond before entering the independent Canvas mode.
+       b0=scene.bounding_box();assert b0
+       before_native=out/(key+'-cinema-before.png');after_native=out/(key+'-cinema-after.png')
+       stage.screenshot(path=str(before_native))
+       if w<500:
+        # WebKit has no Playwright touch-drag API; exercise the PointerEvent path explicitly.
+        # This is not a physical iPhone test.
+        scene.dispatch_event('pointerdown',{'pointerType':'touch','pointerId':7,'isPrimary':True,'clientX':b0['x']+b0['width']*.45,'clientY':b0['y']+b0['height']*.4})
+        scene.dispatch_event('pointermove',{'pointerType':'touch','pointerId':7,'isPrimary':True,'clientX':b0['x']+b0['width']*.83,'clientY':b0['y']+b0['height']*.4})
+       else:p.mouse.move(b0['x']+b0['width']*.83,b0['y']+b0['height']*.4)
+       p.wait_for_function("()=>document.querySelector('.oi-native-hero').dataset.responding==='true'")
+       p.wait_for_timeout(160)
+       stage.screenshot(path=str(after_native))
+       with Image.open(before_native) as x,Image.open(after_native) as y:native_delta=sum(ImageStat.Stat(ImageChops.difference(x.convert('RGB'),y.convert('RGB'))).mean)/3
+       assert native_delta>.04,native_delta
+       scene.dispatch_event('pointercancel',{'pointerId':7,'pointerType':'touch'})
+       p.wait_for_function("()=>!document.querySelector('.oi-native-hero').dataset.responding")
        mode.click();assert mode.get_attribute('aria-pressed')=='true' and canvas.count()==1 and stage.is_hidden()
        assert p.locator('.oi-hero-moving').count()==0
        before=out/(key+'-before.png');after=out/(key+'-after.png')
@@ -38,7 +55,7 @@ try:
        p.emulate_media(reduced_motion='reduce')
        p.wait_for_function("()=>!document.querySelector('canvas.folio')");assert stage.is_visible() and not mode.is_visible()
       assert p.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1') and not errors,errors
-      rows.append({'key':key,'pixel_delta':delta if motion!='reduce' else None})
+      rows.append({'key':key,'pixel_delta':delta if motion!='reduce' else None,'cinematic_pixel_delta':native_delta if motion!='reduce' else None})
      except Exception as e:fails.append({'key':key,'error':str(e),'repr':repr(e)})
      finally:c.close()
   b.close()
