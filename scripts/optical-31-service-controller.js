@@ -10,12 +10,15 @@
  const still=()=>reduce.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
  const allowed=()=>ready&&visible&&!document.hidden&&!still();
  function label(state){
-  wrap.dataset.cinemaState=state;
-  replay.hidden=still()||!ready;
+  if(wrap.dataset.cinemaState!==state)wrap.dataset.cinemaState=state;
+  const hide=still()||!ready;
+  if(replay.hidden!==hide)replay.hidden=hide;
   const running=state==='loading'||state==='playing';
-  replay.setAttribute('aria-label',running?'Остановить сцену':'Воспроизвести сцену');
-  replay.querySelector('span').textContent=running?'Остановить':'Повторить сцену';
-  replay.classList.toggle('is-playing',running);
+  const accessible=running?'Остановить сцену':'Воспроизвести сцену';
+  const caption=running?'Остановить':'Повторить сцену',span=replay.querySelector('span');
+  if(replay.getAttribute('aria-label')!==accessible)replay.setAttribute('aria-label',accessible);
+  if(span.textContent!==caption)span.textContent=caption;
+  if(replay.classList.contains('is-playing')!==running)replay.classList.toggle('is-playing',running);
  }
  function release(settle=false,state='poster'){
   ++token;clearTimeout(timer);
@@ -84,7 +87,7 @@
  }
  function sync(){
   if(!allowed()){if(active||settled||still())release();return}
-  replay.hidden=false;
+  if(replay.hidden)replay.hidden=false;
   if(!attempted)play();
  }
  replay.addEventListener('click',()=>{if(active)release();else if(allowed())play()});

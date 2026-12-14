@@ -483,6 +483,7 @@
    anchor semantics; explicit focus/fragment targets render immediately. */
 @media screen {
  @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 100px){
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-measure]{contain:layout style paint}
   .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{
    content-visibility:auto;
    contain-intrinsic-block-size:auto var(--oi-intrinsic-block);

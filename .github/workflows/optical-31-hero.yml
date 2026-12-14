@@ -2,7 +2,7 @@ name: Optical 3.1 build and interactive hero validation
 on:
   push:
     branches: [design/optical-3-1]
-    paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','.github/workflows/optical-31-hero.yml']
+    paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
 concurrency:
@@ -68,7 +68,11 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
       - env:
           ENGINE: ${{ matrix.engine }}
         run: |
@@ -96,7 +100,11 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
       - env:
           ENGINE: ${{ matrix.engine }}
         run: |
@@ -132,17 +140,22 @@ jobs:
           ref: efda95725162461bb067b8c1c62b9e8f57c0fd59
           path: reference-v3
           persist-credentials: false
-      - run: |
+      - id: browser_setup
+        run: |
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
       - name: Actual service playback and cleanup
         env:
           ENGINE: ${{ matrix.engine }}
           TARGET: ${{ matrix.target }}
         run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py'
       - name: Unchanged paired theme latency gate
-        if: always()
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         env:
           ENGINE: ${{ matrix.engine }}
           TARGET: ${{ matrix.target }}
@@ -211,7 +224,11 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
       - env:
           TARGET: ${{ matrix.target }}
           PREVIOUS: ${{ github.workspace }}/reference-before
@@ -223,3 +240,34 @@ jobs:
           path: optical31-visual/
           retention-days: 7
           if-no-files-found: warn
+  theme-profile:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [acc,hr,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          for attempt in 1 2 3; do
+            if "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit; then break; fi
+            test "$attempt" -lt 3 || exit 1
+            sleep $((attempt*5))
+          done
+      - env:
+          TARGET: ${{ matrix.target }}
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-theme-profile.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical31-theme-profile-${{ matrix.target }}
+          path: optical31-theme-profile/
+          if-no-files-found: warn
+          retention-days: 7

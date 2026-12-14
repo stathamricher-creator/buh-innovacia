@@ -34,7 +34,7 @@ servers=[];urls={}
 for name,folder in [('v2',os.environ['BASELINE2']),('v3',os.environ['BASELINE3']),('candidate',str(Path.cwd()))]:
  s=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=folder));threading.Thread(target=s.serve_forever,daemon=True).start();servers.append(s);urls[name]=f'http://127.0.0.1:{s.server_port}'
 rows=[];fails=[];violations=[]
-probe="""()=>{window.__themeMeasurement=null;const root=document.documentElement;const before=root.dataset.theme;document.addEventListener('click',function measure(e){if(!e.target.closest('#theme'))return;document.removeEventListener('click',measure,true);const start=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__themeMeasurement={ms:performance.now()-start,before,atPaint:root.dataset.theme}}))},true)}"""
+probe="""()=>{window.__themeMeasurement=null;const root=document.documentElement;const before=root.dataset.theme;document.addEventListener('click',function measure(e){if(!e.target.closest('#theme'))return;document.removeEventListener('click',measure,true);const start=performance.now();requestAnimationFrame(()=>{const first=performance.now()-start;const firstTheme=root.dataset.theme;requestAnimationFrame(()=>{window.__themeMeasurement={ms:performance.now()-start,first,firstTheme,before,atPaint:root.dataset.theme}})})},true)}"""
 try:
  with sync_playwright() as pw:
   b=getattr(pw,engine).launch()
@@ -61,6 +61,7 @@ try:
        p.wait_for_function('()=>document.documentElement.dataset.theme!==window.__themeMeasurement.before',timeout=15000)
        result=p.evaluate('()=>({...window.__themeMeasurement,final:document.documentElement.dataset.theme})')
        assert result['before']==theme and result['final']!=theme,result
+       if version=='candidate':assert result['atPaint']==result['final'],result
        assert not errors,errors
        rows.append({'key':key,'width':w,'theme':theme,'repeat':repeat,'version':version,**result})
        if version=='candidate' and repeat==2:
@@ -70,8 +71,8 @@ try:
         sections=p.locator('.service-page-main>:is(.service-map,.service-page-section),.service-page>.footer')
         if p.evaluate("()=>CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')"):
          assert sections.count()>0
-         measured=sections.evaluate_all("""els=>els.map(e=>({id:e.id,top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height,primed:e.hasAttribute('data-oi-deferred')}))""")
-         assert all(x['primed'] for x in measured),measured
+         measured=sections.evaluate_all("""els=>els.map(e=>({id:e.id,top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height,primed:e.hasAttribute('data-oi-deferred'),checked:e.dataset.oiLayoutChecked}))""")
+         assert all(x['checked'] in ('native','deferred') and x['primed']==(x['checked']=='deferred') for x in measured) and any(x['primed'] for x in measured),measured
          # Compare real geometry after letting each section render.
          for i,x in enumerate(measured):
           sec=sections.nth(i);sec.scroll_into_view_if_needed()

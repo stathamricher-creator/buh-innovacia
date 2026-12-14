@@ -67,19 +67,26 @@
     let scheduled=0,printing=false;
     const unprime=()=>{
       cancelAnimationFrame(scheduled);scheduled=0;
-      for(const section of sections){section.removeAttribute('data-oi-deferred');section.style.removeProperty('--oi-intrinsic-block')}
+      for(const section of sections){section.removeAttribute('data-oi-deferred');section.removeAttribute('data-oi-measure');section.removeAttribute('data-oi-layout-checked');section.style.removeProperty('--oi-intrinsic-block')}
     };
     const prime=()=>{
       scheduled=0;if(printing||document.hidden)return;
-      // Read all geometry before writing; include exact responsive padding and borders.
-      const sizes=sections.map(section=>{
+      // Compare real contained geometry before culling.
+      const original=sections.map(section=>section.getBoundingClientRect().height);
+      for(const section of sections)section.setAttribute('data-oi-measure','');
+      const contained=sections.map(section=>{
         const c=getComputedStyle(section),r=section.getBoundingClientRect();
         const nonContent=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((sum,key)=>sum+(parseFloat(c[key])||0),0);
-        return Math.max(1,r.height-nonContent);
+        return {height:r.height,content:Math.max(1,r.height-nonContent)};
       });
       sections.forEach((section,i)=>{
-        if(sizes[i]<=1)return;
-        section.style.setProperty('--oi-intrinsic-block',sizes[i].toFixed(2)+'px');
+        section.removeAttribute('data-oi-measure');
+        // HR desktop steps exhibited a 36px late geometry delta. Preserve native layout there.
+        const mismatch=section.id==='service-steps'&&document.body.dataset.profile==='hr'&&innerWidth>900;
+        const safe=!mismatch&&Math.abs(original[i]-contained[i].height)<=2&&contained[i].content>1;
+        section.dataset.oiLayoutChecked=safe?'deferred':'native';
+        if(!safe)return;
+        section.style.setProperty('--oi-intrinsic-block',contained[i].content.toFixed(2)+'px');
         section.setAttribute('data-oi-deferred','');
       });
     };
