@@ -28,6 +28,7 @@ try:
       page.goto(base+'/index.html#example',wait_until='load');page.evaluate('()=>document.fonts.ready')
       lens=page.locator('#analysisLens');summary=lens.locator('summary');layer=lens.locator('.oi-analysis-layer');im=layer.locator('img')
       assert lens.count()==1 and not lens.evaluate('e=>e.open') and not layer.is_visible()
+      assert summary.locator('svg').count()==1 and summary.evaluate("e=>getComputedStyle(e,'::after').display==='none'")
       facts=page.locator('#report .papers b, #report .summary-print .balance b').all_text_contents()
       assert len(facts)==6
       summary.scroll_into_view_if_needed();box=summary.bounding_box();assert box['height']>=44
@@ -35,6 +36,7 @@ try:
       if w<500:summary.tap()
       else:summary.focus();summary.press('Enter')
       assert lens.evaluate('e=>e.open') and layer.is_visible()
+      assert summary.evaluate("e=>getComputedStyle(e,'::after').display==='none'")
       assert 'два источника' in layer.inner_text() and layer.locator('h4').is_visible()
       im.scroll_into_view_if_needed();page.wait_for_function('e=>e.complete&&e.naturalWidth===480',arg=im.element_handle(),timeout=10000)
       detail=im.evaluate("""async e=>{await e.decode();let b=e.getBoundingClientRect();return {w:b.width,h:b.height,left:b.left,right:b.right,source:e.currentSrc,alt:e.alt,center:document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.className}}""")

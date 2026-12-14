@@ -50,6 +50,8 @@ p=Path('styles/main.css');s=p.read_text();s+='''
  min-height:48px;padding:12px 14px;cursor:pointer;list-style:none;color:#edf5ff;font-weight:600
 }
 .home-page .report .oi-analysis-lens summary::-webkit-details-marker{display:none}
+.home-page .report .oi-analysis-lens summary::after{content:none;display:none}
+.home-page .report .oi-analysis-lens summary svg{flex:none}
 .home-page .report .oi-analysis-lens summary:focus-visible{outline:3px solid #baff52;outline-offset:-4px}
 .home-page .report .oi-analysis-lens[open] summary svg{rotate:45deg}
 .home-page .report .oi-analysis-layer{

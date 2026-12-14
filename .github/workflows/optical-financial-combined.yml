@@ -1,0 +1,73 @@
+name: Optical combined financial lens and route
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-financial-combined.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0 Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Reproduce native asset and validate canonical candidate
+        run: |
+          set -euo pipefail
+          mkdir -p financial-combined/{lens,route,smoke-lens,smoke-route}
+          "$RUNNER_TEMP/qa/bin/python" scripts/optical-lens-candidate.py
+          "$RUNNER_TEMP/qa/bin/python" scripts/optical-route-five-candidate.py
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          OUT=financial-combined/native-lineage.json "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          git add -N media/oi3-finance-lens.webp media/oi3-finance-route.webp
+          git diff --check
+          git diff --binary > financial-combined/candidate.patch
+          git rev-parse HEAD > financial-combined/base.txt
+      - name: Short route and lens diagnostic gates
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+        run: |
+          set -euo pipefail
+          OUT=financial-combined/smoke-route ROUTE_SMOKE=1 "$RUNNER_TEMP/qa/bin/python" test/optical-route-five-candidate.py
+          OUT=financial-combined/smoke-lens LENS_SMOKE=1 "$RUNNER_TEMP/qa/bin/python" test/optical-lens-candidate.py
+      - name: Complete route and lens matrix
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SITE_ROOT: .
+        run: |
+          set -uo pipefail
+          route=0; lens=0
+          OUT=financial-combined/route "$RUNNER_TEMP/qa/bin/python" test/optical-route-five-candidate.py || route=$?
+          OUT=financial-combined/lens "$RUNNER_TEMP/qa/bin/python" test/optical-lens-candidate.py || lens=$?
+          test "$route" -eq 0 && test "$lens" -eq 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-financial-combined-${{ matrix.engine }}
+          path: financial-combined/
+          if-no-files-found: warn
+          retention-days: 7

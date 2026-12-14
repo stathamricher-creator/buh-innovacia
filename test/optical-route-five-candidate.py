@@ -18,7 +18,7 @@ try:
    for theme in ('light','dark'):
     for motion,js in (('reduce',True),('no-preference',True),('reduce',False)):
      key=f'{engine}-{w}-{theme}-{motion}-js{js}'
-     if smoke and (w,theme,motion,js) not in ((320,'light','reduce',True),(1440,'dark','reduce',True)):continue
+     if smoke and (w,theme,motion,js) not in ((320,'light','reduce',True),(390,'light','reduce',True),(1440,'dark','reduce',True)):continue
      ctx=browser.new_context(viewport={'width':w,'height':h},color_scheme=theme,reduced_motion=motion,java_script_enabled=js,is_mobile=w<500,has_touch=w<500)
      ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
      page=ctx.new_page();page.bring_to_front();errors=[];notes=[]
@@ -55,8 +55,12 @@ try:
        records.append({'stage':k,'target':target.bounding_box(),'control':box,'current':a.get_attribute('aria-current')})
       assert not errors,errors
       if js and motion=='reduce' and w in (390,1440):
-       route.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
-       if js:page.wait_for_function("()=>document.querySelector('.oi-route-nav [aria-current=step]')?.hash==='#route-request'",timeout=5000)
+       phase='capture first anchor'
+       first=nav.locator('a[href="#route-request"]')
+       if w<500:first.tap()
+       else:first.focus();first.press('Enter')
+       page.wait_for_function("()=>location.hash==='#route-request'&&document.querySelector('.oi-route-nav [aria-current=step]')?.hash==='#route-request'",timeout=5000)
+       page.wait_for_function("e=>{let b=e.getBoundingClientRect();return b.top>=0&&b.top<innerHeight*.5}",arg=stages.first.element_handle(),timeout=5000)
        page.screenshot(path=str(out/f'{key}.png'))
        assert all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in errors),errors
        notes.extend(errors);errors.clear()
@@ -68,4 +72,4 @@ try:
   browser.close()
 finally:server.shutdown();server.server_close()
 (out/'report.json').write_text(json.dumps({'engine':engine,'results':rows,'failures':fails,'limits':['browser touch emulation only','native still; final full scene audit separate']},ensure_ascii=False,indent=2))
-assert len(rows)==(2 if smoke else 18) and not fails,fails
+assert len(rows)==(3 if smoke else 18) and not fails,fails
