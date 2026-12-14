@@ -93,7 +93,8 @@ jobs:
       - env:
           ENGINE: ${{ matrix.engine }}
           TARGET: ${{ matrix.target }}
-        run: "$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py
+        run: |
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-services.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
