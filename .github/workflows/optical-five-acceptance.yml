@@ -1,0 +1,110 @@
+name: Optical five-point acceptance batch
+on:
+  push:
+    branches: [design/optical-intelligence]
+    paths: ['.github/workflows/optical-five-acceptance.yml','test/optical-five-acceptance.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          path: baseline-2
+          persist-credentials: false
+      - name: Verify published input and install browsers
+        run: |
+          test "$(git -C baseline-2 rev-parse HEAD)" = db3ac17f91a7028d2d6d2e296a993584bd930f0a
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Capture actual production baseline and three distinct moving frames
+        run: |
+          MODE=baseline SITE_ROOT=baseline-2 OUT=baseline-review "$RUNNER_TEMP/qa/bin/python" test/optical-five-acceptance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-exact-baseline-a01
+          path: baseline-review/
+          if-no-files-found: error
+          retention-days: 7
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Fix native image ownership and solid optical fallback
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('theme.js');s=p.read_text()
+          old="container.querySelector('.service-icon,.service-object,.prop.folder')"
+          new="container.querySelector('svg.service-icon,svg.service-object,svg.prop.folder')"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
+          # The native picture is never an SVG atlas target. Keep first-view
+          # eager load and reserve its dimensions, with no second animation owner.
+          p=Path('styles/main.css');s=p.read_text()
+          old='.home-page .chapter-cover .service-icon,.home-page .stories .case-art {transition:filter var(--motion-state) ease}'
+          assert s.count(old)==1
+          s=s.replace(old,'.home-page .chapter-cover .service-icon,.home-page .stories .case-art {transition:transform var(--motion-state) ease}')
+          s=s.replace(' .service-page-card {transition:transform .32s var(--ease),box-shadow .32s var(--ease)}',' .service-page-card {transition:transform .32s var(--ease)}')
+          s+='''
+          /* Solid optical reading planes: only for requested/system fallback.
+             Preserve native art and stable rim; do not animate filter or large shadows. */
+          @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+            :is(.topbar,.home-page .topbar),.menu-pop,dialog.modal{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+          }
+          @media screen and (prefers-reduced-transparency:reduce){
+            :is(.topbar,.home-page .topbar),.menu-pop,dialog.modal,.home-page .formats-spread .format-specific,.home-page .demo .report,.service-page .object-stage,.service-page .service-map .scheme{background:var(--sheet);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+            .home-page .delivery-stage{background:var(--sheet);color:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+            .home-page .delivery-stage p{color:var(--ink)}
+          }
+          .economy :is(.topbar,.menu-pop,dialog.modal,.formats-spread .format-specific,.demo .report,.object-stage,.service-map .scheme,.delivery-stage){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+          @media (forced-colors:active){
+            :is(.topbar,.menu-pop,dialog.modal,.formats-spread .format-specific,.demo .report,.object-stage,.service-map .scheme,.delivery-stage){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+          }
+          '''
+          p.write_text(s)
+          PY
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check
+          mkdir -p candidate-review
+          git diff --binary > candidate-review/candidate.patch
+          git diff --stat > candidate-review/diff-stat.txt
+      - name: Install browser environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps chromium webkit
+      - name: Verify typography, decoded service artwork and optical modes
+        run: |
+          MODE=candidate SITE_ROOT=. OUT=candidate-review "$RUNNER_TEMP/qa/bin/python" test/optical-five-acceptance.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical-type-static-fallback-candidate
+          path: candidate-review/
+          if-no-files-found: error
+          retention-days: 7
