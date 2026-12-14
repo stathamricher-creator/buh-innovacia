@@ -2228,3 +2228,18 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 @media (forced-colors:active){
   :is(.topbar,.menu-pop,dialog.modal,.formats-spread .format-specific,.demo .report,.object-stage,.service-map .scheme,.delivery-stage){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* OI functional line family: keep the separate solid 36-unit service glyphs. */
+@media screen{
+ :is(.icon-btn,.share-service,.work-guide-link,.header-contact,.btn,.contact-channel,.modal-channel,.footer-max,.related-overview) svg:not(.oi-micro),.chapter-arrow,.result-arrow{
+  stroke-linecap:round;stroke-linejoin:round;
+ }
+ .home-page .clarity-options button{min-height:44px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root:not(.economy) .home-page .clarity-options button:active:not(:disabled){scale:.985;transition:scale var(--living-press) var(--motion-ease)}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ .home-page .clarity-options button:active{scale:none!important}
+}
+.economy .home-page .clarity-options button:active{scale:none!important}

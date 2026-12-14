@@ -4,7 +4,7 @@
 
 Подтверждён — проверяемый результат конкретного пункта существует, не означает приёмку всего этапа. Частично — работа или эксперимент имеется, но остаётся критерий. Открыт — подтверждения достаточной реализации нет. Никаких процентов по числу строк без учёта сложности. Рендер в процессе не считается завершённым. Финальный head требует повторных регрессионных проверок.
 
-На текущем срезе: 40 подтверждены; 60 частично; 4 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
+На текущем срезе: 44 подтверждены; 56 частично; 4 открыты; всего 104. Консервативная сверка по плану, журналу и фактическим CI, а не новая проверка каждого артефакта.
 
 | ID | Статус | Доказательство / ограничение | Следующий критерий |
 |---|---|---|---|
@@ -50,8 +50,8 @@
 | E07 | Частично | Gemini V4 syntax and CSS/JS SHA verified, lifecycle registry; no actual browser tests | Integrate reviewed candidate, verify actual states, quick switching, keyboard/touch/visibility and no runtime security errors. |
 | F01 | Частично | ef569812; command glass и 72-case lab | Все контрольные состояния и hit areas. |
 | F02 | Частично | ef569812; display glass | Визуальная приёмка финальных сцен. |
-| F03 | Частично | ef569812; document glass | Контраст реальных отчётов на худшем фоне. |
-| F04 | Частично | ef569812; ambient surfaces | Визуальная проверка полной страницы. |
+| F03 | Подтверждён | 49236973336 exact candidate on both engines, 8 actual home contexts × before/after report, 176 measured text/background contrasts all on opaque non-gradient reading planes, minimum 5.915:1; native report captures reviewed in both themes. Exact candidate patch integrated after canonical/security/Docker checks. | Repeat contrast after future financial scene integration; not general accessibility certification. |
+| F04 | Подтверждён | 49236973336: 8 actual ambient-panel contexts, no backdrop filter or animation, no role/tabindex, material rim/shadow present, real child CTA hit test passes; full-page and focused ambient screenshots reviewed in both themes/engines. Exact patch integrated. | Repeat full page inspection after new scenes. |
 | F05 | Подтверждён | 9cd45cd5 integrates common OI material/typography declarations into styles/tokens.css (blob 89a847e6), both themes, shared rim/edge/contact/light roles; 96-context test + canonical/security pass | Individual surface/fallback and physical material visual acceptance separate F01–F04/F06–F07. |
 | F06 | Частично | 49189556338; edge/backdrop/solid lab | Измерить стоимость на настоящих поверхностях, а не screenshot latency. |
 | F07 | Подтверждён | 49229120892 artifact 16724416685 verified; 48 fallback contexts inspected; 40 supported cases pass no backdrop filters (Chromium reduced-transparency 8, forced colors 16, economy 16 across engines), WebKit reduced-transparency emulation unavailable in eight contexts, explicitly unsupported. Exact CSS implements solid reading plane, feature-query fallback, forced-colors/filterless, removes legacy filter and large service-card shadow transitions, integrated after canonical checks | Repeat final motion/contrast tests; physical OS transparency on iPhone not claimed. |
@@ -64,8 +64,8 @@
 | G07 | Частично | 49195937107 три keyframes | Покадровый браузерный тест всех новых сцен. |
 | H01 | Подтверждён | ef569812; Golos, веса, tracking, leading; 49190286169 192/192 | Ревизия интегрирована; повторить в финальном QA. |
 | H02 | Подтверждён | 49229120892 artifact 16724416685 SHA verified; 48 actual home/service contexts both engines, themes, 390/1440; heading weight 670, lead ratio >=1.55, heading bounds and CTA geometry, visible type roles and tabular numeric metrics; eight actual financial amount crops reviewed, no horizontal overflow or failures. Shared identity previously integrated 9cd45cd5; exact corrective patch accepted | Repeat at release head after new scene integration; retain existing financial values. |
-| H03 | Частично | 49200895632 context check failed only WebKit 390 DPR3 screenshot 32767px limit; e2c2c394 lossless sliced capture fix, 00f8d09c uses corrected hero | Inspect full-page composition in rerun. |
-| H04 | Частично | Compact service icons now visible and integrated 9cd45cd5; 96/96 verified | Audit all functional icons, not only service family. |
+| H03 | Подтверждён | 49236973336 plus 49238413721 legal recovery: 64 actual page contexts across 8 public pages, two viewport classes/themes/engines; 80 full-page slices and 40 decoded native service display captures reviewed, no horizontal overflow in valid contexts. Legal keyboard return verified in 16 recovery contexts. Exact patch integrated; existing hero retained. | Composition of current page family accepted; final new hero superiority and motion still separate C05/C07–C10/K04. |
+| H04 | Подтверждён | 49236973336 both engines: 720 visible functional icon observations, labelled controls, decorative SVG aria-hidden, square 24/28 viewBoxes and separate 36-unit solid service glyphs, actual size >=15px; theme, menu and modal interactions inspected. Canonical patch adds round line caps/joins and aria-hidden/focusable false for three controls; previous D06 24/32/48 glyph tests retained. | Re-audit new icons and all final states; mobile command actuation F01 separate. |
 | H05 | Подтверждён | 49226672866 success; artifact 16723785360 SHA256 91df07353b40cfac258732638876bd0a5acaffd02869c54a7cab0317a1d00838 verified; 96 identity and 24 actual navigation contexts pass, all actual current after click location, single underline, keyboard 2px solid focus; 24 header screenshots visually reviewed; exact tested CSS and six page SRI links integrated in this commit, generated CSS blob 4192b67f386f2aaa0a16483e4cf2047366339ea7 | Final full regression at release head; no brand redesign. |
 | I01 | Частично | 49190286169; 49197783349 | Полный диапазон размеров и landscape. |
 | I02 | Частично | 49199978923 mobile pilot запущен | Новый hero и 3D crop, CTA и poster. |
