@@ -20,12 +20,24 @@ def setup(browser,w,h,theme,engine,**opts):
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
  return ctx,page,errors
+capture_errors=[]
+def capture(page,target,path,errors,engine):
+ # Keep runtime errors strict; record WebKit screenshot-tool stylesheet
+ # diagnostics separately, only when they first appear during capture.
+ assert not errors,errors
+ target.screenshot(path=str(path))
+ page.wait_for_timeout(80)
+ observed=errors[:]
+ if observed:
+  assert engine=='webkit' and all("Refused to apply a stylesheet because its hash, its nonce" in x for x in observed),observed
+  capture_errors.append({'path':str(path.name),'messages':observed})
+  errors.clear()
 def openpage(page,file):
  page.goto(base+'/'+file,wait_until='load');page.evaluate('()=>document.fonts.ready')
 def measure(page):
  return page.evaluate("""()=>{const r=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,text:e.textContent.trim().slice(0,100),weight:s.fontWeight,size:parseFloat(s.fontSize),leading:parseFloat(s.lineHeight),tracking:s.letterSpacing,numeric:s.fontVariantNumeric,overflow:e.scrollWidth-e.clientWidth}};
  const vis=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>2&&e.getBoundingClientRect().height>2;
- return {theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth,heading:r(document.querySelector('h1')),nav:r(document.querySelector('.topbar')),lead:[...document.querySelectorAll('.hero .lead,.service-hero .lead')].filter(vis).map(r),actions:[...document.querySelectorAll('.hero .actions a,.hero .actions button,.service-hero .actions a,.service-hero .actions button')].filter(vis).map(r),h2:[...document.querySelectorAll('main h2')].filter(vis).map(r),h3:[...document.querySelectorAll('main h3')].filter(vis).map(r),labels:[...document.querySelectorAll('.eyebrow')].filter(vis).map(r),numbers:[...document.querySelectorAll('.clarity-balances dd,.clarity-totals strong,.contact-phone strong,.service-contact strong')].filter(vis).map(r)}}""")
+ return {theme:document.documentElement.dataset.theme,overflow:document.documentElement.scrollWidth-innerWidth,heading:r(document.querySelector('h1')),nav:r(document.querySelector('.topbar')),lead:[...document.querySelectorAll('.hero .lead,.service-hero .lead')].filter(vis).map(r),actions:[...document.querySelectorAll('.hero .actions a,.hero .actions button,.service-hero .actions a,.service-hero .actions button')].filter(vis).map(r),h2:[...document.querySelectorAll('main h2')].filter(vis).map(r),h3:[...document.querySelectorAll('main h3')].filter(vis).map(r),labels:[...document.querySelectorAll('.eyebrow,.service-breadcrumbs [aria-current=page]')].filter(vis).map(r),numbers:[...document.querySelectorAll('.clarity-balances dd,.clarity-totals strong,.contact-phone strong,.service-contact strong')].filter(vis).map(r)}}""")
 def decoded(page):
  return page.locator('.object-stage picture img').evaluate("""async e=>{await e.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {source:e.currentSrc,w:e.naturalWidth,h:e.naturalHeight,complete:e.complete,width:b.width,height:b.height,opacity:s.opacity,visibility:s.visibility,childCount:e.childElementCount,legacy:e.hasAttribute('data-product')}}""")
 def filters(page):
@@ -41,19 +53,19 @@ try:
       ctx,page,errors=setup(browser,w,h,theme,engine,reduced_motion='no-preference')
       try:
        openpage(page,'index.html');page.bring_to_front();page.locator('#scene.interactive canvas').wait_for(timeout=15000)
-       page.screenshot(path=str(out/f'{key}-home.png'))
+       capture(page,page,out/f'{key}-home.png',errors,engine)
        canvas=page.locator('#scene canvas');canvas.scroll_into_view_if_needed()
        hashes=[]
        for i in range(3):
         page.wait_for_timeout(800)
         data=canvas.evaluate('e=>e.toDataURL()');hashes.append(hashlib.sha256(data.encode()).hexdigest())
-        canvas.screenshot(path=str(out/f'{key}-motion-{i}.png'))
+        capture(page,canvas,out/f'{key}-motion-{i}.png',errors,engine)
        assert len(set(hashes))==3,hashes
        inventory=page.evaluate("""()=>[...document.querySelectorAll('main section')].map(e=>({id:e.id,title:e.querySelector('h2,h1')?.textContent.trim()??'',visuals:e.querySelectorAll('svg,canvas,picture,video').length}))""")
        assert inventory and not errors,errors
        pages=[]
        for file in files[1:]:
-        openpage(page,file);page.screenshot(path=str(out/f'{key}-{file}.png'))
+        openpage(page,file);capture(page,page,out/f'{key}-{file}.png',errors,engine)
         pages.append({'file':file,'h1':page.locator('h1').inner_text(),'visuals':page.locator('main svg,main canvas,main picture,main video').count()})
        results.append({'key':key,'canvas_hashes':hashes,'home_sections':inventory,'other_pages':pages,'errors':errors})
       except Exception as e:fail.append({'key':key,'error':str(e)})
@@ -73,9 +85,9 @@ try:
          image=decoded(page);page.wait_for_timeout(500);image=decoded(page)
          assert image['complete'] and image['w'] in (384,896) and image['h']==image['w'] and image['width']>100 and image['height']>100 and float(image['opacity'])>.95 and image['visibility']=='visible' and image['childCount']==0 and not image['legacy'],image
          m['image']=image
-        page.screenshot(path=str(out/f'{key}.png'))
+        capture(page,page,out/f'{key}.png',errors,engine)
         if file=='index.html':
-         page.locator('.clarity-totals').first.scroll_into_view_if_needed();page.locator('.clarity-totals').first.screenshot(path=str(out/f'{key}-numbers.png'))
+         page.locator('.clarity-totals').first.scroll_into_view_if_needed();capture(page,page.locator('.clarity-totals').first,out/f'{key}-numbers.png',errors,engine)
         assert not errors,errors
         results.append({'kind':'type-static','key':key,**m})
        except Exception as e:fail.append({'key':key,'error':str(e)})
@@ -95,14 +107,14 @@ try:
           assert (f['forced'] if preference=='forced' else f['economy'] if preference=='economy' else f['reduced']),f
           assert all(x['filter']=='none' for x in f['surfaces']),f
          if file!='index.html':assert decoded(page)['complete']
-         page.screenshot(path=str(out/f'{key}.png'))
+         capture(page,page,out/f'{key}.png',errors,engine)
          assert not errors,errors
          results.append({'kind':'fallback','key':key,'supported':supported,**f})
         except Exception as e:fail.append({'key':key,'error':str(e)})
         finally:ctx.close()
    browser.close()
 finally:server.shutdown();server.server_close()
-(out/'report.json').write_text(json.dumps({'mode':mode,'results':results,'failures':fail,'limitations':['synthetic engines, not physical iPhone','unsupported OS media explicitly recorded, not called passed','no final hero motion approval or full accessibility certification']},indent=2,ensure_ascii=False))
+(out/'report.json').write_text(json.dumps({'mode':mode,'results':results,'failures':fail,'capture_diagnostics':capture_errors,'limitations':['synthetic engines, not physical iPhone','unsupported OS media explicitly recorded, not called passed','no final hero motion approval or full accessibility certification']},indent=2,ensure_ascii=False))
 expected=8 if mode=='baseline' else 96
 assert len(results)==expected and not fail,fail
 print(f'{mode}: {len(results)} contexts; exact evidence saved')
