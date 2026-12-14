@@ -170,7 +170,7 @@ try:
     except Exception as e:
      fails.append({'key':key,'phase':'encoding','error':repr(e)});continue
     finally:c.close()
-    for variant,repeat,visual,mode,js in [('baseline',i,False,'no-preference',True) for i in (1,2,3)]+[('direct',i,False,'no-preference',True) for i in (1,2,3)]+[('direct',4,True,'no-preference',True),('direct',5,False,'reduce',True),('direct',6,False,'reduce',False)]:
+    for variant,repeat,visual,mode,js in [('baseline',i,False,'no-preference',True) for i in (1,2,3)]+[('baseline',4,True,'no-preference',True)]+[('direct',i,False,'no-preference',True) for i in (1,2,3)]+[('direct',4,True,'no-preference',True),('direct',5,False,'reduce',True),('direct',6,False,'reduce',False)]:
      ident=f'{key}-{variant}-{repeat}';c=ctx(browser,w,h,dpr,theme,mode,js);page=c.new_page();errors=[];requests=[]
      page.on('pageerror',lambda e:errors.append(str(e)))
      page.on('request',lambda r:requests.append(r.url) if '.mp4?' in r.url else None)
@@ -194,14 +194,14 @@ try:
        assert pic.is_visible() and stage.locator('video').count()==0 and len(set(requests))==1
       else:
        count=None;trace=[]
-       if repeat==1:page.screenshot(path=str(out/(ident+'-baseline-viewport.png')))
+       if visual:page.screenshot(path=str(out/(ident+'-baseline-viewport.png')))
       page.wait_for_function('()=>window.__p.done',timeout=20000)
       geometry=page.evaluate("()=>({height:document.documentElement.scrollHeight,heading:document.querySelector('h1').getBoundingClientRect().toJSON(),cv:document.documentElement.dataset.oiCv||'unsupported',delta:document.documentElement.dataset.oiCvDelta||null})")
       prev=page.evaluate('()=>document.documentElement.dataset.theme');page.locator('#theme').click();page.wait_for_function('()=>window.__p.clicks.length===1')
       page.wait_for_function("()=>!document.documentElement.classList.contains('oi-theme-commit')")
       after=page.evaluate("()=>({height:document.documentElement.scrollHeight,heading:document.querySelector('h1').getBoundingClientRect().toJSON()})")
       assert abs(geometry['height']-after['height'])<=2,(geometry,after)
-      if variant=='baseline' and repeat==1:page.screenshot(path=str(out/(ident+'-baseline-theme-after.png')))
+      if variant=='baseline' and visual:page.screenshot(path=str(out/(ident+'-baseline-theme-after.png')))
       if variant=='direct':
        assert abs(geometry['heading']['width']-after['heading']['width'])<=2,(geometry,after)
        if visual:
@@ -229,4 +229,4 @@ for w in (390,1440):
     if d[k]>b[k]+allowance or (k=='interaction_ms' and d[k]>200):violations.append({'width':w,'theme':theme,'metric':k,'baseline':b[k],'candidate':d[k]})
   groups.append(group)
 (out/'report.json').write_text(json.dumps({'target':target,'packs':packs,'results':rows,'failures':fails,'groups':groups,'violations':violations,'limits':['experimental viewport-specific background, seam and cross-viewport visual review required','no production change, original frames unchanged; solid optical topbar candidate requires comparative visual review','strict frame, quality and 240000 byte floors']},indent=2))
-assert len(rows)==36 and not fails and not violations,(fails,violations)
+assert len(rows)==40 and not fails and not violations,(fails,violations)
