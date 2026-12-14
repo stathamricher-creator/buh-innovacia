@@ -1,0 +1,425 @@
+{
+  "status": "exact candidate encodes; canonical playback/seam/interaction gates pending; not production",
+  "source_run": 49291365103,
+  "files": [
+    {
+      "file": "oi31-acc-390-light.mp4",
+      "target": "accounting",
+      "sha256": "546ecbd322eabc95bb092a80e1375b93f4c4f2b46fbab2315ad61e9433424091",
+      "bytes": 188237,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.975292491186225,
+      "min_psnr": 36.79710554287738,
+      "source_artifact": 16753228324,
+      "source_file": "direct-assets-accounting/accounting-390-light-crf18.mp4"
+    },
+    {
+      "file": "oi31-acc-390-dark.mp4",
+      "target": "accounting",
+      "sha256": "3b84ed59d371dc61676a036ed0ad634892ec612394aaeeb9ca933df1419ed831",
+      "bytes": 197091,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.975442589187031,
+      "min_psnr": 36.748002245563505,
+      "source_artifact": 16753228324,
+      "source_file": "direct-assets-accounting/accounting-390-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-acc-1440-light.mp4",
+      "target": "accounting",
+      "sha256": "12be741868b079130b620961e8f94d99e545866d55fa75e0212a708a900e4c8e",
+      "bytes": 187425,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.975204065556849,
+      "min_psnr": 36.798590401973144,
+      "source_artifact": 16753228324,
+      "source_file": "direct-assets-accounting/accounting-1440-light-crf18.mp4"
+    },
+    {
+      "file": "oi31-acc-1440-dark.mp4",
+      "target": "accounting",
+      "sha256": "076a7d77977c0b969b6c660a5d1a82e652d7da20d03164c503e9eefe184fd710",
+      "bytes": 198392,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9756075491951829,
+      "min_psnr": 36.78850347875176,
+      "source_artifact": 16753228324,
+      "source_file": "direct-assets-accounting/accounting-1440-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-acc-poster.webp",
+      "target": "accounting",
+      "sha256": "5057953f4638dca105e9f4ebb6532b1916d88418339807ad2a4192b714245329",
+      "bytes": 42946,
+      "source_artifact": 16753228324,
+      "source_file": "direct-assets-accounting/poster.webp"
+    },
+    {
+      "file": "oi31-hr-390-light.mp4",
+      "target": "hr",
+      "sha256": "c12485219b1b7d9e83c211f0af9719ab06c4b3072257bbbc700cd486e0a34c15",
+      "bytes": 141105,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9801874753432885,
+      "min_psnr": 38.684128457671456,
+      "source_artifact": 16753174938,
+      "source_file": "direct-assets-hr/hr-390-light-crf18.mp4"
+    },
+    {
+      "file": "oi31-hr-390-dark.mp4",
+      "target": "hr",
+      "sha256": "74a91198c84ef12105017b950730e9d4c728a805e379c73476419a2aef53787b",
+      "bytes": 153486,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9814637532788554,
+      "min_psnr": 38.73258351544275,
+      "source_artifact": 16753174938,
+      "source_file": "direct-assets-hr/hr-390-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-hr-1440-light.mp4",
+      "target": "hr",
+      "sha256": "577f2ccc4e930098ed2f56a0e284be2e408fcbd1765ff544232843c261dbf3ae",
+      "bytes": 237245,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9825873281122846,
+      "min_psnr": 39.23087215353683,
+      "source_artifact": 16753174938,
+      "source_file": "direct-assets-hr/hr-1440-light-crf14.mp4"
+    },
+    {
+      "file": "oi31-hr-1440-dark.mp4",
+      "target": "hr",
+      "sha256": "f0cce9ebdf87d489c106b79122caee857fe43e570d18c24201fb84f21d993d94",
+      "bytes": 152304,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9805119730585127,
+      "min_psnr": 38.540954366261595,
+      "source_artifact": 16753174938,
+      "source_file": "direct-assets-hr/hr-1440-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-hr-poster.webp",
+      "target": "hr",
+      "sha256": "3fe400fbb30ac8f64bac3d846525f3ab27f6a7f23e52fcedbc140a54fe688e2d",
+      "bytes": 29988,
+      "source_artifact": 16753174938,
+      "source_file": "direct-assets-hr/poster.webp"
+    },
+    {
+      "file": "oi31-restore-390-light.mp4",
+      "target": "restore",
+      "sha256": "eb60d5273a9ec01842d927c652f66e8f70215fc12653259dc158181ed8367875",
+      "bytes": 211066,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.975871103960372,
+      "min_psnr": 37.1494370354689,
+      "source_artifact": 16753338365,
+      "source_file": "direct-assets-restore/restore-390-light-crf17.mp4"
+    },
+    {
+      "file": "oi31-restore-390-dark.mp4",
+      "target": "restore",
+      "sha256": "c13580a60df1e679a4685b5cda497e88848d0adb209c0ed75d3de3d2abbccf52",
+      "bytes": 194589,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9752325245203832,
+      "min_psnr": 36.899065594436784,
+      "source_artifact": 16753338365,
+      "source_file": "direct-assets-restore/restore-390-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-restore-1440-light.mp4",
+      "target": "restore",
+      "sha256": "90b9c9d00d670ec84a84fe8b30100cf06e4ebf26ba51a5ee5d60322e6cdc091e",
+      "bytes": 209771,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9758302532052442,
+      "min_psnr": 37.14039597545074,
+      "source_artifact": 16753338365,
+      "source_file": "direct-assets-restore/restore-1440-light-crf17.mp4"
+    },
+    {
+      "file": "oi31-restore-1440-dark.mp4",
+      "target": "restore",
+      "sha256": "13e8a1ab7d1dd0bacbe3dee186e2a16a38b35f540f6a88003dc17f4280b859a4",
+      "bytes": 195213,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9751279604983498,
+      "min_psnr": 36.88742718764285,
+      "source_artifact": 16753338365,
+      "source_file": "direct-assets-restore/restore-1440-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-restore-poster.webp",
+      "target": "restore",
+      "sha256": "139ed8da5588077ae1d0e23dfeaa302b39d266f56bb23ad4ce00ed9aa6a4a363",
+      "bytes": 37322,
+      "source_artifact": 16753338365,
+      "source_file": "direct-assets-restore/poster.webp"
+    },
+    {
+      "file": "oi31-reg-390-light.mp4",
+      "target": "registration",
+      "sha256": "3c6b6fcae91da66b3158721e8af65450b7b09529f685ecd3cdd44ceefb46a5f7",
+      "bytes": 160816,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9805198943269168,
+      "min_psnr": 38.23069212859136,
+      "source_artifact": 16753458326,
+      "source_file": "direct-assets-registration/registration-390-light-crf18.mp4"
+    },
+    {
+      "file": "oi31-reg-390-dark.mp4",
+      "target": "registration",
+      "sha256": "fffc74ebdccb80fd9d88c4322645c4855653fbad6314d8c4fcf972aa38402492",
+      "bytes": 171119,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9810115121336326,
+      "min_psnr": 38.15849567653673,
+      "source_artifact": 16753458326,
+      "source_file": "direct-assets-registration/registration-390-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-reg-1440-light.mp4",
+      "target": "registration",
+      "sha256": "9cfe520b5ab69dfe57064a845e78e271e3bb4a0cb743220e25a3bc06625ab028",
+      "bytes": 159237,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9805686458265789,
+      "min_psnr": 38.22482629553365,
+      "source_artifact": 16753458326,
+      "source_file": "direct-assets-registration/registration-1440-light-crf18.mp4"
+    },
+    {
+      "file": "oi31-reg-1440-dark.mp4",
+      "target": "registration",
+      "sha256": "40ca626f7591e64150de52886dbebab71a1daeae05b2ba352f7d01cb59f71768",
+      "bytes": 170664,
+      "frames": 36,
+      "fps": 24,
+      "dimensions": [
+        896,
+        896
+      ],
+      "min_ssim": 0.9809923647344644,
+      "min_psnr": 38.15238765415405,
+      "source_artifact": 16753458326,
+      "source_file": "direct-assets-registration/registration-1440-dark-crf18.mp4"
+    },
+    {
+      "file": "oi31-reg-poster.webp",
+      "target": "registration",
+      "sha256": "5081c2c05bc51ec228c08f6ee1f640960d148c9aad531a299f377e9df429f800",
+      "bytes": 34696,
+      "source_artifact": 16753458326,
+      "source_file": "direct-assets-registration/poster.webp"
+    }
+  ],
+  "prior_reports": [
+    {
+      "target": "accounting",
+      "source_artifact": 16753228324,
+      "source_digest": "dfc16f037e6288000d017a1c4f52774bdd74f1d7b54c5b024d5c09517f218282",
+      "previous_browser_failures": [],
+      "previous_performance_violations": [
+        {
+          "width": 390,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 400,
+          "candidate": 249
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 348.9999999999991,
+          "candidate": 248
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 464,
+          "candidate": 311
+        },
+        {
+          "width": 1440,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 418,
+          "candidate": 309
+        }
+      ]
+    },
+    {
+      "target": "hr",
+      "source_artifact": 16753174938,
+      "source_digest": "56908baa422f8ef788e493699674b5fd006bc428ce61d25c64e91d5b2c390c58",
+      "previous_browser_failures": [
+        {
+          "key": "hr-1440-dark-direct-3",
+          "phase": "browser",
+          "error": "TimeoutError('Page.wait_for_function: Timeout 8000ms exceeded.')"
+        }
+      ],
+      "previous_performance_violations": [
+        {
+          "width": 390,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 431,
+          "candidate": 252
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 359,
+          "candidate": 247
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 485.0000000000009,
+          "candidate": 313
+        }
+      ]
+    },
+    {
+      "target": "restore",
+      "source_artifact": 16753338365,
+      "source_digest": "fb6cfe4cb115bc6d6e3ab64f05b016c788d0fe2b02aa495e849a6482208aaf9f",
+      "previous_browser_failures": [],
+      "previous_performance_violations": [
+        {
+          "width": 1440,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 376,
+          "candidate": 252.9999999999991
+        },
+        {
+          "width": 1440,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 334.0000000000009,
+          "candidate": 237
+        }
+      ]
+    },
+    {
+      "target": "registration",
+      "source_artifact": 16753458326,
+      "source_digest": "29bc0e19958fdeabe31e94906f80d86e4165881389911fbab9a445e8686682b5",
+      "previous_browser_failures": [],
+      "previous_performance_violations": [
+        {
+          "width": 390,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 527,
+          "candidate": 317.0000000000009
+        },
+        {
+          "width": 390,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 427,
+          "candidate": 320
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "metric": "interaction_ms",
+          "baseline": 598,
+          "candidate": 408
+        },
+        {
+          "width": 1440,
+          "theme": "dark",
+          "metric": "interaction_ms",
+          "baseline": 536.9999999999991,
+          "candidate": 399
+        }
+      ]
+    }
+  ]
+}
