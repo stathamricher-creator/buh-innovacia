@@ -54,6 +54,16 @@ s=s[:a]+'''  // One route owner: native anchors and reading position; no scroll 
   const routeLinks=[...document.querySelectorAll('.oi-route-nav a')];
   const routeStages=routeLinks.map(a=>document.getElementById(a.hash.slice(1)));
   let routeFrame=0,routeVisible=false,routeIndex=-1;
+  function setRouteIndex(next){
+    if(next<0||next>=routeLinks.length||next===routeIndex)return;
+    routeLinks[routeIndex]?.removeAttribute('aria-current');
+    routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
+  }
+  function syncRouteFragment(){
+    const next=routeLinks.findIndex(a=>a.hash===location.hash);
+    if(next>=0)setRouteIndex(next);
+    scheduleRoute();
+  }
   function drawRoute(){
     routeFrame=0;
     if(document.hidden||!routeVisible||routeStages.length!==5||routeStages.some(e=>!e))return;
@@ -63,10 +73,7 @@ s=s[:a]+'''  // One route owner: native anchors and reading position; no scroll 
     const line=padding+margin+3;
     let next=0;
     routeStages.forEach((stage,i)=>{if(stage.getBoundingClientRect().top<=line)next=i});
-    if(next===routeIndex)return;
-    routeLinks[routeIndex]?.removeAttribute('aria-current');
-    routeLinks[next].setAttribute('aria-current','step');
-    routeIndex=next;
+    setRouteIndex(next);
   }
   function scheduleRoute(){if(!routeFrame&&routeVisible&&!document.hidden)routeFrame=requestAnimationFrame(drawRoute)}
   function resetRoute(){if(routeFrame)cancelAnimationFrame(routeFrame);routeFrame=0}
@@ -78,7 +85,11 @@ s=s[:a]+'''  // One route owner: native anchors and reading position; no scroll 
     else{routeVisible=true;scheduleRoute()}
     window.addEventListener('scroll',scheduleRoute,{passive:true});
     window.addEventListener('resize',scheduleRoute,{passive:true});
-    window.addEventListener('hashchange',scheduleRoute);
+    // Native fragment selection must work before the asynchronous intersection callback,
+    // including restored deep links and reduced-motion navigation.
+    window.addEventListener('hashchange',syncRouteFragment);
+    window.addEventListener('pageshow',syncRouteFragment);
+    syncRouteFragment();
     window.addEventListener('pagehide',resetRoute);
   }
 ''' +s[b:]

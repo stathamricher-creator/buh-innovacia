@@ -18,10 +18,10 @@ try:
    for theme in ('light','dark'):
     for motion,js in (('reduce',True),('no-preference',True),('reduce',False)):
      key=f'{engine}-{w}-{theme}-{motion}-js{js}'
-     if smoke and (w,theme,motion,js) not in ((320,'light','reduce',True),(1440,'dark','no-preference',True)):continue
+     if smoke and (w,theme,motion,js) not in ((320,'light','reduce',True),(1440,'dark','reduce',True)):continue
      ctx=browser.new_context(viewport={'width':w,'height':h},color_scheme=theme,reduced_motion=motion,java_script_enabled=js,is_mobile=w<500,has_touch=w<500)
      ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
-     page=ctx.new_page();errors=[];notes=[]
+     page=ctx.new_page();page.bring_to_front();errors=[];notes=[]
      page.on('pageerror',lambda e:errors.append(str(e)))
      page.on('console',lambda m:errors.append(m.text) if m.type=='error' and ('Content Security Policy' in m.text or 'integrity' in m.text.lower()) else None)
      phase='navigation';k=None
@@ -58,7 +58,7 @@ try:
        notes.extend(errors);errors.clear()
       rows.append({'key':key,'records':records,'capture_diagnostics':notes})
      except Exception as e:
-      state=page.evaluate("""()=>({hash:location.hash,scroll:scrollY,rootPadding:getComputedStyle(document.documentElement).scrollPaddingTop,stages:[...document.querySelectorAll('.oi-route-stages li')].map(e=>({id:e.id,top:e.getBoundingClientRect().top,margin:getComputedStyle(e).scrollMarginTop})),current:document.querySelector('.oi-route-nav [aria-current]')?.hash??null})""")
+      state=page.evaluate("""()=>({hash:location.hash,visibility:document.visibilityState,scroll:scrollY,rootPadding:getComputedStyle(document.documentElement).scrollPaddingTop,stages:[...document.querySelectorAll('.oi-route-stages li')].map(e=>({id:e.id,top:e.getBoundingClientRect().top,margin:getComputedStyle(e).scrollMarginTop})),current:document.querySelector('.oi-route-nav [aria-current]')?.hash??null})""")
       fails.append({'key':key,'stage':k,'phase':phase,'state':state,'error':str(e)})
      finally:ctx.close()
   browser.close()
