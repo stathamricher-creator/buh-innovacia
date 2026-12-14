@@ -7,6 +7,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops,ImageStat
 root=Path.cwd();out=Path(os.environ['OUT']);out.mkdir(parents=True,exist_ok=True)
+integrated=os.environ.get('INTEGRATED')=='1'
 engine=os.environ['ENGINE'];archive=Path(os.environ['MOTION_ARCHIVE'])
 assert hashlib.sha256(archive.read_bytes()).hexdigest()=='7fecfa5c917695f285ed07169167e87df9ce2e8a90bb91f793dfac03e87d311d'
 assets=root/'.oi-management-motion';assets.mkdir(exist_ok=True)
@@ -37,8 +38,9 @@ css=(root/'test/optical-service-motion-controller.css').read_bytes()
 css_sri='sha384-'+base64.b64encode(hashlib.sha384(css).digest()).decode()
 html=(root/'upravlencheskiy-uchet.html').read_text()
 pattern=r'<picture class="oi-native-art">.*?</picture>'
-assert len(re.findall(pattern,html))==1
+if not integrated:assert len(re.findall(pattern,html))==1
 def document(reference=False):
+ if integrated:return html
  motion=dict(urls)
  if reference:motion[896]=ref
  markup='<div class="oi-motion-wrap"><picture class="oi-native-art" '+ ' '.join(f'data-motion{w}="{u}"' for w,u in motion.items()) + '>'
@@ -69,7 +71,7 @@ try:
   for w,h,dpr in ((390,844,1),(390,844,3),(1440,900,1),(1440,900,2)):
    for theme in ('light','dark'):
     for motion,js,reference in (('reduce',True,False),('reduce',False,False),('no-preference',True,False),('no-preference',True,True)):
-     if reference and dpr==1:continue
+     if reference and (integrated or dpr==1):continue
      key=f'{engine}-{w}-dpr{dpr}-{theme}-{motion}-js{js}-ref{reference}'
      ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,color_scheme=theme,reduced_motion=motion,java_script_enabled=js,is_mobile=w<500,has_touch=w<500)
      doc=document(reference);requests=[];errors=[];diagnostics=[]
@@ -121,4 +123,4 @@ try:
   browser.close()
 finally:server.shutdown();server.server_close()
 (out/'report.json').write_text(json.dumps({'engine':engine,'results':rows,'failures':fails,'limits':['actual service page candidate, not integrated','q86 Retina quality comparison required','one-shot visual and reduced-motion check, not physical-device/hidden-tab acceptance']},indent=2))
-assert len(rows)==28 and not fails,fails
+assert len(rows)==(24 if integrated else 28) and not fails,fails
