@@ -1,6 +1,6 @@
 // Kinetic Ledger: orthographic glass documents with cached optical materials.
 // No WebGL dependency; the original poster/video fallback remains in interface.js.
-(() => {
+function startLegacyHero() {
   const scene=document.getElementById('scene');
   const button=document.getElementById('replay');
   if(!scene||!button||!window.gsap||!window.ResizeObserver||!window.IntersectionObserver) return;
@@ -295,4 +295,57 @@
   window.addEventListener('pageshow',()=>{scheduleResize();sync()});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
   sync();
+}
+
+// Candidate V8: a single native motion owner. Authored poster is always available.
+(()=>{
+ const scene=document.querySelector('[data-oi-native-hero]');
+ if(!scene){startLegacyHero();return;}
+ const stage=scene.querySelector('.oi-native-hero'),poster=stage.querySelector('img'),button=scene.querySelector('#replay');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let visible=false,played=false,active=null,token=0,timer=0,failed=false,ready=false,legacy=false;
+ const allowed=()=>!legacy&&ready&&visible&&!document.hidden&&!reduce.matches&&!document.documentElement.classList.contains('economy')&&navigator.connection?.saveData!==true;
+ function stop(){
+  if(legacy)return;
+  ++token;clearTimeout(timer);
+  if(active){active.remove();active.removeAttribute('src');active=null}
+  stage.dataset.motionState='poster';
+  button.classList.remove('running');button.hidden=reduce.matches||document.documentElement.classList.contains('economy');
+  button.setAttribute('aria-label','Воспроизвести анимацию');button.title='Воспроизвести анимацию';
+ }
+ function play(){
+  if(!allowed()||played||failed||!poster.complete||!poster.naturalWidth)return;
+  played=true;
+  const px=poster.getBoundingClientRect().width*Math.max(1,devicePixelRatio);
+  const tier=px<=640?640:px<=896?896:1024;
+  const src=stage.dataset['motion'+tier];if(!src)return;
+  const id=++token,img=new Image();active=img;img.alt='';img.className='oi-hero-art oi-hero-moving';img.width=tier;img.height=tier;img.decoding='async';img.fetchPriority='low';
+  stage.dataset.motionState='loading';
+  img.addEventListener('load',()=>{
+   if(id!==token||!allowed()){stop();return}
+   stage.dataset.motionState='playing';stage.dataset.motionTier=String(tier);
+   button.hidden=false;button.classList.add('running');button.setAttribute('aria-label','Остановить анимацию');button.title='Остановить анимацию';
+   timer=setTimeout(()=>{if(id===token){stop();stage.dataset.motionState='settled';button.setAttribute('aria-label','Повторить анимацию');button.title='Повторить анимацию'}},2050);
+  },{once:true});
+  img.addEventListener('error',()=>{if(id===token){
+    failed=true;stop();stage.dataset.motionState='fallback';
+    // Restore legacy Canvas only after failure of the native motion, not at initial load.
+    // The native poster stays visible if Canvas itself is unavailable.
+    try{startLegacyHero()}catch{}
+    if(scene.querySelector('canvas.folio')){legacy=true;stage.hidden=true;stage.dataset.motionState='legacy'}
+    else button.hidden=true;
+   }},{once:true});
+  stage.append(img);img.src=src;
+ }
+ function sync(){if(legacy)return;if(!allowed()){stop();return}if(!played)play()}
+ button.onclick=()=>{if(active&&stage.dataset.motionState==='playing'){stop();return}if(!allowed())return;stop();played=false;failed=false;play()};
+ const release=async()=>{try{await poster.decode()}catch{return}requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;sync()}))};
+ if(document.readyState==='complete')release();else window.addEventListener('load',release,{once:true});
+ poster.addEventListener('load',sync);
+ if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
+ reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+ navigator.connection?.addEventListener?.('change',sync);
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('pagehide',stop);window.addEventListener('pageshow',sync);
+ stop();
 })();

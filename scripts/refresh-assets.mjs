@@ -32,6 +32,12 @@ const assets = new Set([
   'media/oi3-restore-896.webp',
   'media/oi3-reg-384.webp',
   'media/oi3-reg-896.webp',
+  'media/oi3-hero-v8-640.webp',
+  'media/oi3-hero-v8-640-poster.webp',
+  'media/oi3-hero-v8-896.webp',
+  'media/oi3-hero-v8-896-poster.webp',
+  'media/oi3-hero-v8-1024.webp',
+  'media/oi3-hero-v8-1024-poster.webp',
   'media/oi3-hero-640.webp',
   'media/oi3-hero-1200.webp',
 
@@ -115,12 +121,12 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });
   const responsive = versions.replace(/srcset="([^"]+)"/g, (tag, list) => {
-    const stamped = list.replace(/\.\/(media\/oi3-finance-[\w-]+\.webp)(?:\?v=[0-9a-f]{12})?(?=\s+\d+w)/g, (original, path) => {
+    const stamped = list.replace(/\.\/(media\/oi3-(?:finance|hero-v8)-[\w-]+\.webp)(?:\?v=[0-9a-f]{12})?(?=\s+\d+w)/g, (original, path) => {
       if (!assets.has(path)) throw new Error('Unlisted responsive asset ' + path);
       return './' + path + '?v=' + assetHash(path);
     });

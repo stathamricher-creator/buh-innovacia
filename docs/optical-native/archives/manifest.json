@@ -1229,6 +1229,243 @@
         }
       ],
       "review_digest": "7fecfa5c917695f285ed07169167e87df9ce2e8a90bb91f793dfac03e87d311d"
+    },
+    {
+      "key": "hero-v8-full",
+      "id": 16740345140,
+      "name": "authenticated original V8 Blender scene and 48 native frames",
+      "digest": "d94db404eba88ba6edcc73c3c229b0a3c02e6ae1147b419e10b8473f5995c2ae",
+      "run": 49258721691,
+      "head": "a47cb943e3df299b75459acc0f447f1081eda9cd",
+      "file": "hero-v8-full.zip",
+      "bytes": 38150729,
+      "files": [
+        {
+          "name": "hero-v8-pilot.blend",
+          "bytes": 1513272
+        },
+        {
+          "name": "frame-001.png",
+          "bytes": 796848
+        },
+        {
+          "name": "frame-002.png",
+          "bytes": 796858
+        },
+        {
+          "name": "frame-003.png",
+          "bytes": 796858
+        },
+        {
+          "name": "frame-004.png",
+          "bytes": 796858
+        },
+        {
+          "name": "frame-005.png",
+          "bytes": 796858
+        },
+        {
+          "name": "frame-006.png",
+          "bytes": 796462
+        },
+        {
+          "name": "frame-007.png",
+          "bytes": 795925
+        },
+        {
+          "name": "frame-008.png",
+          "bytes": 794550
+        },
+        {
+          "name": "frame-009.png",
+          "bytes": 793677
+        },
+        {
+          "name": "frame-010.png",
+          "bytes": 791100
+        },
+        {
+          "name": "frame-011.png",
+          "bytes": 789742
+        },
+        {
+          "name": "frame-012.png",
+          "bytes": 786599
+        },
+        {
+          "name": "frame-013.png",
+          "bytes": 783342
+        },
+        {
+          "name": "frame-014.png",
+          "bytes": 779695
+        },
+        {
+          "name": "frame-015.png",
+          "bytes": 775750
+        },
+        {
+          "name": "frame-016.png",
+          "bytes": 772811
+        },
+        {
+          "name": "frame-017.png",
+          "bytes": 771323
+        },
+        {
+          "name": "frame-018.png",
+          "bytes": 769666
+        },
+        {
+          "name": "frame-019.png",
+          "bytes": 768648
+        },
+        {
+          "name": "frame-020.png",
+          "bytes": 769838
+        },
+        {
+          "name": "frame-021.png",
+          "bytes": 769444
+        },
+        {
+          "name": "frame-022.png",
+          "bytes": 770303
+        },
+        {
+          "name": "frame-023.png",
+          "bytes": 772663
+        },
+        {
+          "name": "frame-024.png",
+          "bytes": 776765
+        },
+        {
+          "name": "frame-025.png",
+          "bytes": 781559
+        },
+        {
+          "name": "frame-026.png",
+          "bytes": 788203
+        },
+        {
+          "name": "frame-027.png",
+          "bytes": 796514
+        },
+        {
+          "name": "frame-028.png",
+          "bytes": 808007
+        },
+        {
+          "name": "frame-029.png",
+          "bytes": 817498
+        },
+        {
+          "name": "frame-030.png",
+          "bytes": 829138
+        },
+        {
+          "name": "frame-031.png",
+          "bytes": 839074
+        },
+        {
+          "name": "frame-032.png",
+          "bytes": 847028
+        },
+        {
+          "name": "frame-033.png",
+          "bytes": 852734
+        },
+        {
+          "name": "frame-034.png",
+          "bytes": 855439
+        },
+        {
+          "name": "frame-035.png",
+          "bytes": 855840
+        },
+        {
+          "name": "frame-036.png",
+          "bytes": 856363
+        },
+        {
+          "name": "frame-037.png",
+          "bytes": 856311
+        },
+        {
+          "name": "frame-038.png",
+          "bytes": 856887
+        },
+        {
+          "name": "frame-039.png",
+          "bytes": 857063
+        },
+        {
+          "name": "frame-040.png",
+          "bytes": 857134
+        },
+        {
+          "name": "frame-041.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-042.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-043.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-044.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-045.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-046.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-047.png",
+          "bytes": 857306
+        },
+        {
+          "name": "frame-048.png",
+          "bytes": 857109
+        },
+        {
+          "name": "chunk-001.json",
+          "bytes": 1123
+        },
+        {
+          "name": "chunk-009.json",
+          "bytes": 1131
+        },
+        {
+          "name": "chunk-017.json",
+          "bytes": 1133
+        },
+        {
+          "name": "chunk-025.json",
+          "bytes": 1133
+        },
+        {
+          "name": "chunk-033.json",
+          "bytes": 1133
+        },
+        {
+          "name": "chunk-041.json",
+          "bytes": 1133
+        },
+        {
+          "name": "validation.json",
+          "bytes": 17689
+        }
+      ],
+      "review_digest": "5b490fcb401aeac05d7d6b33243c70e4f0af45942a1daee36b3aa0258e54501e"
     }
   ]
 }

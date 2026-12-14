@@ -322,6 +322,90 @@
       "source": "management-motion-full",
       "motion": false,
       "quality": 92
+    },
+    {
+      "file": "oi3-hero-v8-640.webp",
+      "bytes": 793590,
+      "sha256": "b040247c365c3d2716f08f349f26084dfb4f51b396292cb790f8fb624d23788d",
+      "dimensions": [
+        640,
+        640
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-640-poster.webp",
+      "bytes": 42438,
+      "sha256": "6bd8bc3253ac3da6979708d80574da445edf7af2de5e9b6acaf3d1f61183b28a",
+      "dimensions": [
+        640,
+        640
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-896.webp",
+      "bytes": 1269438,
+      "sha256": "bddf38851bb607edbc2e38ee239d7b46142681ff820d8648e316e774b1c95714",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-896-poster.webp",
+      "bytes": 65792,
+      "sha256": "44f1ef9e47914b1a7384782bf978c7edd01ae3452ac5936d17b2552fe0a6a16a",
+      "dimensions": [
+        896,
+        896
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-1024.webp",
+      "bytes": 1379436,
+      "sha256": "98f940a1a84b5fecb8417408e0b053d5174a36fd1bb4ab2779373374ea2cc163",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_artifact": 16740345140,
+      "motion": true,
+      "source": "hero-v8-full",
+      "quality": 92,
+      "final_performance_pending": true
+    },
+    {
+      "file": "oi3-hero-v8-1024-poster.webp",
+      "bytes": 64718,
+      "sha256": "99474487f5a0a2159bbc9fde4cf6dd5ade734ec741871cf108b9e70a739dfde8",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_artifact": 16740345140,
+      "motion": false,
+      "source": "hero-v8-full",
+      "quality": 94,
+      "final_performance_pending": true
     }
   ]
 }
