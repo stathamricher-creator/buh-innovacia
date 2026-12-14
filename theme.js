@@ -35,8 +35,9 @@
     // A whole-document snapshot is expensive on long service pages.
     // Keep the immediate theme commit; the authored glass surfaces stay intact.
     if(document.body.classList.contains('service-page')){
-      root.classList.add('oi-theme-commit');apply();
-      requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('oi-theme-commit')));
+      // Service controls already suppress theme-color transitions in CSS.
+      // Avoid two extra root class invalidations and MutationObserver sweeps.
+      apply();
       return;
     }
     if(canAnimate() && document.startViewTransition){
@@ -62,7 +63,7 @@
   // Below-fold rendering containment: preserve measured intrinsic block sizes,
   // never hide content from the DOM or tab order. Unsupported engines do nothing.
   if(document.body.classList.contains('service-page')&&CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')){
-    const sections=[...document.querySelectorAll('.service-page-main>.service-page-section')];
+    const sections=[...document.querySelectorAll('.service-page-main>:is(.service-map,.service-page-section),.service-page>.footer')];
     let scheduled=0,printing=false;
     const unprime=()=>{
       cancelAnimationFrame(scheduled);scheduled=0;

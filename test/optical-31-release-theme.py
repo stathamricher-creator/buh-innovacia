@@ -67,7 +67,7 @@ try:
         # Separate from timed repetitions: verify actual below-fold navigation,
         # exact placeholder geometry and keyboard access. No CSS disabling
         # during the timing probe.
-        sections=p.locator('.service-page-main>.service-page-section')
+        sections=p.locator('.service-page-main>:is(.service-map,.service-page-section),.service-page>.footer')
         if p.evaluate("()=>CSS.supports('content-visibility','auto')&&CSS.supports('contain-intrinsic-block-size','auto 100px')"):
          assert sections.count()>0
          measured=sections.evaluate_all("""els=>els.map(e=>({id:e.id,top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height,primed:e.hasAttribute('data-oi-deferred')}))""")

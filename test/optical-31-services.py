@@ -71,21 +71,49 @@ try:
     if state=='settled':button.click()
     p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='playing'",timeout=15000)
     assert stage.locator('video,.oi-cinema-frame').count()==1
-    early=out/(key+'-early.png');late=out/(key+'-late.png')
-    capture(p,stage,early,errors,diagnostics)
-    # A two-frame sample can land on near-identical poses of the real film.
-    # Require the same pixel threshold across multiple distinct in-playback
-    # captures, never count a poster switch as evidence of motion.
-    deltas=[]
-    for sample in range(3):
-     p.wait_for_timeout(180)
-     if wrap.get_attribute('data-cinema-state')!='playing':break
-     late=out/(key+f'-motion-{sample}.png')
-     capture(p,stage,late,errors,diagnostics)
-     if wrap.get_attribute('data-cinema-state')!='playing':break
-     with Image.open(early) as x,Image.open(late) as y:deltas.append(sum(ImageStat.Stat(ImageChops.difference(x.convert('RGB'),y.convert('RGB'))).mean)/3)
+    # Autoplay has actually reached playing above. For visual evidence restart
+    # from a known user action if load/screenshot overhead consumes the clip.
+    # Require two images captured within the SAME playback epoch; never use
+    # the static poster or count a transition into settled as motion evidence.
+    deltas=[];epochs=[]
+    for attempt in range(3):
+     if attempt:
+      state=wrap.get_attribute('data-cinema-state')
+      if state in ('loading','playing'):button.click()
+      if wrap.get_attribute('data-cinema-state') in ('loading','playing'):
+       p.wait_for_function("()=>!['loading','playing'].includes(document.querySelector('[data-oi-service-motion]').dataset.cinemaState)")
+      button.click()
+      p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='playing'",timeout=15000)
+     early=out/(key+f'-epoch-{attempt}-early.png')
+     # Page capture with an explicit clip avoids locator auto-scroll and
+     # redundant per-element stabilization in a 1.5-second scene.
+     clip=stage.bounding_box()
+     if not clip:raise AssertionError('missing stage bounds')
+     x=max(0,clip['x']);y=max(0,clip['y']);right=min(w,clip['x']+clip['width']);bottom=min(h,clip['y']+clip['height'])
+     assert right>x and bottom>y,clip
+     shot={'x':x,'y':y,'width':right-x,'height':bottom-y}
+     def clipped(path):
+      before=len(errors);p.screenshot(path=str(path),clip=shot)
+      new=errors[before:]
+      if new and all('Refused to apply a stylesheet because its hash' in e and 'Content Security Policy' in e for e in new):
+       diagnostics.extend(new);del errors[before:]
+     if wrap.get_attribute('data-cinema-state')!='playing':continue
+     clipped(early)
+     if wrap.get_attribute('data-cinema-state')!='playing':continue
+     epoch=[]
+     for sample in range(3):
+      p.wait_for_timeout(110)
+      if wrap.get_attribute('data-cinema-state')!='playing':break
+      late=out/(key+f'-epoch-{attempt}-motion-{sample}.png')
+      clipped(late)
+      if wrap.get_attribute('data-cinema-state')!='playing':break
+      with Image.open(early) as a,Image.open(late) as b_img:
+       epoch.append(sum(ImageStat.Stat(ImageChops.difference(a.convert('RGB'),b_img.convert('RGB'))).mean)/3)
+      if epoch[-1]>.04:break
+     epochs.append(epoch);deltas.extend(epoch)
+     if max(deltas,default=0)>.04:break
     delta=max(deltas,default=0)
-    assert delta>.04,{'pixel_deltas':deltas,'state':wrap.get_attribute('data-cinema-state')}
+    assert delta>.04,{'pixel_deltas':epochs,'state':wrap.get_attribute('data-cinema-state')}
     phase='settled cleanup'
     p.wait_for_function("()=>document.querySelector('[data-oi-service-motion]').dataset.cinemaState==='settled'",timeout=15000)
     assert stage.locator('video,.oi-cinema-frame').count()==0

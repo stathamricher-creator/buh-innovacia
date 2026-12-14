@@ -5,6 +5,9 @@ on:
     paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
+concurrency:
+  group: optical31-build-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -112,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit]
+        engine: [chromium,webkit]
         target: [acc,hr,management,restore,reg]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -132,7 +135,7 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
-          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps ${{ matrix.engine }}
       - name: Actual service playback and cleanup
         env:
           ENGINE: ${{ matrix.engine }}
@@ -155,3 +158,68 @@ jobs:
             release31-theme/
           if-no-files-found: warn
           retention-days: 7
+  canonical-deployment:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Validate exact generated site without modifying it
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          node --check folio.js
+          node --check theme.js
+          node --check site.js
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          node test/site.test.mjs
+          node test/security.mjs
+          git diff --check efda95725162461bb067b8c1c62b9e8f57c0fd59 HEAD
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" test/optical-31-service-assets.py
+          OUT="$RUNNER_TEMP/lineage.json" "$RUNNER_TEMP/qa/bin/python" test/optical-native-lineage.py
+          bash scripts/check-deployment.sh
+          git diff --exit-code
+  visual-comparison:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [acc,hr,management,restore,reg]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.build.outputs.head }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8fa6a353e076ba7c5309f2ddb24f27030ce2bfc4
+          path: reference-before
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/qa/bin/python" -m playwright install --with-deps webkit
+      - env:
+          TARGET: ${{ matrix.target }}
+          PREVIOUS: ${{ github.workspace }}/reference-before
+        run: '"$RUNNER_TEMP/qa/bin/python" test/optical-31-visual.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: optical31-visual-${{ matrix.target }}
+          path: optical31-visual/
+          retention-days: 7
+          if-no-files-found: warn

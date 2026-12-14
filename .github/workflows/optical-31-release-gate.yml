@@ -1,8 +1,6 @@
 name: Optical 3.1 — exact-head publication gates
 on:
-  push:
-    branches: [design/optical-3-1]
-    paths: ['.github/workflows/optical-31-release-gate.yml','test/optical-31-release-theme.py']
+  # Manual audit only: the source-build workflow owns automatic acceptance.
   workflow_dispatch:
 permissions:
   contents: read

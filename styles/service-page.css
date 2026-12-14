@@ -464,23 +464,35 @@
 }
 
 /* Commit theme tokens without running competing color/shadow transitions. */
-html.oi-theme-commit .service-page :is(.nav a,.icon-btn,.share-service,.btn,.copy-btn,.options label,.checklists label){transition:none!important}
+@media screen{
+ .service-page :is(.nav a,.icon-btn,.share-service,.btn,.copy-btn,.options label,.checklists label){transition-property:transform,translate,scale,opacity}
+ /* The header is over a flat service-page field. Preserve its authored optical
+    face, bevel and shadow without continuously sampling the entire backdrop.
+    This is a candidate requiring side-by-side visual acceptance. */
+ .service-page .topbar{
+  background:var(--glass-face),var(--glass-solid);
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+}
+@media screen and (forced-colors:active){
+ .service-page .topbar{background:Canvas!important;box-shadow:none!important}
+}
 
 /* Release optimization: cull only below-fold service sections with measured
    intrinsic block size. Native auto visibility preserves search, focus and
    anchor semantics; explicit focus/fragment targets render immediately. */
 @media screen {
  @supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 100px){
-  .service-page .service-page-main>.service-page-section[data-oi-deferred]{
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{
    content-visibility:auto;
    contain-intrinsic-block-size:auto var(--oi-intrinsic-block);
   }
-  .service-page .service-page-main>.service-page-section[data-oi-deferred]:is(:target,:focus-within,:has(:target)){
+  .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]:is(:target,:focus-within,:has(:target)){
    content-visibility:visible;
    contain-intrinsic-block-size:none;
   }
  }
 }
 @media print{
- .service-page .service-page-main>.service-page-section[data-oi-deferred]{content-visibility:visible;contain-intrinsic-block-size:none}
+ .service-page :is(.service-page-main>:is(.service-map,.service-page-section),.footer)[data-oi-deferred]{content-visibility:visible;contain-intrinsic-block-size:none}
 }
