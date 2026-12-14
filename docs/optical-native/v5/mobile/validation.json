@@ -1,0 +1,15 @@
+{
+  "target": "mobile",
+  "alpha_bounds": [
+    132,
+    240,
+    1468,
+    1360
+  ],
+  "native_sha256": "25120a826a68bde01fc76e536082d56b61ed6b5cecc0caed246a73714b560a1f",
+  "size": [
+    1600,
+    1600
+  ],
+  "status": "technical verification only; actual visual review and acceptance separate"
+}

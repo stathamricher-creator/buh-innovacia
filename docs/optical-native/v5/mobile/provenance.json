@@ -1,0 +1,9 @@
+{
+  "id": 16725303879,
+  "name": "optical-native-v5-mobile",
+  "target": "mobile",
+  "digest": "0c9d6a93cc644ae34cdc52a45eeb6bab2e57baedbb35f2d594eb8e3136e1227e",
+  "source_run": 49230957435,
+  "source_head": "514cc1dd080da4cb2b30022722ceb1b91b6e38b9",
+  "status": "technical native output retained, not automatic visual approval"
+}
