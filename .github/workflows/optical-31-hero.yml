@@ -218,7 +218,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 78473672ccd01315e280dc779d8fc9049dd1df95
+          ref: 341c4b282436f17a4fced4c3d17951d0569858c6
           path: reference-before
           persist-credentials: false
       - run: |
@@ -247,7 +247,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [acc,hr,reg]
+        target: [restore]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:

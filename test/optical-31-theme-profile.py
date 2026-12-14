@@ -7,7 +7,7 @@ class H(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 s=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=s.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{s.server_port}'
-target=os.environ['TARGET'];file={'acc':'buhgalterskoe-obsluzhivanie.html','hr':'kadrovoe-obsluzhivanie.html','reg':'registraciya-ooo-ip.html'}[target]
+target=os.environ['TARGET'];file={'acc':'buhgalterskoe-obsluzhivanie.html','hr':'kadrovoe-obsluzhivanie.html','reg':'registraciya-ooo-ip.html','restore':'vosstanovlenie-ucheta.html'}[target]
 variants={
  'actual':'',
  'normal-text-wrap':'.service-page :is(h1,h2,h3,p){text-wrap:wrap!important}',

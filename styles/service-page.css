@@ -538,3 +538,41 @@
  .economy .service-page .object-stage{background:var(--sheet);box-shadow:none}
  .economy .service-page .object-stage::after{display:none}
 }
+
+/* Restore only: static contact lighting replaces remaining expensive
+   full-alpha blur and broad diagram shadow. Keep all original artwork,
+   final frames, videos, edge colors and text layout.
+   The contact plane is an approximation subject to visual comparison. */
+@media screen and (forced-colors:none){
+ .service-page[data-profile=restore] .oi-motion-wrap{
+  position:relative;isolation:isolate;
+ }
+ .service-page[data-profile=restore] .oi-motion-wrap .oi-motion-art{
+  filter:none;
+ }
+ .service-page[data-profile=restore] .oi-motion-wrap::before{
+  content:"";position:absolute;inset:auto 15% 11%;height:18%;
+  pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,#003ab126 0%,#003ab111 40%,transparent 73%);
+ }
+ [data-theme=dark] .service-page[data-profile=restore] .oi-motion-wrap::before{
+  background:radial-gradient(ellipse at center,#0006 0%,#0002 40%,transparent 73%);
+ }
+ .service-page[data-profile=restore] .oi-motion-wrap[data-cinema-state=playing]::before{
+  opacity:0;
+ }
+ .service-page[data-profile=restore] .service-map .scheme{
+  box-shadow:inset 0 1px var(--oi-edge-light);
+ }
+ .service-page[data-profile=restore] .service-hero .btn-primary,
+ .service-page[data-profile=restore] .service-hero .btn-secondary,
+ .service-page[data-profile=restore] .oi-service-replay{
+  box-shadow:inset 0 1px var(--oi-edge-light),inset 0 -1px var(--oi-edge-dark);
+ }
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ .service-page[data-profile=restore] .oi-motion-wrap::before{display:none}
+}
+@media screen{
+ .economy .service-page[data-profile=restore] .oi-motion-wrap::before{display:none}
+}
