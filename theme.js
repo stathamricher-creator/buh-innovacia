@@ -84,7 +84,11 @@
         // Multi-row steps/cases have already exhibited late wrap/height changes
         // in more than one profile/viewport. Keep their native flow everywhere.
         // The other sections still use the measured intrinsic-size gate.
-        const mismatch=section.id==='service-steps'||section.id==='service-cases';
+        // The registration map's mobile layout can also reflow by 24px after
+        // a theme change in WebKit. Keep its actual geometry, not a stale placeholder.
+        const mobileRegistrationMap=document.body.dataset.profile==='reg'&&
+          matchMedia('(max-width:900px)').matches&&section.matches('.service-map');
+        const mismatch=section.id==='service-steps'||section.id==='service-cases'||mobileRegistrationMap;
         const safe=!mismatch&&Math.abs(original[i]-contained[i].height)<=2&&contained[i].content>1;
         section.dataset.oiLayoutChecked=safe?'deferred':'native';
         if(!safe)return;
