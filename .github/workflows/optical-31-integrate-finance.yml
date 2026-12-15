@@ -1,0 +1,171 @@
+name: Optical 3.1 — integrate original financial cinema
+on:
+  push:
+    branches: [design/optical-3-1]
+    paths: ['.github/workflows/optical-31-integrate-finance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: optical31-integrate-finance
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/design/optical-3-1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Wire exact assets into the existing eight-scene controller
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          def replace(path,old,new):
+              p=Path(path);s=p.read_text()
+              assert s.count(old)==1,(path,old[:100],s.count(old))
+              p.write_text(s.replace(old,new,1))
+          proof=json.loads(Path('docs/optical-lab/optical-31-financial-cinema-import.json').read_text())
+          assert proof['artifact_id']==16857350586 and len(proof['files'])==12
+          for name,meta in proof['files'].items():
+              raw=Path(name).read_bytes()
+              assert len(raw)==meta['bytes'] and hashlib.sha256(raw).hexdigest()==meta['sha256']
+          p=Path('index.html');s=p.read_text()
+          original_services=re.findall(r'<figure class="oi-home-cinema" data-home-cinema=.*?</figure>',s)
+          assert len(original_services)==5
+          classes={'documents':'oi-finance-documents','cashflow':'finance-orbit-art oi-finance-native','finale':'delivery-art oi-finance-native'}
+          for target,classes_old in classes.items():
+              low,high=proof['manifest'][target]['assets'];w,h=high['dimensions']
+              pattern=r'<img class="'+re.escape(classes_old)+r'" src="\./media/oi3-finance-'+target+r'\.webp[^>]*>'
+              matches=list(re.finditer(pattern,s));assert len(matches)==1,target
+              original=matches[0].group()
+              poster=original.replace('class="'+classes_old+'"','class="oi-home-poster"',1)
+              stem=f'<img class="oi-home-film" width="{w}" height="{h}" alt="" decoding="async" data-motion640="./media/{low["motion"]}" data-motion-full="./media/{high["motion"]}" data-poster640="./media/{low["poster"]}" data-poster-full="./media/{high["poster"]}" data-duration-ms="2000">'
+              new=f'<div class="{classes_old} oi-finance-cinema" data-home-cinema="finance-{target}" aria-hidden="true"><div class="oi-home-screen">{poster}<template>{stem}</template></div></div>'
+              s=s.replace(original,new,1)
+          assert re.findall(r'<figure class="oi-home-cinema" data-home-cinema=.*?</figure>',s)==original_services
+          p.write_text(s)
+          files=sorted(proof['files'])
+          replace('scripts/refresh-assets.mjs',"  'media/oi3-finance-documents-384.webp',",''.join(f"  '{f}',\n" for f in files)+"  'media/oi3-finance-documents-384.webp',")
+          replace('scripts/refresh-assets.mjs','motion1024|motion-poster|auto-light|auto-dark','motion1024|motion-full|poster640|poster-full|motion-poster|auto-light|auto-dark')
+          replace('server.mjs',"  ['/media/oi3-finance-documents-384.webp', 'image/webp'],",''.join(f"  ['/{f}', 'image/webp'],\n" for f in files)+"  ['/media/oi3-finance-documents-384.webp', 'image/webp'],")
+          replace('site.js',
+              "  const src=useImage?(dark?data.autoDark:data.autoLight):video?(dark?data.darkMp4:data.mp4):(phone.matches?data.motion640:data.motion896);\n  if(!src)return;",
+              "  const finance=!!data.motionFull;\n  const full=finance&&screen.getBoundingClientRect().width*Math.max(1,devicePixelRatio)>640;\n  const src=finance?(full?data.motionFull:data.motion640):useImage?(dark?data.autoDark:data.autoLight):video?(dark?data.darkMp4:data.mp4):(phone.matches?data.motion640:data.motion896);\n  if(!src){attempted.add(card);update(card,'unsupported');return;}")
+          replace('site.js',
+              "  if(data.motionPoster){final=new Image();final.className='oi-home-final';final.alt='';final.width=final.height=896;final.decoding='async';screen.append(final);final.src=data.motionPoster}",
+              "  const finalSrc=finance?(full?data.posterFull:data.poster640):data.motionPoster;\n  if(finalSrc){final=new Image();final.className='oi-home-final';final.alt='';final.width=finance?authored.width:896;final.height=finance?authored.height:896;final.decoding='async';screen.append(final);final.src=finalSrc}")
+          replace('site.js',"current.timer=setTimeout(end,1850)","current.timer=setTimeout(end,finance?Number(data.durationMs):1850)")
+          replace('site.js',"current.timer=setTimeout(error,video?6000:10000);","current.timer=setTimeout(error,video?6000:finance?20000:10000);")
+          replace('site.js',"const d=card?.querySelector('template')?.content.firstElementChild?.dataset;\n  const url=", "const d=card?.querySelector('template')?.content.firstElementChild?.dataset;\n  if(d?.motionFull)return;\n  const url=")
+          css=Path('styles/main.css')
+          css.write_text(css.read_text().rstrip()+'''
+          
+          /* Financial scenes share the homepage decoder pool, preserving chapter geometry. */
+          .home-page .oi-finance-cinema .oi-home-screen{
+           position:relative;display:grid;place-items:center;overflow:visible;
+           width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:var(--oi-finance-ratio);
+           border:0;border-radius:0;background:none;box-shadow:none;padding:0;
+          }
+          .home-page [data-home-cinema=finance-documents]{--oi-finance-ratio:1280 / 640}
+          .home-page [data-home-cinema=finance-cashflow]{--oi-finance-ratio:840 / 540}
+          .home-page [data-home-cinema=finance-finale]{--oi-finance-ratio:880 / 670}
+          [data-theme=dark] .home-page .oi-finance-cinema .oi-home-screen{background:none}
+          .home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-poster,.oi-home-film,.oi-home-final){
+           position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;transition:none;
+          }
+          .home-page .oi-finance-cinema .oi-home-screen .oi-home-poster{opacity:1!important;z-index:1}
+          .home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-film,.oi-home-final){opacity:0;z-index:2}
+          .home-page .oi-finance-cinema:is([data-home-cinema-state=playing],[data-home-cinema-state=finishing]) .oi-home-film{opacity:1;z-index:3}
+          .home-page .oi-finance-cinema:is([data-home-cinema-state=playing],[data-home-cinema-state=finishing]) .oi-home-screen .oi-home-poster{opacity:0!important}
+          .home-page .oi-finance-cinema:is([data-home-cinema-state=settled],[data-home-cinema-state=finishing-final]) .oi-home-final{opacity:1}
+          .home-page .oi-finance-cinema:is([data-home-cinema-state=settled],[data-home-cinema-state=finishing-final]) .oi-home-screen:has(.oi-home-final) .oi-home-poster{opacity:0!important}
+          @media(prefers-reduced-motion:reduce),(forced-colors:active){
+           .home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-film,.oi-home-final){display:none!important}
+           .home-page .oi-finance-cinema .oi-home-screen .oi-home-poster{opacity:1!important}
+          }
+          ''')
+          css.write_text('\n'.join(line.rstrip() for line in css.read_text().splitlines())+'\n')
+          journal=Path('docs/optical-intelligence-master-plan.md')
+          journal.write_text(journal.read_text().rstrip()+'\n\n- 15.12.2026 — Optical 3.1 financial cinema integration: three original chapter scenes wired into the five-scene homepage decoder pool; exact media manifest 16857350586 retained, responsive 640/full selection by rendered size and DPR, original static fallback, no replay UI, visibility and reduced-motion lifecycle. Canonical short checks required before commit; separate mandatory PR and Pages delivery verification pending. Heavy browser/performance matrix not run. Rollback base e5d03ba7283a9b7d97d9b3d7bb4cded2279cd711; import head 19d60745227c5f9aa7ebb28ab216238c5ea6fe30.\n')
+          PY
+      - name: Add exact-file regression test
+        run: |
+          cat > test/optical-31-finance-assets.py <<'PY'
+          """Static source and authenticated bytes gate; not browser playback proof."""
+          import hashlib,json,re
+          from pathlib import Path
+          from html.parser import HTMLParser
+          class Markup(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.scenes=[];self.refs=[];self.templates=0
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if 'data-home-cinema' in a:self.scenes.append(a['data-home-cinema'])
+                  if tag=='template':self.templates+=1
+                  if tag=='img' and 'data-motion-full' in a:
+                      assert self.templates>0 and 'src' not in a and a['data-duration-ms']=='2000'
+                      self.refs.append(a)
+              def handle_endtag(self,tag):
+                  if tag=='template':self.templates-=1
+          html=Path('index.html').read_text();p=Markup();p.feed(html)
+          assert len(p.scenes)==8 and len(set(p.scenes))==8,p.scenes
+          assert set(p.scenes)=={'acc','hr','restore','reg','management','finance-documents','finance-cashflow','finance-finale'}
+          assert len(p.refs)==3
+          proof=json.loads(Path('docs/optical-lab/optical-31-financial-cinema-import.json').read_text())
+          used=set()
+          for a in p.refs:
+              for key in ('data-motion640','data-motion-full','data-poster640','data-poster-full'):
+                  match=re.fullmatch(r'\./(media/oi31-finance-[\w-]+\.webp)\?v=([a-f0-9]{12})',a[key])
+                  assert match,a[key]
+                  path,version=match.groups();used.add(path)
+                  raw=Path(path).read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                  assert proof['files'][path]=={'sha256':digest,'bytes':len(raw)}
+                  assert version==digest[:12]
+                  assert f"'{path}'" in Path('scripts/refresh-assets.mjs').read_text()
+                  assert f"'/{path}', 'image/webp'" in Path('server.mjs').read_text()
+          assert used==set(proof['files'])
+          for target in ('documents','cashflow','finale'):
+              assert f'media/oi3-finance-{target}.webp?' in html
+          print('Eight distinct home scenes; all twelve original files fingerprinted and registered.')
+          PY
+      - name: Canonical generation and mandatory short checks
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run build:styles
+          node scripts/refresh-assets.mjs
+          node scripts/build-service-pages.mjs
+          node --check site.js
+          npm run check:styles
+          node scripts/refresh-assets.mjs --check
+          node scripts/build-service-pages.mjs --check
+          python3 test/optical-31-finance-assets.py
+          node test/site.test.mjs
+          node test/security.mjs
+          bash scripts/check-deployment.sh
+          git diff --check
+      - name: Commit only on unchanged development head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-3-1" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- test/optical-31-finance-assets.py
+          git add -u
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Connect original financial cinema to eight-scene homepage lifecycle"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/design/optical-3-1
+          git rev-parse HEAD
