@@ -1,0 +1,93 @@
+name: Optical 3.1 — full native financial cinema at 24 fps
+on:
+  push:
+    branches: [design/optical-3-1]
+    paths: ['scripts/render-optical-31-financial-full.py','scripts/pack-optical-31-financial-full.py','.github/workflows/optical-31-financial-full.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: optical31-native-finance-full
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        scene:
+          - {target: documents, artifact: 16850989471, digest: 77d614ab7aad3336bf714c30010746dbef910c1798662d7a32ff9c83401cc247}
+          - {target: cashflow, artifact: 16852271985, digest: 996c8f65ad5cbd6b66ee8369ba125d1ee94914bb4ebb0eff9082c44dd2bee1a9}
+          - {target: finale, artifact: 16852363542, digest: 579541fd61625e45c3aa06a54b132579e44e5b283be727467d3794f5352b21ee}
+        chunk:
+          - {start: 1, end: 12}
+          - {start: 13, end: 24}
+          - {start: 25, end: 36}
+          - {start: 37, end: 48}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Recover authenticated native source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ matrix.scene.artifact }}
+          DIGEST: ${{ matrix.scene.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/financial-source"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/financial-source.zip"
+          echo "$DIGEST  $RUNNER_TEMP/financial-source.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/financial-source.zip" -d "$RUNNER_TEMP/financial-source"
+          test -s "$RUNNER_TEMP/financial-source/financial-motion.blend"
+      - name: Install original pinned Blender
+        run: bash scripts/install-render-blender.sh
+      - name: Render native subframes at 24 fps
+        env:
+          TARGET: ${{ matrix.scene.target }}
+          START: ${{ matrix.chunk.start }}
+          END: ${{ matrix.chunk.end }}
+        run: |
+          set -euo pipefail
+          export RENDER_DIR="$RUNNER_TEMP/finance-frames"
+          mkdir -p "$RENDER_DIR"
+          blender -b "$RUNNER_TEMP/financial-source/financial-motion.blend" -t "$(nproc)" --python-exit-code 1 -P scripts/render-optical-31-financial-full.py -- "$TARGET" "$START" "$END" 2>&1 | tee "$RENDER_DIR/render.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: financial-full-${{ matrix.scene.target }}-${{ matrix.chunk.start }}
+          path: ${{ runner.temp }}/finance-frames/
+          if-no-files-found: error
+          retention-days: 7
+  pack:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Recover all 12 chunks for this exact run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-frames"
+          for target in documents cashflow finale; do
+            for start in 1 13 25 37; do
+              gh run download "$GITHUB_RUN_ID" -n "financial-full-$target-$start" -D "$RUNNER_TEMP/native-frames/$target/$start"
+            done
+          done
+      - name: Pack high-quality responsive finite animations and final stills
+        run: |
+          python3 -m venv "$RUNNER_TEMP/finance-pack"
+          "$RUNNER_TEMP/finance-pack/bin/pip" -q install Pillow==11.3.0
+          "$RUNNER_TEMP/finance-pack/bin/python" scripts/pack-optical-31-financial-full.py "$RUNNER_TEMP/native-frames" "$RUNNER_TEMP/finance-delivery"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optical-31-financial-native-cinema
+          path: ${{ runner.temp }}/finance-delivery/
+          if-no-files-found: error
+          retention-days: 7
