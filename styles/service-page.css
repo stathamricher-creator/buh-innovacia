@@ -664,3 +664,8 @@
   outline:1px solid var(--blue);outline-offset:-1px;
  }
 }
+
+/* Safari needs the video to be renderable before its playing event. The poster covers it until a frame is presented. */
+.service-page .oi-service-replay{display:none!important}
+.service-page .oi-motion-wrap[data-cinema-state=loading] .oi-cinema-film{visibility:visible;z-index:0}
+.service-page .oi-motion-wrap[data-cinema-state=loading]>picture{position:relative;z-index:1}

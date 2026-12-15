@@ -2584,3 +2584,9 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .home-page .oi-home-cinema[data-home-cinema-state=settled] .oi-home-screen:has(.oi-home-final) .oi-home-poster{opacity:0}
 .home-page .oi-home-cinema figcaption{min-height:44px;justify-content:center;text-align:center}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.home-page .oi-home-final{display:none!important}.home-page .oi-home-poster{opacity:1!important}}
+
+/* Hide legacy decorative playback UI, including cached markup paired with the current stylesheet. */
+.home-page :is(#replay,#heroMode,.oi-home-replay,.oi-hero-mode-hint){display:none!important}
+.home-page .oi-home-screen video.oi-home-film{opacity:1;z-index:0}
+.home-page .oi-home-screen .oi-home-poster{z-index:1}
+.home-page .oi-home-screen img.oi-home-film,.home-page .oi-home-screen .oi-home-final{z-index:2}
