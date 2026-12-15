@@ -2618,3 +2618,18 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .home-page .oi-route-figure[data-route-step="3"] i:nth-of-type(4),
 .home-page .oi-route-figure[data-route-step="4"] i:nth-of-type(5){background:#dfffa3;scale:1.28}
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.home-page .oi-route-optical-rail i{transition:none}}
+
+
+/* Staged cinema handoff. Preserve the decoded poster beneath active media. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .home-page .oi-home-screen :is(.oi-home-film,.oi-home-final){transition:opacity 300ms cubic-bezier(.22,1,.36,1)}
+ .home-page .oi-home-screen video.oi-home-film{opacity:.01}
+ .home-page .oi-home-cinema[data-home-cinema-state=playing] .oi-home-screen .oi-home-film{opacity:1;z-index:3}
+ .home-page .oi-home-cinema:is([data-home-cinema-state=finishing],[data-home-cinema-state=finishing-final]) .oi-home-screen .oi-home-film{opacity:0;z-index:3}
+ .home-page .oi-home-cinema[data-home-cinema-state=finishing-final] .oi-home-final{opacity:1;z-index:2}
+ .home-page .hero-scene .oi-native-hero .oi-hero-moving{visibility:visible;opacity:0;transition:opacity 300ms cubic-bezier(.22,1,.36,1),transform 300ms cubic-bezier(.22,1,.36,1)}
+ .home-page .hero-scene .oi-native-hero .oi-hero-poster{visibility:visible!important;opacity:1;transition:opacity 300ms cubic-bezier(.22,1,.36,1),transform 300ms cubic-bezier(.22,1,.36,1)}
+ .home-page .hero-scene .oi-native-hero[data-motion-state=playing] .oi-hero-moving{opacity:1}
+ .home-page .hero-scene .oi-native-hero[data-motion-state=playing] .oi-hero-poster{opacity:0}
+ .home-page .hero-scene .oi-native-hero[data-motion-state=finishing] .oi-hero-moving{opacity:0}
+}
