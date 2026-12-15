@@ -669,3 +669,14 @@
 .service-page .oi-service-replay{display:none!important}
 .service-page .oi-motion-wrap[data-cinema-state=loading] .oi-cinema-film{visibility:visible;z-index:0}
 .service-page .oi-motion-wrap[data-cinema-state=loading]>picture{position:relative;z-index:1}
+
+
+/* Keep the poster painted even when WebKit has no presented video frame.
+   The decoded animation sits above it, without a visibility:hidden startup. */
+@media screen{
+ .service-page .oi-motion-wrap>picture>img{visibility:visible!important;opacity:1!important;position:relative;z-index:1}
+ .service-page .oi-motion-wrap :is(.oi-cinema-film,.oi-cinema-frame,.oi-cinema-still){visibility:visible;opacity:0;position:relative;z-index:0;pointer-events:none}
+ .service-page .oi-motion-wrap[data-cinema-state=loading] .oi-cinema-film{opacity:1;z-index:0}
+ .service-page .oi-motion-wrap[data-cinema-state=playing] :is(.oi-cinema-film,.oi-cinema-frame){opacity:1;z-index:3}
+ .service-page .oi-motion-wrap[data-cinema-state=settled] .oi-cinema-still{opacity:1;z-index:2}
+}

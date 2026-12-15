@@ -37,6 +37,13 @@ jobs:
           node test/site.test.mjs
           node test/security.mjs
           git diff --check
+      - name: Targeted autoplay smoke (only when explicitly requested)
+        if: contains(github.event.head_commit.message, '[autoplay-smoke]')
+        run: |
+          python3 -m venv "$RUNNER_TEMP/autoplay-qa"
+          "$RUNNER_TEMP/autoplay-qa/bin/pip" -q install Pillow==11.3.0 playwright==1.57.0
+          "$RUNNER_TEMP/autoplay-qa/bin/python" -m playwright install --with-deps webkit
+          "$RUNNER_TEMP/autoplay-qa/bin/python" test/optical-31-autoplay-smoke.py
       - name: Materialize generated fingerprints on development branch only
         id: commit
         env:

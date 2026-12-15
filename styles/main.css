@@ -2590,3 +2590,14 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .home-page .oi-home-screen video.oi-home-film{opacity:1;z-index:0}
 .home-page .oi-home-screen .oi-home-poster{z-index:1}
 .home-page .oi-home-screen img.oi-home-film,.home-page .oi-home-screen .oi-home-final{z-index:2}
+
+
+/* Never replace a visible poster with an unpainted media surface. Keep
+   the actual static art beneath the decoded film/final image at every state. */
+.home-page .oi-home-screen .oi-home-poster{opacity:1!important;visibility:visible!important;z-index:1}
+.home-page .oi-home-screen .oi-home-film{visibility:visible;pointer-events:none}
+.home-page .oi-home-screen video.oi-home-film{z-index:0}
+.home-page .oi-home-cinema[data-home-cinema-state=playing] .oi-home-screen .oi-home-film{z-index:3;opacity:1}
+.home-page .oi-home-screen .oi-home-final{z-index:2}
+.home-page .oi-home-screen{min-height:180px}
+@media(max-width:680px){.home-page .oi-home-screen{min-height:180px}}
