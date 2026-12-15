@@ -365,9 +365,12 @@ function startLegacyHero({manual=false}={}) {
   stage.dataset.motionState='loading';
   img.addEventListener('load',()=>{
    if(id!==token)return;if(!allowed()){stop();return}
-   clearTimeout(timer);stage.dataset.motionState='playing';stage.dataset.motionTier=String(tier);
-   button.hidden=false;button.classList.add('running');button.setAttribute('aria-label','Остановить анимацию');button.title='Остановить анимацию';
-   timer=setTimeout(()=>{if(id===token){stop();stage.dataset.motionState='settled';button.setAttribute('aria-label','Повторить анимацию');button.title='Повторить анимацию'}},2050);
+   if(!img.naturalWidth){stop();return}
+   clearTimeout(timer);requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(id!==token||!allowed())return;
+    stage.dataset.motionState='playing';stage.dataset.motionTier=String(tier);
+    timer=setTimeout(()=>{if(id!==token)return;stage.dataset.motionState='finishing';timer=setTimeout(()=>{if(id===token){stop();stage.dataset.motionState='settled'}},320)},2050);
+   }));
   },{once:true});
   img.addEventListener('error',()=>{if(id===token){
     failed=true;stop();stage.dataset.motionState='fallback';
