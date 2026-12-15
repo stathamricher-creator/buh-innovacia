@@ -392,6 +392,11 @@
     }
   }
   function reveal(target){
+    // Chapter artwork enters with a legible, finite camera-like move, not a text fade.
+    if(target.matches('.oi-route-figure,.oi-finance-documents,.delivery-art.oi-finance-native')){
+      animate(target,[{translate:'0 24px',scale:'.90',opacity:.68},{translate:'0 -3px',scale:'1.015',opacity:1,offset:.72},{translate:'0 0',scale:'1',opacity:1}],{duration:1100});
+      return;
+    }
     // Touch scroll competes with SVG-group paint. Move each decorative illustration
     // as one surface instead of animating every leaf. Never move interactive text.
     if(!fine.matches&&narrow.matches&&target.matches('.case-art,.prop,.delivery-art,.format-art svg,.phase,.emblem,.finance-orbit-art')){
@@ -445,7 +450,7 @@
         if(allowed())reveal(entry.target);
       }
     },{threshold:.18});
-    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art,.oi-finance-documents').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art svg,.finance-orbit-art,.oi-finance-documents,.oi-route-figure').forEach(el=>observer.observe(el));
   }
   // Explicit service navigation: one responsive acknowledgment, no scroll hijacking.
   document.getElementById('workGuide')?.addEventListener('workflowchange',event=>{
@@ -675,7 +680,7 @@
     const scenes=new IntersectionObserver(entries=>{
       for(const entry of entries)if(!entry.isIntersecting){if(entry.target.classList.contains('hero-copy'))stopHero?.();cancelWithin(entry.target)}
     });
-    document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,.oi-finance-documents,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
+    document.querySelectorAll('.hero-copy,.chapter-cover,.scheme,.case-art,.phase,.prop,.service-object,.emblem,.delivery-art,.format-art,.finance-object,.oi-finance-documents,.oi-route-figure,#report,#quiz,#clarityBoard').forEach(el=>scenes.observe(el));
   }
   const motionPreference=()=>{
     if(!allowed())stopMotion();

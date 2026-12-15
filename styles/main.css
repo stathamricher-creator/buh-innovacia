@@ -2527,3 +2527,52 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .process .oi-route-stages li:focus-visible{outline:2px solid Highlight}
  .home-page .process .oi-route-stages li[data-oi-current]::before{background:none;box-shadow:none;border-inline-start:2px solid Highlight}
 }
+
+
+/* Home cinematic chapters: original Cycles assets, a dedicated optical stage,
+   hardware-decoded video where available; no expensive scrolling filter. */
+.home-page .oi-home-cinema{
+ margin:clamp(12px,2vw,24px) clamp(12px,3vw,34px) 0;
+ position:relative;overflow:hidden;isolation:isolate;border-radius:22px;
+ background:var(--sheet);border:1px solid var(--line);
+ box-shadow:inset 0 1px 0 #ffffff35;
+}
+.home-page .oi-home-screen{
+ position:relative;display:grid;place-items:center;overflow:hidden;
+ aspect-ratio:2.05;max-height:440px;
+ background:radial-gradient(ellipse at 50% 40%,#e7f2ff,#d8e6f9 52%,#edf4ff 100%);
+}
+[data-theme=dark] .home-page .oi-home-screen{
+ background:radial-gradient(ellipse at 50% 40%,#234a79,#102643 58%,#0a1a34);
+}
+.home-page .oi-home-screen :is(.oi-home-poster,.oi-home-film){
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none;
+}
+.home-page .oi-home-film{opacity:0;pointer-events:none}
+.home-page .oi-home-cinema[data-home-cinema-state=playing] .oi-home-film{opacity:1}
+.home-page .oi-home-cinema[data-home-cinema-state=playing] .oi-home-poster{opacity:0}
+.home-page .oi-home-cinema figcaption{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:10px clamp(12px,2vw,24px);min-height:64px;color:var(--ink);
+}
+.home-page .oi-home-kicker{font-size:.85rem;font-weight:550;min-width:0;line-height:1.35}
+.home-page .oi-home-replay{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ border:1px solid var(--line);border-radius:100px;padding:8px 13px;background:var(--sheet);
+ color:var(--blue);font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer;flex:none;
+}
+.home-page .oi-home-replay[hidden]{display:none}
+.home-page .oi-home-replay svg{width:14px;height:14px;fill:currentColor;flex:none}
+.home-page .oi-home-replay:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:680px){
+ .home-page .oi-home-screen{aspect-ratio:1.14;max-height:360px}
+ .home-page .oi-home-cinema{border-radius:17px;margin-inline:8px}
+ .home-page .oi-home-cinema figcaption{padding:8px 10px;gap:8px}
+ .home-page .oi-home-kicker{font-size:.75rem}
+ .home-page .oi-home-replay{font-size:.75rem;padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .home-page .oi-home-film,.home-page .oi-home-replay{display:none!important}
+ .home-page .oi-home-poster{opacity:1!important}
+}
+@media print{.home-page .oi-home-cinema{display:none!important}}

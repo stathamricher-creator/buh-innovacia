@@ -64,6 +64,16 @@ const workflows = workflowOrder.map(key => serviceCatalog.find(service => servic
 const scopeTitles = { acc: 'scope-acc', hr: 'scope-hr', management: 'scope-management' };
 const options = workflows.map(({ key, workflow }) =>
   `      <button type="button" data-pick-workflow="${key}" aria-controls="work-${key}" aria-pressed="false">${mark(key, 'tab')}${escapeHtml(workflow.label)}</button>`).join('\n');
+// Same authored scene assets as the individual service pages, without a second renderer.
+function homeCinema(key, label) {
+  const title=escapeHtml(label);
+  const management=key==='management';
+  const poster=management?'./media/oi3-management-896-poster.webp':'./media/oi3-'+key+'-896.webp';
+  const source=management
+    ? '<template><img class="oi-home-film" alt="" width="896" height="896" data-motion640="./media/oi3-management-640-q92.webp" data-motion896="./media/oi3-management-896-q86.webp"></template>'
+    : '<template><video class="oi-home-film" width="896" height="896" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-mobile-mp4="./media/oi31-'+key+'-390-light.mp4" data-mobile-dark-mp4="./media/oi31-'+key+'-390-dark.mp4" data-mp4="./media/oi31-'+key+'-1440-light.mp4" data-dark-mp4="./media/oi31-'+key+'-1440-dark.mp4"></video></template>';
+  return '<figure class="oi-home-cinema" data-home-cinema="'+key+'" aria-label="Сцена: '+title+'"><div class="oi-home-screen"><img class="oi-home-poster" src="'+poster+'" width="896" height="896" alt="" loading="lazy" decoding="async">'+source+'</div><figcaption><span class="oi-home-kicker">В работе · '+title+'</span><button type="button" class="oi-home-replay" hidden aria-label="Повторить сцену: '+title+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg><span>Повторить сцену</span></button></figcaption></figure>';
+}
 const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }, index) => {
   const steps = workflow.steps.map(([title, description]) =>
     `        <li><strong>${escapeHtml(title)}</strong><p>${escapeHtml(description)}</p></li>`).join('\n');
@@ -76,6 +86,7 @@ const panels = workflows.map(({ key, slug, lead, workflow, scope, visual }, inde
       ${mark(key, 'row')}
       <span data-number="${String(index+1).padStart(2,'0')}">${escapeHtml(workflow.label)}</span>
     </div>
+    ${homeCinema(key, workflow.label)}
     <article class="work-guide-panel" aria-labelledby="workflow-${key}">
       <h3 id="workflow-${key}">${escapeHtml(workflow.label)}</h3>
       ${scopeTitles[key] ? `<span id="${scopeTitles[key]}" tabindex="-1"></span>` : ''}

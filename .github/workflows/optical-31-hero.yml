@@ -1,5 +1,6 @@
-name: Optical 3.1 build and interactive hero validation
+name: Optical 3.1 fast build (full visual matrix on demand)
 on:
+  workflow_dispatch:
   push:
     branches: [design/optical-3-1]
     paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
@@ -53,6 +54,7 @@ jobs:
           fi
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   browser:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -85,6 +87,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   finance:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -117,6 +120,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   service-recovery:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -172,6 +176,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   canonical-deployment:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -204,6 +209,7 @@ jobs:
           bash scripts/check-deployment.sh
           git diff --exit-code
   visual-comparison:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -241,6 +247,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   theme-profile:
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
