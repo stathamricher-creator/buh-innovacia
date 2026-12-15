@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [design/optical-3-1]
-    paths: ['folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
+    paths: ['scripts/build-service-pages.mjs','scripts/service-page-template.html','interface.js','folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
 concurrency:
