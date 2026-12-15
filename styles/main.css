@@ -2485,3 +2485,45 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .clarity-chart .oi-cash-cursor{display:none!important}
 }
 @media print{.home-page .oi-route-optical-rail{display:none}}
+
+
+/* 3.1 production repair: actual iPhone recording, 15 Dec 2026.
+   Retain authored native artwork. No scrolling backdrop capture on touch. */
+@media screen and (max-width:900px),(pointer:coarse){
+ .home-page .topbar{
+  background:var(--glass-face),var(--glass-solid);
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:inset 0 1px var(--glass-inner),0 1px 0 var(--glass-edge);
+ }
+}
+@media screen and (max-width:680px){
+ .home-page #prepare .prep-layout>div:first-child{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(54px,18vw,82px);
+  column-gap:12px;align-items:center;padding-right:0;min-width:0;
+ }
+ .home-page #prepare .prep-layout>div:first-child>.eyebrow,
+ .home-page #prepare #prepTitle{grid-column:1/-1}
+ .home-page #prepare #prepTitle{
+  max-width:none;width:auto;min-width:0;overflow-wrap:normal;word-break:normal;
+  text-wrap:wrap;font-size:clamp(1.95rem,8.12vw,2.58rem);
+ }
+ .home-page #prepare #prepTitle em{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ .home-page #prepare .prep-layout>div:first-child>.lead{grid-column:1;grid-row:3;min-width:0}
+ .home-page #prepare .prep-layout>div:first-child>.folder{
+  position:static;grid-column:2;grid-row:3;width:100%;height:auto;
+  margin:0;transform:none;align-self:start;
+ }
+}
+.home-page .process .oi-route-stages li{position:relative;isolation:isolate;border-radius:12px}
+.home-page .process .oi-route-stages li[data-oi-current]::before{
+ content:"";position:absolute;inset:2px 0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(100deg,#8ecbff18,transparent 85%);
+ box-shadow:inset 2px 0 #9ed5ff;
+}
+.home-page .process .oi-route-stages li:focus-visible{
+ outline:2px solid #a8d7ff;outline-offset:1px;
+}
+@media(forced-colors:active){
+ .home-page .process .oi-route-stages li:focus-visible{outline:2px solid Highlight}
+ .home-page .process .oi-route-stages li[data-oi-current]::before{background:none;box-shadow:none;border-inline-start:2px solid Highlight}
+}
