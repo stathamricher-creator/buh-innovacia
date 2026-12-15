@@ -1,0 +1,161 @@
+{
+  "source_run": 49485524868,
+  "source_head": "3fd291f4a62e9472cda613241c30b80317c3a0a4",
+  "artifact_id": 16857350586,
+  "archive_sha256": "98436831cb085e4f3aba86dc311f3a7e48e96284c1f49a741a7d92727e67b458",
+  "status": "original asset persistence only; runtime integration and release pending",
+  "manifest": {
+    "documents": {
+      "source_sha256": "4ccf844a69a2b7badc6eef5839c04294ce8b9b3078482e44217bf5eca780a09f",
+      "native_dimensions": [
+        1280,
+        640
+      ],
+      "native_frames": 48,
+      "fps": 24,
+      "mean_pixel_delta": 28.577926432291665,
+      "assets": [
+        {
+          "motion": "oi31-finance-documents-640-motion.webp",
+          "poster": "oi31-finance-documents-640-final.webp",
+          "dimensions": [
+            640,
+            320
+          ],
+          "bytes": 1021672,
+          "encoded_frames": 42,
+          "sha256": "3b6802c9fc6d4256c034b00402307369900af60507d908ff04c82dd27bf7d762"
+        },
+        {
+          "motion": "oi31-finance-documents-1280-motion.webp",
+          "poster": "oi31-finance-documents-1280-final.webp",
+          "dimensions": [
+            1280,
+            640
+          ],
+          "bytes": 1844820,
+          "encoded_frames": 42,
+          "sha256": "5832cb0fb17f1b3c59d5d1bf9977b9309fe28cbc57eaba790070ef9cd4f0627a"
+        }
+      ]
+    },
+    "cashflow": {
+      "source_sha256": "8127f51711f0b8d234dac01485922b0ca4ba68827d401584bcf5b274752d169b",
+      "native_dimensions": [
+        840,
+        540
+      ],
+      "native_frames": 48,
+      "fps": 24,
+      "mean_pixel_delta": 38.26508156966491,
+      "assets": [
+        {
+          "motion": "oi31-finance-cashflow-640-motion.webp",
+          "poster": "oi31-finance-cashflow-640-final.webp",
+          "dimensions": [
+            640,
+            411
+          ],
+          "bytes": 1438600,
+          "encoded_frames": 42,
+          "sha256": "874ded53ef2be8af457d6d783362013cf35e4e494a95de7b83327efea02e3fa7"
+        },
+        {
+          "motion": "oi31-finance-cashflow-840-motion.webp",
+          "poster": "oi31-finance-cashflow-840-final.webp",
+          "dimensions": [
+            840,
+            540
+          ],
+          "bytes": 1713966,
+          "encoded_frames": 42,
+          "sha256": "1cedd13f30fd50cc294b1f022677073aae3f47b12cef189d186330989b602c60"
+        }
+      ]
+    },
+    "finale": {
+      "source_sha256": "1afb16049d85a4d9ea510e56d2dfde443b5d09fce28a13abb72114644249cc57",
+      "native_dimensions": [
+        880,
+        670
+      ],
+      "native_frames": 48,
+      "fps": 24,
+      "mean_pixel_delta": 29.50236092265943,
+      "assets": [
+        {
+          "motion": "oi31-finance-finale-640-motion.webp",
+          "poster": "oi31-finance-finale-640-final.webp",
+          "dimensions": [
+            640,
+            487
+          ],
+          "bytes": 1096646,
+          "encoded_frames": 42,
+          "sha256": "93800d0e4cc6c784b9a4ac8201cec67811ef0bda9c44cd6367bd4cb535189fea"
+        },
+        {
+          "motion": "oi31-finance-finale-880-motion.webp",
+          "poster": "oi31-finance-finale-880-final.webp",
+          "dimensions": [
+            880,
+            670
+          ],
+          "bytes": 1287856,
+          "encoded_frames": 42,
+          "sha256": "a2e799b538ad7987c509cad33e044fe4e6a046162207cdb23c14379c85849c17"
+        }
+      ]
+    }
+  },
+  "files": {
+    "media/oi31-finance-documents-640-motion.webp": {
+      "sha256": "3b6802c9fc6d4256c034b00402307369900af60507d908ff04c82dd27bf7d762",
+      "bytes": 1021672
+    },
+    "media/oi31-finance-documents-640-final.webp": {
+      "sha256": "bf3a8bb474f7295e7601383c4f610041436e11d915bfaf78ac2fd6652423db4a",
+      "bytes": 25520
+    },
+    "media/oi31-finance-documents-1280-motion.webp": {
+      "sha256": "5832cb0fb17f1b3c59d5d1bf9977b9309fe28cbc57eaba790070ef9cd4f0627a",
+      "bytes": 1844820
+    },
+    "media/oi31-finance-documents-1280-final.webp": {
+      "sha256": "79db731a0579ccff8a3857f886e52e2f994b342d5c09b8bc6d2e169f497726a7",
+      "bytes": 49892
+    },
+    "media/oi31-finance-cashflow-640-motion.webp": {
+      "sha256": "874ded53ef2be8af457d6d783362013cf35e4e494a95de7b83327efea02e3fa7",
+      "bytes": 1438600
+    },
+    "media/oi31-finance-cashflow-640-final.webp": {
+      "sha256": "ef560458a85694861db6fbf6f75d964c280e28b84cde3d8ffb8ccc8e5e21e334",
+      "bytes": 38050
+    },
+    "media/oi31-finance-cashflow-840-motion.webp": {
+      "sha256": "1cedd13f30fd50cc294b1f022677073aae3f47b12cef189d186330989b602c60",
+      "bytes": 1713966
+    },
+    "media/oi31-finance-cashflow-840-final.webp": {
+      "sha256": "7ac7f9072394e84f7478dd0bbed72fca371f4bc514b776834662ccca60d673c1",
+      "bytes": 46442
+    },
+    "media/oi31-finance-finale-640-motion.webp": {
+      "sha256": "93800d0e4cc6c784b9a4ac8201cec67811ef0bda9c44cd6367bd4cb535189fea",
+      "bytes": 1096646
+    },
+    "media/oi31-finance-finale-640-final.webp": {
+      "sha256": "fee82fd039a5296262862118ef0355d14b003df0d95a34f85a005d456ce303bf",
+      "bytes": 29858
+    },
+    "media/oi31-finance-finale-880-motion.webp": {
+      "sha256": "a2e799b538ad7987c509cad33e044fe4e6a046162207cdb23c14379c85849c17",
+      "bytes": 1287856
+    },
+    "media/oi31-finance-finale-880-final.webp": {
+      "sha256": "b3c19649ea05cab7f9baa0abab6aa32d7b085f6da243aa79bb5a4befe911fe8d",
+      "bytes": 36702
+    }
+  }
+}
