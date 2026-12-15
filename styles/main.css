@@ -2576,3 +2576,11 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .oi-home-poster{opacity:1!important}
 }
 @media print{.home-page .oi-home-cinema{display:none!important}}
+
+
+/* Automatic cinema: no launch/replay UI, retain the native final pose. */
+.home-page .oi-home-final{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+.home-page .oi-home-cinema[data-home-cinema-state=settled] .oi-home-final{opacity:1}
+.home-page .oi-home-cinema[data-home-cinema-state=settled] .oi-home-screen:has(.oi-home-final) .oi-home-poster{opacity:0}
+.home-page .oi-home-cinema figcaption{min-height:44px;justify-content:center;text-align:center}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.home-page .oi-home-final{display:none!important}.home-page .oi-home-poster{opacity:1!important}}

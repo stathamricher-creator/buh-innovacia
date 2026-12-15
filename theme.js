@@ -265,7 +265,7 @@
     // WebKit can report an empty intersection for an internal SVG group.
     // Observe the HTML container with a layout box instead.
     document.querySelectorAll('.finance-object,.process-steps li,.delivery-stage').forEach(node=>{
-      if(node.querySelector('[data-studio]'))preload.observe(node);
+      if(!node.querySelector('.oi-native-art,.oi-finance-native')&&node.querySelector('[data-studio]'))preload.observe(node);
     });
   }
   // Each object is assembled from cropped Cycles passes. The diagram and
@@ -365,6 +365,7 @@
       }
     },{threshold:.28});
     document.querySelectorAll('.chapter-cover,.object-stage,.prep-layout>div:first-child').forEach(host=>{
+      if(host.querySelector('.oi-native-art,.oi-motion-wrap'))return;
       const key=host.closest('[data-workflow]')?.dataset.workflow||document.body.dataset.profile||'hr';
       keys.set(host,key);
       prepare.observe(host);present.observe(host);

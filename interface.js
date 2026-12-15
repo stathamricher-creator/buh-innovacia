@@ -365,7 +365,7 @@ for (const list of document.querySelectorAll('.checklists details')) {
 }
 
 const scene = $('scene');
-if (scene.classList.contains('interactive')) return;
+if (!scene || scene.classList.contains('interactive') || !scene.querySelector('video')) return;
 const film = scene.querySelector('video');
 const replay = $('replay');
 const codecs = [

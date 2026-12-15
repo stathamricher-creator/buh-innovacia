@@ -142,22 +142,12 @@ if (copyServiceDraft) {
  const wrap=document.querySelector('[data-oi-service-motion]');
  if(!wrap)return;
  const stage=wrap.closest('.object-stage'),picture=wrap.querySelector('picture'),poster=picture.querySelector('img');
- const replay=stage.querySelector('[data-service-replay]'),template=wrap.querySelector('template');
+ const template=wrap.querySelector('template');
  const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)'),mobile=matchMedia('(max-width:480px)');
  let visible=false,ready=false,attempted=false,active=null,settled=null,token=0,timer=0,frameId=0,theme=root.dataset.theme,band=mobile.matches;
  const still=()=>reduce.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
  const allowed=()=>ready&&visible&&!document.hidden&&!still();
- function label(state){
-  if(wrap.dataset.cinemaState!==state)wrap.dataset.cinemaState=state;
-  const hide=still()||!ready;
-  if(replay.hidden!==hide)replay.hidden=hide;
-  const running=state==='loading'||state==='playing';
-  const accessible=running?'Остановить сцену':'Воспроизвести сцену';
-  const caption=running?'Остановить':'Повторить сцену',span=replay.querySelector('span');
-  if(replay.getAttribute('aria-label')!==accessible)replay.setAttribute('aria-label',accessible);
-  if(span.textContent!==caption)span.textContent=caption;
-  if(replay.classList.contains('is-playing')!==running)replay.classList.toggle('is-playing',running);
- }
+ function label(state){if(wrap.dataset.cinemaState!==state)wrap.dataset.cinemaState=state}
  function release(settle=false,state='poster'){
   ++token;clearTimeout(timer);
   if(active){
@@ -224,17 +214,15 @@ if (copyServiceDraft) {
   }
  }
  function sync(){
-  if(!allowed()){if(active||settled||still())release();return}
-  if(replay.hidden)replay.hidden=false;
+  if(!allowed()){if(active){release();attempted=false}else if(still()&&settled)release();return}
   if(!attempted)play();
  }
- replay.addEventListener('click',()=>{if(active)release();else if(allowed())play()});
  const unlock=async()=>{
   try{await poster.decode()}catch{return}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;label('poster');sync()}));
  };
- if(document.readyState==='complete')unlock();else window.addEventListener('load',unlock,{once:true});
- if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting&&e.intersectionRatio>=.25;sync()},{threshold:.25}).observe(wrap);
+ unlock();
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting&&e.intersectionRatio>=.35;if(e.intersectionRatio===0)attempted=false;sync()},{threshold:[0,.25,.35]}).observe(wrap);
  else visible=true;
  for(const q of [reduce,forced])q.addEventListener('change',sync);
  navigator.connection?.addEventListener?.('change',sync);
@@ -244,85 +232,80 @@ if (copyServiceDraft) {
   // A single authenticated RGBA final still is used by both film themes.
   // Keep the decoded transparent still when the background changes.
   // An active baked-background film must still be released immediately.
-  if(next!==theme){theme=next;if(active)release()}
+  if(next!==theme){theme=next;if(active){release();attempted=false}}
   sync();
  }).observe(root,{attributes:true,attributeFilter:['class','data-theme']});
- mobile.addEventListener('change',()=>{if(band!==mobile.matches){band=mobile.matches;if(active||settled)release()}sync()});
- window.addEventListener('pagehide',()=>release());window.addEventListener('pageshow',sync);
+ mobile.addEventListener('change',()=>{if(band!==mobile.matches){band=mobile.matches;if(active){release();attempted=false}}sync()});
+ window.addEventListener('pagehide',()=>{if(active)attempted=false;release()});window.addEventListener('pageshow',sync);
  label('poster');
 })();
 
 
-// Home cinema: one decoder across all five native service scenes. A quick
-// scroll never starts five downloads. The poster remains until real playback.
+// Home cinema: automatic, finite playback; only one active decoder.
 (()=>{
  const cards=[...document.querySelectorAll('[data-home-cinema]')];
  if(!cards.length||!('IntersectionObserver' in window))return;
  const root=document.documentElement;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)'),phone=matchMedia('(max-width:680px)');
  const still=()=>reduced.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
- let current=null,pending=0,sequence=0;
+ let current=null,pending=0,sequence=0,activePage=true;
  const ratios=new Map(),attempted=new Set();
- const update=(card,state)=>{
-  card.dataset.homeCinemaState=state;
-  const btn=card.querySelector('.oi-home-replay');
-  btn.hidden=still();
-  btn.querySelector('span').textContent=state==='playing'||state==='loading'?'Остановить':'Повторить сцену';
-  btn.setAttribute('aria-label',(state==='playing'||state==='loading'?'Остановить сцену: ':'Повторить сцену: ')+card.querySelector('.oi-home-kicker').textContent.replace('В работе · ',''));
- };
+ const update=(card,state)=>{card.dataset.homeCinemaState=state};
  function stop(state='poster'){
   ++sequence;clearTimeout(pending);pending=0;
   if(!current)return;
-  const {card,media,timer}=current;current=null;clearTimeout(timer);
+  const {card,media,timer,final}=current;current=null;clearTimeout(timer);
   if(media instanceof HTMLVideoElement){media.pause();media.removeAttribute('src');media.load()}else media.removeAttribute('src');
-  media.remove();update(card,state);
+  media.remove();
+  if(state!=='settled'||!final?.complete||!final.naturalWidth)final?.remove();
+  if(state==='poster')attempted.delete(card);
+  update(card,state);
  }
- const eligible=card=>!still()&&!document.hidden&&(ratios.get(card)||0)>=.45;
+ const eligible=card=>activePage&&!still()&&!document.hidden&&(ratios.get(card)||0)>=.35;
  function play(card){
   if(!eligible(card))return;
   stop();const token=++sequence,screen=card.querySelector('.oi-home-screen');
+  screen.querySelector('.oi-home-final')?.remove();
   const media=screen.querySelector('template').content.firstElementChild.cloneNode(true);
-  const video=media instanceof HTMLVideoElement;
-  const dark=root.dataset.theme==='dark';
+  const video=media instanceof HTMLVideoElement,dark=root.dataset.theme==='dark';
   const src=video?(phone.matches?(dark?media.dataset.mobileDarkMp4:media.dataset.mobileMp4):(dark?media.dataset.darkMp4:media.dataset.mp4)):(phone.matches?media.dataset.motion640:media.dataset.motion896);
   if(!src)return;
   attempted.add(card);
-  current={card,media,timer:0};update(card,'loading');
+  let final=null;
+  if(media.dataset.motionPoster){final=new Image();final.className='oi-home-final';final.alt='';final.width=final.height=896;final.decoding='async';screen.append(final);final.src=media.dataset.motionPoster}
+  current={card,media,timer:0,final};update(card,'loading');
   const valid=()=>current?.media===media&&sequence===token&&eligible(card);
   const reveal=()=>{if(valid())update(card,'playing')};
-  const end=()=>{if(current?.media===media&&sequence===token)stop('settled')};
-  media.addEventListener('error',()=>{if(current?.media===media&&sequence===token)stop('error')},{once:true});
+  const end=()=>{if(current?.media===media&&sequence===token){stop('settled');choose()}};
+  const error=()=>{if(current?.media===media&&sequence===token){stop('error');choose()}};
+  media.addEventListener('error',error,{once:true});
   if(video){
    media.muted=true;media.defaultMuted=true;media.playsInline=true;
    media.addEventListener('playing',()=>{if(media.requestVideoFrameCallback)media.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal)},{once:true});
    media.addEventListener('ended',end,{once:true});
   }else media.addEventListener('load',()=>{if(!valid())return;reveal();clearTimeout(current.timer);current.timer=setTimeout(end,1850)},{once:true});
-  screen.append(media);current.timer=setTimeout(()=>{if(current?.media===media)stop('timeout')},10000);
-  media.src=src;if(video)media.play().catch(()=>{if(current?.media===media)stop('error')});
+  screen.append(media);current.timer=setTimeout(()=>{if(current?.media===media){stop('timeout');choose()}},10000);
+  media.src=src;if(video)media.play().catch(error);
  }
  function choose(){
   clearTimeout(pending);pending=0;
   if(current&&!eligible(current.card))stop();
-  if(current||still()||document.hidden)return;
-  const candidate=cards.filter(c=>eligible(c)&&!attempted.has(c)).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
-  if(candidate)pending=setTimeout(()=>{pending=0;if(!current&&eligible(candidate))play(candidate)},180);
+  if(current||still()||document.hidden||!activePage)return;
+  const candidate=cards.filter(c=>eligible(c)&&!attempted.has(c)&&(ratios.get(c)||0)>=.55).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
+  if(candidate)pending=setTimeout(()=>{pending=0;if(!current&&eligible(candidate))play(candidate)},100);
  }
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
    ratios.set(entry.target,entry.intersectionRatio);
-   // Replay after genuinely leaving the scene, not a few pixels of threshold jitter.
-   if(entry.intersectionRatio===0)attempted.delete(entry.target);
+   if(entry.intersectionRatio===0){attempted.delete(entry.target);entry.target.querySelector('.oi-home-final')?.remove();update(entry.target,'poster')}
   }
   choose();
- },{threshold:[0,.25,.45,.65,.85,1]});
- cards.forEach(card=>{
-  observer.observe(card);update(card,'poster');
-  card.querySelector('.oi-home-replay').addEventListener('click',()=>{if(current?.card===card)stop();else play(card)});
- });
- function preference(){stop();cards.forEach(card=>update(card,'poster'));choose()}
+ },{threshold:[0,.25,.35,.55,.75,1]});
+ cards.forEach(card=>{observer.observe(card);update(card,'poster')});
+ function preference(){stop();if(still()){cards.forEach(card=>{card.querySelector('.oi-home-final')?.remove();update(card,'poster')})}choose()}
  reduced.addEventListener('change',preference);forced.addEventListener('change',preference);phone.addEventListener('change',preference);
  document.addEventListener('visibilitychange',preference);
- window.addEventListener('pagehide',()=>stop());
+ window.addEventListener('pagehide',()=>{activePage=false;stop()});window.addEventListener('pageshow',()=>{activePage=true;choose()});
  new MutationObserver(preference).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
  navigator.connection?.addEventListener?.('change',preference);
 })();
