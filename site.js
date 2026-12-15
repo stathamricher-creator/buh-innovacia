@@ -181,9 +181,10 @@ if (copyServiceDraft) {
     // ended event or a presented final frame at the decoded duration qualifies.
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id===token&&active===film)release(true,'settled')}));
    };
+   const revealFrame=()=>{if(id===token&&active===film&&allowed()&&film.readyState>=2)label('playing')};
    const onFrame=(_now,meta)=>{
     if(id!==token||active!==film||!allowed())return;
-    if(wrap.dataset.cinemaState!=='playing')label('playing');
+    revealFrame();
     lastPresented=meta.mediaTime;
     wrap.dataset.presentedTime=String(lastPresented);
     if(Number.isFinite(film.duration)&&lastPresented>=film.duration-1/24-.004&&film.currentTime>=film.duration-.05){complete();return}
@@ -194,8 +195,8 @@ if (copyServiceDraft) {
     if(id!==token||!allowed())return;
     if(film.requestVideoFrameCallback)frameId=film.requestVideoFrameCallback(onFrame);else requestAnimationFrame(()=>requestAnimationFrame(reveal));
    },{once:true});
-   film.addEventListener('ended',complete,{once:true});
-   film.addEventListener('timeupdate',()=>{if(Number.isFinite(film.duration)&&film.currentTime>=film.duration-.01&&lastPresented>=film.duration-1/24-.004)complete()});
+   film.addEventListener('ended',()=>{if(wrap.dataset.cinemaState==='playing')complete();else recover()},{once:true});
+   film.addEventListener('timeupdate',()=>{if(film.currentTime>.04)revealFrame();if(Number.isFinite(film.duration)&&film.currentTime>=film.duration-.01&&lastPresented>=film.duration-1/24-.004)complete()});
    const recover=()=>{if(id!==token)return;release();preferImage=true;attempted=false;if(allowed())play()};
    film.addEventListener('error',recover,{once:true});
    film.src=src;film.play().catch(recover);
@@ -209,8 +210,9 @@ if (copyServiceDraft) {
    active=img;wrap.append(img);label('loading');
    img.addEventListener('load',()=>{
     if(id!==token)return;if(!allowed()){release();return}
-    clearTimeout(timer);label('playing');
-    timer=setTimeout(()=>{if(id===token)release(!!filmData,'settled')},1850);
+    if(!img.complete||!img.naturalWidth){release(false,'error');return}
+    clearTimeout(timer);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==token||!allowed())return;label('playing');timer=setTimeout(()=>{if(id===token)release(!!filmData,'settled')},1850)}));
    },{once:true});
    img.addEventListener('error',()=>{if(id===token)release(false,'error')},{once:true});
    img.src=src;timer=setTimeout(()=>{if(id===token)release(false,'timeout')},12000);
@@ -282,15 +284,16 @@ if (copyServiceDraft) {
   if(data.motionPoster){final=new Image();final.className='oi-home-final';final.alt='';final.width=final.height=896;final.decoding='async';screen.append(final);final.src=data.motionPoster}
   current={card,media,timer:0,final};update(card,'loading');
   const valid=()=>current?.media===media&&sequence===token&&eligible(card);
-  const reveal=()=>{if(valid())update(card,'playing')};
+  const reveal=()=>{if(valid()&&(video?media.readyState>=2:media.complete&&media.naturalWidth))update(card,'playing')};
   const end=()=>{if(current?.media===media&&sequence===token){stop('settled');choose()}};
   const error=()=>{if(current?.media===media&&sequence===token){if(video){imageFallback.add(card);stop();if(eligible(card)){play(card);return}}else stop('error');choose()}};
   media.addEventListener('error',error,{once:true});
   if(video){
    media.muted=true;media.defaultMuted=true;media.playsInline=true;media.autoplay=true;
    media.addEventListener('playing',()=>{if(media.requestVideoFrameCallback)media.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal)},{once:true});
-   media.addEventListener('ended',end,{once:true});
-  }else media.addEventListener('load',()=>{if(!valid())return;reveal();clearTimeout(current.timer);current.timer=setTimeout(end,1850)},{once:true});
+   media.addEventListener('timeupdate',()=>{if(media.currentTime>.04)reveal()});
+   media.addEventListener('ended',()=>{if(card.dataset.homeCinemaState==='playing')end();else error()},{once:true});
+  }else media.addEventListener('load',()=>{if(!valid()||!media.naturalWidth)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!valid())return;reveal();clearTimeout(current.timer);current.timer=setTimeout(end,1850)}))},{once:true});
   screen.append(media);current.timer=setTimeout(error,video?6000:10000);
   media.src=src;if(video)media.play().catch(error);
  }
