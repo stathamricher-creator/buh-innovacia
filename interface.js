@@ -70,9 +70,10 @@ controls.addEventListener('focusin',event=>{
 
 guide.classList.add('workflow-enhanced');
 controls.hidden=false;
-let pending=false;
+let pending=false,guideVisible=true;
 function updateIndex(){
   pending=false;
+  if(!guideVisible)return;
   const line=Math.min(innerHeight*.44,desktop.matches?340:295);
   let current='acc';
   for(const [key,panel] of panels) {
@@ -84,8 +85,13 @@ function updateIndex(){
   selectService(current);
 }
 function scheduleIndex(){
-  if(!pending){ pending=true;requestAnimationFrame(updateIndex); }
+  if(guideVisible&&!pending){ pending=true;requestAnimationFrame(updateIndex); }
 }
+// Do not measure five service panels on every scroll frame across the entire homepage.
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+  guideVisible=entry.isIntersecting;
+  if(guideVisible)scheduleIndex();
+},{rootMargin:'120px 0px'}).observe(guide);
 window.addEventListener('scroll',scheduleIndex,{passive:true});
 for(const type of ['wheel','touchstart'])window.addEventListener(type,()=>{if(requested){clearRequested();scheduleIndex()}},{passive:true});
 window.addEventListener('keydown',event=>{if(requested&&['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)){clearRequested();scheduleIndex()}});

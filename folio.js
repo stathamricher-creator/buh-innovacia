@@ -343,11 +343,17 @@ function startLegacyHero({manual=false}={}) {
   button.classList.remove('running');button.hidden=reduced();
   button.setAttribute('aria-label','Воспроизвести анимацию');button.title='Воспроизвести анимацию';
  }
+ const cinemaTier=()=>{
+  // Preserve the high-density static poster. Bound animated decode size on phones;
+  // DPR 3 does not require a 1024-square frame for a ~390 CSS px scene.
+  const phone=matchMedia('(max-width:480px) and (pointer:coarse)').matches;
+  const px=poster.getBoundingClientRect().width*Math.max(1,phone?Math.min(devicePixelRatio,2):devicePixelRatio);
+  return px<=640?640:px<=896?896:1024;
+ };
  function play(){
   if(!allowed()||played||failed||!poster.complete||!poster.naturalWidth)return;
   played=true;
-  const px=poster.getBoundingClientRect().width*Math.max(1,devicePixelRatio);
-  const tier=px<=640?640:px<=896?896:1024;
+  const tier=cinemaTier();
   const src=stage.dataset['motion'+tier];if(!src)return;
   const id=++token,img=new Image();active=img;img.alt='';img.className='oi-hero-art oi-hero-moving';img.width=tier;img.height=tier;img.decoding='async';img.fetchPriority='low';
   stage.dataset.motionState='loading';
@@ -389,7 +395,7 @@ function startLegacyHero({manual=false}={}) {
  if(mode)mode.onclick=()=>{if(legacy)enterCinema(true);else if(allowed())enterInteractive(true)};
  function sizeChanged(){cancelAnimationFrame(resizeId);resizeId=requestAnimationFrame(()=>{
   if(!legacy&&active){
-   const px=poster.getBoundingClientRect().width*Math.max(1,devicePixelRatio),tier=px<=640?640:px<=896?896:1024;
+   const tier=cinemaTier();
    if(active.width!==tier){stop();played=false;sync()}
   }
  })}
@@ -429,7 +435,8 @@ function startLegacyHero({manual=false}={}) {
  },{passive:true});
  for(const type of ['pointerleave','pointerup','pointercancel','lostpointercapture'])scene.addEventListener(type,resetPose,{passive:true});
  const release=async()=>{try{await poster.decode()}catch{return}requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;sync()}))};
- if(document.readyState==='complete')release();else window.addEventListener('load',release,{once:true});
+ // Decode only the hero poster, not the entire document's unrelated assets.
+ release();
  poster.addEventListener('load',sync);
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.12;sync()},{threshold:.12}).observe(scene);
  reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);

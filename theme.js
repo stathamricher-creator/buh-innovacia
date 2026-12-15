@@ -286,6 +286,11 @@
     if(!allowed()||!inView(svg))return;
     const layers=[...svg.querySelectorAll('.product-part')];
     cancelTargets(layers);
+    // One finite composited movement on touch; preserve all raster passes and artwork.
+    if(!fine.matches&&narrow.matches){
+      animate(svg,[{translate:'0 16px',scale:'.93',opacity:.88},{translate:'0 -2px',scale:'1.01',opacity:1,offset:.72},{translate:'0 0',scale:'1',opacity:1}],{duration:720});
+      return;
+    }
     // Individual transform properties leave each authored CSS transform intact.
     const rest={translate:'0 0',rotate:'0deg',scale:'1',opacity:1};
     function move(index,first,duration,delay=0){
@@ -383,6 +388,12 @@
     }
   }
   function reveal(target){
+    // Touch scroll competes with SVG-group paint. Move each decorative illustration
+    // as one surface instead of animating every leaf. Never move interactive text.
+    if(!fine.matches&&narrow.matches&&target.matches('.case-art,.prop,.delivery-art,.format-art svg,.phase,.emblem,.finance-orbit-art')){
+      animate(target,[{translate:'0 18px',scale:'.95',opacity:.85},{translate:'0 -2px',scale:'1.01',opacity:1,offset:.72},{translate:'0 0',scale:'1',opacity:1}],{duration:760});
+      return;
+    }
     for(const host of target.querySelectorAll('[data-studio="seal"],[data-studio="approval"]')){
       host.dataset.revealed='true';
       const strip=host.querySelector('.turn-strip');
@@ -512,7 +523,9 @@
   function setRouteIndex(next){
     if(next<0||next>=routeLinks.length||next===routeIndex)return;
     routeLinks[routeIndex]?.removeAttribute('aria-current');
-    routeLinks[next].setAttribute('aria-current','step');routeIndex=next;
+    routeStages[routeIndex]?.removeAttribute('data-oi-current');
+    routeLinks[next].setAttribute('aria-current','step');
+    routeStages[next]?.setAttribute('data-oi-current','');routeIndex=next;
     if(routeFigure)routeFigure.dataset.routeStep=String(next);
   }
   function clearRouteRequest(){requestedRoute=-1;arrivedAt=null;clearTimeout(routeDeadline);routeDeadline=0}

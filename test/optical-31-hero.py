@@ -55,7 +55,20 @@ try:
        p.emulate_media(reduced_motion='reduce')
        p.wait_for_function("()=>!document.querySelector('canvas.folio')");assert stage.is_visible() and not mode.is_visible()
       assert p.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1') and not errors,errors
-      rows.append({'key':key,'pixel_delta':delta if motion!='reduce' else None,'cinematic_pixel_delta':native_delta if motion!='reduce' else None})
+      mobile_review=[]
+      if w<500:
+       for width in (320,390,430):
+        p.set_viewport_size({'width':width,'height':844})
+        p.locator('#prepTitle').scroll_into_view_if_needed()
+        probe=p.locator('#prepTitle').evaluate("""e=>{const word=e.querySelector('em'),r=document.createRange();r.selectNodeContents(word);const rects=Array.from(r.getClientRects());const title=e.getBoundingClientRect(),folder=document.querySelector('#prepare .folder').getBoundingClientRect();return {wordRects:rects.length,wordWidth:rects[0]?.width||0,headingWidth:title.width,overlap:folder.top<title.bottom&&folder.bottom>title.top&&folder.left<title.right&&folder.right>title.left,overflow:document.documentElement.scrollWidth>innerWidth+1,blur:getComputedStyle(document.querySelector('.topbar')).backdropFilter||getComputedStyle(document.querySelector('.topbar')).webkitBackdropFilter}}""")
+        assert probe['wordRects']==1 and probe['wordWidth']<=probe['headingWidth']+1 and not probe['overlap'] and not probe['overflow'] and probe['blur']=='none',probe
+        p.locator('#prepare').screenshot(path=str(out/(key+f'-prepare-{width}.png')))
+        mobile_review.append({'width':width,**probe})
+       p.set_viewport_size({'width':390,'height':844})
+       # Measure actual synthetic scroll frame intervals (not device FPS certification).
+       cadence=p.evaluate("""async()=>{window.scrollTo({top:0,behavior:'instant'});const values=[];let previous=performance.now();for(let i=0;i<100;i++){await new Promise(requestAnimationFrame);const now=performance.now();values.push(now-previous);previous=now;window.scrollBy({top:100,behavior:'instant'});}values.sort((a,b)=>a-b);return {median:values[50],p95:values[95],max:values[99],samples:values.length}}""")
+       mobile_review.append({'synthetic_scroll_ms':cadence})
+      rows.append({'key':key,'pixel_delta':delta if motion!='reduce' else None,'cinematic_pixel_delta':native_delta if motion!='reduce' else None,'mobile_review':mobile_review})
      except Exception as e:fails.append({'key':key,'error':str(e),'repr':repr(e)})
      finally:c.close()
   b.close()
