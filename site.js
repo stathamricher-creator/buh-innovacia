@@ -251,3 +251,78 @@ if (copyServiceDraft) {
  window.addEventListener('pagehide',()=>release());window.addEventListener('pageshow',sync);
  label('poster');
 })();
+
+
+// Home cinema: one decoder across all five native service scenes. A quick
+// scroll never starts five downloads. The poster remains until real playback.
+(()=>{
+ const cards=[...document.querySelectorAll('[data-home-cinema]')];
+ if(!cards.length||!('IntersectionObserver' in window))return;
+ const root=document.documentElement;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)'),phone=matchMedia('(max-width:680px)');
+ const still=()=>reduced.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
+ let current=null,pending=0,sequence=0;
+ const ratios=new Map(),attempted=new Set();
+ const update=(card,state)=>{
+  card.dataset.homeCinemaState=state;
+  const btn=card.querySelector('.oi-home-replay');
+  btn.hidden=still();
+  btn.querySelector('span').textContent=state==='playing'||state==='loading'?'Остановить':'Повторить сцену';
+  btn.setAttribute('aria-label',(state==='playing'||state==='loading'?'Остановить сцену: ':'Повторить сцену: ')+card.querySelector('.oi-home-kicker').textContent.replace('В работе · ',''));
+ };
+ function stop(state='poster'){
+  ++sequence;clearTimeout(pending);pending=0;
+  if(!current)return;
+  const {card,media,timer}=current;current=null;clearTimeout(timer);
+  if(media instanceof HTMLVideoElement){media.pause();media.removeAttribute('src');media.load()}else media.removeAttribute('src');
+  media.remove();update(card,state);
+ }
+ const eligible=card=>!still()&&!document.hidden&&(ratios.get(card)||0)>=.45;
+ function play(card){
+  if(!eligible(card))return;
+  stop();const token=++sequence,screen=card.querySelector('.oi-home-screen');
+  const media=screen.querySelector('template').content.firstElementChild.cloneNode(true);
+  const video=media instanceof HTMLVideoElement;
+  const dark=root.dataset.theme==='dark';
+  const src=video?(phone.matches?(dark?media.dataset.mobileDarkMp4:media.dataset.mobileMp4):(dark?media.dataset.darkMp4:media.dataset.mp4)):(phone.matches?media.dataset.motion640:media.dataset.motion896);
+  if(!src)return;
+  attempted.add(card);
+  current={card,media,timer:0};update(card,'loading');
+  const valid=()=>current?.media===media&&sequence===token&&eligible(card);
+  const reveal=()=>{if(valid())update(card,'playing')};
+  const end=()=>{if(current?.media===media&&sequence===token)stop('settled')};
+  media.addEventListener('error',()=>{if(current?.media===media&&sequence===token)stop('error')},{once:true});
+  if(video){
+   media.muted=true;media.defaultMuted=true;media.playsInline=true;
+   media.addEventListener('playing',()=>{if(media.requestVideoFrameCallback)media.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal)},{once:true});
+   media.addEventListener('ended',end,{once:true});
+  }else media.addEventListener('load',()=>{if(!valid())return;reveal();clearTimeout(current.timer);current.timer=setTimeout(end,1850)},{once:true});
+  screen.append(media);current.timer=setTimeout(()=>{if(current?.media===media)stop('timeout')},10000);
+  media.src=src;if(video)media.play().catch(()=>{if(current?.media===media)stop('error')});
+ }
+ function choose(){
+  clearTimeout(pending);pending=0;
+  if(current&&!eligible(current.card))stop();
+  if(current||still()||document.hidden)return;
+  const candidate=cards.filter(c=>eligible(c)&&!attempted.has(c)).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
+  if(candidate)pending=setTimeout(()=>{pending=0;if(!current&&eligible(candidate))play(candidate)},180);
+ }
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   ratios.set(entry.target,entry.intersectionRatio);
+   // Replay after genuinely leaving the scene, not a few pixels of threshold jitter.
+   if(entry.intersectionRatio===0)attempted.delete(entry.target);
+  }
+  choose();
+ },{threshold:[0,.25,.45,.65,.85,1]});
+ cards.forEach(card=>{
+  observer.observe(card);update(card,'poster');
+  card.querySelector('.oi-home-replay').addEventListener('click',()=>{if(current?.card===card)stop();else play(card)});
+ });
+ function preference(){stop();cards.forEach(card=>update(card,'poster'));choose()}
+ reduced.addEventListener('change',preference);forced.addEventListener('change',preference);phone.addEventListener('change',preference);
+ document.addEventListener('visibilitychange',preference);
+ window.addEventListener('pagehide',()=>stop());
+ new MutationObserver(preference).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
+ navigator.connection?.addEventListener?.('change',preference);
+})();
