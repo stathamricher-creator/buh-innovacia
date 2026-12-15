@@ -144,7 +144,7 @@ if (copyServiceDraft) {
  const stage=wrap.closest('.object-stage'),picture=wrap.querySelector('picture'),poster=picture.querySelector('img');
  const template=wrap.querySelector('template');
  const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)'),mobile=matchMedia('(max-width:480px)');
- let visible=false,ready=false,attempted=false,active=null,settled=null,token=0,timer=0,frameId=0,theme=root.dataset.theme,band=mobile.matches;
+ let visible=false,ready=false,attempted=false,active=null,settled=null,token=0,timer=0,frameId=0,theme=root.dataset.theme,band=mobile.matches,preferImage=false;
  const still=()=>reduce.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
  const allowed=()=>ready&&visible&&!document.hidden&&!still();
  function label(state){if(wrap.dataset.cinemaState!==state)wrap.dataset.cinemaState=state}
@@ -163,12 +163,12 @@ if (copyServiceDraft) {
  function play(){
   if(!allowed()||active)return;
   attempted=true;release();delete wrap.dataset.presentedTime;const id=++token;
-  if(template){
+  if(template&&!mobile.matches&&!preferImage){
    const film=template.content.querySelector('video').cloneNode(true);
    const dark=root.dataset.theme==='dark';
    const src=mobile.matches?(dark?film.dataset.mobileDarkMp4:film.dataset.mobileMp4):(dark?film.dataset.darkMp4:film.dataset.mp4);
-   if(!src||!film.canPlayType('video/mp4')){label('unsupported');return}
-   film.muted=true;film.defaultMuted=true;film.playsInline=true;film.preload='auto';
+   if(!src||!film.canPlayType('video/mp4')){preferImage=true;attempted=false;play();return}
+   film.muted=true;film.defaultMuted=true;film.playsInline=true;film.autoplay=true;film.preload='auto';
    active=film;
    settled=new Image();settled.className='oi-motion-art oi-cinema-still';settled.alt='';settled.width=settled.height=896;settled.decoding='async';
    wrap.append(settled,film);settled.src=film.dataset.motionPoster;
@@ -196,18 +196,21 @@ if (copyServiceDraft) {
    },{once:true});
    film.addEventListener('ended',complete,{once:true});
    film.addEventListener('timeupdate',()=>{if(Number.isFinite(film.duration)&&film.currentTime>=film.duration-.01&&lastPresented>=film.duration-1/24-.004)complete()});
-   film.addEventListener('error',()=>{if(id===token)release(false,'error')},{once:true});
-   film.src=src;film.play().catch(()=>{if(id===token)release(false,'error')});
-   timer=setTimeout(()=>{if(id===token)release(false,'timeout')},12000);
+   const recover=()=>{if(id!==token)return;release();preferImage=true;attempted=false;if(allowed())play()};
+   film.addEventListener('error',recover,{once:true});
+   film.src=src;film.play().catch(recover);
+   timer=setTimeout(()=>{if(id===token)recover()},6000);
   }else{
    const px=poster.getBoundingClientRect().width*Math.max(1,devicePixelRatio),tier=px<=384?384:px<=640?640:896;
-   const src=picture.dataset['motion'+tier];if(!src){label('unsupported');return}
+   const filmData=template?.content.querySelector('video')?.dataset;
+   const src=filmData?(root.dataset.theme==='dark'?filmData.autoDark:filmData.autoLight):picture.dataset['motion'+tier];if(!src){label('unsupported');return}
+   if(filmData?.motionPoster){settled=new Image();settled.className='oi-motion-art oi-cinema-still';settled.alt='';settled.width=settled.height=896;settled.decoding='async';wrap.append(settled);settled.src=filmData.motionPoster}
    const img=new Image();img.className='oi-motion-art oi-cinema-frame';img.alt='';img.width=img.height=tier;img.decoding='async';
    active=img;wrap.append(img);label('loading');
    img.addEventListener('load',()=>{
     if(id!==token)return;if(!allowed()){release();return}
     clearTimeout(timer);label('playing');
-    timer=setTimeout(()=>{if(id===token)release(false,'settled')},1600);
+    timer=setTimeout(()=>{if(id===token)release(!!filmData,'settled')},1850);
    },{once:true});
    img.addEventListener('error',()=>{if(id===token)release(false,'error')},{once:true});
    img.src=src;timer=setTimeout(()=>{if(id===token)release(false,'timeout')},12000);
@@ -222,7 +225,7 @@ if (copyServiceDraft) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;label('poster');sync()}));
  };
  unlock();
- if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting&&e.intersectionRatio>=.35;if(e.intersectionRatio===0)attempted=false;sync()},{threshold:[0,.25,.35]}).observe(wrap);
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting&&e.intersectionRatio>=.35;if(e.intersectionRatio===0){attempted=false;preferImage=false}sync()},{threshold:[0,.25,.35]}).observe(wrap);
  else visible=true;
  for(const q of [reduce,forced])q.addEventListener('change',sync);
  navigator.connection?.addEventListener?.('change',sync);
@@ -232,7 +235,7 @@ if (copyServiceDraft) {
   // A single authenticated RGBA final still is used by both film themes.
   // Keep the decoded transparent still when the background changes.
   // An active baked-background film must still be released immediately.
-  if(next!==theme){theme=next;if(active){release();attempted=false}}
+  if(next!==theme){theme=next;if(active){release();attempted=false}preferImage=false}
   sync();
  }).observe(root,{attributes:true,attributeFilter:['class','data-theme']});
  mobile.addEventListener('change',()=>{if(band!==mobile.matches){band=mobile.matches;if(active){release();attempted=false}}sync()});
@@ -249,7 +252,7 @@ if (copyServiceDraft) {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)'),phone=matchMedia('(max-width:680px)');
  const still=()=>reduced.matches||forced.matches||root.classList.contains('economy')||navigator.connection?.saveData===true;
  let current=null,pending=0,sequence=0,activePage=true;
- const ratios=new Map(),attempted=new Set();
+ const ratios=new Map(),attempted=new Set(),imageFallback=new Set();
  const update=(card,state)=>{card.dataset.homeCinemaState=state};
  function stop(state='poster'){
   ++sequence;clearTimeout(pending);pending=0;
@@ -266,38 +269,42 @@ if (copyServiceDraft) {
   if(!eligible(card))return;
   stop();const token=++sequence,screen=card.querySelector('.oi-home-screen');
   screen.querySelector('.oi-home-final')?.remove();
-  const media=screen.querySelector('template').content.firstElementChild.cloneNode(true);
-  const video=media instanceof HTMLVideoElement,dark=root.dataset.theme==='dark';
-  const src=video?(phone.matches?(dark?media.dataset.mobileDarkMp4:media.dataset.mobileMp4):(dark?media.dataset.darkMp4:media.dataset.mp4)):(phone.matches?media.dataset.motion640:media.dataset.motion896);
+  const authored=screen.querySelector('template').content.firstElementChild;
+  const data=authored.dataset,dark=root.dataset.theme==='dark';
+  const useImage=authored instanceof HTMLVideoElement&&(phone.matches||imageFallback.has(card));
+  const media=useImage?new Image():authored.cloneNode(true);
+  if(useImage){media.className='oi-home-film';media.alt='';media.width=media.height=640;media.decoding='async'}
+  const video=media instanceof HTMLVideoElement;
+  const src=useImage?(dark?data.autoDark:data.autoLight):video?(dark?data.darkMp4:data.mp4):(phone.matches?data.motion640:data.motion896);
   if(!src)return;
   attempted.add(card);
   let final=null;
-  if(media.dataset.motionPoster){final=new Image();final.className='oi-home-final';final.alt='';final.width=final.height=896;final.decoding='async';screen.append(final);final.src=media.dataset.motionPoster}
+  if(data.motionPoster){final=new Image();final.className='oi-home-final';final.alt='';final.width=final.height=896;final.decoding='async';screen.append(final);final.src=data.motionPoster}
   current={card,media,timer:0,final};update(card,'loading');
   const valid=()=>current?.media===media&&sequence===token&&eligible(card);
   const reveal=()=>{if(valid())update(card,'playing')};
   const end=()=>{if(current?.media===media&&sequence===token){stop('settled');choose()}};
-  const error=()=>{if(current?.media===media&&sequence===token){stop('error');choose()}};
+  const error=()=>{if(current?.media===media&&sequence===token){if(video){imageFallback.add(card);stop();if(eligible(card)){play(card);return}}else stop('error');choose()}};
   media.addEventListener('error',error,{once:true});
   if(video){
-   media.muted=true;media.defaultMuted=true;media.playsInline=true;
+   media.muted=true;media.defaultMuted=true;media.playsInline=true;media.autoplay=true;
    media.addEventListener('playing',()=>{if(media.requestVideoFrameCallback)media.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal)},{once:true});
    media.addEventListener('ended',end,{once:true});
   }else media.addEventListener('load',()=>{if(!valid())return;reveal();clearTimeout(current.timer);current.timer=setTimeout(end,1850)},{once:true});
-  screen.append(media);current.timer=setTimeout(()=>{if(current?.media===media){stop('timeout');choose()}},10000);
+  screen.append(media);current.timer=setTimeout(error,video?6000:10000);
   media.src=src;if(video)media.play().catch(error);
  }
  function choose(){
   clearTimeout(pending);pending=0;
   if(current&&!eligible(current.card))stop();
   if(current||still()||document.hidden||!activePage)return;
-  const candidate=cards.filter(c=>eligible(c)&&!attempted.has(c)&&(ratios.get(c)||0)>=.55).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
+  const candidate=cards.filter(c=>eligible(c)&&!attempted.has(c)&&(ratios.get(c)||0)>=.35).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
   if(candidate)pending=setTimeout(()=>{pending=0;if(!current&&eligible(candidate))play(candidate)},100);
  }
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
    ratios.set(entry.target,entry.intersectionRatio);
-   if(entry.intersectionRatio===0){attempted.delete(entry.target);entry.target.querySelector('.oi-home-final')?.remove();update(entry.target,'poster')}
+   if(entry.intersectionRatio===0){attempted.delete(entry.target);imageFallback.delete(entry.target);entry.target.querySelector('.oi-home-final')?.remove();update(entry.target,'poster')}
   }
   choose();
  },{threshold:[0,.25,.35,.55,.75,1]});

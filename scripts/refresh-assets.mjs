@@ -17,6 +17,14 @@ const assets = new Set([
   'media/oi3-finance-cashflow.webp',
   'media/oi3-finance-finale.webp',
   'media/oi3-finance-route.webp',
+  'media/oi31-acc-auto-light.webp',
+  'media/oi31-acc-auto-dark.webp',
+  'media/oi31-hr-auto-light.webp',
+  'media/oi31-hr-auto-dark.webp',
+  'media/oi31-restore-auto-light.webp',
+  'media/oi31-restore-auto-dark.webp',
+  'media/oi31-reg-auto-light.webp',
+  'media/oi31-reg-auto-dark.webp',
   'media/oi31-acc-390-light.mp4',
   'media/oi31-acc-390-dark.mp4',
   'media/oi31-acc-1440-light.mp4',
@@ -141,7 +149,7 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:mobile-)?(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024|motion-poster))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:mobile-)?(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024|motion-poster|auto-light|auto-dark))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });

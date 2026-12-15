@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [design/optical-3-1]
-    paths: ['scripts/build-service-pages.mjs','scripts/service-page-template.html','interface.js','folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
+    paths: ['scripts/encode-auto-service-motion.sh','scripts/marks.mjs','scripts/refresh-assets.mjs','server.mjs','scripts/build-service-pages.mjs','scripts/service-page-template.html','interface.js','folio.js','theme.js','site.js','styles/service-page.css','index.html','styles/main.css','test/optical-31-hero.py','test/optical-31-finance.py','test/optical-31-services.py','test/optical-31-release-theme.py','test/optical-31-theme-profile.py','.github/workflows/optical-31-hero.yml']
 permissions:
   contents: read
 concurrency:
@@ -27,6 +27,7 @@ jobs:
       - run: |
           set -euo pipefail
           npm ci --ignore-scripts
+          bash scripts/encode-auto-service-motion.sh
           npm run build:styles
           node scripts/refresh-assets.mjs
           node scripts/build-service-pages.mjs
@@ -46,6 +47,7 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-3-1" --jq .object.sha)" = "$GITHUB_SHA"
           if ! git diff --quiet; then
             git add -u -- '*.html' '*.css' '*.js'
+            git add -- media/oi31-*-auto-*.webp
             git diff --cached --check
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
