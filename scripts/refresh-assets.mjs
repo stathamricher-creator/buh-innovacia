@@ -3,6 +3,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const assets = new Set([
+  'media/oi31-finance-cashflow-640-final.webp',
+  'media/oi31-finance-cashflow-640-motion.webp',
+  'media/oi31-finance-cashflow-840-final.webp',
+  'media/oi31-finance-cashflow-840-motion.webp',
+  'media/oi31-finance-documents-1280-final.webp',
+  'media/oi31-finance-documents-1280-motion.webp',
+  'media/oi31-finance-documents-640-final.webp',
+  'media/oi31-finance-documents-640-motion.webp',
+  'media/oi31-finance-finale-640-final.webp',
+  'media/oi31-finance-finale-640-motion.webp',
+  'media/oi31-finance-finale-880-final.webp',
+  'media/oi31-finance-finale-880-motion.webp',
   'media/oi3-finance-documents-384.webp',
   'media/oi3-finance-documents-640.webp',
   'media/oi3-finance-documents-960.webp',
@@ -149,7 +161,7 @@ function staticSecurity(html) {
 }
 
 export function stampAssets(html) {
-  const versions = html.replace(/((?:src|srcset|href|data-(?:mobile-)?(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024|motion-poster|auto-light|auto-dark))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
+  const versions = html.replace(/((?:src|srcset|href|data-(?:mobile-)?(?:dark-)?(?:webm|mp4|frames|plates|seal|spin|motion384|motion640|motion896|motion1024|motion-full|poster640|poster-full|motion-poster|auto-light|auto-dark))="\.\/)([^"?#]+)(?:\?v=[0-9a-f]{12})?(")/g, (original, prefix, path, end) => {
     if (!assets.has(path)) return original;
     return `${prefix}${path}?v=${assetHash(path)}${end}`;
   });

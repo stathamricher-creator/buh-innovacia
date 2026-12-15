@@ -2633,3 +2633,27 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
  .home-page .hero-scene .oi-native-hero[data-motion-state=playing] .oi-hero-poster{opacity:0}
  .home-page .hero-scene .oi-native-hero[data-motion-state=finishing] .oi-hero-moving{opacity:0}
 }
+
+/* Financial scenes share the homepage decoder pool, preserving chapter geometry. */
+.home-page .oi-finance-cinema .oi-home-screen{
+ position:relative;display:grid;place-items:center;overflow:visible;
+ width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:var(--oi-finance-ratio);
+ border:0;border-radius:0;background:none;box-shadow:none;padding:0;
+}
+.home-page [data-home-cinema=finance-documents]{--oi-finance-ratio:1280 / 640}
+.home-page [data-home-cinema=finance-cashflow]{--oi-finance-ratio:840 / 540}
+.home-page [data-home-cinema=finance-finale]{--oi-finance-ratio:880 / 670}
+[data-theme=dark] .home-page .oi-finance-cinema .oi-home-screen{background:none}
+.home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-poster,.oi-home-film,.oi-home-final){
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;transition:none;
+}
+.home-page .oi-finance-cinema .oi-home-screen .oi-home-poster{opacity:1!important;z-index:1}
+.home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-film,.oi-home-final){opacity:0;z-index:2}
+.home-page .oi-finance-cinema:is([data-home-cinema-state=playing],[data-home-cinema-state=finishing]) .oi-home-film{opacity:1;z-index:3}
+.home-page .oi-finance-cinema:is([data-home-cinema-state=playing],[data-home-cinema-state=finishing]) .oi-home-screen .oi-home-poster{opacity:0!important}
+.home-page .oi-finance-cinema:is([data-home-cinema-state=settled],[data-home-cinema-state=finishing-final]) .oi-home-final{opacity:1}
+.home-page .oi-finance-cinema:is([data-home-cinema-state=settled],[data-home-cinema-state=finishing-final]) .oi-home-screen:has(.oi-home-final) .oi-home-poster{opacity:0!important}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .home-page .oi-finance-cinema .oi-home-screen :is(.oi-home-film,.oi-home-final){display:none!important}
+ .home-page .oi-finance-cinema .oi-home-screen .oi-home-poster{opacity:1!important}
+}
