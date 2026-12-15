@@ -1,0 +1,107 @@
+name: Optical 3.1 — import exact financial cinema
+on:
+  push:
+    branches: [design/optical-3-1]
+    paths: ['.github/workflows/optical-31-import-finance.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: optical31-import-finance
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/design/optical-3-1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Recover immutable original
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49485524868" | jq -e '.conclusion=="success" and .head_sha=="3fd291f4a62e9472cda613241c30b80317c3a0a4"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857350586" | jq -e '.expired==false and .size_in_bytes==8634720 and .digest=="sha256:98436831cb085e4f3aba86dc311f3a7e48e96284c1f49a741a7d92727e67b458" and .workflow_run.id==49485524868 and .workflow_run.head_repository_id==.workflow_run.repository_id'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857350586/zip" > "$RUNNER_TEMP/finance.zip"
+          echo "98436831cb085e4f3aba86dc311f3a7e48e96284c1f49a741a7d92727e67b458  $RUNNER_TEMP/finance.zip" | sha256sum --check --strict
+      - name: Validate and persist original media bytes
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" -q install Pillow==11.3.0
+          "$RUNNER_TEMP/qa/bin/python" - <<'PY'
+          import hashlib, io, json, os, zipfile
+          from pathlib import Path
+          from PIL import Image
+          def sha(raw): return hashlib.sha256(raw).hexdigest()
+          targets = {'documents': [(640,320),(1280,640)], 'cashflow': [(640,411),(840,540)], 'finale': [(640,487),(880,670)]}
+          expected = {'manifest.json','preview.html'}
+          files = {}
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'finance.zip') as archive:
+              assert archive.testzip() is None
+              manifest = json.loads(archive.read('manifest.json'))
+              assert set(manifest) == set(targets)
+              for target, dims in targets.items():
+                  entry = manifest[target]
+                  assert entry['native_frames']==48 and entry['fps']==24
+                  assert tuple(entry['native_dimensions'])==dims[-1]
+                  assert len(entry['assets'])==2
+                  for asset, size in zip(entry['assets'], dims):
+                      assert tuple(asset['dimensions'])==size
+                      stem=f'oi31-finance-{target}-{size[0]}'
+                      for kind, field in [('motion','motion'),('final','poster')]:
+                          name=f'{stem}-{kind}.webp'
+                          assert asset[field]==name
+                          expected.add(name)
+                          raw=archive.read(name)
+                          with Image.open(io.BytesIO(raw)) as im:
+                              assert im.format=='WEBP' and im.size==size
+                              if kind=='motion':
+                                  assert sha(raw)==asset['sha256'] and len(raw)==asset['bytes']
+                                  assert im.n_frames==asset['encoded_frames']==42 and im.info['loop']==1
+                                  duration=0
+                                  for frame in range(im.n_frames):
+                                      im.seek(frame); im.load()
+                                      duration+=im.info['duration']
+                                      assert im.convert('RGBA').getchannel('A').getbbox()
+                                  assert duration==2000
+                              else:
+                                  assert im.n_frames==1 and im.convert('RGBA').getchannel('A').getbbox()
+                          files[name]=raw
+              assert len(archive.namelist())==len(expected)==14 and set(archive.namelist())==expected
+          for name, raw in files.items():
+              path=Path('media')/name
+              assert not path.exists() or path.read_bytes()==raw, name
+          for name, raw in files.items():
+              path=Path('media')/name
+              path.write_bytes(raw)
+              assert sha(path.read_bytes())==sha(raw)
+          proof={'source_run':49485524868,'source_head':'3fd291f4a62e9472cda613241c30b80317c3a0a4','artifact_id':16857350586,'archive_sha256':'98436831cb085e4f3aba86dc311f3a7e48e96284c1f49a741a7d92727e67b458','status':'original asset persistence only; runtime integration and release pending','manifest':manifest,'files':{f'media/{name}':{'sha256':sha(raw),'bytes':len(raw)} for name,raw in files.items()}}
+          Path('docs/optical-lab/optical-31-financial-cinema-import.json').write_text(json.dumps(proof,indent=2)+'\n')
+          journal=Path('docs/optical-intelligence-master-plan.md')
+          marker='Optical 3.1 financial cinema import 16857350586'
+          old=journal.read_text()
+          if marker not in old:
+              journal.write_text(old.rstrip()+'\n\n- 15.12.2026 — '+marker+': original ZIP SHA256 verified; 12 media files (six 42-frame finite animations, each 2000 ms; six static posters) preserved byte-for-byte in media/. Source run 49485524868, head 3fd291f4a62e9472cda613241c30b80317c3a0a4. Per-file evidence: docs/optical-lab/optical-31-financial-cinema-import.json. Next: integrate three scenes into canonical homepage generation and existing single-decoder lifecycle, retain five service scenes, refresh asset fingerprints and run short mandatory gates. No runtime change or publication yet; heavy matrix not run.\n')
+          print('Verified and persisted',len(files),'original files.')
+          PY
+      - name: Commit only on unchanged design head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/design/optical-3-1" --jq .object.sha)" = "$GITHUB_SHA"
+          git add -- media/oi31-finance-*-motion.webp media/oi31-finance-*-final.webp docs/optical-lab/optical-31-financial-cinema-import.json docs/optical-intelligence-master-plan.md
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preserve exact native financial cinema assets from verified run"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/design/optical-3-1
+          git rev-parse HEAD
