@@ -394,8 +394,13 @@
   }
   function reveal(target){
     // Chapter artwork enters with a legible, finite camera-like move, not a text fade.
-    if(target.matches('.oi-route-figure,.oi-finance-documents,.delivery-art.oi-finance-native')){
-      animate(target,[{translate:'0 24px',scale:'.90',opacity:.68},{translate:'0 -3px',scale:'1.015',opacity:1,offset:.72},{translate:'0 0',scale:'1',opacity:1}],{duration:1100});
+    if(target.matches('.oi-route-figure,.oi-finance-documents,.delivery-art.oi-finance-native,.finance-orbit-art.oi-finance-native')){
+      // Distinct camera choreography for each native illustration; the still
+      // is never hidden. Perspective stays on the artwork, never on text.
+      const doc=target.matches('.oi-finance-documents'),result=target.matches('.delivery-art'),route=target.matches('.oi-route-figure');
+      const art=route?target.querySelector('img'):target;
+      const start=doc?'perspective(900px) translate3d(-12px,22px,0) rotateY(-12deg) rotateX(7deg) scale(.91)':result?'perspective(900px) translate3d(0,28px,0) rotateX(13deg) rotateY(8deg) scale(.88)':route?'perspective(900px) translate3d(0,12px,0) rotateX(8deg) scale(.94)':'perspective(900px) translate3d(10px,16px,0) rotateY(10deg) scale(.92)';
+      animate(art,[{transform:start,opacity:1},{transform:'perspective(900px) translate3d(0,-3px,0) scale(1.015)',opacity:1,offset:.76},{transform:'none',opacity:1}],{duration:doc?1250:result?1450:1100});
       return;
     }
     // Touch scroll competes with SVG-group paint. Move each decorative illustration
@@ -501,13 +506,20 @@
     }
     reading.id=requestAnimationFrame(frame);
   }
+  // Observe the actual chart, not its much taller parent. On mobile the
+  // board can intersect long before the chart itself enters the viewport.
+  let readPanel=null,chartObserver=null;
   if(financialBoard&&'IntersectionObserver' in window){
-    const firstReading=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return;
-      const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
-      if(!inView(panel?.querySelector('.clarity-chart')))return;
-      firstReading.disconnect();scanCashflow(panel);
-    },{threshold:.18});firstReading.observe(financialBoard);
+    chartObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        const panel=entry.target.closest('[data-clarity-panel]');
+        if(!panel||panel.hidden)continue;
+        if(!entry.isIntersecting){if(readPanel===panel)readPanel=null;if(cashReading?.marker.closest('[data-clarity-panel]')===panel)stopCashflow();continue}
+        if(readPanel===panel||!allowed())continue;
+        readPanel=panel;scanCashflow(panel);
+      }
+    },{threshold:[0,.12]});
+    financialBoard.querySelectorAll('.clarity-chart').forEach(chart=>chartObserver.observe(chart));
   }
   financialBoard?.addEventListener('claritychange',()=>{
     const panel=financialBoard.querySelector('[data-clarity-panel]:not([hidden])');
@@ -518,7 +530,7 @@
     // path on each WebKit frame). All values stay readable while settling.
     animate(panel.querySelector('.clarity-chart'),[{opacity:.86},{opacity:1}],{duration:260,easing:EASE});
     animate(panel.querySelector('.clarity-totals'),[{opacity:.91,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0px)'}],{duration:220,easing:EASE});
-    scanCashflow(panel);
+    if(inView(panel.querySelector('.clarity-chart'))){readPanel=panel;scanCashflow(panel)}else readPanel=null;
     const art=document.querySelector('.finance-orbit-art');
     if(inView(art))animate(art,[{translate:'0 0',rotate:'0deg',scale:'1'},
       {translate:'0 -9px',rotate:'-1.6deg',scale:'1.035',offset:.43},
@@ -536,7 +548,7 @@
     routeStages[routeIndex]?.removeAttribute('data-oi-current');
     routeLinks[next].setAttribute('aria-current','step');
     routeStages[next]?.setAttribute('data-oi-current','');routeIndex=next;
-    if(routeFigure)routeFigure.dataset.routeStep=String(next);
+    if(routeFigure){routeFigure.dataset.routeStep=String(next);if(inView(routeFigure))animate(routeFigure.querySelector('.oi-route-beacon'),[{scale:'.72',opacity:.65},{scale:'1.16',opacity:1,offset:.65},{scale:'1',opacity:1}],{duration:420})}
   }
   function clearRouteRequest(){requestedRoute=-1;arrivedAt=null;clearTimeout(routeDeadline);routeDeadline=0}
   function requestRoute(next){
@@ -603,6 +615,17 @@
   // Report state changes are interruptible; no second timeline owns the rows.
   const report=document.getElementById('report');
   let reportTargets=[];
+  // Assemble the three real source records on arrival; the actual report
+  // action and arithmetic remain controlled by the original button.
+  if(report&&'IntersectionObserver' in window){
+    const source=report.querySelector('.papers');
+    if(source)new IntersectionObserver((entries,observer)=>{
+      if(!entries.some(e=>e.isIntersecting)||!allowed()||report.classList.contains('sorted'))return;
+      observer.disconnect();
+      reportTargets=[...source.querySelectorAll('.loose')];
+      reportTargets.forEach((row,i)=>animate(row,[{translate:(i===0?'-18px':i===1?'17px':'0px')+' '+(16+i*7)+'px',rotate:(i===0?'-2deg':i===1?'1.8deg':'0deg'),scale:'.94',opacity:.84},{translate:'0 0',rotate:'0deg',scale:'1',opacity:1}],{duration:920,delay:i*105,fill:'backwards'}));
+    },{threshold:.25}).observe(source);
+  }
   report?.addEventListener('reportchange',()=>{
     cancelTargets(reportTargets);reportTargets=[];
     const sorted=report.classList.contains('sorted');

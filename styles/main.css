@@ -2601,3 +2601,20 @@ a.text-link::after {content:"";width:1em;height:1em;background:currentColor;clip
 .home-page .oi-home-screen .oi-home-final{z-index:2}
 .home-page .oi-home-screen{min-height:180px}
 @media(max-width:680px){.home-page .oi-home-screen{min-height:180px}}
+
+
+/* Financial chapter composition: quiet optical rim and a local key light.
+   All existing authored artwork and real report values remain untouched. */
+.home-page .demo-copy .oi-finance-documents{transform-origin:53% 56%}
+.home-page .finance-orbit-art.oi-finance-native{transform-origin:52% 55%}
+.home-page .delivery-stage .delivery-art{transform-origin:50% 62%}
+.home-page .oi-route-figure>img{transform-origin:50% 58%}
+.home-page .delivery-stage{position:relative;overflow:hidden}
+.home-page .delivery-stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 42% 10%,#b5e0ff2c 0%,transparent 55%);}
+.home-page .oi-route-optical-rail i{transition:background-color .22s ease,scale .25s ease}
+.home-page .oi-route-figure[data-route-step="0"] i:nth-of-type(1),
+.home-page .oi-route-figure[data-route-step="1"] i:nth-of-type(2),
+.home-page .oi-route-figure[data-route-step="2"] i:nth-of-type(3),
+.home-page .oi-route-figure[data-route-step="3"] i:nth-of-type(4),
+.home-page .oi-route-figure[data-route-step="4"] i:nth-of-type(5){background:#dfffa3;scale:1.28}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.home-page .oi-route-optical-rail i{transition:none}}
