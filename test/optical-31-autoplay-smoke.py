@@ -9,9 +9,10 @@ class H(SimpleHTTPRequestHandler):
 s=ThreadingHTTPServer(('127.0.0.1',0),H)
 threading.Thread(target=s.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{s.server_port}'
-keys=('acc','hr','management','restore','reg')
-def ctx(b):
- return b.new_context(viewport={'width':390,'height':844},device_scale_factor=3,is_mobile=True,has_touch=True,color_scheme='light',reduced_motion='no-preference')
+finance_keys=('finance-documents','finance-cashflow','finance-finale')
+keys=('acc','hr','management','restore','reg')+finance_keys
+def ctx(b,reduced='no-preference'):
+ return b.new_context(viewport={'width':390,'height':844},device_scale_factor=3,is_mobile=True,has_touch=True,color_scheme='light',reduced_motion=reduced)
 def move(p,sel):
  p.locator(sel).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
 def ready(p,sel):
@@ -32,7 +33,10 @@ try:
     if attempt:
      p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
      p.wait_for_timeout(250)
-    move(p,sel);ready(p,sel)
+    move(p,sel)
+    p.wait_for_function("sel=>{const i=document.querySelector(sel+' .oi-home-poster');return i?.complete&&i.naturalWidth>0}",arg=sel)
+    assert poster(p,sel),('initial poster',key)
+    ready(p,sel)
     assert poster(p,sel),('poster hidden',key)
     box=p.locator(sel+' .oi-home-screen').bounding_box()
     assert box and box['width']>100 and box['height']>100,box
@@ -49,7 +53,28 @@ try:
    print(key,'rendered frame delta',round(proof,3),flush=True)
    p.wait_for_function("sel=>document.querySelector(sel).dataset.homeCinemaState==='settled'",arg=sel,timeout=8000)
    assert poster(p,sel)
+  # Interrupt a live financial scene, then return after it leaves the viewport.
+  first,second=[f'[data-home-cinema="{k}"]' for k in finance_keys[:2]]
+  p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+  p.wait_for_timeout(250)
+  for target,previous in ((first,None),(second,first),(first,second)):
+   move(p,target);ready(p,target)
+   assert p.locator('[data-home-cinema] .oi-home-film').count()==1
+   if previous:
+    assert p.locator(previous+' .oi-home-film').count()==0
+    assert poster(p,previous)
   assert not errors,errors
+  c.close()
+  # Reduced motion: no financial decoder even after entering each viewport.
+  c=ctx(b,'reduce');p=c.new_page()
+  p.goto(base+'/index.html',wait_until='domcontentloaded')
+  for key in finance_keys:
+   sel=f'[data-home-cinema="{key}"]';move(p,sel)
+   p.wait_for_function("sel=>{const i=document.querySelector(sel+' .oi-home-poster');return i?.complete&&i.naturalWidth>0}",arg=sel)
+   p.wait_for_timeout(350)
+   assert poster(p,sel)
+   assert p.locator(sel).get_attribute('data-home-cinema-state')=='poster'
+   assert p.locator('[data-home-cinema] .oi-home-film').count()==0
   c.close()
   # Forced media error: the poster must remain visible and decoded.
   c=ctx(b)
